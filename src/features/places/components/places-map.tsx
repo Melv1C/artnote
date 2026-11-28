@@ -31,12 +31,17 @@ interface PlacesMapProps {
  * The public map of places: one marker per place with its number of published notices, nearby
  * places grouped when zoomed out. Opens fitted to every place. Clicking a place shows its details,
  * in a bubble next to it, or in a panel at the bottom of the screen on phones. Loaded on demand
- * and in the browser only (`routes/carte.tsx`), as MapLibre is.
+ * and in the browser only (`routes/carte.tsx`), as MapLibre is. Given a place on the map, it
+ * opens on that place with its details showing instead.
  */
-export default function PlacesMap({ places }: PlacesMapProps) {
+export default function PlacesMap({
+  places,
+  initialPlaceId,
+}: PlacesMapProps & { initialPlaceId?: string }) {
   const bounds = placesBounds(places);
+  const initialPlace = places.find(place => place.id === initialPlaceId);
   const isMobile = useIsMobile();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialPlace?.id ?? null);
   const selected = places.find(place => place.id === selectedId);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -64,7 +69,11 @@ export default function PlacesMap({ places }: PlacesMapProps) {
     <div className="relative h-full">
       <MapView
         className="h-full"
-        {...(bounds ? { bounds, fitBoundsOptions: MAP_FIT } : BELGIUM_VIEW)}
+        {...(initialPlace
+          ? { center: [initialPlace.longitude, initialPlace.latitude], zoom: MAP_FIT.maxZoom }
+          : bounds
+            ? { bounds, fitBoundsOptions: MAP_FIT }
+            : BELGIUM_VIEW)}
       >
         <MapControls />
         <PlaceMarkers places={places} selected={selected} onSelect={setSelectedId} />

@@ -101,6 +101,25 @@ test.describe('the map of places', () => {
     await expect(details).toHaveCount(0);
   });
 
+  test('opens from a notice on its place, with its details showing', async ({ page }) => {
+    await page.goto(`/artworks/${notices.lamb.id}`);
+    await page.getByRole('link', { name: 'Voir sur la carte' }).click();
+    await expect(page).toHaveURL(new RegExp(`/carte\\?place=${places.saintBavo.id}$`));
+    const details = page.getByRole('region', { name: places.saintBavo.name });
+    await expect(details.getByRole('link', { name: notices.lamb.title })).toBeVisible();
+  });
+
+  test('opens the usual full view for a place not on the map', async ({ page }) => {
+    await page.goto(`/carte?place=${places.magritte.id}`);
+    await expect(
+      page.getByRole('button', { name: `${places.saintBavo.name} : 1 notice` }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: `${places.fineArts.name} : 2 notices` }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: places.magritte.name })).toHaveCount(0);
+  });
+
   test('names the map in French', async ({ page }) => {
     await page.goto('/carte');
     await expect(page.getByRole('region', { name: 'Carte' })).toBeVisible();
@@ -165,6 +184,15 @@ test.describe('the map of places on a phone', () => {
     await details.getByRole('button', { name: 'Fermer' }).click();
     await expect(details).toHaveCount(0);
     await expect(marker).toBeFocused();
+  });
+
+  test('opens from a notice with its place in the bottom panel', async ({ page }) => {
+    await page.goto(`/artworks/${notices.lamb.id}`);
+    await page.getByRole('link', { name: 'Voir sur la carte' }).click();
+    const details = page.getByRole('region', { name: places.saintBavo.name });
+    await expect(details.getByRole('link', { name: notices.lamb.title })).toBeVisible();
+    const panel = await details.boundingBox();
+    expect(panel && { left: panel.x, width: panel.width }).toEqual({ left: 0, width: 390 });
   });
 
   test('has no page scroll below the map', async ({ page }) => {
