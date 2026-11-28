@@ -247,8 +247,6 @@ model ArtworkImage {
 
 // Server-side notice view, kept only to deduplicate `Artwork.viewCount` increments
 // (see src/features/artworks/actions/view-count.ts). The nightly cron prunes old rows.
-// The table still has the unused columns sessionId, userAgent and referrer: a migration drops them
-// after a production release without them in this schema (#208, ADR 0006).
 model PageView {
   id        String   @id @default(cuid())
   artworkId String
