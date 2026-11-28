@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { parse } from 'dotenv';
 
 /**
@@ -36,9 +37,24 @@ function setLine(content: string, key: string, value: string) {
 const POSTGRES_NAME_LIMIT = 63;
 const E2E_SUFFIX = '_e2e';
 
-/** This worktree's database, from its folder's slug (lowercase letters, digits and underscores). */
-export const worktreeDatabaseName = (slug: string) =>
-  `artnote_${slug}`.slice(0, POSTGRES_NAME_LIMIT);
+const HASH_LENGTH = 6;
+
+/** A short hash of a checkout's real path, which no other live checkout shares. */
+export const pathHash = (path: string) =>
+  createHash('sha256').update(path).digest('hex').slice(0, HASH_LENGTH);
+
+/**
+ * This worktree's database: its branch's slug (lowercase letters, digits and underscores) and a
+ * hash of its path, short enough for its `_e2e` copy to keep the hash within Postgres' limit.
+ */
+export function worktreeDatabaseName(slug: string, path: string) {
+  const limit = POSTGRES_NAME_LIMIT - E2E_SUFFIX.length - HASH_LENGTH - 1;
+  return `${`artnote_${slug}`.slice(0, limit)}_${pathHash(path)}`;
+}
+
+/** The path hash in a name worktreeDatabaseName gave, or its `_e2e` copy; null for any other. */
+export const databasePathHash = (name: string) =>
+  name.match(/^artnote_[a-z0-9_]+_([0-9a-f]{6})(?:_e2e)?$/)?.[1] ?? null;
 
 /** The end-to-end run's database beside `name`, recreated on every run. */
 export const e2eDatabaseName = (name: string) =>

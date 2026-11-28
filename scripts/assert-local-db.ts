@@ -11,3 +11,20 @@ export function assertLocalDatabase(url: string | undefined): string {
   }
   return url;
 }
+
+/** Server and database a URL names, with every local host spelled the same. */
+function databaseKey(url: string) {
+  const { hostname, port, pathname } = new URL(url);
+  const host = LOCAL_HOSTS.has(hostname) ? 'localhost' : hostname;
+  return `${host}:${port || '5432'}${decodeURIComponent(pathname)}`;
+}
+
+/** A worktree never uses the main checkout's database, whatever set the URL. */
+export function assertNotMainDatabase(url: string, mainUrl: string | undefined) {
+  if (mainUrl && URL.canParse(mainUrl) && databaseKey(url) === databaseKey(mainUrl)) {
+    throw new Error(
+      `Refusing to use ${databaseKey(url)}, the main checkout's database, from a worktree. ` +
+        'Unset PRISMA_DATABASE_URL in the shell, or delete .env and run `vp run worktree:setup`.',
+    );
+  }
+}

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   buildWorktreeEnv,
   databaseName,
+  databasePathHash,
   e2eDatabaseName,
   isE2eDatabaseName,
+  pathHash,
   worktreeDatabaseName,
 } from './worktree-env';
 
@@ -52,10 +54,25 @@ S3_BUCKET="artnote"
 
 describe('database names', () => {
   it("keeps a worktree's database and its end-to-end one within Postgres' 63 characters", () => {
-    const slug = 'a'.repeat(70);
-    expect(worktreeDatabaseName(slug)).toBe(`artnote_${'a'.repeat(55)}`);
-    expect(e2eDatabaseName(worktreeDatabaseName(slug))).toBe(`artnote_${'a'.repeat(51)}_e2e`);
+    const name = worktreeDatabaseName('a'.repeat(70), '/w/a');
+    expect(name).toBe(`artnote_${'a'.repeat(44)}_${pathHash('/w/a')}`);
+    expect(e2eDatabaseName(name)).toBe(`${name}_e2e`);
+    expect(e2eDatabaseName(name)).toHaveLength(63);
     expect(e2eDatabaseName('artnote_feat_x')).toBe('artnote_feat_x_e2e');
+  });
+
+  it('gives two worktrees on the same branch a database each', () => {
+    expect(worktreeDatabaseName('fix', '/a/fix')).not.toBe(worktreeDatabaseName('fix', '/b/fix'));
+  });
+
+  it("finds the path hash of a worktree's database and its end-to-end copy, and no other", () => {
+    const name = worktreeDatabaseName('feat_x', '/w/x');
+    expect(databasePathHash(name)).toBe(pathHash('/w/x'));
+    expect(databasePathHash(e2eDatabaseName(name))).toBe(pathHash('/w/x'));
+    // The compose default, and databases named before the hash, as prune must leave them
+    expect(databasePathHash('artnote')).toBeNull();
+    expect(databasePathHash('artnote_agent_a7df00ad7eeb7ab04')).toBeNull();
+    expect(databasePathHash('artnote_t3_b505c18f_e3df6304a272b88e_e2e')).toBeNull();
   });
 
   it('treats only an end-to-end database as throwaway', () => {

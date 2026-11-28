@@ -24,6 +24,7 @@
     "worktree:setup": "vpx scripts/worktree-setup.ts",
     "db:seed": "prisma db seed",
     "db:reset": "vpx scripts/worktree-setup.ts --reset",
+    "worktree:prune": "vpx scripts/worktree-prune.ts",
     "db:down": "docker compose down",
     "prisma:migrate": "prisma migrate dev",
     "prepare": "vp config"

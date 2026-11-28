@@ -4,10 +4,12 @@
 import { parse } from 'dotenv';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { basename, join, resolve } from 'node:path';
-import { assertLocalDatabase } from './assert-local-db';
+import { basename, join } from 'node:path';
+import { portOf } from '../src/lib/base-url';
+import { assertLocalDatabase, assertNotMainDatabase } from './assert-local-db';
+import { checkoutEnv, checkoutPaths } from './checkouts';
 import { loadEnvFiles } from './env-files';
 import { buildWorktreeEnv, databaseName, withDatabase, worktreeDatabaseName } from './worktree-env';
 
@@ -17,14 +19,20 @@ const DEV_PORT_RANGE = 900;
 
 const reset = process.argv.includes('--reset');
 
+const checkouts = checkoutPaths();
+const [main] = checkouts;
+const here = realpathSync('.');
+const isMain = here === main;
+
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { stdio: 'inherit' });
 
 const read = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
+/** This worktree's branch, or its folder when detached, as lowercase letters, digits and `_`. */
 function worktreeSlug() {
-  return basename(read('git', 'rev-parse', '--show-toplevel').trim())
+  return (read('git', 'branch', '--show-current').trim() || basename(here))
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '');
@@ -39,7 +47,17 @@ function isPortFree(port: number) {
   });
 }
 
+/** The dev ports other checkouts' env files name, running or not. */
+const takenPorts = () =>
+  new Set(
+    checkouts
+      .filter(dir => dir !== here)
+      .flatMap(dir => checkoutEnv(dir).BASE_URL ?? [])
+      .map(portOf),
+  );
+
 async function pickDevPort(slug: string) {
+  const taken = takenPorts();
   // The slug is ASCII ([a-z0-9_]), so code units are characters
   const offset = Array.from(slug, char => char.charCodeAt(0)).reduce(
     (hash, code) => (hash * 31 + code) >>> 0,
@@ -47,24 +65,23 @@ async function pickDevPort(slug: string) {
   );
   for (let i = 0; i < DEV_PORT_RANGE; i++) {
     const port = FIRST_DEV_PORT + ((offset + i) % DEV_PORT_RANGE);
-    if (await isPortFree(port)) return port;
+    if (!taken.has(port) && (await isPortFree(port))) return port;
   }
   throw new Error(
     `No free port between ${FIRST_DEV_PORT} and ${FIRST_DEV_PORT + DEV_PORT_RANGE - 1}.`,
   );
 }
 
-/** The main checkout's .env: the first worktree `git worktree list` prints. Null when it has none. */
+/** The main checkout's .env. Null on main, or when main has none. */
 function readMainEnv() {
-  const main = read('git', 'worktree', 'list', '--porcelain').match(/^worktree (.+)$/m)?.[1];
-  if (!main || resolve(main) === resolve('.')) return null;
+  if (isMain) return null;
   const file = join(main, ENV_FILE);
   return existsSync(file) ? { file, content: readFileSync(file, 'utf8') } : null;
 }
 
 async function writeWorktreeEnv() {
   const slug = worktreeSlug();
-  const database = worktreeDatabaseName(slug);
+  const database = worktreeDatabaseName(slug, here);
   const port = await pickDevPort(slug);
   const mainEnv = readMainEnv();
   const fromMain = parse(mainEnv?.content ?? '');
@@ -89,14 +106,24 @@ async function writeWorktreeEnv() {
   );
 }
 
+if (reset && isMain) {
+  throw new Error(
+    "Refusing to reset the main checkout's database: db:reset only runs in a worktree.",
+  );
+}
 if (!existsSync(ENV_FILE)) await writeWorktreeEnv();
 loadEnvFiles();
 
-// Before starting containers: refuse a database that is not local or has an unsafe name
-databaseName(assertLocalDatabase(process.env.PRISMA_DATABASE_URL));
+// Before starting containers: refuse a database that is not local, is main's or has an unsafe name
+const url = assertLocalDatabase(process.env.PRISMA_DATABASE_URL);
+if (!isMain) assertNotMainDatabase(url, checkoutEnv(main).PRISMA_DATABASE_URL);
+databaseName(url);
 
-run('docker', 'compose', 'up', '-d', '--wait', 'db', 'storage');
-run('docker', 'compose', 'run', '--rm', 'storage-init');
+// Every checkout reaches the same containers (compose.yaml names the project). --no-recreate and
+// --no-deps start them only when down: recreating one for a branch's compose.yaml would drop every
+// other checkout's connections.
+run('docker', 'compose', 'up', '-d', '--wait', '--no-recreate', 'db', 'storage');
+run('docker', 'compose', 'run', '--rm', '--no-deps', 'storage-init');
 run('prisma', 'generate');
 
 // Imported once the Prisma client it uses is generated

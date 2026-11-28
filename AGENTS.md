@@ -16,7 +16,7 @@ vp run dev              # the URL worktree:setup printed (BASE_URL in .env)
 
 In T3 Code, `t3.json` runs `vp install && vp run worktree:setup` when a worktree is created, and offers Dev and Check actions. That hook does not always run: when `vp run dev` or `vp run check` stops with "This checkout is not set up" (`scripts/preflight.ts`), run `vp install && vp run worktree:setup` and try again.
 
-Each worktree gets its own database and dev port (ADR 0007). On its first run, `worktree:setup` writes `.env` in three layers, each overriding the last: `.env.example`, the main checkout's `.env` (the first path `git worktree list` prints), then this worktree's own database, named after its folder (`artnote_<folder>`) in the shared Docker Postgres, and a free port in 3100–3999 as `BASE_URL` (`scripts/worktree-env.ts`). An existing `.env` is never overwritten: to pick up later changes to the main `.env`, stop the dev server, delete this `.env` and run `vp run worktree:setup` again; the database and port stay the same. The dev server listens on `BASE_URL`'s port and fails rather than move to another one, because Better Auth rejects sign-ins from any other origin.
+Every worktree runs in parallel with its own database and dev port: see Worktrees below.
 
 Seeded accounts (password `artnote-dev-password`):
 
@@ -31,6 +31,16 @@ The seed also creates 4 places (one whose only notice is a draft, one without a 
 
 Image and avatar uploads go to the local MinIO that `worktree:setup` starts (`compose.yaml`, bucket `artnote` shared by every worktree). A `.env` written before MinIO was added lacks the `S3_*` variables: copy them from `.env.example`.
 
+## Worktrees
+
+Every checkout can run `vp run dev` at the same time, main included (ADR 0007): nothing outside the repo ties the app to one port, since sign-in is by email and password and Better Auth only needs `BASE_URL` to match.
+
+- **Each worktree gets** a `.env` written once by `worktree:setup`, in three layers, each overriding the last: `.env.example`, the main checkout's `.env` (the first path `git worktree list` prints), then its own values (`scripts/worktree-env.ts`): a database `artnote_<branch>_<hash of its path>` in the shared Docker Postgres, and as `BASE_URL` a port in 3100–3999 that no other checkout's env files name and nothing listens on. The dev server listens on `BASE_URL`'s port and fails rather than move to another one, because Better Auth rejects sign-ins from any other origin. End-to-end runs use `<database>_e2e` and the port plus 1000.
+- **Shared:** the Postgres and MinIO containers of `compose.yaml` and the `artnote` bucket. `worktree:setup` starts them only when they are down (`--no-recreate`), never restarting them under the other checkouts.
+- **`vp run dev` refuses** (`scripts/preflight.ts`, on the variables the app will see, shell included) a checkout that is not set up, a worktree on a non-local database or on main's database or port, and a port another process holds, naming it and its folder (or its container).
+- **Never** point a worktree's `PRISMA_DATABASE_URL` or `BASE_URL` at main's, stop or recreate the shared containers from a worktree (`vp run db:down`, a bare `docker compose up`), or kill dev servers by name: stop the one listening on your own port.
+- **Recover:** a failed `vp install` means rerun `vp install`, then `vp run worktree:setup`. A bad `.env` means stop the dev server, delete it and rerun `vp run worktree:setup`, since setup keeps an existing `.env`; it also picks up later changes to the main `.env` that way. `vp run db:reset` rebuilds this worktree's database. After removing worktrees, `vp run worktree:prune --dry-run` lists the databases it would drop, and `vp run worktree:prune` drops them.
+
 ## Commands
 
 | Command                               | Use                                                                                                                                |
@@ -43,7 +53,8 @@ Image and avatar uploads go to the local MinIO that `worktree:setup` starts (`co
 | `vp exec knip`                        | Unused files, exports and dependencies. Delete what it reports rather than ignoring it                                             |
 | `vp run worktree:setup`               | Write `.env` if missing, start Postgres and MinIO, create this worktree's database, migrate, generate, seed. Safe to re-run.       |
 | `vp run db:seed`                      | Re-run the seed (idempotent)                                                                                                       |
-| `vp run db:reset`                     | Drop this worktree's database and set it up from scratch; other worktrees keep theirs                                              |
+| `vp run db:reset`                     | Drop this worktree's database and set it up from scratch; other worktrees keep theirs. Refused in the main checkout                |
+| `vp run worktree:prune`               | Drop the databases of removed worktrees (`artnote_<branch>_<hash>` whose path hash no live checkout has); `--dry-run` lists them   |
 | `vp run db:down`                      | Stop the Postgres and MinIO containers, for every worktree                                                                         |
 | `vp run prisma:migrate --name <name>` | Create a migration after editing `prisma/schema.prisma`                                                                            |
 
