@@ -6,7 +6,7 @@ import { WebLinkSchema } from '@/schemas/common';
 import { cn } from '@/lib/utils';
 import type { PublicArtwork } from '@/schemas/artwork';
 import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
-import { ArrowLeft, ExternalLink, Images, MapPin, Navigation } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { placeLocality, placeMapUrl } from '@/features/places/lib/place-display';
 import { artistNames, galleryOrder } from '../lib/artwork-display';
@@ -121,6 +121,12 @@ export function ArtworkDetail({ artwork, preview }: ArtworkDetailProps) {
                     Itinéraire
                     <span className="sr-only">(nouvel onglet)</span>
                   </a>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="rounded-full">
+                  <Link to="/carte" search={{ place: place.id }}>
+                    <MapIcon />
+                    Voir sur la carte
+                  </Link>
                 </Button>
                 {isWebLink(place.website) && (
                   <Button asChild size="sm" variant="outline" className="rounded-full">
