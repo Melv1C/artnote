@@ -67,6 +67,11 @@ jobs:
 
       - run: vp exec prisma generate
 
+      - name: Fail if prisma/schema.prisma has changes no migration makes
+        run: |
+          vp exec prisma migrate deploy
+          vp exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
       - run: vp exec playwright install --with-deps chromium
 
       # MinIO and its bucket, started as worktree:setup does: a job service cannot take MinIO's command
