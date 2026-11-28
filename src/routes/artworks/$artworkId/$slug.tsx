@@ -6,6 +6,7 @@ import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
 import { DEFAULT_OG_IMAGE, ogImageMeta, pageMeta, pageTitle } from '@/lib/seo';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
+import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import type { RootLoaderData } from '../../__root';
 
@@ -46,6 +47,9 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
               }
             : DEFAULT_OG_IMAGE,
         ]),
+      ],
+      scripts: [
+        { type: 'application/ld+json', children: visualArtworkJsonLd(artwork, url.toString()) },
       ],
     };
   },
