@@ -58,3 +58,24 @@ test('a writer searches the dashboard lists without typing accents', async ({ pa
     await expect(page.getByRole('row').filter({ hasText: found })).toBeVisible();
   }
 });
+
+// Notices and biographies are stored as HTML: the search matches only the text a reader sees
+
+test('the search ignores the markup of notices and biographies', async ({ page, signIn }) => {
+  await page.goto('/artworks');
+  await page.waitForLoadState('networkidle');
+  const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
+  // A word of the notice's text still matches
+  await search.fill('laboureur');
+  await expect(page.getByRole('heading', { name: notices.census.title })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: notices.icarus.title })).toBeVisible();
+
+  await search.fill('<p>');
+  await expect(page.getByText('Aucune notice ne correspond')).toBeVisible();
+
+  await signIn('admin');
+  await page.goto('/dashboard/artists');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('textbox', { name: 'Rechercher un artiste' }).fill('<p>');
+  await expect(page.getByText('Aucun artiste trouvé.')).toBeVisible();
+});
