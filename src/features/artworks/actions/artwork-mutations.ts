@@ -1,5 +1,6 @@
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { env } from '@/lib/env';
+import { imageDimensions } from '@/lib/image-dimensions';
 import { readImageUpload, uploadPublicImage } from '@/lib/image-upload';
 import { prisma } from '@/lib/prisma';
 import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork';
@@ -119,8 +120,9 @@ export const uploadArtworkImage = createServerFn({ method: 'POST' })
   .handler(async ({ data: formData }) => {
     const { file } = readImageUpload(formData);
     const upload = await uploadPublicImage('artworks', file);
+    const dimensions = imageDimensions(new Uint8Array(await file.arrayBuffer()));
     const image = await prisma.image.create({
-      data: { url: upload.url, size: file.size, mimeType: file.type },
+      data: { url: upload.url, size: file.size, mimeType: file.type, ...dimensions },
     });
     return ImageSchema.parse(image);
   });
