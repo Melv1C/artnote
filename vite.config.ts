@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
       viteReact(),
       // Nitro builds the Node server in .output/ that the Docker image runs (Dockerfile)
       nitro({
+        // Pinned so a stray VERCEL_ENV in .env cannot switch the build to Vercel's output
+        preset: 'node-server',
         // Umami's tracker and collect endpoint, served from our own domain so ad-blockers that
         // block Umami's domains let them through (ADR 0010)
         routeRules: {
