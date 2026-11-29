@@ -1,8 +1,8 @@
 import { expect, startNotice, test } from './fixtures';
 
-// A 1×1 PNG: the upload only checks the type and size
+// A 3×2 PNG
 const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
   'base64',
 );
 
@@ -60,5 +60,11 @@ test('a writer sets an image legend in italics and links its source, and readers
     'href',
     'https://kikirpa.be',
   );
+  // The image's size, recorded at upload, lets the page reserve its space and is shared with links
+  const painting = reader.getByRole('img', { name: title }).first();
+  await expect(painting).toHaveAttribute('width', '3');
+  await expect(painting).toHaveAttribute('height', '2');
+  await expect(reader.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '3');
+  await expect(reader.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '2');
   await reader.close();
 });
