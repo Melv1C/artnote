@@ -104,5 +104,5 @@ The span a notice reading falls in: under 30 seconds, 30 seconds to under 2 minu
 _Avoid_: Duration, dwell time
 
 **View count**:
-The running number of times a notice's page was opened, counted at most once per network address every 30 minutes. Separate from page views and notice readings; the records kept to deduplicate it are not page views either.
+The running number of times a notice's page was opened, counted at most once per network address every 30 minutes. Separate from page views and notice readings; the view records kept to deduplicate it (the `ViewRecord` model) are not page views either.
 _Avoid_: Views (unqualified), hits

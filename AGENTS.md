@@ -124,14 +124,14 @@ Import from the file that defines a symbol (`@/features/artworks/actions/artwork
 
 `GLOSSARY.md` names the concepts; some carry other names in the schema and code:
 
-| Term                      | In code                                                                                 |
-| ------------------------- | --------------------------------------------------------------------------------------- |
-| Notice                    | `Artwork` model, `artwork*` in code; `noticeId` in the Umami notice reading (ADR 0001)  |
-| Image attachment          | `ArtworkImage` model                                                                    |
-| Artist credit             | `ArtworkArtist` model (an artist and their role on one notice)                          |
-| Writer / Author           | `Artwork.writer` (a `User`) / `AuthorSchema`                                            |
-| Page view, notice reading | Umami page views and `notice_read` events, sent from `features/analytics` (no table)    |
-| View count                | `Artwork.viewCount`; its deduplication records are the `PageView` model, not page views |
+| Term                      | In code                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| Notice                    | `Artwork` model, `artwork*` in code; `noticeId` in the Umami notice reading (ADR 0001) |
+| Image attachment          | `ArtworkImage` model                                                                   |
+| Artist credit             | `ArtworkArtist` model (an artist and their role on one notice)                         |
+| Writer / Author           | `Artwork.writer` (a `User`) / `AuthorSchema`                                           |
+| Page view, notice reading | Umami page views and `notice_read` events, sent from `features/analytics` (no table)   |
+| View count                | `Artwork.viewCount`; its deduplication records are the `ViewRecord` model              |
 
 ## Writing a server function
 
