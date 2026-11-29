@@ -75,7 +75,7 @@ test.describe('a reader', () => {
       const after = await db.artwork.findUniqueOrThrow({ where });
       expect(after.updatedAt).toEqual(before.updatedAt);
     } finally {
-      await db.pageView.deleteMany({ where: { artworkId: notices.icarus.id } });
+      await db.viewRecord.deleteMany({ where: { artworkId: notices.icarus.id } });
       await db.artwork.update({
         where,
         data: {

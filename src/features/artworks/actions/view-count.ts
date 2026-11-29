@@ -28,7 +28,7 @@ export async function recordView({
 
     // Not atomic with the write below: two simultaneous requests may both count, which is
     // acceptable for a view counter
-    const recentView = await prisma.pageView.findFirst({
+    const recentView = await prisma.viewRecord.findFirst({
       where: {
         artworkId,
         ipAddress: ipHash,
@@ -55,7 +55,7 @@ export async function recordView({
           updatedAt: artwork.updatedAt,
         },
       });
-      if (count) await tx.pageView.create({ data: { artworkId, ipAddress: ipHash } });
+      if (count) await tx.viewRecord.create({ data: { artworkId, ipAddress: ipHash } });
     });
   } catch (error) {
     console.error('Recording artwork view failed:', error);
@@ -64,7 +64,7 @@ export async function recordView({
 
 /** Delete the deduplication records that can no longer affect a count. Run by the nightly cron. */
 export async function pruneViewRecords(now: Date = new Date()): Promise<number> {
-  const { count } = await prisma.pageView.deleteMany({
+  const { count } = await prisma.viewRecord.deleteMany({
     where: { createdAt: { lt: viewRecordsExpireBefore(now) } },
   });
   return count;
