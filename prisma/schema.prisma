@@ -23,16 +23,12 @@ model User {
 
   artworks Artwork[]
 
-  artistsCreated  Artist[]       @relation("ArtistCreatedBy")
-  artistsUpdated  Artist[]       @relation("ArtistUpdatedBy")
-  conceptsCreated Concept[]      @relation("ConceptCreatedBy")
-  conceptsUpdated Concept[]      @relation("ConceptUpdatedBy")
-  placesCreated   Place[]        @relation("PlaceCreatedBy")
-  placesUpdated   Place[]        @relation("PlaceUpdatedBy")
-  keywordsCreated Keyword[]      @relation("KeywordCreatedBy")
-  keywordsUpdated Keyword[]      @relation("KeywordUpdatedBy")
-  imagesCreated   ArtworkImage[] @relation("ImageCreatedBy")
-  imagesUpdated   ArtworkImage[] @relation("ImageUpdatedBy")
+  artistsCreated Artist[]       @relation("ArtistCreatedBy")
+  artistsUpdated Artist[]       @relation("ArtistUpdatedBy")
+  placesCreated  Place[]        @relation("PlaceCreatedBy")
+  placesUpdated  Place[]        @relation("PlaceUpdatedBy")
+  imagesCreated  ArtworkImage[] @relation("ImageCreatedBy")
+  imagesUpdated  ArtworkImage[] @relation("ImageUpdatedBy")
 
   banned     Boolean?
   banReason  String?
@@ -109,21 +105,6 @@ model Artist {
   @@map("artist")
 }
 
-model Concept {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  description String? // Rich text explanation for modal/popup
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  createdById String
-  updatedById String
-
-  createdBy User @relation("ConceptCreatedBy", fields: [createdById], references: [id])
-  updatedBy User @relation("ConceptUpdatedBy", fields: [updatedById], references: [id])
-
-  @@map("concept")
-}
-
 model Place {
   id          String   @id @default(cuid())
   name        String
@@ -172,21 +153,6 @@ model Artwork {
   viewRecords ViewRecord[]
 
   @@map("artwork")
-}
-
-model Keyword {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  definition  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  createdById String
-  updatedById String
-
-  createdBy User @relation("KeywordCreatedBy", fields: [createdById], references: [id])
-  updatedBy User @relation("KeywordUpdatedBy", fields: [updatedById], references: [id])
-
-  @@map("keyword")
 }
 
 model Image {
