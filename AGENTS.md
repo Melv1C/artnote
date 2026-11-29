@@ -177,7 +177,6 @@ Read configuration from `env` (`src/lib/env.ts`), never from `process.env` (lint
 - `PRISMA_DATABASE_URL` selects the connection (`src/lib/prisma-client.ts`), a `postgresql://` URL through `@prisma/adapter-pg`.
 - Schema: `prisma/schema.prisma`. The client is generated into `src/generated/prisma` (gitignored) and imported from `@/generated/prisma/client`.
 - `status`, `role` and place `type` are plain strings; the allowed values live in Zod enums in `src/schemas/common.ts` (ADR 0005).
-- The `Concept` and `Keyword` tables exist in the schema for a planned feature; no code reads or writes them yet.
 - Every container runs `prisma migrate deploy` when it starts, previews included, and previews share staging's database, so a migration reaches it as soon as a branch deploys: keep migrations backward compatible (ADR 0006).
 - Worktrees share one Postgres container (`compose.yaml`, port 5432) but each uses its own database, so seeding or resetting one never touches another.
 - Only run migrations, resets and seeds against the local Docker database. `worktree:setup`, `db:reset` and the seed refuse a non-local host (`scripts/assert-local-db.ts`).
