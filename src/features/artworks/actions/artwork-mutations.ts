@@ -100,6 +100,57 @@ export const deleteArtwork = createServerFn({ method: 'POST' })
     await prisma.artwork.delete({ where: { id: artworkId } });
   });
 
+/**
+ * Copy one of the writer's notices as a new draft of theirs, with the same artist credits and
+ * image attachments (the same images, not new uploads). Returns the copy's id.
+ */
+export const duplicateArtwork = createServerFn({ method: 'POST' })
+  .middleware([dashboardAccessMiddleware])
+  .validator(IdSchema)
+  .handler(async ({ data: artworkId, context: { user } }) => {
+    const original = await prisma.artwork.findFirst({
+      where: ownedBy(user.id, artworkId),
+      include: { artists: true, images: true },
+    });
+    if (!original) throw notFound();
+
+    return prisma.$transaction(async tx => {
+      const copy = await tx.artwork.create({
+        data: {
+          title: `${original.title} (copie)`,
+          creationYear: original.creationYear,
+          medium: original.medium,
+          dimensions: original.dimensions,
+          notice: original.notice,
+          sources: original.sources,
+          status: ArtworkStatusSchema.enum.DRAFT,
+          placeId: original.placeId,
+          writerId: user.id,
+        },
+      });
+      await tx.artworkImage.createMany({
+        data: original.images.map(({ imageId, sortOrder, isMain, legend, source }) => ({
+          artworkId: copy.id,
+          imageId,
+          sortOrder,
+          isMain,
+          legend,
+          source,
+          createdById: user.id,
+          updatedById: user.id,
+        })),
+      });
+      await tx.artworkArtist.createMany({
+        data: original.artists.map(({ artistId, role }) => ({
+          artworkId: copy.id,
+          artistId,
+          role,
+        })),
+      });
+      return copy.id;
+    });
+  });
+
 export const changeArtworkStatus = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(z.object({ artworkId: IdSchema, status: ArtworkStatusSchema }))

@@ -12,10 +12,14 @@ import { runMutation } from '@/lib/run-mutation';
 import { cn } from '@/lib/utils';
 import type { Artwork } from '@/schemas/artwork';
 import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
-import { Link, useRouter } from '@tanstack/react-router';
-import { Eye, Pencil } from 'lucide-react';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { Copy, Eye, Pencil } from 'lucide-react';
 import { useTransition } from 'react';
-import { changeArtworkStatus, deleteArtwork } from '../../actions/artwork-mutations';
+import {
+  changeArtworkStatus,
+  deleteArtwork,
+  duplicateArtwork,
+} from '../../actions/artwork-mutations';
 import { cartelLine, mainImage } from '../../lib/artwork-display';
 import { ARTWORK_STATUS } from '../../lib/artwork-status';
 import { StatusBadge, StatusDot } from './status-badge';
@@ -57,6 +61,7 @@ export function ArtworkTableHeader() {
 export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
   const { id, title, status, viewCount, updatedAt, images } = artwork;
   const router = useRouter();
+  const navigate = useNavigate();
   const [isPending, startTransition] = useTransition();
 
   const handleStatusChange = (next: ArtworkStatus) => {
@@ -67,6 +72,21 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
           await router.invalidate();
         },
         { success: ARTWORK_STATUS[next].done, failure: 'Le statut n’a pas pu être changé' },
+      );
+    });
+  };
+
+  const handleDuplicate = () => {
+    startTransition(async () => {
+      await runMutation(
+        async () => {
+          const copyId = await duplicateArtwork({ data: id });
+          await navigate({
+            to: '/dashboard/artworks/$artworkId/edit',
+            params: { artworkId: copyId },
+          });
+        },
+        { success: 'Notice dupliquée', failure: 'La notice n’a pas pu être dupliquée' },
       );
     });
   };
@@ -163,6 +183,10 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
           <EditMenuItem
             link={<Link to="/dashboard/artworks/$artworkId/edit" params={{ artworkId: id }} />}
           />
+          <DropdownMenuItem onClick={handleDuplicate}>
+            <Copy />
+            Dupliquer
+          </DropdownMenuItem>
           <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
             Statut
           </DropdownMenuLabel>
