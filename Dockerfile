@@ -3,7 +3,7 @@
 # Vite+ installs and builds; Node's own image runs. Keep its tag at package.json's devEngines.runtime.
 
 # Vite+ resolves Node from devEngines.runtime and Bun from packageManager (package.json)
-FROM ghcr.io/voidzero-dev/vite-plus:1.7.0 AS vp
+FROM ghcr.io/voidzero-dev/vite-plus:1.8.0 AS vp
 
 FROM vp AS build
 COPY --chown=vp:vp package.json bun.lock ./
