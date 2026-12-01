@@ -99,10 +99,6 @@
     "vite-plus": "1.8.0"
   },
   "overrides": {
-    "cross-spawn": "^7.1.0",
-    "hono": ">=4.11.4",
-    "valibot": ">=1.2.0",
-    "js-yaml": ">=4.1.1",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
   },
   "trustedDependencies": [
