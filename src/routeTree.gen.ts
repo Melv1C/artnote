@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CarteRouteImport } from './routes/carte'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as NoticesEnregistreesRouteImport } from './routes/notices-enregistrees'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -58,6 +59,11 @@ const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticesEnregistreesRoute = NoticesEnregistreesRouteImport.update({
+  id: '/notices-enregistrees',
+  path: '/notices-enregistrees',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/carte': typeof CarteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/carte': typeof CarteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/carte': typeof CarteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/carte'
     | '/confidentialite'
+    | '/notices-enregistrees'
     | '/profile'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/carte'
     | '/confidentialite'
+    | '/notices-enregistrees'
     | '/profile'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/carte'
     | '/confidentialite'
+    | '/notices-enregistrees'
     | '/profile'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -334,6 +346,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CarteRoute: typeof CarteRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
+  NoticesEnregistreesRoute: typeof NoticesEnregistreesRoute
   ProfileRoute: typeof ProfileRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -380,6 +393,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notices-enregistrees': {
+      id: '/notices-enregistrees'
+      path: '/notices-enregistrees'
+      fullPath: '/notices-enregistrees'
+      preLoaderRoute: typeof NoticesEnregistreesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -563,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CarteRoute: CarteRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
+  NoticesEnregistreesRoute: NoticesEnregistreesRoute,
   ProfileRoute: ProfileRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

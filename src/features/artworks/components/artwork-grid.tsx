@@ -1,16 +1,25 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PublicArtwork } from '@/schemas/artwork';
+import type { ReactNode } from 'react';
 import { ArtworkCard } from './artwork-card';
 
 const GRID = 'grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3';
 
 /** Notices as cards, one to three a row. The first two cards, at the top, load their image at once. */
-export function ArtworkGrid({ artworks }: { artworks: PublicArtwork[] }) {
+export function ArtworkGrid({
+  artworks,
+  action,
+}: {
+  artworks: PublicArtwork[];
+  /** A control under each card, outside its link */
+  action?: (artwork: PublicArtwork) => ReactNode;
+}) {
   return (
     <ul className={GRID}>
       {artworks.map((artwork, index) => (
         <li key={artwork.id}>
           <ArtworkCard artwork={artwork} priority={index < 2} />
+          {action?.(artwork)}
         </li>
       ))}
     </ul>

@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { UserAvatar } from '@/components/user-avatar';
-import { LayoutDashboard, LogOut, UserRound } from 'lucide-react';
+import { Bookmark, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { DASHBOARD_PERMISSIONS } from '@/lib/permissions';
 import type { User } from '@/schemas/user';
@@ -41,6 +41,12 @@ export function UserButton({ user }: { user: Pick<User, 'name' | 'email' | 'imag
           <Link to="/profile">
             <UserRound />
             Mon profil
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/notices-enregistrees">
+            <Bookmark />
+            Notices enregistrées
           </Link>
         </DropdownMenuItem>
         <PermissionGate permissions={DASHBOARD_PERMISSIONS}>
