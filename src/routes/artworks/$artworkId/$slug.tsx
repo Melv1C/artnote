@@ -3,6 +3,7 @@ import { fetchPublishedArtwork } from '@/features/artworks/actions/artwork-queri
 import { useNoticeReading } from '@/features/analytics/hooks/use-notice-reading';
 import { useRecordNoticeView } from '@/features/artworks/hooks/use-record-notice-view';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
+import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
 import { DEFAULT_OG_IMAGE, ogImageMeta, pageMeta, pageTitle } from '@/lib/seo';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
@@ -62,5 +63,7 @@ function ArtworkPage() {
   useNoticeReading(artwork.id, artwork.title);
   useRecordNoticeView(artwork.id);
 
-  return <ArtworkDetail artwork={artwork} />;
+  return (
+    <ArtworkDetail artwork={artwork} saveButton={<SaveNoticeButton artworkId={artwork.id} />} />
+  );
 }

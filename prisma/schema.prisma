@@ -21,7 +21,8 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  artworks Artwork[]
+  artworks      Artwork[]
+  savedArtworks SavedArtwork[]
 
   artistsCreated Artist[]       @relation("ArtistCreatedBy")
   artistsUpdated Artist[]       @relation("ArtistUpdatedBy")
@@ -151,6 +152,7 @@ model Artwork {
   artists     ArtworkArtist[]
   images      ArtworkImage[]
   viewRecords ViewRecord[]
+  savedBy     SavedArtwork[]
 
   @@map("artwork")
 }
@@ -220,4 +222,18 @@ model ViewRecord {
   @@index([artworkId])
   @@index([createdAt])
   @@map("page_view")
+}
+
+// A saved notice: a notice an account keeps to find again. Private to that account.
+model SavedArtwork {
+  userId    String
+  artworkId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+
+  @@id([userId, artworkId])
+  @@index([artworkId])
+  @@map("saved_artwork")
 }
