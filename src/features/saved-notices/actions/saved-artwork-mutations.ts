@@ -15,11 +15,9 @@ export const saveArtwork = createServerFn({ method: 'POST' })
       select: { id: true },
     });
     if (!artwork) throw notFound();
-    const userId_artworkId = { userId: user.id, artworkId };
-    await prisma.savedArtwork.upsert({
-      where: { userId_artworkId },
-      create: userId_artworkId,
-      update: {},
+    await prisma.savedArtwork.createMany({
+      data: [{ userId: user.id, artworkId }],
+      skipDuplicates: true,
     });
   });
 

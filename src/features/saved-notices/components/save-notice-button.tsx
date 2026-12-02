@@ -12,7 +12,7 @@ import { savedArtworkKeys, useIsArtworkSaved } from '../hooks/use-saved-artwork'
 export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
   const { user, isLoading } = useAuth();
   const queryClient = useQueryClient();
-  const { data: isSaved, isPending } = useIsArtworkSaved(artworkId, { enabled: !!user });
+  const { data: isSaved, isPending } = useIsArtworkSaved(user?.id, artworkId);
   const [isSaving, setIsSaving] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 

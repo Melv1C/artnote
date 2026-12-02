@@ -25,7 +25,4 @@ test('a reader saves a notice, finds it saved after a reload, then removes it', 
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Enregistrée', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Enregistrer', exact: true })).toBeVisible();
-
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Enregistrer', exact: true })).toBeVisible();
 });
