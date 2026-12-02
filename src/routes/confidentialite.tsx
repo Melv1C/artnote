@@ -125,6 +125,16 @@ function PrivacyPage() {
         </section>
 
         <section className="space-y-3">
+          <h2 className="font-serif text-2xl font-medium">Notices enregistrées</h2>
+          <p>
+            Un compte connecté peut enregistrer des notices pour les retrouver. ArtNote conserve
+            alors la liste des notices que ce compte a enregistrées. Seul ce compte la voit : ni les
+            rédacteurs ni les autres lecteurs n’y ont accès. Une notice enregistrée est supprimée
+            avec le compte ou avec la notice.
+          </p>
+        </section>
+
+        <section className="space-y-3">
           <h2 className="font-serif text-2xl font-medium">Cookies</h2>
           <p>
             La lecture du site ne dépose aucun cookie. Seuls les comptes connectés reçoivent des

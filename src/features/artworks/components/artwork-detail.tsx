@@ -18,13 +18,15 @@ interface ArtworkDetailProps {
   artwork: PublicArtwork;
   /** An admin's preview: its link is not for readers, so it is not offered for sharing */
   preview?: boolean;
+  /** Beside the share button: the reader's own action on the notice */
+  saveButton?: React.ReactNode;
 }
 
 /**
  * A notice as readers see it. On a phone: the painting on its wall, then its cartel, the notice
  * and where to see the work. On a wide screen the painting stays in view beside the text.
  */
-export function ArtworkDetail({ artwork, preview }: ArtworkDetailProps) {
+export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailProps) {
   const { title, creationYear, medium, dimensions, notice, sources, writer, place, artists } =
     artwork;
   const images = galleryOrder(artwork.images);
@@ -85,6 +87,7 @@ export function ArtworkDetail({ artwork, preview }: ArtworkDetailProps) {
             {!preview && (
               <ShareButton title={title} text={artist ? `${title}, ${artist}` : title} />
             )}
+            {saveButton}
           </div>
 
           {notice && (
