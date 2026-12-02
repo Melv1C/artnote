@@ -24,7 +24,7 @@ const artworkInclude = {
 } satisfies Prisma.ArtworkInclude;
 
 // Public reads expose only the writer's public profile, never the full user row
-const publicArtworkInclude = {
+export const publicArtworkInclude = {
   ...artworkInclude,
   writer: { select: authorSelect },
 } satisfies Prisma.ArtworkInclude;
