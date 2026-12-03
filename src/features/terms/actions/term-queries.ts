@@ -8,8 +8,12 @@ import { TermFiltersSchema, TermWithUsageSchema } from '@/schemas/term';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
-// No notice links to a term yet: the usage count reads 0 until they do
-const withUsage = <T extends object>(term: T) => ({ ...term, usageCount: 0 });
+// Every writer's notices, drafts included; only the count leaves the server (ADR 0003)
+const usage = { _count: { select: { artworks: true } } } as const;
+const withUsage = <T extends { _count: { artworks: number } }>({ _count, ...term }: T) => ({
+  ...term,
+  usageCount: _count.artworks,
+});
 
 export const fetchTerms = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
@@ -22,6 +26,7 @@ export const fetchTerms = createServerFn({ method: 'GET' })
       prisma.term.count({ where }),
       prisma.term.findMany({
         where,
+        include: usage,
         orderBy: { label: 'asc' },
         ...pageWindow(filters.page, filters.limit),
       }),
@@ -37,7 +42,7 @@ export const fetchTerm = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
   .validator(IdSchema)
   .handler(async ({ data: termId }) => {
-    const term = await prisma.term.findUnique({ where: { id: termId } });
+    const term = await prisma.term.findUnique({ where: { id: termId }, include: usage });
     if (!term) throw notFound();
     return TermWithUsageSchema.parse(withUsage(term));
   });

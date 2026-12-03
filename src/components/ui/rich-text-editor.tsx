@@ -3,13 +3,21 @@ import './rich-text-editor.css';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { TermButton } from '@/features/terms/components/term-palette';
 import { linkHref, shortenAddressLinks } from '@/lib/rich-text-links';
 import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Superscript } from '@tiptap/extension-superscript';
 import { TextAlign } from '@tiptap/extension-text-align';
-import { type AnyExtension, type Editor, EditorContent, useEditor } from '@tiptap/react';
+import {
+  type AnyExtension,
+  type Editor,
+  EditorContent,
+  Mark,
+  mergeAttributes,
+  useEditor,
+} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {
   AlignCenter,
@@ -55,6 +63,7 @@ const ALL_FEATURES = [
   'blockquote',
   'link',
   'footnotes',
+  'terms',
 ] as const;
 
 type RichTextFeature = (typeof ALL_FEATURES)[number];
@@ -72,6 +81,28 @@ const headingsClass =
 
 export const richTextLinkClass =
   'text-primary hover:text-primary/80 underline underline-offset-2 decoration-primary/50';
+
+/** Words of a notice linked to a glossary term: `<span data-term-id="…">` (ADR 0014). */
+export const TermMark = Mark.create({
+  name: 'term',
+  // Typing after a term does not extend it
+  inclusive: false,
+  addAttributes: () => ({
+    termId: {
+      default: null,
+      parseHTML: element => element.getAttribute('data-term-id'),
+      renderHTML: attributes => ({ 'data-term-id': attributes.termId as string }),
+    },
+  }),
+  parseHTML: () => [{ tag: 'span[data-term-id]' }],
+  renderHTML: ({ HTMLAttributes }) => [
+    'span',
+    mergeAttributes(HTMLAttributes, {
+      class: 'underline decoration-dotted decoration-primary decoration-2 underline-offset-4',
+    }),
+    0,
+  ],
+});
 
 function editorExtensions(): AnyExtension[] {
   return [
@@ -100,6 +131,7 @@ function editorExtensions(): AnyExtension[] {
     Footnotes,
     Footnote,
     FootnoteReference,
+    TermMark,
   ];
 }
 
@@ -360,6 +392,7 @@ function Toolbar({ editor, features }: { editor: Editor; features: readonly Rich
         <sup className="text-xs font-bold ml-0.5">1</sup>
       </Button>
     ),
+    has('terms') && <TermButton key="terms" editor={editor} />,
   ].filter(Boolean);
 
   return (

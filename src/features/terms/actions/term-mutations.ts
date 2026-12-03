@@ -26,7 +26,10 @@ export const createTerm = createServerFn({ method: 'POST' })
   .validator(TermFormSchema)
   .handler(async ({ data, context: { user } }) => {
     await assertLabelFree(data.label);
-    await prisma.term.create({ data: { ...data, createdById: user.id, updatedById: user.id } });
+    const term = await prisma.term.create({
+      data: { ...data, createdById: user.id, updatedById: user.id },
+    });
+    return term.id;
   });
 
 export const updateTerm = createServerFn({ method: 'POST' })

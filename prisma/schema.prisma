@@ -155,6 +155,7 @@ model Artwork {
   images      ArtworkImage[]
   viewRecords ViewRecord[]
   savedBy     SavedArtwork[]
+  terms       ArtworkTerm[]
 
   @@map("artwork")
 }
@@ -249,8 +250,23 @@ model Term {
   createdById String
   updatedById String
 
-  createdBy User @relation("TermCreatedBy", fields: [createdById], references: [id])
-  updatedBy User @relation("TermUpdatedBy", fields: [updatedById], references: [id])
+  createdBy User          @relation("TermCreatedBy", fields: [createdById], references: [id])
+  updatedBy User          @relation("TermUpdatedBy", fields: [updatedById], references: [id])
+  artworks  ArtworkTerm[]
 
   @@map("term")
+}
+
+/// A term marked in a notice. Derived from the notice HTML, which holds the marks (ADR 0014).
+model ArtworkTerm {
+  id        String @id @default(cuid())
+  artworkId String
+  termId    String
+
+  artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+  term    Term    @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@unique([artworkId, termId])
+  @@index([termId])
+  @@map("artwork_term")
 }

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, startNotice, test } from './fixtures';
 
 test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   // Unique to each run: a retry finds the term the first try created
@@ -55,4 +55,58 @@ test('a signed-in reader is refused from the glossary', async ({ page, signIn })
   await page.goto('/dashboard/terms');
   await expect(page.getByText('Accès non autorisé')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Glossaire' })).toHaveCount(0);
+});
+
+test('a writer links words of a notice to terms, and the glossary counts the notice', async ({
+  page,
+  signIn,
+  db,
+}) => {
+  const title = `Notice aux termes ${Date.now()}`;
+  const newLabel = `Repentir ${Date.now()}`;
+  await signIn('admin');
+  await startNotice(page, title);
+  const notice = page.getByRole('textbox', { name: 'Notice' });
+  const termButton = page.getByRole('button', { name: 'Terme' });
+  const selectBack = async (text: string) => {
+    for (const _ of text) await page.keyboard.press('Shift+ArrowLeft');
+  };
+
+  // Marking starts from a selection
+  await notice.click();
+  await page.keyboard.type('Un sfumato');
+  await expect(termButton).toBeDisabled();
+  await selectBack('sfumato');
+  await termButton.click();
+  // The palette searches the selection and shows the start of each definition
+  await expect(page.getByRole('combobox')).toHaveValue('sfumato');
+  await page.getByRole('option', { name: /sfumato.*adoucit les contours/ }).click();
+
+  await page.keyboard.press('End');
+  await page.keyboard.type(` et un ${newLabel}`);
+  await selectBack(newLabel);
+  await termButton.click();
+  await page.getByRole('option', { name: `Créer le terme « ${newLabel} »` }).click();
+  await expect(page.getByLabel('Libellé *')).toHaveValue(newLabel);
+  await page.getByLabel('Définition *').fill('Changement fait par le peintre en cours de travail.');
+  await page.getByRole('button', { name: 'Créer', exact: true }).click();
+  await expect(page.getByText('Terme créé')).toBeVisible();
+
+  const marks = notice.locator('span[data-term-id]');
+  await expect(marks).toHaveText(['sfumato', newLabel]);
+  await page.getByRole('button', { name: 'Créer la notice' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+
+  // The marks survive a reload of the editor
+  await page.getByRole('row').filter({ hasText: title }).getByRole('link', { name: title }).click();
+  await expect(marks).toHaveText(['sfumato', newLabel]);
+
+  await page.goto('/dashboard/terms');
+  for (const label of ['sfumato', newLabel]) {
+    await page.getByLabel('Rechercher un terme').fill(label);
+    await expect(page.getByRole('row').filter({ hasText: label })).toContainText('1 notice');
+  }
+
+  // Leave the seed term's count as it was
+  await db.artwork.deleteMany({ where: { title } });
 });
