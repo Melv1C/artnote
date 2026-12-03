@@ -4,6 +4,7 @@ import { ArtworkImageInputSchema, ArtworkImageSchema } from './artwork-image';
 import { ImageSchema, MAX_IMAGES_PER_NOTICE } from './image';
 import { ArtworkStatusSchema, IdSchema } from './common';
 import { PlaceSchema, PublicPlaceSchema } from './place';
+import { PublicTermSchema } from './term';
 import { AuthorSchema } from './user';
 
 /** A notice as read from the database, with its place, artists and images. */
@@ -42,6 +43,14 @@ export const PublicArtworkSchema = ArtworkSchema.omit({
   writer: AuthorSchema,
 });
 
+/** A notice for its page or its preview: with the glossary terms it marks, for their popovers. */
+export const PublicArtworkDetailSchema = PublicArtworkSchema.extend({
+  terms: z
+    .object({ term: PublicTermSchema })
+    .transform(({ term }) => term)
+    .array(),
+});
+
 const optionalText = (max: number) => z.string().max(max).nullable();
 
 /** What the notice editor submits for create and update. */
@@ -64,6 +73,7 @@ export const ArtworkFormSchema = z.object({
 
 export type Artwork = z.infer<typeof ArtworkSchema>;
 export type PublicArtwork = z.infer<typeof PublicArtworkSchema>;
+export type PublicArtworkDetail = z.infer<typeof PublicArtworkDetailSchema>;
 export type ArtworkForm = z.infer<typeof ArtworkFormSchema>;
 
 /**

@@ -4,7 +4,7 @@ import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { UserAvatar } from '@/components/user-avatar';
 import { WebLinkSchema } from '@/schemas/common';
 import { cn } from '@/lib/utils';
-import type { PublicArtwork } from '@/schemas/artwork';
+import type { PublicArtworkDetail } from '@/schemas/artwork';
 import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -15,7 +15,7 @@ import { ArtworkImageViewer } from './artwork-image-viewer';
 import { ShareButton } from './share-button';
 
 interface ArtworkDetailProps {
-  artwork: PublicArtwork;
+  artwork: PublicArtworkDetail;
   /** An admin's preview: its link is not for readers, so it is not offered for sharing */
   preview?: boolean;
   /** Beside the share button: the reader's own action on the notice */
@@ -27,8 +27,18 @@ interface ArtworkDetailProps {
  * and where to see the work. On a wide screen the painting stays in view beside the text.
  */
 export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailProps) {
-  const { title, creationYear, medium, dimensions, notice, sources, writer, place, artists } =
-    artwork;
+  const {
+    title,
+    creationYear,
+    medium,
+    dimensions,
+    notice,
+    sources,
+    writer,
+    place,
+    artists,
+    terms,
+  } = artwork;
   const images = galleryOrder(artwork.images);
   const artist = artistNames(artists);
   const roles = artists.filter(a => a.role && a.role !== 'peintre');
@@ -95,7 +105,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
               <h2 id="notice-heading" className="sr-only">
                 Notice
               </h2>
-              <RichTextViewer content={notice} className="reading max-w-[65ch]" />
+              <RichTextViewer content={notice} terms={terms} className="reading max-w-[65ch]" />
             </section>
           )}
 

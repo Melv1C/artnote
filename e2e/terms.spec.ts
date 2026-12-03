@@ -1,4 +1,4 @@
-import { expect, startNotice, test } from './fixtures';
+import { accounts, expect, notices, startNotice, test } from './fixtures';
 
 test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   // Unique to each run: a retry finds the term the first try created
@@ -111,4 +111,66 @@ test('a writer links words of a notice to terms, and the glossary counts the not
 
   // Leave the seed term's count as it was
   await db.artwork.deleteMany({ where: { title } });
+});
+
+test('a reader opens the definition of a marked term', async ({ page }) => {
+  await page.goto(`/artworks/${notices.lamb.id}`);
+  const term = page.getByRole('button', { name: 'polyptyque' });
+  await term.click();
+  const popover = page.getByRole('dialog');
+  await expect(popover).toContainText('polyptyque');
+  await expect(popover).toContainText('plusieurs panneaux assemblés');
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
+
+  // From the keyboard, and closed by a tap outside
+  await term.focus();
+  await page.keyboard.press('Enter');
+  await expect(popover).toContainText('plusieurs panneaux assemblés');
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(popover).toHaveCount(0);
+});
+
+test('a deleted term reads as plain text in the notices that marked it', async ({
+  page,
+  signIn,
+  db,
+}) => {
+  const label = `Craquelure ${Date.now()}`;
+  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const audit = { createdById: admin.id, updatedById: admin.id };
+  const term = await db.term.create({
+    data: { label, definition: 'Fissure du vernis.', ...audit },
+  });
+  const artwork = await db.artwork.create({
+    data: {
+      title: `Notice à la craquelure ${Date.now()}`,
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      writerId: admin.id,
+      notice: `<p>Une <span data-term-id="${term.id}">${label}</span> fine.</p>`,
+      terms: { create: { termId: term.id } },
+    },
+  });
+  try {
+    await page.goto(`/artworks/${artwork.id}`);
+    await expect(page.getByRole('button', { name: label })).toBeVisible();
+
+    await signIn('admin');
+    await page.goto('/dashboard/terms');
+    await page.getByLabel('Rechercher un terme').fill(label);
+    const row = page.getByRole('row').filter({ hasText: label });
+    await row.getByRole('button', { name: 'Plus d’actions' }).click();
+    await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+    await expect(page.getByText('Ce terme est utilisé dans 1 notice.')).toBeVisible();
+    await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+    await expect(page.getByText('Terme supprimé')).toBeVisible();
+
+    await page.goto(`/artworks/${artwork.id}`);
+    await expect(page.getByText(`Une ${label} fine.`)).toBeVisible();
+    await expect(page.getByRole('button', { name: label })).toHaveCount(0);
+  } finally {
+    await db.artwork.delete({ where: { id: artwork.id } });
+    await db.term.deleteMany({ where: { id: term.id } });
+  }
 });

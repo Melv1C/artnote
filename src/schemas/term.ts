@@ -1,6 +1,13 @@
 import { z } from '@/lib/zod';
 import { IdSchema, PaginationSchema, SearchTextSchema } from './common';
 
+/** A glossary term as readers see it, in a notice's popover. */
+export const PublicTermSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  definition: z.string(),
+});
+
 /** A glossary term with the number of notices that use it (dashboard). */
 export const TermWithUsageSchema = z.object({
   id: z.string(),
@@ -30,5 +37,6 @@ export const TermFormSchema = z.object({
 
 export const UpdateTermSchema = TermFormSchema.extend({ id: IdSchema });
 
+export type PublicTerm = z.infer<typeof PublicTermSchema>;
 export type TermWithUsage = z.infer<typeof TermWithUsageSchema>;
 export type TermFilters = z.input<typeof TermFiltersSchema>;

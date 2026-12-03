@@ -1,10 +1,12 @@
 import './rich-text-editor.css';
 
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { TermButton } from '@/features/terms/components/term-palette';
 import { linkHref, shortenAddressLinks } from '@/lib/rich-text-links';
+import type { PublicTerm } from '@/schemas/term';
 import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { Highlight } from '@tiptap/extension-highlight';
@@ -42,7 +44,7 @@ import {
   Undo,
   Unlink,
 } from 'lucide-react';
-import { Fragment, type ReactNode, useEffect } from 'react';
+import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
 
 /**
@@ -102,14 +104,40 @@ export const TermMark = Mark.create({
   parseHTML: () => [{ tag: 'span[data-term-id]' }],
   renderHTML: ({ HTMLAttributes }) => [
     'span',
-    mergeAttributes(HTMLAttributes, {
-      class: 'underline decoration-dotted decoration-primary decoration-2 underline-offset-4',
-    }),
+    mergeAttributes(HTMLAttributes, { class: termMarkClass }),
     0,
   ],
 });
 
-function editorExtensions(): AnyExtension[] {
+const termMarkClass =
+  'underline decoration-dotted decoration-primary decoration-2 underline-offset-4';
+
+/**
+ * In a viewer, a mark of one of `termIds` is a button that opens its term's definition; a mark of
+ * any other term, such as a deleted one, reads as plain text.
+ */
+function viewerTermMark(termIds: ReadonlySet<string>) {
+  return TermMark.extend({
+    renderHTML: ({ mark, HTMLAttributes }) =>
+      termIds.has(mark.attrs.termId as string)
+        ? [
+            'span',
+            mergeAttributes(HTMLAttributes, {
+              role: 'button',
+              tabindex: '0',
+              'aria-haspopup': 'dialog',
+              class: cn(
+                termMarkClass,
+                'cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-ring',
+              ),
+            }),
+            0,
+          ]
+        : ['span', 0],
+  });
+}
+
+function editorExtensions(termMark: AnyExtension = TermMark): AnyExtension[] {
   return [
     StarterKit.configure({
       // tiptap-footnotes needs a document that ends with the footnotes, added below
@@ -136,7 +164,7 @@ function editorExtensions(): AnyExtension[] {
     Footnotes,
     Footnote,
     FootnoteReference,
-    TermMark,
+    termMark,
   ];
 }
 
@@ -480,19 +508,38 @@ export function RichTextEditor({
 
 export function RichTextViewer({
   content,
+  terms = [],
   className,
 }: {
   content: string | null;
+  /** The glossary terms whose marks open their definition */
+  terms?: readonly PublicTerm[];
   className?: string;
 }) {
   const html = content ? shortenAddressLinks(content) : '';
-  const editor = useEditor({
-    extensions: editorExtensions(),
-    content: html,
-    immediatelyRender: false,
-    editable: false,
-  });
+  const termIds = terms.map(({ id }) => id);
+  const editor = useEditor(
+    {
+      extensions: editorExtensions(viewerTermMark(new Set(termIds))),
+      content: html,
+      immediatelyRender: false,
+      editable: false,
+    },
+    // Rebuilt only when the terms change, not on every render
+    [termIds.join()],
+  );
   useEditorValue(editor, html);
+  const [opened, setOpened] = useState<{ term: PublicTerm; element: HTMLElement } | null>(null);
+
+  // Opens or closes the definition of the term mark at `target`, if there is one
+  const toggleTerm = (target: EventTarget) => {
+    const element =
+      target instanceof Element ? target.closest<HTMLElement>('[data-term-id][role=button]') : null;
+    const term = terms.find(({ id }) => id === element?.dataset.termId);
+    if (!element || !term) return false;
+    setOpened(current => (current?.element === element ? null : { term, element }));
+    return true;
+  };
 
   if (!html.trim() || html === '<p></p>') return null;
 
@@ -509,8 +556,31 @@ export function RichTextViewer({
   }
 
   return (
-    <div className={cn('wrap-anywhere', className)}>
+    <div
+      className={cn('wrap-anywhere', className)}
+      onClick={event => toggleTerm(event.target)}
+      onKeyDown={event => {
+        if ((event.key === 'Enter' || event.key === ' ') && toggleTerm(event.target))
+          event.preventDefault();
+      }}
+    >
       <EditorContent editor={editor} className={headingsClass} />
+      {opened && (
+        <Popover open onOpenChange={open => !open && setOpened(null)}>
+          <PopoverAnchor virtualRef={{ current: opened.element }} />
+          <PopoverContent
+            aria-label={opened.term.label}
+            // A tap on the open term closes it through its own click
+            onInteractOutside={event => {
+              if (opened.element.contains(event.target as Node)) event.preventDefault();
+            }}
+            onEscapeKeyDown={() => opened.element.focus()}
+          >
+            <p className="font-serif text-lg font-medium">{opened.term.label}</p>
+            <p className="mt-1 text-sm leading-relaxed">{opened.term.definition}</p>
+          </PopoverContent>
+        </Popover>
+      )}
     </div>
   );
 }
