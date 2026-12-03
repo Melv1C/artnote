@@ -34,6 +34,7 @@ import { ARTWORK_STATUS } from '../../lib/artwork-status';
 import { ArtistSelector } from './artist-selector';
 import { ImageUpload } from './image-upload';
 import { PlaceSelector } from './place-selector';
+import { TermMarkingPrototype } from './term-marking.prototype';
 
 const editorValues = (artwork?: Artwork): ArtworkEditorValues => ({
   title: artwork?.title ?? '',
@@ -126,11 +127,15 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                   <FormItem>
                     <FormLabel>Notice</FormLabel>
                     <FormControl>
-                      <RichTextEditor
-                        label="Notice"
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
+                      {import.meta.env.PROD ? (
+                        <RichTextEditor
+                          label="Notice"
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
+                      ) : (
+                        <TermMarkingPrototype value={field.value} onChange={field.onChange} />
+                      )}
                     </FormControl>
                     <FormMessage />
                   </FormItem>

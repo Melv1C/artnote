@@ -214,7 +214,15 @@ function ToggleButtons({ editor, buttons }: { editor: Editor; buttons: ToggleBut
   );
 }
 
-function Toolbar({ editor, features }: { editor: Editor; features: readonly RichTextFeature[] }) {
+function Toolbar({
+  editor,
+  features,
+  extra,
+}: {
+  editor: Editor;
+  features: readonly RichTextFeature[];
+  extra?: ReactNode;
+}) {
   const has = (feature: RichTextFeature) => features.includes(feature);
   const marks = MARK_BUTTONS.filter(({ feature }) => has(feature));
   const blocks = BLOCK_BUTTONS.filter(({ feature }) => has(feature));
@@ -360,6 +368,7 @@ function Toolbar({ editor, features }: { editor: Editor; features: readonly Rich
         <sup className="text-xs font-bold ml-0.5">1</sup>
       </Button>
     ),
+    extra,
   ].filter(Boolean);
 
   return (
@@ -384,6 +393,12 @@ interface RichTextEditorProps {
   className?: string;
   placeholder?: string;
   features?: readonly RichTextFeature[];
+  /** PROTOTYPE (#236): extra extensions, toolbar buttons and UI around the editor */
+  prototype?: {
+    extensions: AnyExtension[];
+    toolbar?: (editor: Editor) => ReactNode;
+    render: (editor: Editor, field: ReactNode) => ReactNode;
+  };
 }
 
 export function RichTextEditor({
@@ -393,9 +408,11 @@ export function RichTextEditor({
   className,
   placeholder = 'Commencez à écrire…',
   features = ALL_FEATURES,
+  prototype,
 }: RichTextEditorProps) {
   const editor = useEditor({
-    extensions: editorExtensions(),
+    extensions: [...editorExtensions(), ...(prototype?.extensions ?? [])],
+    shouldRerenderOnTransaction: Boolean(prototype),
     content: value || '',
     immediatelyRender: false,
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? null : editor.getHTML()),
@@ -425,9 +442,9 @@ export function RichTextEditor({
     );
   }
 
-  return (
+  const field = (
     <div className={cn('border rounded-lg overflow-hidden', className)}>
-      <Toolbar editor={editor} features={features} />
+      <Toolbar editor={editor} features={features} extra={prototype?.toolbar?.(editor)} />
       <div className="relative p-4">
         <EditorContent editor={editor} className={headingsClass} />
         {editor.isEmpty && (
@@ -438,6 +455,7 @@ export function RichTextEditor({
       </div>
     </div>
   );
+  return prototype ? prototype.render(editor, field) : field;
 }
 
 export function RichTextViewer({
