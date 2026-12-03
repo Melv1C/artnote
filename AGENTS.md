@@ -27,7 +27,7 @@ Seeded accounts (password `artnote-dev-password`):
 | `user@example.com`   | user   | a signed-in reader, refused from `/dashboard`                       |
 | `banned@example.com` | banned | a refused sign-in                                                   |
 
-The seed also creates 4 places (one whose only notice is a draft, one without a notice), 3 artists and 4 notices (3 published, 1 draft), all by `admin@example.com`.
+The seed also creates 4 places (one whose only notice is a draft, one without a notice), 3 artists, 3 glossary terms and 4 notices (3 published, 1 draft), all by `admin@example.com`.
 
 Image and avatar uploads go to the local MinIO that `worktree:setup` starts (`compose.yaml`, bucket `artnote` shared by every worktree). A `.env` written before MinIO was added lacks the `S3_*` variables: copy them from `.env.example`.
 
@@ -114,7 +114,7 @@ e2e/                   Playwright end-to-end tests and their fixtures (fixtures.
 scripts/               Setup scripts: worktree setup, the e2e database, preflight checks.
 ```
 
-Features: `artworks` (notices, public and dashboard, and the view count), `artists`, `places` (and the maps), `analytics` (the Umami tracker: page views and notice readings), `admin-dashboard` (the dashboard home's own cards: content figures, quick actions and the link to Umami), `user-management`, `profile`, `auth`.
+Features: `artworks` (notices, public and dashboard, and the view count), `artists`, `places` (and the maps), `terms` (the glossary), `analytics` (the Umami tracker: page views and notice readings), `admin-dashboard` (the dashboard home's own cards: content figures, quick actions and the link to Umami), `user-management`, `profile`, `auth`.
 
 Dashboard lists come in two kinds. Artists and places are server-paginated: `PagedTable` (`src/components/data-table/paged-table.tsx`) renders one page, the server filters, orders and pages (`paginate`, `pageWindow` in `src/lib/pagination.ts`), and each feature keeps its filter-to-`where` mapping as a pure builder in `lib/` (`buildPlaceWhere`; the text filters of both match through `idsContaining` (`src/lib/text-search.ts`), which ignores case and accents with Postgres `unaccent`). The writer's notices and the users are small lists loaded whole and filtered in the browser by tested `lib/` functions (`filterAdminArtworks`, `filterUsers`; users are capped at 100 by `fetchUsers`). The artists, places and users tables filter through `useTableFilters`, and every dashboard row's actions are a `RowMenu` (`EditMenuItem`, `DeleteMenuItem`). `buildArtworkWhere` belongs to the public notices list, not the dashboard.
 

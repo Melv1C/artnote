@@ -34,6 +34,9 @@ import { Route as DashboardArtworksCreateRouteImport } from './routes/dashboard/
 import { Route as DashboardPlacesIndexRouteImport } from './routes/dashboard/places/index'
 import { Route as DashboardPlacesPlaceIdRouteImport } from './routes/dashboard/places/$placeId'
 import { Route as DashboardPlacesCreateRouteImport } from './routes/dashboard/places/create'
+import { Route as DashboardTermsIndexRouteImport } from './routes/dashboard/terms/index'
+import { Route as DashboardTermsTermIdRouteImport } from './routes/dashboard/terms/$termId'
+import { Route as DashboardTermsCreateRouteImport } from './routes/dashboard/terms/create'
 import { Route as DashboardArtworksArtworkIdEditRouteImport } from './routes/dashboard/artworks/$artworkId/edit'
 
 const IndexRoute = IndexRouteImport.update({
@@ -163,6 +166,21 @@ const DashboardPlacesCreateRoute = DashboardPlacesCreateRouteImport.update({
   path: '/places/create',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardTermsIndexRoute = DashboardTermsIndexRouteImport.update({
+  id: '/terms/',
+  path: '/terms/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardTermsTermIdRoute = DashboardTermsTermIdRouteImport.update({
+  id: '/terms/$termId',
+  path: '/terms/$termId',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardTermsCreateRoute = DashboardTermsCreateRouteImport.update({
+  id: '/terms/create',
+  path: '/terms/create',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardArtworksArtworkIdEditRoute =
   DashboardArtworksArtworkIdEditRouteImport.update({
     id: '/artworks/$artworkId/edit',
@@ -192,10 +210,13 @@ export interface FileRoutesByFullPath {
   '/dashboard/artworks/create': typeof DashboardArtworksCreateRoute
   '/dashboard/places/$placeId': typeof DashboardPlacesPlaceIdRoute
   '/dashboard/places/create': typeof DashboardPlacesCreateRoute
+  '/dashboard/terms/$termId': typeof DashboardTermsTermIdRoute
+  '/dashboard/terms/create': typeof DashboardTermsCreateRoute
   '/artworks/$artworkId/': typeof ArtworksArtworkIdIndexRoute
   '/dashboard/artists/': typeof DashboardArtistsIndexRoute
   '/dashboard/artworks/': typeof DashboardArtworksIndexRoute
   '/dashboard/places/': typeof DashboardPlacesIndexRoute
+  '/dashboard/terms/': typeof DashboardTermsIndexRoute
   '/dashboard/artworks/$artworkId/edit': typeof DashboardArtworksArtworkIdEditRoute
 }
 export interface FileRoutesByTo {
@@ -219,10 +240,13 @@ export interface FileRoutesByTo {
   '/dashboard/artworks/create': typeof DashboardArtworksCreateRoute
   '/dashboard/places/$placeId': typeof DashboardPlacesPlaceIdRoute
   '/dashboard/places/create': typeof DashboardPlacesCreateRoute
+  '/dashboard/terms/$termId': typeof DashboardTermsTermIdRoute
+  '/dashboard/terms/create': typeof DashboardTermsCreateRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdIndexRoute
   '/dashboard/artists': typeof DashboardArtistsIndexRoute
   '/dashboard/artworks': typeof DashboardArtworksIndexRoute
   '/dashboard/places': typeof DashboardPlacesIndexRoute
+  '/dashboard/terms': typeof DashboardTermsIndexRoute
   '/dashboard/artworks/$artworkId/edit': typeof DashboardArtworksArtworkIdEditRoute
 }
 export interface FileRoutesById {
@@ -248,10 +272,13 @@ export interface FileRoutesById {
   '/dashboard/artworks/create': typeof DashboardArtworksCreateRoute
   '/dashboard/places/$placeId': typeof DashboardPlacesPlaceIdRoute
   '/dashboard/places/create': typeof DashboardPlacesCreateRoute
+  '/dashboard/terms/$termId': typeof DashboardTermsTermIdRoute
+  '/dashboard/terms/create': typeof DashboardTermsCreateRoute
   '/artworks/$artworkId/': typeof ArtworksArtworkIdIndexRoute
   '/dashboard/artists/': typeof DashboardArtistsIndexRoute
   '/dashboard/artworks/': typeof DashboardArtworksIndexRoute
   '/dashboard/places/': typeof DashboardPlacesIndexRoute
+  '/dashboard/terms/': typeof DashboardTermsIndexRoute
   '/dashboard/artworks/$artworkId/edit': typeof DashboardArtworksArtworkIdEditRoute
 }
 export interface FileRouteTypes {
@@ -278,10 +305,13 @@ export interface FileRouteTypes {
     | '/dashboard/artworks/create'
     | '/dashboard/places/$placeId'
     | '/dashboard/places/create'
+    | '/dashboard/terms/$termId'
+    | '/dashboard/terms/create'
     | '/artworks/$artworkId/'
     | '/dashboard/artists/'
     | '/dashboard/artworks/'
     | '/dashboard/places/'
+    | '/dashboard/terms/'
     | '/dashboard/artworks/$artworkId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -305,10 +335,13 @@ export interface FileRouteTypes {
     | '/dashboard/artworks/create'
     | '/dashboard/places/$placeId'
     | '/dashboard/places/create'
+    | '/dashboard/terms/$termId'
+    | '/dashboard/terms/create'
     | '/artworks/$artworkId'
     | '/dashboard/artists'
     | '/dashboard/artworks'
     | '/dashboard/places'
+    | '/dashboard/terms'
     | '/dashboard/artworks/$artworkId/edit'
   id:
     | '__root__'
@@ -333,10 +366,13 @@ export interface FileRouteTypes {
     | '/dashboard/artworks/create'
     | '/dashboard/places/$placeId'
     | '/dashboard/places/create'
+    | '/dashboard/terms/$termId'
+    | '/dashboard/terms/create'
     | '/artworks/$artworkId/'
     | '/dashboard/artists/'
     | '/dashboard/artworks/'
     | '/dashboard/places/'
+    | '/dashboard/terms/'
     | '/dashboard/artworks/$artworkId/edit'
   fileRoutesById: FileRoutesById
 }
@@ -535,6 +571,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPlacesCreateRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/terms/': {
+      id: '/dashboard/terms/'
+      path: '/terms'
+      fullPath: '/dashboard/terms/'
+      preLoaderRoute: typeof DashboardTermsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/terms/$termId': {
+      id: '/dashboard/terms/$termId'
+      path: '/terms/$termId'
+      fullPath: '/dashboard/terms/$termId'
+      preLoaderRoute: typeof DashboardTermsTermIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/terms/create': {
+      id: '/dashboard/terms/create'
+      path: '/terms/create'
+      fullPath: '/dashboard/terms/create'
+      preLoaderRoute: typeof DashboardTermsCreateRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/artworks/$artworkId/edit': {
       id: '/dashboard/artworks/$artworkId/edit'
       path: '/artworks/$artworkId/edit'
@@ -553,9 +610,12 @@ interface DashboardRouteRouteChildren {
   DashboardArtworksCreateRoute: typeof DashboardArtworksCreateRoute
   DashboardPlacesPlaceIdRoute: typeof DashboardPlacesPlaceIdRoute
   DashboardPlacesCreateRoute: typeof DashboardPlacesCreateRoute
+  DashboardTermsTermIdRoute: typeof DashboardTermsTermIdRoute
+  DashboardTermsCreateRoute: typeof DashboardTermsCreateRoute
   DashboardArtistsIndexRoute: typeof DashboardArtistsIndexRoute
   DashboardArtworksIndexRoute: typeof DashboardArtworksIndexRoute
   DashboardPlacesIndexRoute: typeof DashboardPlacesIndexRoute
+  DashboardTermsIndexRoute: typeof DashboardTermsIndexRoute
   DashboardArtworksArtworkIdEditRoute: typeof DashboardArtworksArtworkIdEditRoute
 }
 
@@ -567,9 +627,12 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardArtworksCreateRoute: DashboardArtworksCreateRoute,
   DashboardPlacesPlaceIdRoute: DashboardPlacesPlaceIdRoute,
   DashboardPlacesCreateRoute: DashboardPlacesCreateRoute,
+  DashboardTermsTermIdRoute: DashboardTermsTermIdRoute,
+  DashboardTermsCreateRoute: DashboardTermsCreateRoute,
   DashboardArtistsIndexRoute: DashboardArtistsIndexRoute,
   DashboardArtworksIndexRoute: DashboardArtworksIndexRoute,
   DashboardPlacesIndexRoute: DashboardPlacesIndexRoute,
+  DashboardTermsIndexRoute: DashboardTermsIndexRoute,
   DashboardArtworksArtworkIdEditRoute: DashboardArtworksArtworkIdEditRoute,
 }
 

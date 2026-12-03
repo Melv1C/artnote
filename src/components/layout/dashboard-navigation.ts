@@ -1,5 +1,13 @@
 import { DASHBOARD_PERMISSIONS, type PermissionCheck } from '@/lib/permissions';
-import { FileText, LayoutDashboard, MapPin, Palette, Users, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  FileText,
+  LayoutDashboard,
+  MapPin,
+  Palette,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 export interface DashboardNavItem {
   label: string;
@@ -8,6 +16,7 @@ export interface DashboardNavItem {
     | '/dashboard/artworks'
     | '/dashboard/artists'
     | '/dashboard/places'
+    | '/dashboard/terms'
     | '/dashboard/users';
   icon: LucideIcon;
   /** Shown to the roles that have these; the pages check them again on the server */
@@ -40,5 +49,11 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     permissions: DASHBOARD_PERMISSIONS,
   },
   { label: 'Lieux', to: '/dashboard/places', icon: MapPin, permissions: DASHBOARD_PERMISSIONS },
+  {
+    label: 'Glossaire',
+    to: '/dashboard/terms',
+    icon: BookOpen,
+    permissions: DASHBOARD_PERMISSIONS,
+  },
   { label: 'Utilisateurs', to: '/dashboard/users', icon: Users, permissions: { user: ['list'] } },
 ];

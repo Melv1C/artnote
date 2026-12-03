@@ -1,7 +1,14 @@
 import { hashPassword } from 'better-auth/crypto';
 import { assertLocalDatabase } from '../scripts/assert-local-db';
 import { createPrismaClient } from '../src/lib/prisma-client';
-import { SEED_PASSWORD, seedArtists, seedNotices, seedPlaces, seedUsers } from './seed-data';
+import {
+  SEED_PASSWORD,
+  seedArtists,
+  seedNotices,
+  seedPlaces,
+  seedTerms,
+  seedUsers,
+} from './seed-data';
 
 const prisma = createPrismaClient(assertLocalDatabase(process.env.PRISMA_DATABASE_URL));
 
@@ -48,6 +55,14 @@ async function seedCatalogue(adminId: string) {
       where: { id: artist.id },
       update: artist,
       create: { ...artist, ...audit },
+    });
+  }
+
+  for (const term of Object.values(seedTerms)) {
+    await prisma.term.upsert({
+      where: { id: term.id },
+      update: term,
+      create: { ...term, ...audit },
     });
   }
 
