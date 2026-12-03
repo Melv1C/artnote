@@ -44,6 +44,14 @@ _Avoid_: Caption (for the attachment)
 The reference to where an image attachment's picture was taken from, written as a citation (author, title, address, date consulted).
 _Avoid_: Credit, source credit, photo credit
 
+**Term**:
+An art word, such as "glacis" or "sfumato", with a short definition written for non-specialists. Its label is unique, ignoring case and accents. In French, « terme ».
+_Avoid_: Concept, keyword, glossary entry
+
+**Glossary**:
+The set of terms, shared by all admins, who manage it in the dashboard. In French, « Glossaire ».
+_Avoid_: Dictionary, lexicon
+
 ## Publication
 
 **Status**:

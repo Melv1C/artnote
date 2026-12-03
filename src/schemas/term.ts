@@ -1,0 +1,34 @@
+import { z } from '@/lib/zod';
+import { IdSchema, PaginationSchema, SearchTextSchema } from './common';
+
+/** A glossary term with the number of notices that use it (dashboard). */
+export const TermWithUsageSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  definition: z.string(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+  createdById: z.string(),
+  updatedById: z.string(),
+  /** Notices of every writer, drafts included, that use the term */
+  usageCount: z.number(),
+});
+
+export const TermFiltersSchema = PaginationSchema.extend({
+  search: SearchTextSchema.optional(),
+});
+
+/** What the term form submits: a label and a plain text definition for non-specialists. */
+export const TermFormSchema = z.object({
+  label: z.string().trim().min(1, 'Le libellé est requis').max(80, 'Le libellé est trop long'),
+  definition: z
+    .string()
+    .trim()
+    .min(1, 'La définition est requise')
+    .max(500, 'La définition est trop longue'),
+});
+
+export const UpdateTermSchema = TermFormSchema.extend({ id: IdSchema });
+
+export type TermWithUsage = z.infer<typeof TermWithUsageSchema>;
+export type TermFilters = z.input<typeof TermFiltersSchema>;

@@ -12,17 +12,19 @@ const statement = {
   artwork: ['manage'],
   artist: ['manage'],
   place: ['manage'],
+  term: ['manage'],
 } as const;
 
 export const ac = createAccessControl(statement);
 
 /** Every role and what it grants, for the guards and for Better Auth's admin plugin. */
 export const roles = {
-  /** Admins write notices, manage artists and places, and administer users. */
+  /** Admins write notices, manage artists, places and glossary terms, and administer users. */
   admin: ac.newRole({
     artwork: ['manage'],
     artist: ['manage'],
     place: ['manage'],
+    term: ['manage'],
     ...adminAc.statements,
   }),
   /** Signed-in readers: nothing beyond what anyone may read. */

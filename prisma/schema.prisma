@@ -28,6 +28,8 @@ model User {
   artistsUpdated Artist[]       @relation("ArtistUpdatedBy")
   placesCreated  Place[]        @relation("PlaceCreatedBy")
   placesUpdated  Place[]        @relation("PlaceUpdatedBy")
+  termsCreated   Term[]         @relation("TermCreatedBy")
+  termsUpdated   Term[]         @relation("TermUpdatedBy")
   imagesCreated  ArtworkImage[] @relation("ImageCreatedBy")
   imagesUpdated  ArtworkImage[] @relation("ImageUpdatedBy")
 
@@ -236,4 +238,19 @@ model SavedArtwork {
   @@id([userId, artworkId])
   @@index([artworkId])
   @@map("saved_artwork")
+}
+
+model Term {
+  id          String   @id @default(cuid())
+  label       String
+  definition  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String
+  updatedById String
+
+  createdBy User @relation("TermCreatedBy", fields: [createdById], references: [id])
+  updatedBy User @relation("TermUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("term")
 }

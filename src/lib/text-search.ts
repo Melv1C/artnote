@@ -7,6 +7,7 @@ type SearchableColumns = {
   artist: 'firstName' | 'lastName' | 'biography';
   place: 'name' | 'address' | 'city' | 'country';
   artwork: 'title' | 'medium' | 'notice';
+  term: 'label' | 'definition';
 };
 
 /** Columns that store the rich text editor's HTML: only the text between tags is searched. */
