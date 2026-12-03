@@ -164,7 +164,7 @@ export const seedNotices = {
     placeId: seedPlaces.saintBavo.id,
     artistId: seedArtists.vanEyck.id,
     notice:
-      '<p>Le polyptyque ouvert présente l’Agneau sur un autel, entouré de groupes de fidèles.</p>',
+      '<p>Le <span data-term-id="seed-term-polyptyque">polyptyque</span> ouvert présente l’Agneau sur un autel, entouré de groupes de fidèles.</p>',
   },
   empire: {
     id: 'seed-artwork-empire',

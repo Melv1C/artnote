@@ -2,7 +2,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { prisma } from '@/lib/prisma';
 import { idsContaining } from '@/lib/text-search';
-import { ArtworkSchema, PublicArtworkSchema } from '@/schemas/artwork';
+import { ArtworkSchema, PublicArtworkDetailSchema, PublicArtworkSchema } from '@/schemas/artwork';
 import { IdSchema, type ArtworkStatus } from '@/schemas/common';
 import { authorSelect } from '@/schemas/user';
 import { notFound } from '@tanstack/react-router';
@@ -27,6 +27,12 @@ const artworkInclude = {
 export const publicArtworkInclude = {
   ...artworkInclude,
   writer: { select: authorSelect },
+} satisfies Prisma.ArtworkInclude;
+
+// A notice's page also needs the terms it marks
+const artworkDetailInclude = {
+  ...publicArtworkInclude,
+  terms: { include: { term: true } },
 } satisfies Prisma.ArtworkInclude;
 
 /** Published notices matching the public list's filters. */
@@ -69,10 +75,10 @@ export const fetchPublishedArtwork = createServerFn({ method: 'GET' })
   .handler(async ({ data: artworkId }) => {
     const artwork = await prisma.artwork.findFirst({
       where: { id: artworkId, ...publishedWhere },
-      include: publicArtworkInclude,
+      include: artworkDetailInclude,
     });
     if (!artwork) throw notFound();
-    return PublicArtworkSchema.parse(artwork);
+    return PublicArtworkDetailSchema.parse(artwork);
   });
 
 /** Any notice, whatever its status, for the preview page. Admins only. */
@@ -82,10 +88,10 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
   .handler(async ({ data: artworkId }) => {
     const artwork = await prisma.artwork.findUnique({
       where: { id: artworkId },
-      include: publicArtworkInclude,
+      include: artworkDetailInclude,
     });
     if (!artwork) throw notFound();
-    return PublicArtworkSchema.parse(artwork);
+    return PublicArtworkDetailSchema.parse(artwork);
   });
 
 /** Notices written by the current user, for the dashboard list. */

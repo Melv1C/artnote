@@ -1,5 +1,6 @@
 import { hashPassword } from 'better-auth/crypto';
 import { assertLocalDatabase } from '../scripts/assert-local-db';
+import { termIdsIn } from '../src/features/terms/lib/term-ids';
 import { createPrismaClient } from '../src/lib/prisma-client';
 import {
   SEED_PASSWORD,
@@ -77,6 +78,13 @@ async function seedCatalogue(adminId: string) {
       update: {},
       create: { artworkId: artwork.id, artistId, role: 'peintre' },
     });
+    for (const termId of termIdsIn(artwork.notice)) {
+      await prisma.artworkTerm.upsert({
+        where: { artworkId_termId: { artworkId: artwork.id, termId } },
+        update: {},
+        create: { artworkId: artwork.id, termId },
+      });
+    }
   }
 }
 
