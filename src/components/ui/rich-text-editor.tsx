@@ -68,7 +68,12 @@ const ALL_FEATURES = [
 
 type RichTextFeature = (typeof ALL_FEATURES)[number];
 
+// Glossary terms belong to notices only
+const DEFAULT_FEATURES = ALL_FEATURES.filter(feature => feature !== 'terms');
+
 export const editorPresets = {
+  /** A notice: every button, the glossary's "Terme" included */
+  notice: ALL_FEATURES,
   /** References and links: no headings, footnotes or layout */
   bibliography: ['bold', 'italic', 'strike', 'lists', 'link'],
   /** An artist's life and work: emphasis, lists and links */
@@ -425,7 +430,7 @@ export function RichTextEditor({
   label,
   className,
   placeholder = 'Commencez à écrire…',
-  features = ALL_FEATURES,
+  features = DEFAULT_FEATURES,
 }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: editorExtensions(),

@@ -72,6 +72,8 @@ test('a writer links words of a notice to terms, and the glossary counts the not
     for (const _ of text) await page.keyboard.press('Shift+ArrowLeft');
   };
 
+  // Only the notice field marks terms, not the bibliography
+  await expect(termButton).toHaveCount(1);
   // Marking starts from a selection
   await notice.click();
   await page.keyboard.type('Un sfumato');
