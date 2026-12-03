@@ -130,6 +130,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                         label="Notice"
                         value={field.value}
                         onChange={field.onChange}
+                        features={editorPresets.notice}
                       />
                     </FormControl>
                     <FormMessage />

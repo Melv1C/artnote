@@ -1,0 +1,157 @@
+import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import { useDebounce } from '@/hooks/use-debounce';
+import { MAX_PAGE_SIZE } from '@/lib/pagination';
+import { type Editor, useEditorState } from '@tiptap/react';
+import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTerms } from '../hooks/use-terms';
+import { sameTermLabel } from '../lib/term-label';
+import { TermForm } from './term-form';
+
+/**
+ * The notice editor's "Terme" button: it links the selected words to a glossary term, or relinks
+ * or unlinks the marked term under the cursor, through a palette (ADR 0014).
+ */
+export function TermButton({ editor }: { editor: Editor }) {
+  const [search, setSearch] = useState<string | null>(null);
+  const { active, empty } = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      active: editor.isActive('term'),
+      empty: editor.state.selection.empty,
+    }),
+  });
+
+  const openPalette = () => {
+    const { from, to } = editor.state.selection;
+    setSearch(editor.state.doc.textBetween(from, to, ' ').trim());
+  };
+  const close = () => setSearch(null);
+  const link = (termId: string) => {
+    close();
+    editor.chain().focus().extendMarkRange('term').setMark('term', { termId }).run();
+  };
+  const unlink = () => {
+    close();
+    editor.chain().focus().extendMarkRange('term').unsetMark('term').run();
+  };
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant={active ? 'secondary' : 'ghost'}
+        size="sm"
+        className="h-8 px-3"
+        disabled={empty && !active}
+        onClick={openPalette}
+        title="Expliquer un terme du glossaire"
+      >
+        <BookOpenText />
+        <span className="text-xs">Terme</span>
+      </Button>
+      <CommandDialog
+        open={search !== null}
+        onOpenChange={open => !open && close()}
+        title="Expliquer un terme"
+        description="Liez les mots sélectionnés à un terme du glossaire."
+      >
+        <TermPalette
+          initialSearch={search ?? ''}
+          currentTermId={active ? (editor.getAttributes('term').termId as string) : undefined}
+          onLink={link}
+          onUnlink={unlink}
+        />
+      </CommandDialog>
+    </>
+  );
+}
+
+function TermPalette({
+  initialSearch,
+  currentTermId,
+  onLink,
+  onUnlink,
+}: {
+  initialSearch: string;
+  currentTermId?: string;
+  onLink: (termId: string) => void;
+  onUnlink: () => void;
+}) {
+  const [search, setSearch] = useState(initialSearch);
+  const [creating, setCreating] = useState(false);
+  const query = useDebounce(search.trim());
+  const { data, isPlaceholderData } = useTerms({
+    search: query || undefined,
+    limit: MAX_PAGE_SIZE,
+  });
+  const terms = data?.terms ?? [];
+  const label = search.trim();
+  // Offered once the results for this very label are in, so a match is never missed
+  const canCreate =
+    label &&
+    query === label &&
+    data &&
+    !isPlaceholderData &&
+    !terms.some(term => sameTermLabel(term.label, label));
+
+  if (creating) {
+    return (
+      // The palette sits inside the notice form: its submit must not save the notice
+      <div className="p-4" onSubmit={event => event.stopPropagation()}>
+        <TermForm
+          defaultLabel={label}
+          onDone={termId => (termId ? onLink(termId) : setCreating(false))}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <Command shouldFilter={false}>
+      <CommandInput placeholder="Chercher un terme…" value={search} onValueChange={setSearch} />
+      <CommandList>
+        <CommandEmpty>Aucun terme.</CommandEmpty>
+        {currentTermId && (
+          <CommandGroup>
+            <CommandItem onSelect={onUnlink}>
+              <Trash2 /> Retirer le terme
+            </CommandItem>
+          </CommandGroup>
+        )}
+        <CommandGroup heading="Glossaire">
+          {terms.map(term => (
+            <CommandItem
+              key={term.id}
+              value={term.id}
+              onSelect={() => onLink(term.id)}
+              className="flex-col items-start gap-0.5"
+            >
+              <span className="flex items-center gap-2 font-medium">
+                {term.label}
+                {term.id === currentTermId && <Check className="size-3" />}
+              </span>
+              <span className="line-clamp-1 text-xs text-muted-foreground">{term.definition}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        {canCreate && (
+          <CommandGroup>
+            <CommandItem value="create" onSelect={() => setCreating(true)}>
+              <Plus /> Créer le terme « {label} »
+            </CommandItem>
+          </CommandGroup>
+        )}
+      </CommandList>
+    </Command>
+  );
+}

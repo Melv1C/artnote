@@ -1,3 +1,5 @@
+import { termIdsIn } from '@/features/terms/lib/term-ids';
+import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { env } from '@/lib/env';
 import { imageDimensions } from '@/lib/image-dimensions';
@@ -53,6 +55,23 @@ const toImageRows = (artworkId: string, userId: string, form: ArtworkForm) =>
 const toArtistRows = (artworkId: string, form: ArtworkForm) =>
   form.artistIds.map(artistId => ({ artworkId, artistId, role: null }));
 
+/**
+ * Make a notice's term links match the terms its HTML marks (ADR 0014). Ids of deleted or
+ * unknown terms are dropped.
+ */
+async function syncArtworkTerms(
+  tx: Prisma.TransactionClient,
+  artworkId: string,
+  notice: string | null,
+) {
+  const terms = await tx.term.findMany({
+    where: { id: { in: termIdsIn(notice) } },
+    select: { id: true },
+  });
+  await tx.artworkTerm.deleteMany({ where: { artworkId } });
+  await tx.artworkTerm.createMany({ data: terms.map(({ id }) => ({ artworkId, termId: id })) });
+}
+
 export const createArtwork = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(ArtworkFormSchema)
@@ -67,6 +86,7 @@ export const createArtwork = createServerFn({ method: 'POST' })
       });
       await tx.artworkImage.createMany({ data: toImageRows(artwork.id, user.id, form) });
       await tx.artworkArtist.createMany({ data: toArtistRows(artwork.id, form) });
+      await syncArtworkTerms(tx, artwork.id, form.notice);
     });
   });
 
@@ -88,6 +108,7 @@ export const updateArtwork = createServerFn({ method: 'POST' })
       await tx.artworkImage.createMany({ data: toImageRows(artworkId, user.id, form) });
       await tx.artworkArtist.deleteMany({ where: { artworkId } });
       await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form) });
+      await syncArtworkTerms(tx, artworkId, form.notice);
     });
   });
 
@@ -96,7 +117,7 @@ export const deleteArtwork = createServerFn({ method: 'POST' })
   .validator(IdSchema)
   .handler(async ({ data: artworkId, context: { user } }) => {
     await findOwnArtwork(artworkId, user.id);
-    // Image attachments, artist links and view records cascade
+    // Image attachments, artist and term links and view records cascade
     await prisma.artwork.delete({ where: { id: artworkId } });
   });
 
@@ -147,6 +168,7 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
           role,
         })),
       });
+      await syncArtworkTerms(tx, copy.id, copy.notice);
       return copy.id;
     });
   });

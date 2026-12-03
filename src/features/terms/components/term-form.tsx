@@ -14,19 +14,26 @@ import { DUPLICATE_TERM_LABEL } from '../lib/term-label';
 interface TermFormProps {
   /** The term to edit; omit to create one. */
   term?: TermWithUsage;
+  /** The label a new term starts with */
+  defaultLabel?: string;
+  /** What follows a save (with the term's id) or a cancel; the glossary list by default */
+  onDone?: (termId?: string) => void;
 }
 
-export function TermForm({ term }: TermFormProps) {
+export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
   const navigate = useNavigate();
+  const done = onDone ?? (() => void navigate({ to: '/dashboard/terms' }));
   const queryClient = useQueryClient();
   const { onSubmit, isPending, field, fieldError } = useValidatedForm(
     TermFormSchema,
     async data => {
       let duplicate = false;
+      let termId = term?.id;
       const saved = await runMutation(
         async () => {
           try {
-            await (term ? updateTerm({ data: { ...data, id: term.id } }) : createTerm({ data }));
+            if (term) await updateTerm({ data: { ...data, id: term.id } });
+            else termId = await createTerm({ data });
           } catch (error) {
             duplicate = error instanceof Error && error.message === DUPLICATE_TERM_LABEL;
             throw error;
@@ -38,7 +45,7 @@ export function TermForm({ term }: TermFormProps) {
           failure: 'Le terme n’a pas pu être enregistré.',
         },
       );
-      if (saved) await navigate({ to: '/dashboard/terms' });
+      if (saved) done(termId);
       if (duplicate) return { label: [DUPLICATE_TERM_LABEL] };
     },
   );
@@ -47,7 +54,12 @@ export function TermForm({ term }: TermFormProps) {
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="label">Libellé *</Label>
-        <Input defaultValue={term?.label} required maxLength={80} {...field('label')} />
+        <Input
+          defaultValue={term?.label ?? defaultLabel}
+          required
+          maxLength={80}
+          {...field('label')}
+        />
         {fieldError('label')}
       </div>
 
@@ -65,11 +77,7 @@ export function TermForm({ term }: TermFormProps) {
       </div>
 
       <div className="flex justify-end space-x-4">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => navigate({ to: '/dashboard/terms' })}
-        >
+        <Button type="button" variant="outline" onClick={() => done()}>
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
