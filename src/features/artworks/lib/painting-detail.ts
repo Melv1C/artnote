@@ -25,6 +25,28 @@ export function parseDetailRegion(value: string | null | undefined): DetailRegio
   return { x, y, w, h };
 }
 
+// A region keeps 4 decimals: a tenth of a pixel on a 1000-pixel image is plenty
+const STEPS = 10_000;
+
+/** The rectangle a writer drew from `start` to `end`, in fractions of the image, kept inside it. */
+export function drawnRegion(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+): DetailRegion {
+  const step = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * STEPS);
+  const [left, right] = [step(start.x), step(end.x)].sort((a, b) => a - b);
+  const [top, bottom] = [step(start.y), step(end.y)].sort((a, b) => a - b);
+  return {
+    x: left / STEPS,
+    y: top / STEPS,
+    w: (right - left) / STEPS,
+    h: (bottom - top) / STEPS,
+  };
+}
+
+/** Writes `data-detail-region="x,y,w,h"`, which `parseDetailRegion` reads back. */
+export const formatDetailRegion = ({ x, y, w, h }: DetailRegion) => [x, y, w, h].join(',');
+
 interface Box {
   left: number;
   top: number;

@@ -59,6 +59,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
     defaultValues: editorValues(artwork),
   });
   const { isDirty, isSubmitting } = form.formState;
+  const images = form.watch('images');
 
   // Saved: leaving is expected, the guard below lets it through
   const saved = useRef(false);
@@ -131,6 +132,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                         value={field.value}
                         onChange={field.onChange}
                         features={editorPresets.notice}
+                        images={images.map(attachment => attachment.image)}
                       />
                     </FormControl>
                     <FormMessage />

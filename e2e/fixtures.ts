@@ -8,6 +8,7 @@ export {
   seedArtists as artists,
   seedNotices as notices,
   seedPlaces as places,
+  seedImages as images,
 } from '../prisma/seed-data';
 
 export const accounts = {

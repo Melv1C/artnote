@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { PaintingDetailButton } from '@/features/artworks/components/admin/painting-detail-button';
 import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { TermButton } from '@/features/terms/components/term-palette';
 import { linkHref, shortenAddressLinks } from '@/lib/rich-text-links';
+import type { Image } from '@/schemas/image';
 import type { PublicTerm } from '@/schemas/term';
 import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
@@ -67,15 +69,18 @@ const ALL_FEATURES = [
   'link',
   'footnotes',
   'terms',
+  'details',
 ] as const;
 
 type RichTextFeature = (typeof ALL_FEATURES)[number];
 
-// Glossary terms belong to notices only
-const DEFAULT_FEATURES = ALL_FEATURES.filter(feature => feature !== 'terms');
+// Glossary terms and details belong to notices only
+const DEFAULT_FEATURES = ALL_FEATURES.filter(
+  feature => feature !== 'terms' && feature !== 'details',
+);
 
 export const editorPresets = {
-  /** A notice: every button, the glossary's "Terme" included */
+  /** A notice: every button, the glossary's "Terme" and "Détail" included */
   notice: ALL_FEATURES,
   /** References and links: no headings, footnotes or layout */
   bibliography: ['bold', 'italic', 'strike', 'lists', 'link'],
@@ -336,7 +341,15 @@ function ToggleButtons({ editor, buttons }: { editor: Editor; buttons: ToggleBut
   );
 }
 
-function Toolbar({ editor, features }: { editor: Editor; features: readonly RichTextFeature[] }) {
+function Toolbar({
+  editor,
+  features,
+  images,
+}: {
+  editor: Editor;
+  features: readonly RichTextFeature[];
+  images: readonly DetailImage[];
+}) {
   const has = (feature: RichTextFeature) => features.includes(feature);
   const marks = MARK_BUTTONS.filter(({ feature }) => has(feature));
   const blocks = BLOCK_BUTTONS.filter(({ feature }) => has(feature));
@@ -483,6 +496,7 @@ function Toolbar({ editor, features }: { editor: Editor; features: readonly Rich
       </Button>
     ),
     has('terms') && <TermButton key="terms" editor={editor} />,
+    has('details') && <PaintingDetailButton key="details" editor={editor} images={images} />,
   ].filter(Boolean);
 
   return (
@@ -507,7 +521,11 @@ interface RichTextEditorProps {
   className?: string;
   placeholder?: string;
   features?: readonly RichTextFeature[];
+  /** The notice's images, on which "Détail" draws */
+  images?: readonly DetailImage[];
 }
+
+type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
 
 export function RichTextEditor({
   value,
@@ -516,6 +534,7 @@ export function RichTextEditor({
   className,
   placeholder = 'Commencez à écrire…',
   features = DEFAULT_FEATURES,
+  images = [],
 }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: editorExtensions(),
@@ -550,7 +569,7 @@ export function RichTextEditor({
 
   return (
     <div className={cn('border rounded-lg overflow-hidden', className)}>
-      <Toolbar editor={editor} features={features} />
+      <Toolbar editor={editor} features={features} images={images} />
       <div className="relative p-4">
         <EditorContent editor={editor} className={headingsClass} />
         {editor.isEmpty && (
