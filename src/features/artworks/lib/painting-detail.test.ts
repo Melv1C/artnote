@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { fitDetail, parseDetailRegion } from './painting-detail';
+import { drawnRegion, fitDetail, formatDetailRegion, parseDetailRegion } from './painting-detail';
 
 describe('parseDetailRegion', () => {
   it('reads a rectangle in fractions of the image', () => {
@@ -28,6 +28,40 @@ describe('parseDetailRegion', () => {
       '0.1,0.9,0.2,0.2',
     ])
       expect(parseDetailRegion(value), String(value)).toBeNull();
+  });
+});
+
+describe('drawnRegion', () => {
+  it('spans the two points of a drag in any direction, to 4 decimals', () => {
+    expect(drawnRegion({ x: 0.6, y: 0.7 }, { x: 0.2, y: 0.3 })).toEqual({
+      x: 0.2,
+      y: 0.3,
+      w: 0.4,
+      h: 0.4,
+    });
+    expect(drawnRegion({ x: 0.123456, y: 0 }, { x: 0.5, y: 0.333333 })).toEqual({
+      x: 0.1235,
+      y: 0,
+      w: 0.3765,
+      h: 0.3333,
+    });
+  });
+
+  it('keeps a drag that leaves the image inside it', () => {
+    expect(drawnRegion({ x: 0.5, y: 0.5 }, { x: 1.4, y: -0.2 })).toEqual({
+      x: 0.5,
+      y: 0,
+      w: 0.5,
+      h: 0.5,
+    });
+  });
+});
+
+describe('formatDetailRegion', () => {
+  it('writes the value that parseDetailRegion reads back', () => {
+    const region = drawnRegion({ x: 0.33336, y: 0.1 }, { x: 1, y: 0.90001 });
+    expect(formatDetailRegion(region)).toBe('0.3334,0.1,0.6666,0.8');
+    expect(parseDetailRegion(formatDetailRegion(region))).toEqual(region);
   });
 });
 
