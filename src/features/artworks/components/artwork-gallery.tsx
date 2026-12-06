@@ -24,7 +24,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
   // On a reload, the browser may scroll the rail back before the page hydrates, with no scroll event
   useEffect(() => {
     const rail = railRef.current;
-    if (rail) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+    if (rail?.clientWidth) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
   }, []);
 
   const goTo = (next: number) => {
