@@ -19,10 +19,13 @@ import {
   type AnyExtension,
   type Editor,
   EditorContent,
+  Extension,
   Mark,
   mergeAttributes,
   useEditor,
 } from '@tiptap/react';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
 import {
   AlignCenter,
@@ -150,6 +153,8 @@ function viewerTermMark(termIds: ReadonlySet<string>) {
 export const PaintingDetailMark = Mark.create({
   name: 'paintingDetail',
   inclusive: false,
+  // Words are a detail or a term, never both
+  excludes: 'paintingDetail term',
   addAttributes: () => ({
     imageId: {
       default: null,
@@ -198,6 +203,40 @@ function viewerDetailMark(imageIds: ReadonlySet<string>) {
         : ['span', 0],
   });
 }
+
+// The notice's current images, which the editor sends in a transaction's meta
+const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
+
+/** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
+const BrokenDetails = Extension.create({
+  name: 'brokenDetails',
+  addProseMirrorPlugins: () => [
+    new Plugin<ReadonlySet<string>>({
+      key: detailImagesKey,
+      state: {
+        init: () => new Set(),
+        apply: (tr, imageIds) => tr.getMeta(detailImagesKey) ?? imageIds,
+      },
+      props: {
+        decorations: state => {
+          const imageIds = detailImagesKey.getState(state);
+          const broken: Decoration[] = [];
+          state.doc.descendants((node, pos) => {
+            const mark = node.marks.find(({ type }) => type.name === 'paintingDetail');
+            if (mark && !imageIds?.has(mark.attrs.imageId as string))
+              broken.push(
+                Decoration.inline(pos, pos + node.nodeSize, {
+                  class: 'text-destructive line-through',
+                  title: 'Image retirée de la notice : modifiez ou retirez ce détail',
+                }),
+              );
+          });
+          return DecorationSet.create(state.doc, broken);
+        },
+      },
+    }),
+  ],
+});
 
 function editorExtensions(marks: AnyExtension[] = [TermMark, PaintingDetailMark]): AnyExtension[] {
   return [
@@ -537,7 +576,7 @@ export function RichTextEditor({
   images = [],
 }: RichTextEditorProps) {
   const editor = useEditor({
-    extensions: editorExtensions(),
+    extensions: [...editorExtensions(), BrokenDetails],
     content: value || '',
     immediatelyRender: false,
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? null : editor.getHTML()),
@@ -551,6 +590,12 @@ export function RichTextEditor({
     },
   });
   useEditorValue(editor, value);
+  const imageIdList = images.map(({ id }) => id).join();
+  useEffect(() => {
+    editor?.view.dispatch(
+      editor.state.tr.setMeta(detailImagesKey, new Set(imageIdList.split(','))),
+    );
+  }, [editor, imageIdList]);
 
   if (!editor) {
     return (

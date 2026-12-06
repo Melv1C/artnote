@@ -23,10 +23,17 @@ import { TermForm } from './term-form';
  */
 export function TermButton({ editor }: { editor: Editor }) {
   const [search, setSearch] = useState<string | null>(null);
-  const { active, empty } = useEditorState({
+  const { active, onDetail, empty } = useEditorState({
     editor,
     selector: ({ editor }) => ({
       active: editor.isActive('term'),
+      onDetail:
+        editor.isActive('paintingDetail') ||
+        editor.state.doc.rangeHasMark(
+          editor.state.selection.from,
+          editor.state.selection.to,
+          editor.schema.marks.paintingDetail,
+        ),
       empty: editor.state.selection.empty,
     }),
   });
@@ -52,7 +59,7 @@ export function TermButton({ editor }: { editor: Editor }) {
         variant={active ? 'secondary' : 'ghost'}
         size="sm"
         className="h-8 px-3"
-        disabled={empty && !active}
+        disabled={onDetail || (empty && !active)}
         onClick={openPalette}
         title="Expliquer un terme du glossaire"
       >
