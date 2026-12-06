@@ -39,20 +39,22 @@ export function PaintingDetailButton({
   images: readonly DetailImage[];
 }) {
   const [open, setOpen] = useState(false);
-  const { active, onTerm, empty } = useEditorState({
+  const { active, overlaps, empty } = useEditorState({
     editor,
-    selector: ({ editor }) => ({
-      active: editor.isActive('paintingDetail'),
-      // A selection that only partly covers a term counts: a detail would replace its words
-      onTerm:
-        editor.isActive('term') ||
-        editor.state.doc.rangeHasMark(
-          editor.state.selection.from,
-          editor.state.selection.to,
-          editor.schema.marks.term,
-        ),
-      empty: editor.state.selection.empty,
-    }),
+    selector: ({ editor }) => {
+      const { from, to, empty } = editor.state.selection;
+      const { term, paintingDetail } = editor.schema.marks;
+      const active = editor.isActive('paintingDetail');
+      return {
+        active,
+        // A selection that only partly covers a term or a detail counts: a detail would split it
+        overlaps:
+          editor.isActive('term') ||
+          editor.state.doc.rangeHasMark(from, to, term) ||
+          (!active && editor.state.doc.rangeHasMark(from, to, paintingDetail)),
+        empty,
+      };
+    },
   });
   const current = active
     ? (editor.getAttributes('paintingDetail') as { imageId: string; region: string })
@@ -76,7 +78,7 @@ export function PaintingDetailButton({
       variant={active ? 'secondary' : 'ghost'}
       size="sm"
       className="h-8 px-3"
-      disabled={onTerm || (!active && (empty || images.length === 0))}
+      disabled={overlaps || (!active && (empty || images.length === 0))}
       onClick={active ? undefined : () => setOpen(true)}
       title="Montrer un détail de l’œuvre"
     >
@@ -140,7 +142,11 @@ function DetailDrawing({
   const [imageId, setImageId] = useState(kept?.id ?? images[0].id);
   const [start, setStart] = useState<{ x: number; y: number } | null>(null);
   const [region, setRegion] = useState(kept ? parseDetailRegion(initial?.region) : null);
-  const image = images.find(({ id }) => id === imageId) ?? images[0];
+  const imageIndex = Math.max(
+    images.findIndex(({ id }) => id === imageId),
+    0,
+  );
+  const image = images[imageIndex];
 
   // The pointer's position in fractions of the image
   const point = (event: PointerEvent<HTMLElement>) => {
@@ -150,6 +156,12 @@ function DetailDrawing({
 
   return (
     <div className="min-w-0 space-y-4">
+      {initial && !kept && (
+        <p role="alert" className="text-sm text-destructive">
+          L’image de ce détail a été retirée de la notice. Choisissez une image et tracez le
+          rectangle à nouveau.
+        </p>
+      )}
       <div className="flex gap-2 overflow-x-auto">
         {images.map((option, index) => (
           <button
@@ -184,7 +196,7 @@ function DetailDrawing({
       >
         <img
           src={image.url}
-          alt={image.alt ?? ''}
+          alt={image.alt || `Image ${imageIndex + 1} sur ${images.length}`}
           draggable={false}
           className="block max-h-[60vh] w-auto max-w-full"
         />

@@ -29,6 +29,8 @@ interface ArtworkImageViewerProps {
 }
 
 const MAX_SCALE = 6;
+// The space a detail keeps from the viewer's controls
+const GAP = 8;
 
 /**
  * Full-screen viewer: the paintings on black, pinch or double-tap to zoom, swipe between images.
@@ -42,15 +44,24 @@ export function ArtworkImageViewer({
   detail,
 }: ArtworkImageViewerProps) {
   const [api, setApi] = useState<CarouselApi>();
+  // The element that opened the viewer, which gets the focus back when it closes
+  const opener = useRef<HTMLElement | null>(null);
+  // The controls a detail must not hide
+  const topBar = useRef<HTMLDivElement>(null);
+  const captionBox = useRef<HTMLDivElement>(null);
+  const previous = useRef<HTMLButtonElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(startIndex);
   // Zoomed in, a drag pans the image; at rest, it swipes to the next one
   const [zoomed, setZoomed] = useState(false);
   // Each slide keeps its own zoom: reset the ones left behind
   const zoomers = useRef<(ReactZoomPanPinchContentRef | null)[]>([]);
-  // The detail's caption shows until the reader zooms out of it or swipes away
+  // The detail's caption shows until the reader zooms away from it or swipes away
   const [captionClosed, setCaptionClosed] = useState(false);
   const detailScale = useRef(0);
   const caption = detail && !captionClosed ? detail.text : null;
+  // While the caption shows, a drag and the arrow keys still move to another image
+  const panning = zoomed && !caption;
 
   useEffect(() => {
     if (open) setIndex(startIndex);
@@ -63,6 +74,11 @@ export function ArtworkImageViewer({
     const zoomer = zoomers.current[i];
     const screen = zoomer?.instance.wrapperComponent;
     if (!detail || i !== startIndex || !zoomer || !screen) return;
+    const frame = screen.getBoundingClientRect();
+    const left = (previous.current?.getBoundingClientRect().right ?? frame.left) + GAP;
+    const right = (next.current?.getBoundingClientRect().left ?? frame.right) - GAP;
+    const top = (topBar.current?.getBoundingClientRect().bottom ?? frame.top) + GAP;
+    const bottom = (captionBox.current?.getBoundingClientRect().top ?? frame.bottom) - GAP;
     const fit = fitDetail(
       detail.region,
       {
@@ -71,7 +87,7 @@ export function ArtworkImageViewer({
         width: image.offsetWidth,
         height: image.offsetHeight,
       },
-      { width: screen.offsetWidth, height: screen.offsetHeight },
+      { left: left - frame.left, top: top - frame.top, width: right - left, height: bottom - top },
       MAX_SCALE,
     );
     detailScale.current = fit.scale;
@@ -84,8 +100,8 @@ export function ArtworkImageViewer({
   };
 
   useEffect(() => {
-    api?.reInit({ watchDrag: !zoomed });
-  }, [api, zoomed]);
+    api?.reInit({ watchDrag: !panning });
+  }, [api, panning]);
 
   useEffect(() => {
     if (!api) return;
@@ -110,15 +126,25 @@ export function ArtworkImageViewer({
         className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-none bg-black p-0 text-white sm:max-w-none"
         showCloseButton={false}
         aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement as HTMLElement | null;
+        }}
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          opener.current?.focus();
+        }}
         onKeyDown={event => {
-          if (zoomed) return;
+          if (panning) return;
           if (event.key === 'ArrowLeft') api?.scrollPrev();
           if (event.key === 'ArrowRight') api?.scrollNext();
         }}
       >
         <DialogTitle className="sr-only">Images de {title}</DialogTitle>
 
-        <div className="pt-safe px-safe absolute inset-x-0 top-0 z-50 bg-gradient-to-b from-black/70 to-transparent">
+        <div
+          ref={topBar}
+          className="pt-safe px-safe absolute inset-x-0 top-0 z-50 bg-gradient-to-b from-black/70 to-transparent"
+        >
           <div className="flex h-14 items-center justify-between px-3">
             <p className="work-title truncate pl-1 text-base text-white/90">{title}</p>
             <div className="flex items-center gap-3">
@@ -159,12 +185,13 @@ export function ArtworkImageViewer({
                   ref={zoomer => {
                     zoomers.current[i] = zoomer;
                   }}
-                  panning={{ disabled: !zoomed }}
+                  panning={{ disabled: !panning }}
                   onTransform={(_, state) => {
                     // Only the image in view decides whether a drag pans or swipes
                     if (i !== index) return;
                     setZoomed(state.scale > 1.01);
-                    if (state.scale < detailScale.current - 0.01) setCaptionClosed(true);
+                    if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01)
+                      setCaptionClosed(true);
                   }}
                 >
                   {({ zoomIn, zoomOut, resetTransform }) => (
@@ -211,7 +238,10 @@ export function ArtworkImageViewer({
           </CarouselContent>
 
           {caption && (
-            <div className="absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 text-center">
+            <div
+              ref={captionBox}
+              className="absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 text-center"
+            >
               <p className="max-w-prose rounded-lg bg-black/60 px-3 py-1.5 text-sm text-white backdrop-blur-md">
                 Détail : {caption}
               </p>
@@ -228,8 +258,14 @@ export function ArtworkImageViewer({
 
           {images.length > 1 && (
             <>
-              <CarouselPrevious className="left-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:left-4" />
-              <CarouselNext className="right-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:right-4" />
+              <CarouselPrevious
+                ref={previous}
+                className="left-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:left-4"
+              />
+              <CarouselNext
+                ref={next}
+                className="right-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:right-4"
+              />
             </>
           )}
         </Carousel>
