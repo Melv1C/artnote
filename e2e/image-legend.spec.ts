@@ -1,4 +1,4 @@
-import { expect, startNotice, test } from './fixtures';
+import { accounts, expect, images, startNotice, test } from './fixtures';
 
 // A 3×2 PNG
 const PIXEL = Buffer.from(
@@ -67,4 +67,42 @@ test('a writer sets an image legend in italics and links its source, and readers
   await expect(reader.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '3');
   await expect(reader.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '2');
   await reader.close();
+});
+
+test('after a reload, the gallery shows the legend of the image in view', async ({ page, db }) => {
+  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const second = await db.image.create({ data: { url: images.lamb.url, alt: 'Le retable fermé' } });
+  const artwork = await db.artwork.create({
+    data: {
+      title: `Notice à deux images ${Date.now()}`,
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      writerId: admin.id,
+      images: {
+        create: [images.lamb.id, second.id].map((imageId, sortOrder) => ({
+          imageId,
+          sortOrder,
+          isMain: sortOrder === 0,
+          legend: `Légende ${sortOrder + 1}`,
+          createdById: admin.id,
+          updatedById: admin.id,
+        })),
+      },
+    },
+  });
+  try {
+    await page.goto(`/artworks/${artwork.id}`);
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Image suivante' }).click();
+    await expect(page.getByText('Image 2 sur 2')).toBeVisible();
+
+    // The browser scrolls the gallery back to image 2 before the page hydrates
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText('Image 2 sur 2')).toBeVisible();
+    await expect(page.getByText('Légende 2')).toBeVisible();
+  } finally {
+    await db.artwork.delete({ where: { id: artwork.id } });
+    await db.image.delete({ where: { id: second.id } });
+  }
 });

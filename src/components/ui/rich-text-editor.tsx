@@ -678,6 +678,8 @@ export function RichTextViewer({
         : null;
     const region = parseDetailRegion(element?.dataset.detailRegion);
     if (!element?.dataset.detailImage || !region || !onOpenDetail) return false;
+    // A click leaves the focus elsewhere: the viewer gives it back to the passage on closing
+    element.focus();
     onOpenDetail({ imageId: element.dataset.detailImage, region, text: element.textContent ?? '' });
     return true;
   };

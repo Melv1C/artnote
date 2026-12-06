@@ -55,22 +55,19 @@ interface Box {
 }
 
 /**
- * The zoom that shows `region` whole and centred on `screen`: a scale between 1 and `maxScale`,
- * then the offset to apply after it. `image` is where the image shows on the screen unzoomed.
+ * The zoom that shows `region` whole and centred in `free`, the part of the screen the viewer's
+ * controls leave free: a scale between 1 and `maxScale`, then the offset to apply after it.
+ * `image` is where the image shows on the screen unzoomed.
  */
-export function fitDetail(
-  region: DetailRegion,
-  image: Box,
-  screen: { width: number; height: number },
-  maxScale: number,
-) {
+export function fitDetail(region: DetailRegion, image: Box, free: Box, maxScale: number) {
   const width = region.w * image.width;
   const height = region.h * image.height;
-  const scale = Math.min(
-    Math.max(Math.min(screen.width / width, screen.height / height), 1),
-    maxScale,
-  );
+  const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
   const centreX = image.left + region.x * image.width + width / 2;
   const centreY = image.top + region.y * image.height + height / 2;
-  return { scale, x: screen.width / 2 - centreX * scale, y: screen.height / 2 - centreY * scale };
+  return {
+    scale,
+    x: free.left + free.width / 2 - centreX * scale,
+    y: free.top + free.height / 2 - centreY * scale,
+  };
 }

@@ -2,7 +2,7 @@ import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { cn } from '@/lib/utils';
 import type { ArtworkImage } from '@/schemas/artwork-image';
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Painting } from '@/components/painting';
 
 interface ArtworkGalleryProps {
@@ -20,6 +20,12 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
   const railRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const current = images[index];
+
+  // On a reload, the browser may scroll the rail back before the page hydrates, with no scroll event
+  useEffect(() => {
+    const rail = railRef.current;
+    if (rail?.clientWidth) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+  }, []);
 
   const goTo = (next: number) => {
     const rail = railRef.current;

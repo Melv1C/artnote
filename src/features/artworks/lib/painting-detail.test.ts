@@ -66,7 +66,7 @@ describe('formatDetailRegion', () => {
 });
 
 describe('fitDetail', () => {
-  const screen = { width: 1000, height: 800 };
+  const screen = { left: 0, top: 0, width: 1000, height: 800 };
 
   it('zooms until the whole rectangle fits the screen, centred', () => {
     // An 800 × 400 image shown at (100, 200); the detail is its 200 × 100 top-left quarter
@@ -87,5 +87,15 @@ describe('fitDetail', () => {
       x: 0,
       y: 0,
     });
+  });
+
+  it('fits the rectangle in the area the controls leave free, centred in it', () => {
+    const image = { left: 0, top: 0, width: 1000, height: 800 };
+    // Free from y = 100 to y = 500: the 200 × 200 detail fits at scale 2, centred on (500, 300)
+    const free = { left: 0, top: 100, width: 1000, height: 400 };
+    const fit = fitDetail({ x: 0.4, y: 0.375, w: 0.2, h: 0.25 }, image, free, 6);
+    expect(fit.scale).toBe(2);
+    expect(500 * fit.scale + fit.x).toBe(500);
+    expect(400 * fit.scale + fit.y).toBe(300);
   });
 });
