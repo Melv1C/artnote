@@ -7,18 +7,29 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { Image } from '@/schemas/image';
 import { type Editor, useEditorState } from '@tiptap/react';
-import { ZoomIn } from 'lucide-react';
+import { Pencil, Trash2, ZoomIn } from 'lucide-react';
 import { type PointerEvent, useState } from 'react';
-import { type DetailRegion, drawnRegion, formatDetailRegion } from '../../lib/painting-detail';
+import {
+  type DetailRegion,
+  drawnRegion,
+  formatDetailRegion,
+  parseDetailRegion,
+} from '../../lib/painting-detail';
 
 type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
 
 /**
  * The notice editor's "Détail" button: it marks the selected words as a detail, a rectangle the
- * writer draws on one of the notice's images.
+ * writer draws on one of the notice's images. On a detail mark, it edits or removes it.
  */
 export function PaintingDetailButton({
   editor,
@@ -28,31 +39,69 @@ export function PaintingDetailButton({
   images: readonly DetailImage[];
 }) {
   const [open, setOpen] = useState(false);
-  const empty = useEditorState({ editor, selector: ({ editor }) => editor.state.selection.empty });
+  const { active, onTerm, empty } = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      active: editor.isActive('paintingDetail'),
+      // A selection that only partly covers a term counts: a detail would replace its words
+      onTerm:
+        editor.isActive('term') ||
+        editor.state.doc.rangeHasMark(
+          editor.state.selection.from,
+          editor.state.selection.to,
+          editor.schema.marks.term,
+        ),
+      empty: editor.state.selection.empty,
+    }),
+  });
+  const current = active
+    ? (editor.getAttributes('paintingDetail') as { imageId: string; region: string })
+    : undefined;
 
   const save = (imageId: string, region: DetailRegion) => {
     setOpen(false);
     editor
       .chain()
       .focus()
+      .extendMarkRange('paintingDetail')
       .setMark('paintingDetail', { imageId, region: formatDetailRegion(region) })
       .run();
   };
+  const remove = () =>
+    editor.chain().focus().extendMarkRange('paintingDetail').unsetMark('paintingDetail').run();
+
+  const button = (
+    <Button
+      type="button"
+      variant={active ? 'secondary' : 'ghost'}
+      size="sm"
+      className="h-8 px-3"
+      disabled={onTerm || (!active && (empty || images.length === 0))}
+      onClick={active ? undefined : () => setOpen(true)}
+      title="Montrer un détail de l’œuvre"
+    >
+      <ZoomIn />
+      <span className="text-xs">Détail</span>
+    </Button>
+  );
 
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="h-8 px-3"
-        disabled={empty || images.length === 0}
-        onClick={() => setOpen(true)}
-        title="Montrer un détail de l’œuvre"
-      >
-        <ZoomIn />
-        <span className="text-xs">Détail</span>
-      </Button>
+      {active ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem disabled={images.length === 0} onSelect={() => setOpen(true)}>
+              <Pencil /> Modifier le détail
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={remove}>
+              <Trash2 /> Retirer le détail
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        button
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
@@ -61,7 +110,14 @@ export function PaintingDetailButton({
               Choisissez une image, puis tracez le rectangle du détail.
             </DialogDescription>
           </DialogHeader>
-          {open && <DetailDrawing images={images} onSave={save} onCancel={() => setOpen(false)} />}
+          {open && (
+            <DetailDrawing
+              images={images}
+              initial={current}
+              onSave={save}
+              onCancel={() => setOpen(false)}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </>
@@ -70,16 +126,20 @@ export function PaintingDetailButton({
 
 function DetailDrawing({
   images,
+  initial,
   onSave,
   onCancel,
 }: {
   images: readonly DetailImage[];
+  /** The detail being edited; its image may have left the notice */
+  initial?: { imageId: string; region: string };
   onSave: (imageId: string, region: DetailRegion) => void;
   onCancel: () => void;
 }) {
-  const [imageId, setImageId] = useState(images[0].id);
+  const kept = images.find(({ id }) => id === initial?.imageId);
+  const [imageId, setImageId] = useState(kept?.id ?? images[0].id);
   const [start, setStart] = useState<{ x: number; y: number } | null>(null);
-  const [region, setRegion] = useState<DetailRegion | null>(null);
+  const [region, setRegion] = useState(kept ? parseDetailRegion(initial?.region) : null);
   const image = images.find(({ id }) => id === imageId) ?? images[0];
 
   // The pointer's position in fractions of the image
