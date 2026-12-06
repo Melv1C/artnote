@@ -16,3 +16,4 @@ A writer links words of a notice to a glossary term with a mark in the notice HT
 - **Every rich text editor and viewer loads the term mark**, so saving any field keeps the marks it holds.
 - **Deleting a term never rewrites a notice.** Its rows cascade, and its marks stay in the HTML with an unknown id, which reads as plain text.
 - **If the table and the HTML disagree, the HTML wins.** The table serves the glossary's usage counts and later term pages.
+- **Detail marks follow the same rule, without a table**: `<span data-detail-image="…" data-detail-region="x,y,w,h">`. Nothing counts details, and a mark whose image left the notice reads as plain text.
