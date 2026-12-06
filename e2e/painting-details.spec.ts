@@ -62,11 +62,15 @@ test('a detail survives a save, and one whose image left the notice reads as pla
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
     await page.waitForLoadState('networkidle');
     await page.getByLabel('Titre *', { exact: true }).fill(`${title} révisée`);
+    // An edit makes the editor write the notice HTML again
+    await page.getByRole('textbox', { name: 'Notice' }).click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type(' Fin.');
     await page.getByRole('button', { name: 'Mettre à jour' }).click();
     await expect(page).toHaveURL(/\/dashboard\/artworks$/);
 
     const saved = await db.artwork.findUniqueOrThrow({ where: { id: artwork.id } });
-    expect(saved.title).toBe(`${title} révisée`);
+    expect(saved.notice).toContain('Fin.');
     expect(saved.notice).toContain('data-detail-region="0.1,0.2,0.3,0.4"');
     expect(saved.notice).toContain(`data-detail-image="${image.id}"`);
     expect(saved.notice).toContain('data-detail-image="missing-image"');
