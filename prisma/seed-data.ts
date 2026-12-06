@@ -164,7 +164,7 @@ export const seedNotices = {
     placeId: seedPlaces.saintBavo.id,
     artistId: seedArtists.vanEyck.id,
     notice:
-      '<p>Le <span data-term-id="seed-term-polyptyque">polyptyque</span> ouvert présente l’Agneau sur un autel, entouré de groupes de fidèles.</p>',
+      '<p>Le <span data-term-id="seed-term-polyptyque">polyptyque</span> ouvert présente <span data-detail-image="seed-image-lamb" data-detail-region="0.455,0.68,0.09,0.1">l’Agneau sur un autel</span>, entouré de groupes de fidèles.</p>',
   },
   empire: {
     id: 'seed-artwork-empire',
@@ -179,3 +179,16 @@ export const seedNotices = {
     notice: '<p>Brouillon : une rue nocturne sous un ciel de plein jour.</p>',
   },
 } satisfies Record<string, { status: ArtworkStatus; [field: string]: unknown }>;
+
+// The image a seed notice's detail points to: the Agneau mystique has one, the others none
+export const seedImages = {
+  lamb: {
+    id: 'seed-image-lamb',
+    artworkId: seedNotices.lamb.id,
+    url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Lamgods_open.jpg/1920px-Lamgods_open.jpg',
+    alt: 'Le retable de Gand ouvert',
+    width: 1920,
+    height: 1404,
+    source: 'Wikimedia Commons, domaine public',
+  },
+};

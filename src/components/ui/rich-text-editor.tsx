@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { TermButton } from '@/features/terms/components/term-palette';
 import { linkHref, shortenAddressLinks } from '@/lib/rich-text-links';
 import type { PublicTerm } from '@/schemas/term';
@@ -137,7 +138,63 @@ function viewerTermMark(termIds: ReadonlySet<string>) {
   });
 }
 
-function editorExtensions(termMark: AnyExtension = TermMark): AnyExtension[] {
+/**
+ * Words of a notice linked to a detail, a rectangle of one of its images:
+ * `<span data-detail-image="<imageId>" data-detail-region="x,y,w,h">`, in fractions of the image.
+ */
+export const PaintingDetailMark = Mark.create({
+  name: 'paintingDetail',
+  inclusive: false,
+  addAttributes: () => ({
+    imageId: {
+      default: null,
+      parseHTML: element => element.getAttribute('data-detail-image'),
+      renderHTML: attributes => ({ 'data-detail-image': attributes.imageId as string }),
+    },
+    region: {
+      default: null,
+      parseHTML: element => element.getAttribute('data-detail-region'),
+      renderHTML: attributes => ({ 'data-detail-region': attributes.region as string }),
+    },
+  }),
+  parseHTML: () => [{ tag: 'span[data-detail-image]' }],
+  renderHTML: ({ HTMLAttributes }) => [
+    'span',
+    mergeAttributes(HTMLAttributes, { class: detailMarkClass }),
+    0,
+  ],
+});
+
+// A magnifier after the words (rich-text-editor.css) tells it from a term
+const detailMarkClass =
+  'painting-detail underline decoration-dashed decoration-primary decoration-1 underline-offset-4';
+
+/**
+ * In a viewer, a detail mark on one of `imageIds` is a button that opens the image on it; a mark
+ * on any other image, such as one removed from the notice, reads as plain text.
+ */
+function viewerDetailMark(imageIds: ReadonlySet<string>) {
+  return PaintingDetailMark.extend({
+    renderHTML: ({ mark, HTMLAttributes }) =>
+      imageIds.has(mark.attrs.imageId as string) && parseDetailRegion(mark.attrs.region as string)
+        ? [
+            'span',
+            mergeAttributes(HTMLAttributes, {
+              role: 'button',
+              tabindex: '0',
+              'aria-haspopup': 'dialog',
+              class: cn(
+                detailMarkClass,
+                'cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-ring',
+              ),
+            }),
+            0,
+          ]
+        : ['span', 0],
+  });
+}
+
+function editorExtensions(marks: AnyExtension[] = [TermMark, PaintingDetailMark]): AnyExtension[] {
   return [
     StarterKit.configure({
       // tiptap-footnotes needs a document that ends with the footnotes, added below
@@ -164,7 +221,7 @@ function editorExtensions(termMark: AnyExtension = TermMark): AnyExtension[] {
     Footnotes,
     Footnote,
     FootnoteReference,
-    termMark,
+    ...marks,
   ];
 }
 
@@ -509,24 +566,32 @@ export function RichTextEditor({
 export function RichTextViewer({
   content,
   terms = [],
+  detailImageIds = [],
+  onOpenDetail,
   className,
 }: {
   content: string | null;
   /** The glossary terms whose marks open their definition */
   terms?: readonly PublicTerm[];
+  /** The notice's images: a detail mark on one of them calls `onOpenDetail` */
+  detailImageIds?: readonly string[];
+  onOpenDetail?: (detail: PaintingDetail) => void;
   className?: string;
 }) {
   const html = content ? shortenAddressLinks(content) : '';
   const termIds = terms.map(({ id }) => id);
   const editor = useEditor(
     {
-      extensions: editorExtensions(viewerTermMark(new Set(termIds))),
+      extensions: editorExtensions([
+        viewerTermMark(new Set(termIds)),
+        viewerDetailMark(new Set(onOpenDetail ? detailImageIds : [])),
+      ]),
       content: html,
       immediatelyRender: false,
       editable: false,
     },
-    // Rebuilt only when the terms change, not on every render
-    [termIds.join()],
+    // Rebuilt only when the terms or images change, not on every render
+    [termIds.join(), onOpenDetail && detailImageIds.join()],
   );
   useEditorValue(editor, html);
   const [opened, setOpened] = useState<{ term: PublicTerm; element: HTMLElement } | null>(null);
@@ -540,6 +605,19 @@ export function RichTextViewer({
     setOpened(current => (current?.element === element ? null : { term, element }));
     return true;
   };
+
+  // Opens the detail mark at `target`, if there is one
+  const openDetail = (target: EventTarget) => {
+    const element =
+      target instanceof Element
+        ? target.closest<HTMLElement>('[data-detail-image][role=button]')
+        : null;
+    const region = parseDetailRegion(element?.dataset.detailRegion);
+    if (!element?.dataset.detailImage || !region || !onOpenDetail) return false;
+    onOpenDetail({ imageId: element.dataset.detailImage, region, text: element.textContent ?? '' });
+    return true;
+  };
+  const activate = (target: EventTarget) => toggleTerm(target) || openDetail(target);
 
   if (!html.trim() || html === '<p></p>') return null;
 
@@ -558,9 +636,9 @@ export function RichTextViewer({
   return (
     <div
       className={cn('wrap-anywhere', className)}
-      onClick={event => toggleTerm(event.target)}
+      onClick={event => activate(event.target)}
       onKeyDown={event => {
-        if ((event.key === 'Enter' || event.key === ' ') && toggleTerm(event.target))
+        if ((event.key === 'Enter' || event.key === ' ') && activate(event.target))
           event.preventDefault();
       }}
     >
