@@ -83,6 +83,9 @@ test('a writer links words of a notice to terms, and the glossary counts the not
   // The palette searches the selection and shows the start of each definition
   await expect(page.getByRole('combobox')).toHaveValue('sfumato');
   await page.getByRole('option', { name: /sfumato.*adoucit les contours/ }).click();
+  // The closing palette keeps the focus until its animation ends: keys typed before are lost
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(notice).toBeFocused();
 
   await page.keyboard.press('End');
   await page.keyboard.type(` et un ${newLabel}`);
