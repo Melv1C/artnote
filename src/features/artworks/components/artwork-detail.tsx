@@ -10,6 +10,7 @@ import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lu
 import { useEffect, useRef, useState } from 'react';
 import { placeLocality, placeMapUrl } from '@/features/places/lib/place-display';
 import { artistNames, galleryOrder } from '../lib/artwork-display';
+import type { PaintingDetail } from '../lib/painting-detail';
 import { ArtworkGallery } from './artwork-gallery';
 import { ArtworkImageViewer } from './artwork-image-viewer';
 import { ShareButton } from './share-button';
@@ -43,8 +44,17 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
   const artist = artistNames(artists);
   const roles = artists.filter(a => a.role && a.role !== 'peintre');
 
-  const [viewer, setViewer] = useState({ open: false, index: 0 });
+  const [viewer, setViewer] = useState<{ open: boolean; index: number; detail?: PaintingDetail }>({
+    open: false,
+    index: 0,
+  });
   const openViewer = (index: number) => setViewer({ open: true, index });
+  const openDetail = (detail: PaintingDetail) =>
+    setViewer({
+      open: true,
+      index: images.findIndex(({ imageId }) => imageId === detail.imageId),
+      detail,
+    });
 
   return (
     <article>
@@ -105,7 +115,13 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
               <h2 id="notice-heading" className="sr-only">
                 Notice
               </h2>
-              <RichTextViewer content={notice} terms={terms} className="reading max-w-[65ch]" />
+              <RichTextViewer
+                content={notice}
+                terms={terms}
+                detailImageIds={images.map(({ imageId }) => imageId)}
+                onOpenDetail={openDetail}
+                className="reading max-w-[65ch]"
+              />
             </section>
           )}
 
@@ -181,6 +197,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
         images={images}
         open={viewer.open}
         startIndex={viewer.index}
+        detail={viewer.detail}
         onOpenChange={open => setViewer(v => ({ ...v, open }))}
       />
     </article>

@@ -7,7 +7,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
 }) => {
   const original = notices.icarus;
   const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
-  // The seed has no images: attach one to the original for this test
+  // Icarus has no image in the seed: attach one for this test
   const image = await db.image.create({ data: { url: 'https://example.com/icare.png' } });
   const attachment = await db.artworkImage.create({
     data: {

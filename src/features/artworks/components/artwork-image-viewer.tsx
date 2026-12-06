@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { ArtworkImage } from '@/schemas/artwork-image';
+import { fitDetail, type PaintingDetail } from '../lib/painting-detail';
 import { Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -23,7 +24,11 @@ interface ArtworkImageViewerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   startIndex: number;
+  /** A detail of the image at `startIndex` to open zoomed on, with its passage as caption */
+  detail?: PaintingDetail;
 }
+
+const MAX_SCALE = 6;
 
 /**
  * Full-screen viewer: the paintings on black, pinch or double-tap to zoom, swipe between images.
@@ -34,6 +39,7 @@ export function ArtworkImageViewer({
   open,
   onOpenChange,
   startIndex,
+  detail,
 }: ArtworkImageViewerProps) {
   const [api, setApi] = useState<CarouselApi>();
   const [index, setIndex] = useState(startIndex);
@@ -41,10 +47,41 @@ export function ArtworkImageViewer({
   const [zoomed, setZoomed] = useState(false);
   // Each slide keeps its own zoom: reset the ones left behind
   const zoomers = useRef<(ReactZoomPanPinchContentRef | null)[]>([]);
+  // The detail's caption shows until the reader zooms out of it or swipes away
+  const [captionClosed, setCaptionClosed] = useState(false);
+  const detailScale = useRef(0);
+  const caption = detail && !captionClosed ? detail.text : null;
 
   useEffect(() => {
     if (open) setIndex(startIndex);
+    else detailScale.current = 0;
+    setCaptionClosed(false);
   }, [open, startIndex]);
+
+  // Once the detail's image has its size on screen, zoom so its rectangle fits, centred
+  const fitToDetail = (i: number, image: HTMLImageElement) => {
+    const zoomer = zoomers.current[i];
+    const screen = zoomer?.instance.wrapperComponent;
+    if (!detail || i !== startIndex || !zoomer || !screen) return;
+    const fit = fitDetail(
+      detail.region,
+      {
+        left: image.offsetLeft,
+        top: image.offsetTop,
+        width: image.offsetWidth,
+        height: image.offsetHeight,
+      },
+      { width: screen.offsetWidth, height: screen.offsetHeight },
+      MAX_SCALE,
+    );
+    detailScale.current = fit.scale;
+    void zoomer.setTransform(fit.x, fit.y, fit.scale, 0);
+  };
+
+  const showWholeWork = () => {
+    setCaptionClosed(true);
+    void zoomers.current[index]?.resetTransform();
+  };
 
   useEffect(() => {
     api?.reInit({ watchDrag: !zoomed });
@@ -56,6 +93,7 @@ export function ArtworkImageViewer({
       const selected = api.selectedScrollSnap();
       setIndex(selected);
       setZoomed(false);
+      setCaptionClosed(true);
       zoomers.current.forEach((zoomer, i) => {
         if (i !== selected) void zoomer?.resetTransform(0);
       });
@@ -114,7 +152,7 @@ export function ArtworkImageViewer({
                 <TransformWrapper
                   initialScale={1}
                   minScale={1}
-                  maxScale={6}
+                  maxScale={MAX_SCALE}
                   centerOnInit
                   wheel={{ step: 0.15 }}
                   doubleClick={{ mode: 'toggle', step: 1.5 }}
@@ -124,7 +162,9 @@ export function ArtworkImageViewer({
                   panning={{ disabled: !zoomed }}
                   onTransform={(_, state) => {
                     // Only the image in view decides whether a drag pans or swipes
-                    if (i === index) setZoomed(state.scale > 1.01);
+                    if (i !== index) return;
+                    setZoomed(state.scale > 1.01);
+                    if (state.scale < detailScale.current - 0.01) setCaptionClosed(true);
                   }}
                 >
                   {({ zoomIn, zoomOut, resetTransform }) => (
@@ -146,6 +186,7 @@ export function ArtworkImageViewer({
                           loading={i === startIndex ? 'eager' : 'lazy'}
                           draggable={false}
                           decoding="async"
+                          onLoad={event => fitToDetail(i, event.currentTarget)}
                         />
                       </TransformComponent>
 
@@ -168,6 +209,22 @@ export function ArtworkImageViewer({
               </CarouselItem>
             ))}
           </CarouselContent>
+
+          {caption && (
+            <div className="absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 text-center">
+              <p className="max-w-prose rounded-lg bg-black/60 px-3 py-1.5 text-sm text-white backdrop-blur-md">
+                Détail : {caption}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={showWholeWork}
+                className="rounded-full border-white/30 bg-black/60 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
+              >
+                Voir l’œuvre entière
+              </Button>
+            </div>
+          )}
 
           {images.length > 1 && (
             <>

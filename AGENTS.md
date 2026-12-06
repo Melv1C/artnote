@@ -27,7 +27,7 @@ Seeded accounts (password `artnote-dev-password`):
 | `user@example.com`   | user   | a signed-in reader, refused from `/dashboard`                       |
 | `banned@example.com` | banned | a refused sign-in                                                   |
 
-The seed also creates 4 places (one whose only notice is a draft, one without a notice), 3 artists, 3 glossary terms and 4 notices (3 published, 1 draft), all by `admin@example.com`.
+The seed also creates 4 places (one whose only notice is a draft, one without a notice), 3 artists, 3 glossary terms and 4 notices (3 published, 1 draft), all by `admin@example.com`. « L’Adoration de l’Agneau mystique » has one image, hotlinked from Wikimedia Commons, and one detail on it.
 
 Image and avatar uploads go to the local MinIO that `worktree:setup` starts (`compose.yaml`, bucket `artnote` shared by every worktree). A `.env` written before MinIO was added lacks the `S3_*` variables: copy them from `.env.example`.
 

@@ -5,6 +5,7 @@ import { createPrismaClient } from '../src/lib/prisma-client';
 import {
   SEED_PASSWORD,
   seedArtists,
+  seedImages,
   seedNotices,
   seedPlaces,
   seedTerms,
@@ -85,6 +86,15 @@ async function seedCatalogue(adminId: string) {
         create: { artworkId: artwork.id, termId },
       });
     }
+  }
+
+  for (const { artworkId, source, ...image } of Object.values(seedImages)) {
+    await prisma.image.upsert({ where: { id: image.id }, update: image, create: image });
+    await prisma.artworkImage.upsert({
+      where: { artworkId_imageId: { artworkId, imageId: image.id } },
+      update: { source },
+      create: { artworkId, imageId: image.id, isMain: true, source, ...audit },
+    });
   }
 }
 
