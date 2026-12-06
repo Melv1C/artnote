@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -33,9 +36,14 @@ jobs:
 
       - run: vp pm audit -- --audit-level=critical
 
-  e2e:
-    name: E2E
+  e2e-shard:
+    name: E2E shard ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Playwright splits the run by file; each job seeds its own database
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:17-alpine
@@ -77,13 +85,22 @@ jobs:
       # MinIO and its bucket, started as worktree:setup does: a job service cannot take MinIO's command
       - run: docker compose up -d --wait storage && docker compose run --rm storage-init
 
-      - run: vp run test:e2e
+      - run: vp run test:e2e --shard=${{ matrix.shard }}/3
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
+
+  # The required check: passes only when every shard passes
+  e2e:
+    name: E2E
+    needs: e2e-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.e2e-shard.result }}" = success
