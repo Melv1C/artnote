@@ -63,7 +63,7 @@ function ArtworkPage() {
   const artwork = Route.useLoaderData();
   useNoticeReading(artwork.id, artwork.title);
   useRecordNoticeView(artwork.id);
-  useMarkNoticeOpened(artwork.id);
+  useMarkNoticeOpened(artwork);
 
   return (
     <ArtworkDetail artwork={artwork} saveButton={<SaveNoticeButton artworkId={artwork.id} />} />

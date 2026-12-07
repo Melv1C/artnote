@@ -73,9 +73,14 @@ export function useTrackSeenNotices() {
   }, [userId]);
 }
 
-/** Opening a notice's page: that notice is no longer new. */
-export function useMarkNoticeOpened(noticeId: string) {
-  useEffect(() => record({ seenAt: 0, opened: { [noticeId]: Date.now() } }), [noticeId]);
+/** Opening a notice's page: that notice is no longer new. Only new notices are recorded. */
+export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | null }) {
+  const publishedAt = notice.publishedAt?.getTime() ?? 0;
+  useEffect(() => {
+    if (publishedAt <= current().seenAt) return;
+    // Never before its publication, even on a browser clock that runs late
+    record({ seenAt: 0, opened: { [notice.id]: Math.max(Date.now(), publishedAt) } });
+  }, [notice.id, publishedAt]);
 }
 
 /**

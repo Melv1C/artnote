@@ -55,6 +55,7 @@ test('a reader sees the notices published since their last visit, until they ope
     await expect(noticeLink(page, second).getByText('Nouveau')).toBeVisible();
     await expect(noticesLink(page, false)).toBeVisible();
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
     await expect(noticeLink(page, second)).toBeVisible();
     await expect(noticeLink(page, second).getByText('Nouveau')).toHaveCount(0);
     await expect(noticesLink(page, false)).toBeVisible();
@@ -106,6 +107,7 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
     });
     expect(response.ok()).toBe(true);
     await other.reload();
+    await other.waitForLoadState('networkidle');
     await expect(noticesLink(other, false)).toBeVisible();
   } finally {
     await db.artwork.delete({ where: { id: notice.id } });
