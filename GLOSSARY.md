@@ -76,7 +76,7 @@ _Avoid_: Deleted, hidden
 An admin's view of any notice exactly as readers would see it, whatever its status.
 
 **New notice**:
-A published notice whose publication date is after the reader last opened the notices list, and that the reader has not opened since. For a reader who is not signed in, it is tracked per browser. For a signed-in reader, it is tracked per account. In French, « Nouveau ».
+A published notice whose publication date is after the reader last opened the notices list, and that the reader has not opened since it was published. For a reader who is not signed in, it is tracked per browser. For a signed-in reader, it is tracked per account. In French, « Nouveau ».
 _Avoid_: Unread notice, notification, recent notice
 
 **Saved notice**:
