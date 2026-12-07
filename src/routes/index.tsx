@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { fetchLatestPublishedArtworks } from '@/features/artworks/actions/artwork-queries';
 import { ArtworkCard } from '@/features/artworks/components/artwork-card';
+import { InstallCard } from '@/features/install/components/install-prompt';
 import { Painting } from '@/components/painting';
 import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
 import type { PublicArtwork } from '@/schemas/artwork';
@@ -51,6 +52,8 @@ function HomePage() {
       <Suspense fallback={null}>
         <Recent latest={latest} />
       </Suspense>
+
+      <InstallCard className="mt-10" />
     </div>
   );
 }
