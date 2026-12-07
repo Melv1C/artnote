@@ -60,7 +60,7 @@ To verify a change: run `vp run check` and commit any `src/routeTree.gen.ts` cha
 - Leave the seed as you found it: change an account `newReader` signed up for the test, a record the test created, or restore the row through the `db` fixture. CI does not retry a failed test.
 - Find elements by role, label or the French text a reader sees. Before typing into a form, `await page.waitForLoadState('networkidle')`: text typed before React hydrates the page is lost.
 - An assertion that something is absent (`toHaveCount(0)`) proves nothing until the page has loaded: assert something visible first, such as an empty state.
-- Chromium comes from `vp exec playwright install chromium`, once per machine.
+- Chromium and WebKit come from `vp exec playwright install chromium webkit`, once per machine. Tests whose title names an iPhone run in WebKit with iPhone emulation, the others in Chromium.
 - A failure leaves a trace and a screenshot in `test-results/`. In CI, each failed E2E shard uploads them as a `playwright-report-<n>` artifact.
 
 ## Environments and QA

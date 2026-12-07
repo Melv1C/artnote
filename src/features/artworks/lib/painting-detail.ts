@@ -54,20 +54,63 @@ interface Box {
   height: number;
 }
 
+// `value` brought between `min` and `max`, or left as it is when no value can be
+const clamp = (value: number, min: number, max: number) =>
+  min > max ? value : Math.min(Math.max(value, min), max);
+
 /**
- * The zoom that shows `region` whole and centred in `free`, the part of the screen the viewer's
- * controls leave free: a scale between 1 and `maxScale`, then the offset to apply after it.
- * `image` is where the image shows on the screen unzoomed.
+ * The zoom that shows `region` whole in `free`, the part of the screen the viewer's controls
+ * leave free: a scale between 1 and `maxScale`, then the offset to apply after it. The detail
+ * is centred, unless that would show black around the painting where the painting can cover
+ * `frame`, the screen. `image` is where the image shows on the screen unzoomed.
  */
-export function fitDetail(region: DetailRegion, image: Box, free: Box, maxScale: number) {
+export function fitDetail(
+  region: DetailRegion,
+  image: Box,
+  free: Box,
+  frame: { width: number; height: number },
+  maxScale: number,
+) {
   const width = region.w * image.width;
   const height = region.h * image.height;
   const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
-  const centreX = image.left + region.x * image.width + width / 2;
-  const centreY = image.top + region.y * image.height + height / 2;
+  // The offset on one axis, from where the image and the detail start and their sizes
+  const offset = (
+    start: number,
+    size: number,
+    detailStart: number,
+    detailSize: number,
+    freeStart: number,
+    freeSize: number,
+    frameSize: number,
+  ) => {
+    const centred = freeStart + (freeSize - detailSize * scale) / 2 - detailStart * scale;
+    const covering = clamp(centred, frameSize - (start + size) * scale, -start * scale);
+    return clamp(
+      covering,
+      freeStart - detailStart * scale,
+      freeStart + freeSize - (detailStart + detailSize) * scale,
+    );
+  };
   return {
     scale,
-    x: free.left + free.width / 2 - centreX * scale,
-    y: free.top + free.height / 2 - centreY * scale,
+    x: offset(
+      image.left,
+      image.width,
+      image.left + region.x * image.width,
+      width,
+      free.left,
+      free.width,
+      frame.width,
+    ),
+    y: offset(
+      image.top,
+      image.height,
+      image.top + region.y * image.height,
+      height,
+      free.top,
+      free.height,
+      frame.height,
+    ),
   };
 }
