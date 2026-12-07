@@ -75,6 +75,10 @@ _Avoid_: Deleted, hidden
 **Preview**:
 An admin's view of any notice exactly as readers would see it, whatever its status.
 
+**New notice**:
+A published notice whose publication date is after the reader last opened the notices list, and that the reader has not opened since. For a reader who is not signed in, it is tracked per browser. For a signed-in reader, it is tracked per account. In French, « Nouveau ».
+_Avoid_: Unread notice, notification, recent notice
+
 **Saved notice**:
 A published notice that a signed-in account kept to find again. Only that account sees it. It leaves the account's list while the notice is not published, and comes back when the notice is published again. It is gone when the notice or the account is deleted.
 _Avoid_: Favourite, bookmark, read later
