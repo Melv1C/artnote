@@ -12,8 +12,7 @@ export const SITE_DESCRIPTION =
 
 export const DEFAULT_OG_IMAGE = {
   url: '/og-image.png',
-  width: 1200,
-  height: 630,
+  // No width or height: a notice whose image has no size would inherit them from the root route
   alt: SITE_TITLE,
 };
 
@@ -35,4 +34,6 @@ export const ogImageMeta = (siteUrl: string, images: OgImage[]) =>
 export const pageMeta = (title: string, description: string) => [
   { title },
   { name: 'description', content: description },
+  { property: 'og:title', content: title },
+  { property: 'og:description', content: description },
 ];
