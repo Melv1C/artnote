@@ -17,6 +17,7 @@ const PUBLIC_SERVER_FUNCTIONS = new Set([
   'getDashboardAccess', // the caller's own session and whether it may open the dashboard
   'getSiteUrl', // Open Graph base URL
   'getUmamiWebsiteId', // Umami website id, rendered in every page's HTML
+  'fetchNoticesPublishedSince', // ids and dates of published notices, for the new notices dot
 ]);
 
 // The guards of src/lib/auth-functions.ts; a local alias (`requireArtistManager`) also counts

@@ -2,6 +2,7 @@ import { Logo } from '@/components/brand/logo';
 import { ModeToggle } from '@/components/theme/theme-toggle';
 import { AuthButton } from '@/features/auth/components/auth-button';
 import { AuthDialog } from '@/features/auth/components/auth-dialog';
+import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { SITE_NAV } from './site-navigation';
@@ -26,6 +27,7 @@ export function Header() {
                     className="relative rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[status=active]:bg-accent data-[status=active]:text-accent-foreground"
                   >
                     {item.label}
+                    {item.to === '/artworks' && <NewNoticesDot className="top-1.5 right-2" />}
                   </Link>
                 </li>
               ))}

@@ -2,6 +2,7 @@ import { NotFound } from '@/components/layout/not-found';
 import { fetchPublishedArtwork } from '@/features/artworks/actions/artwork-queries';
 import { useNoticeReading } from '@/features/analytics/hooks/use-notice-reading';
 import { useRecordNoticeView } from '@/features/artworks/hooks/use-record-notice-view';
+import { useMarkNoticeOpened } from '@/features/new-notices/hooks/use-new-notices';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
@@ -62,6 +63,7 @@ function ArtworkPage() {
   const artwork = Route.useLoaderData();
   useNoticeReading(artwork.id, artwork.title);
   useRecordNoticeView(artwork.id);
+  useMarkNoticeOpened(artwork.id);
 
   return (
     <ArtworkDetail artwork={artwork} saveButton={<SaveNoticeButton artworkId={artwork.id} />} />

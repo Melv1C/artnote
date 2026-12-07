@@ -3,6 +3,7 @@ import { ArtworksList } from '@/features/artworks/components/artworks-list';
 import { ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
 import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/artwork-search';
 import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
+import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
 import { pageMeta, pageTitle } from '@/lib/seo';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
@@ -25,6 +26,7 @@ function ArtworksPage() {
   const { artworks } = Route.useLoaderData();
   const { search, place } = Route.useLoaderDeps();
   const isFiltered = Boolean(search || place);
+  const shownWith = useOpenNoticesList();
 
   return (
     <div className="page-width pt-6 pb-10 md:pt-12">
@@ -40,7 +42,9 @@ function ArtworksPage() {
       </div>
 
       <Suspense fallback={<ArtworkGridSkeleton />}>
-        <ArtworksList artworksPromise={artworks} isFiltered={isFiltered} />
+        <ShownSeenNotices value={shownWith}>
+          <ArtworksList artworksPromise={artworks} isFiltered={isFiltered} />
+        </ShownSeenNotices>
       </Suspense>
     </div>
   );

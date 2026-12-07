@@ -21,8 +21,11 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  artworks      Artwork[]
-  savedArtworks SavedArtwork[]
+  artworks       Artwork[]
+  savedArtworks  SavedArtwork[]
+  noticeOpenings NoticeOpening[]
+  // When the account last opened the notices list (GLOSSARY.md, "New notice"); empty until its first visit
+  noticesSeenAt  DateTime?
 
   artistsCreated Artist[]       @relation("ArtistCreatedBy")
   artistsUpdated Artist[]       @relation("ArtistUpdatedBy")
@@ -155,6 +158,7 @@ model Artwork {
   images      ArtworkImage[]
   viewRecords ViewRecord[]
   savedBy     SavedArtwork[]
+  openings    NoticeOpening[]
   terms       ArtworkTerm[]
 
   @@map("artwork")
@@ -239,6 +243,20 @@ model SavedArtwork {
   @@id([userId, artworkId])
   @@index([artworkId])
   @@map("saved_artwork")
+}
+
+// An account opened a notice since it last opened the notices list, so the notice is no longer new to it.
+model NoticeOpening {
+  userId    String
+  artworkId String
+  openedAt  DateTime
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+
+  @@id([userId, artworkId])
+  @@index([artworkId])
+  @@map("notice_opening")
 }
 
 model Term {

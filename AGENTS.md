@@ -114,7 +114,7 @@ e2e/                   Playwright end-to-end tests and their fixtures (fixtures.
 scripts/               Setup scripts: worktree setup, the e2e database, preflight checks.
 ```
 
-Features: `artworks` (notices, public and dashboard, and the view count), `artists`, `places` (and the maps), `terms` (the glossary), `analytics` (the Umami tracker: page views and notice readings), `admin-dashboard` (the dashboard home's own cards: content figures, quick actions and the link to Umami), `user-management`, `profile`, `auth`, `install` (the prompt to add ArtNote to a phone's home screen: a strip under the header, and the home page's card for 30 days after the strip is dismissed).
+Features: `artworks` (notices, public and dashboard, and the view count), `artists`, `places` (and the maps), `terms` (the glossary), `analytics` (the Umami tracker: page views and notice readings), `admin-dashboard` (the dashboard home's own cards: content figures, quick actions and the link to Umami), `user-management`, `profile`, `auth`, `install` (the prompt to add ArtNote to a phone's home screen: a strip under the header, and the home page's card for 30 days after the strip is dismissed), `new-notices` (the dot on « Notices » and the « Nouveau » tag: what each reader has seen, in the browser and, signed in, on the account).
 
 Dashboard lists come in two kinds. Artists and places are server-paginated: `PagedTable` (`src/components/data-table/paged-table.tsx`) renders one page, the server filters, orders and pages (`paginate`, `pageWindow` in `src/lib/pagination.ts`), and each feature keeps its filter-to-`where` mapping as a pure builder in `lib/` (`buildPlaceWhere`; the text filters of both match through `idsContaining` (`src/lib/text-search.ts`), which ignores case and accents with Postgres `unaccent`). The writer's notices and the users are small lists loaded whole and filtered in the browser by tested `lib/` functions (`filterAdminArtworks`, `filterUsers`; users are capped at 100 by `fetchUsers`). The artists, places and users tables filter through `useTableFilters`, and every dashboard row's actions are a `RowMenu` (`EditMenuItem`, `DeleteMenuItem`). `buildArtworkWhere` belongs to the public notices list, not the dashboard.
 
@@ -132,6 +132,7 @@ Import from the file that defines a symbol (`@/features/artworks/actions/artwork
 | Writer / Author           | `Artwork.writer` (a `User`) / `AuthorSchema`                                           |
 | Page view, notice reading | Umami page views and `notice_read` events, sent from `features/analytics` (no table)   |
 | View count                | `Artwork.viewCount`; its deduplication records are the `ViewRecord` model              |
+| New notice                | `isNewNotice`; for an account, `User.noticesSeenAt` and `NoticeOpening`                |
 
 ## Writing a server function
 
