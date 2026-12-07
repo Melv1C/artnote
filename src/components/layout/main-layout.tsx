@@ -2,6 +2,7 @@ import { PullToRefresh } from '@/components/pull-to-refresh';
 import { useMatches } from '@tanstack/react-router';
 import { Footer } from './footer';
 import { Header } from './header';
+import { InstallPromptPrototype } from './install-prompt.prototype';
 import { MobileTabBar } from './mobile-tab-bar';
 
 interface MainLayoutProps {
@@ -23,12 +24,15 @@ export function MainLayout({ children }: MainLayoutProps) {
         Aller au contenu
       </a>
       <Header />
+      <InstallPromptPrototype slot="top" />
       <main id="contenu" tabIndex={-1} className="w-full flex-1 outline-none">
         {children}
+        <InstallPromptPrototype slot="end" />
       </main>
       <Footer className={fillsPhoneScreen ? 'max-md:hidden' : undefined} />
       <MobileTabBar />
       <PullToRefresh />
+      <InstallPromptPrototype slot="overlay" />
     </div>
   );
 }
