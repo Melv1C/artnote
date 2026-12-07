@@ -449,8 +449,10 @@ test('a detail at the edge of the painting keeps the painting over that side of 
     const viewer = page.getByRole('dialog');
     const image = viewer.getByRole('img', { name: images.lamb.alt });
     await expectDetailInView(viewer, viewer.getByText('Détail : le volet gauche'), image, region);
-    // Centred, the detail would leave black to the painting's left
-    expect((await image.boundingBox())!.x).toBeLessThanOrEqual((await viewer.boundingBox())!.x);
+    // Centred, the detail would leave black to the painting's left (retried past the opening animation)
+    await expect(async () => {
+      expect((await image.boundingBox())!.x).toBeLessThanOrEqual((await viewer.boundingBox())!.x);
+    }).toPass({ timeout: 5_000 });
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
   }
