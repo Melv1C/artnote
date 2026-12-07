@@ -9,7 +9,7 @@ const RESISTANCE = 0.5;
 const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
 
 /** An app opened from the home screen has no browser gesture to reload its page. */
-function isStandalone() {
+export function isStandalone() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true

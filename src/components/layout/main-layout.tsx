@@ -1,4 +1,5 @@
 import { PullToRefresh } from '@/components/pull-to-refresh';
+import { InstallStrip } from '@/features/install/components/install-prompt';
 import { useMatches } from '@tanstack/react-router';
 import { Footer } from './footer';
 import { Header } from './header';
@@ -23,6 +24,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         Aller au contenu
       </a>
       <Header />
+      <InstallStrip />
       <main id="contenu" tabIndex={-1} className="w-full flex-1 outline-none">
         {children}
       </main>

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { measuredPagePath, noticeReadingEvent, readingTimeBracket } from './umami';
+import {
+  installPromptEvent,
+  measuredPagePath,
+  noticeReadingEvent,
+  readingTimeBracket,
+} from './umami';
 
 describe('measuredPagePath', () => {
   const page = (path: string, resolvedPath: string | undefined, measured?: boolean) => ({
@@ -48,5 +53,14 @@ describe('noticeReadingEvent', () => {
   it('cuts long titles', () => {
     const { data } = noticeReadingEvent({ noticeId: 'n1', title: 'x'.repeat(300), durationMs: 0 });
     expect(data.title).toHaveLength(100);
+  });
+});
+
+describe('installPromptEvent', () => {
+  it('names the event and carries the platform', () => {
+    expect(installPromptEvent('installed', 'android')).toEqual({
+      name: 'app_installed',
+      data: { platform: 'android' },
+    });
   });
 });

@@ -1,4 +1,7 @@
-// What ArtNote sends to Umami (ADR 0010): which page views, and the notice reading event.
+// What ArtNote sends to Umami (ADR 0010): which page views, the notice reading event and the
+// install prompt's events.
+
+import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 
 /** The parts of the router's state a page view depends on. */
 interface PageState {
@@ -66,4 +69,18 @@ export function noticeReadingEvent({
       bracket: readingTimeBracket(durationMs),
     },
   };
+}
+
+const INSTALL_PROMPT_EVENTS = {
+  opened: 'install_prompt_opened',
+  dismissed: 'install_prompt_dismissed',
+  installed: 'app_installed',
+} as const;
+
+/** An install prompt event, with the install flow the reader was offered. */
+export function installPromptEvent(
+  kind: keyof typeof INSTALL_PROMPT_EVENTS,
+  platform: InstallPlatform,
+) {
+  return { name: INSTALL_PROMPT_EVENTS[kind], data: { platform } };
 }
