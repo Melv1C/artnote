@@ -80,7 +80,7 @@ export function InstallStrip() {
   if (!platform || view !== 'strip') return null;
 
   return (
-    <div className="sticky top-(--header-total) z-30 flex items-center border-b border-border/60 bg-accent/80 backdrop-blur md:hidden">
+    <div className="flex items-center border-b border-border/60 bg-accent/80 backdrop-blur md:hidden">
       <button
         type="button"
         onClick={() => {
