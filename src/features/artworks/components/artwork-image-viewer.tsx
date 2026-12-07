@@ -28,7 +28,10 @@ interface ArtworkImageViewerProps {
   detail?: PaintingDetail;
 }
 
+// The zoom a reader always has; a sharper image allows more, up to one image pixel per screen pixel
 const MAX_SCALE = 6;
+const maxScaleOf = (image: HTMLImageElement) =>
+  Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);
 // The space a detail keeps from the viewer's controls
 const GAP = 8;
 
@@ -59,6 +62,7 @@ export function ArtworkImageViewer({
   // The detail's caption shows until the reader zooms away from it or swipes away
   const [captionClosed, setCaptionClosed] = useState(false);
   const detailScale = useRef(0);
+  const [maxScales, setMaxScales] = useState<Record<number, number>>({});
   const caption = detail && !captionClosed ? detail.text : null;
   // While the caption shows, a drag and the arrow keys still move to another image
   const panning = zoomed && !caption;
@@ -70,25 +74,37 @@ export function ArtworkImageViewer({
   }, [open, startIndex]);
 
   // Once the detail's image has its size on screen, zoom so its rectangle fits, centred
-  const fitToDetail = (i: number, image: HTMLImageElement) => {
+  const fitToDetail = (i: number, image: HTMLImageElement, maxScale: number) => {
     const zoomer = zoomers.current[i];
     const screen = zoomer?.instance.wrapperComponent;
     if (!detail || i !== startIndex || !zoomer || !screen) return;
+    // Rects in the screen's own pixels, unrounded (a zoom multiplies a rounding error) and
+    // without the dialog's opening animation, which scales them
     const frame = screen.getBoundingClientRect();
-    const left = (previous.current?.getBoundingClientRect().right ?? frame.left) + GAP;
-    const right = (next.current?.getBoundingClientRect().left ?? frame.right) - GAP;
-    const top = (topBar.current?.getBoundingClientRect().bottom ?? frame.top) + GAP;
-    const bottom = (captionBox.current?.getBoundingClientRect().top ?? frame.bottom) - GAP;
+    const k = frame.width / screen.offsetWidth;
+    const local = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: (rect.left - frame.left) / k,
+        top: (rect.top - frame.top) / k,
+        right: (rect.right - frame.left) / k,
+        bottom: (rect.bottom - frame.top) / k,
+        width: rect.width / k,
+        height: rect.height / k,
+      };
+    };
+    const size = { width: screen.offsetWidth, height: screen.offsetHeight };
+    // Without other images, no arrows: the detail may reach the screen's sides
+    const left = previous.current ? local(previous.current).right + GAP : 0;
+    const right = next.current ? local(next.current).left - GAP : size.width;
+    const top = (topBar.current ? local(topBar.current).bottom : 0) + GAP;
+    const bottom = (captionBox.current ? local(captionBox.current).top : size.height) - GAP;
     const fit = fitDetail(
       detail.region,
-      {
-        left: image.offsetLeft,
-        top: image.offsetTop,
-        width: image.offsetWidth,
-        height: image.offsetHeight,
-      },
-      { left: left - frame.left, top: top - frame.top, width: right - left, height: bottom - top },
-      MAX_SCALE,
+      local(image),
+      { left, top, width: right - left, height: bottom - top },
+      size,
+      maxScale,
     );
     detailScale.current = fit.scale;
     void zoomer.setTransform(fit.x, fit.y, fit.scale, 0);
@@ -175,11 +191,12 @@ export function ArtworkImageViewer({
           <CarouselContent className="ml-0 h-dvh">
             {images.map((attachment, i) => (
               <CarouselItem key={attachment.imageId} className="h-full pl-0">
+                {/* No centerOnInit: the content already fills the screen, and its late re-centring
+                    undid a detail's zoom when the image had loaded first */}
                 <TransformWrapper
                   initialScale={1}
                   minScale={1}
-                  maxScale={MAX_SCALE}
-                  centerOnInit
+                  maxScale={maxScales[i] ?? MAX_SCALE}
                   wheel={{ step: 0.15 }}
                   doubleClick={{ mode: 'toggle', step: 1.5 }}
                   ref={zoomer => {
@@ -213,7 +230,11 @@ export function ArtworkImageViewer({
                           loading={i === startIndex ? 'eager' : 'lazy'}
                           draggable={false}
                           decoding="async"
-                          onLoad={event => fitToDetail(i, event.currentTarget)}
+                          onLoad={event => {
+                            const maxScale = maxScaleOf(event.currentTarget);
+                            setMaxScales(scales => ({ ...scales, [i]: maxScale }));
+                            fitToDetail(i, event.currentTarget, maxScale);
+                          }}
                         />
                       </TransformComponent>
 

@@ -1,4 +1,36 @@
+import type { Locator, Page } from '@playwright/test';
 import { accounts, expect, notices, images, startNotice, test } from './fixtures';
+
+/** The seeded detail, on the Agneau mystique's only image */
+const lambRegion = { x: 0.455, y: 0.68, w: 0.09, h: 0.1 };
+
+/** Once zoomed, the detail's rectangle lies inside the area the viewer's controls leave free. */
+async function expectDetailInView(
+  viewer: Locator,
+  caption: Locator,
+  image: Locator,
+  region: { x: number; y: number; w: number; h: number },
+) {
+  await expect(caption).toBeVisible();
+  await expect(async () => {
+    const box = (await image.boundingBox())!;
+    const screen = (await viewer.boundingBox())!;
+    const top = (await viewer.getByRole('button', { name: 'Fermer' }).boundingBox())!;
+    const bottom = (await caption.boundingBox())!;
+    // Without other images, the viewer has no arrows
+    const previous = viewer.getByRole('button', { name: 'Image précédente' });
+    const next = viewer.getByRole('button', { name: 'Image suivante' });
+    const left = (await previous.count())
+      ? (await previous.boundingBox())!
+      : { ...screen, width: 0 };
+    const right = (await next.count()) ? (await next.boundingBox())!.x : screen.x + screen.width;
+    expect(box.width).toBeGreaterThan(screen.width);
+    expect(box.y + box.height * region.y).toBeGreaterThanOrEqual(top.y + top.height);
+    expect(box.y + box.height * (region.y + region.h)).toBeLessThanOrEqual(bottom.y);
+    expect(box.x + box.width * region.x).toBeGreaterThanOrEqual(left.x + left.width);
+    expect(box.x + box.width * (region.x + region.w)).toBeLessThanOrEqual(right);
+  }).toPass({ timeout: 5_000 });
+}
 
 test('a reader opens the seeded detail and the viewer zooms on it', async ({ page }) => {
   await page.goto(`/artworks/${notices.lamb.id}`);
@@ -316,24 +348,7 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
     ]) {
       await page.setViewportSize(size);
       await passage.click();
-      await expect(caption).toBeVisible();
-      // Once zoomed, the rectangle lies inside the area the controls leave free
-      await expect
-        .poll(async () => (await image.boundingBox())?.width ?? 0)
-        .toBeGreaterThan(size.width);
-      await expect(async () => {
-        const box = (await image.boundingBox())!;
-        const top = (await viewer.getByRole('button', { name: 'Fermer' }).boundingBox())!;
-        const bottom = (await caption.boundingBox())!;
-        const left = (await viewer
-          .getByRole('button', { name: 'Image précédente' })
-          .boundingBox())!;
-        const right = (await viewer.getByRole('button', { name: 'Image suivante' }).boundingBox())!;
-        expect(box.y + box.height * region.y).toBeGreaterThanOrEqual(top.y + top.height);
-        expect(box.y + box.height * (region.y + region.h)).toBeLessThanOrEqual(bottom.y);
-        expect(box.x + box.width * region.x).toBeGreaterThanOrEqual(left.x + left.width);
-        expect(box.x + box.width * (region.x + region.w)).toBeLessThanOrEqual(right.x);
-      }).toPass({ timeout: 5_000 });
+      await expectDetailInView(viewer, caption, image, region);
 
       // The arrow keys move to the other image and close the caption
       await page.keyboard.press('ArrowRight');
@@ -359,5 +374,86 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
     await db.image.delete({ where: { id: second.id } });
+  }
+});
+
+/** Open the seeded detail from its passage, close the viewer, and open it again: it lands on it both times. */
+async function openLambDetailTwice(page: Page, settle = 0) {
+  await page.goto(`/artworks/${notices.lamb.id}`);
+  await page.waitForLoadState('networkidle');
+  const passage = page.getByRole('button', { name: 'l’Agneau sur un autel' });
+  const viewer = page.getByRole('dialog');
+  const caption = viewer.getByText('Détail : l’Agneau sur un autel');
+  const image = viewer.getByRole('img', { name: images.lamb.alt });
+  for (const close of ['Escape', 'Fermer']) {
+    await passage.click();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+    // Let a late size callback land before checking where the view settled
+    await page.waitForTimeout(settle);
+    await expectDetailInView(viewer, caption, image, lambRegion);
+    if (close === 'Escape') await page.keyboard.press('Escape');
+    else await viewer.getByRole('button', { name: 'Fermer' }).click();
+    await expect(viewer).toBeHidden();
+  }
+}
+
+test('a reader on an iPhone opens the same detail twice and lands on it both times', async ({
+  page,
+}) => {
+  await openLambDetailTwice(page, 300);
+});
+
+test('a detail lands on it when the image loads before the viewer first measures its size', async ({
+  page,
+}) => {
+  // The zoom library measures through a ResizeObserver: deliver its callbacks late
+  await page.addInitScript(() => {
+    const Observer = window.ResizeObserver;
+    // oxlint-disable-next-line landmines/no-test-doubles -- the only way to order the two events (#267)
+    window.ResizeObserver = class extends Observer {
+      constructor(callback: ResizeObserverCallback) {
+        super((entries, observer) => setTimeout(() => callback(entries, observer), 500));
+      }
+    };
+  });
+  await openLambDetailTwice(page, 1_000);
+});
+
+test('a detail at the edge of the painting keeps the painting over that side of the screen', async ({
+  page,
+  db,
+}) => {
+  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const region = { x: 0, y: 0.45, w: 0.1, h: 0.1 };
+  const artwork = await db.artwork.create({
+    data: {
+      title: `Notice au détail du bord ${Date.now()}`,
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      writerId: admin.id,
+      notice: `<p>Voyez <span data-detail-image="${images.lamb.id}" data-detail-region="${Object.values(region).join(',')}">le volet gauche</span>.</p>`,
+      images: {
+        create: {
+          imageId: images.lamb.id,
+          isMain: true,
+          createdById: admin.id,
+          updatedById: admin.id,
+        },
+      },
+    },
+  });
+  try {
+    await page.goto(`/artworks/${artwork.id}`);
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'le volet gauche' }).click();
+    const viewer = page.getByRole('dialog');
+    const image = viewer.getByRole('img', { name: images.lamb.alt });
+    await expectDetailInView(viewer, viewer.getByText('Détail : le volet gauche'), image, region);
+    // Centred, the detail would leave black to the painting's left (retried past the opening animation)
+    await expect(async () => {
+      expect((await image.boundingBox())!.x).toBeLessThanOrEqual((await viewer.boundingBox())!.x);
+    }).toPass({ timeout: 5_000 });
+  } finally {
+    await db.artwork.delete({ where: { id: artwork.id } });
   }
 });

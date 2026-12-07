@@ -20,7 +20,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: /iPhone/ },
+    // Safari on an iPhone, for the tests whose title names it
+    { name: 'iphone', use: { ...devices['iPhone 13'] }, grep: /iPhone/ },
+  ],
   webServer: {
     command: 'vpx scripts/e2e-database.ts && vp dev',
     url: env.BASE_URL,
