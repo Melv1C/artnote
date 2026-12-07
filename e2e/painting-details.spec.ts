@@ -4,6 +4,9 @@ import { accounts, expect, notices, images, startNotice, test } from './fixtures
 /** The seeded detail, on the Agneau mystique's only image */
 const lambRegion = { x: 0.455, y: 0.68, w: 0.09, h: 0.1 };
 
+/** The zoom transform's rounding can leave edges that should meet 1/8192 px apart. */
+const ROUNDING = 0.5;
+
 /** Once zoomed, the detail's rectangle lies inside the area the viewer's controls leave free. */
 async function expectDetailInView(
   viewer: Locator,
@@ -25,10 +28,10 @@ async function expectDetailInView(
       : { ...screen, width: 0 };
     const right = (await next.count()) ? (await next.boundingBox())!.x : screen.x + screen.width;
     expect(box.width).toBeGreaterThan(screen.width);
-    expect(box.y + box.height * region.y).toBeGreaterThanOrEqual(top.y + top.height);
-    expect(box.y + box.height * (region.y + region.h)).toBeLessThanOrEqual(bottom.y);
-    expect(box.x + box.width * region.x).toBeGreaterThanOrEqual(left.x + left.width);
-    expect(box.x + box.width * (region.x + region.w)).toBeLessThanOrEqual(right);
+    expect(box.y + box.height * region.y).toBeGreaterThanOrEqual(top.y + top.height - ROUNDING);
+    expect(box.y + box.height * (region.y + region.h)).toBeLessThanOrEqual(bottom.y + ROUNDING);
+    expect(box.x + box.width * region.x).toBeGreaterThanOrEqual(left.x + left.width - ROUNDING);
+    expect(box.x + box.width * (region.x + region.w)).toBeLessThanOrEqual(right + ROUNDING);
   }).toPass({ timeout: 5_000 });
 }
 
@@ -451,7 +454,9 @@ test('a detail at the edge of the painting keeps the painting over that side of 
     await expectDetailInView(viewer, viewer.getByText('Détail : le volet gauche'), image, region);
     // Centred, the detail would leave black to the painting's left (retried past the opening animation)
     await expect(async () => {
-      expect((await image.boundingBox())!.x).toBeLessThanOrEqual((await viewer.boundingBox())!.x);
+      expect((await image.boundingBox())!.x).toBeLessThanOrEqual(
+        (await viewer.boundingBox())!.x + ROUNDING,
+      );
     }).toPass({ timeout: 5_000 });
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
