@@ -135,6 +135,26 @@ function PrivacyPage() {
         </section>
 
         <section className="space-y-3">
+          <h2 className="font-serif text-2xl font-medium">Notifications</h2>
+          <p>
+            Sur la page des{' '}
+            <Link to="/artworks" className="text-primary underline underline-offset-4">
+              notices
+            </Link>
+            , vous pouvez demander à recevoir une notification à chaque nouvelle notice. Votre
+            navigateur crée alors un abonnement : une adresse d’envoi propre à cet appareil, fournie
+            par le service de notifications de son fabricant (Google, Apple, Mozilla…), et deux clés
+            qui chiffrent les notifications. ArtNote conserve cet abonnement, sans lien avec un
+            compte, pour seule fin de vous envoyer ces notifications.
+          </p>
+          <p>
+            Pour arrêter, appuyez à nouveau sur le même bouton : l’abonnement est supprimé. Il l’est
+            aussi quand le service de notifications le signale comme disparu, par exemple après la
+            désinstallation d’ArtNote ou l’effacement des données du navigateur.
+          </p>
+        </section>
+
+        <section className="space-y-3">
           <h2 className="font-serif text-2xl font-medium">Cookies</h2>
           <p>
             La lecture du site ne dépose aucun cookie. Seuls les comptes connectés reçoivent des

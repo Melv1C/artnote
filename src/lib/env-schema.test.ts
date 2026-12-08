@@ -57,6 +57,29 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...DATABASE, S3_BUCKET: 'artnote' })).toThrow(/S3_ENDPOINT/);
   });
 
+  it('turns push on with all three VAPID variables, and off without them or on a preview', () => {
+    const vapid = {
+      VAPID_PUBLIC_KEY: 'a-public-key',
+      VAPID_PRIVATE_KEY: 'a-private-key',
+      VAPID_SUBJECT: 'mailto:contact@example.com',
+    };
+    expect(parseEnv(DATABASE).push).toBeNull();
+    expect(parseEnv({ ...DATABASE, ...vapid }).push).toEqual({
+      publicKey: 'a-public-key',
+      privateKey: 'a-private-key',
+      subject: 'mailto:contact@example.com',
+    });
+    expect(
+      parseEnv({ ...DATABASE, ...vapid, DOKPLOY_DEPLOY_URL: 'preview.artnote.melvyn.be' }).push,
+    ).toBeNull();
+    expect(() => parseEnv({ ...DATABASE, VAPID_PUBLIC_KEY: 'a-public-key' })).toThrow(
+      /VAPID_PRIVATE_KEY/,
+    );
+    expect(() => parseEnv({ ...DATABASE, ...vapid, VAPID_SUBJECT: 'contact' })).toThrow(
+      /VAPID_SUBJECT/,
+    );
+  });
+
   it('allows search engine indexing only where ALLOW_INDEXING is true', () => {
     expect(parseEnv(DATABASE).ALLOW_INDEXING).toBe(false);
     expect(parseEnv({ ...DATABASE, ALLOW_INDEXING: 'true' }).ALLOW_INDEXING).toBe(true);

@@ -3,6 +3,7 @@ import { ArtworksList } from '@/features/artworks/components/artworks-list';
 import { ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
 import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/artwork-search';
 import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
+import { NotificationsButton } from '@/features/notifications/components/notifications-button';
 import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
 import { pageMeta, pageTitle } from '@/lib/seo';
 import { createFileRoute } from '@tanstack/react-router';
@@ -35,6 +36,7 @@ function ArtworksPage() {
         <p className="mt-2 text-muted-foreground md:text-lg">
           Chaque notice raconte une œuvre : son sujet, son histoire, et où la voir.
         </p>
+        <NotificationsButton />
       </header>
 
       <div className="sticky top-(--header-total) page-bleed z-30 mb-8 bg-background py-3">

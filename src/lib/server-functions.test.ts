@@ -18,6 +18,9 @@ const PUBLIC_SERVER_FUNCTIONS = new Set([
   'getSiteUrl', // Open Graph base URL
   'getUmamiWebsiteId', // Umami website id, rendered in every page's HTML
   'fetchNoticesPublishedSince', // ids and dates of published notices, for the new notices dot
+  'getPushPublicKey', // VAPID public key, meant for browsers
+  'subscribeToNotices', // a device's own subscription, no account needed (ADR 0015)
+  'unsubscribeFromNotices', // by endpoint, which only the device knows
 ]);
 
 // The guards of src/lib/auth-functions.ts; a local alias (`requireArtistManager`) also counts

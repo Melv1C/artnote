@@ -52,7 +52,16 @@ export default defineConfig({
     command: 'vpx scripts/e2e-database.ts && vp build && node .output/server/index.mjs',
     url: env.BASE_URL,
     // Views are counted only for requests carrying this header (reading.spec.ts sends it)
-    env: { ...env, PORT: new URL(env.BASE_URL).port, CLIENT_IP_HEADER: 'x-real-ip' },
+    // A key pair for these tests only, so push is on (notifications.spec.ts)
+    env: {
+      ...env,
+      PORT: new URL(env.BASE_URL).port,
+      CLIENT_IP_HEADER: 'x-real-ip',
+      VAPID_PUBLIC_KEY:
+        'BB5-7HYkxWipN8f9y3xk3WoqBFT_AbkW8FBs6JBe9Pk8wu1gTiFUuYY350rRVKDn7L1yU0NMUb5jJMtwvYV84zY',
+      VAPID_PRIVATE_KEY: 'JNm04kt_vfco-BRm3FqHizepncutgvuVbWemfz1QSas',
+      VAPID_SUBJECT: 'mailto:e2e@example.com',
+    },
     // Never reuse a server: it would run on data this run did not seed
     reuseExistingServer: false,
     timeout: 180_000,

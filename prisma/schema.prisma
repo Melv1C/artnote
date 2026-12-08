@@ -288,3 +288,14 @@ model ArtworkTerm {
   @@index([termId])
   @@map("artwork_term")
 }
+
+/// A device subscribed to notifications (ADR 0015). Linked to no account.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@map("push_subscription")
+}
