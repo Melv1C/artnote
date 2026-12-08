@@ -9,8 +9,10 @@ const env = e2eEnv(process.env);
 
 export default defineConfig({
   testDir: 'e2e',
-  // One worker: the tests share the seeded database
-  workers: 1,
+  // Tests run side by side on the one seeded database: each changes only rows it created, or rows
+  // no other test reads
+  fullyParallel: true,
+  workers: 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 60_000,
@@ -21,9 +23,29 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: /iPhone/ },
+    // New notices depend on every notice published while they run: they run first, one by one,
+    // before any other test starts. Each CI shard runs them again.
+    {
+      name: 'new-notices',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'new-notices.spec.ts',
+      fullyParallel: false,
+    },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: 'new-notices.spec.ts',
+      grepInvert: /iPhone/,
+      dependencies: ['new-notices'],
+    },
     // Safari on an iPhone, for the tests whose title names it
-    { name: 'iphone', use: { ...devices['iPhone 13'] }, grep: /iPhone/ },
+    {
+      name: 'iphone',
+      use: { ...devices['iPhone 13'] },
+      testIgnore: 'new-notices.spec.ts',
+      grep: /iPhone/,
+      dependencies: ['new-notices'],
+    },
   ],
   webServer: {
     // The built app, as readers get it: pages load and hydrate faster than on the dev server

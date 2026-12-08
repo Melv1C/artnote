@@ -12,7 +12,7 @@ async function expectNoSidewaysScroll(page: Page) {
 }
 
 const LISTS = [
-  { path: '/dashboard/artworks', name: notices.icarus.title, search: 'Rechercher par titre' },
+  { path: '/dashboard/artworks', name: notices.lamb.title, search: 'Rechercher par titre' },
   { path: '/dashboard/artists', name: 'Jan van Eyck', search: 'Rechercher un artiste' },
   { path: '/dashboard/places', name: places.groeninge.name, search: 'Rechercher un lieu' },
   { path: '/dashboard/terms', name: 'glacis', search: 'Rechercher un terme' },

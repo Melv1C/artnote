@@ -58,6 +58,7 @@ To verify a change: run `vp run check` and commit any `src/routeTree.gen.ts` cha
 - Run one spec with `vp run test:e2e e2e/<name>.spec.ts`. Don't add `--`: with it, Playwright drops the filter and runs the whole suite.
 - Import `test` and `expect` from `e2e/fixtures.ts`, not `@playwright/test`. Its `signIn('admin' | 'writer' | 'user' | 'banned')` fixture signs in through Better Auth's endpoint; `notices` and `places` name the seed rows (`prisma/seed-data.ts`, which the seed writes from); `startNotice` opens the notice editor with a title.
 - Leave the seed as you found it: change an account `newReader` signed up for the test, a record the test created, or restore the row through the `db` fixture. CI does not retry a failed test.
+- Tests run in parallel on one database (`fullyParallel`, 4 workers). Never change a seed row that another test reads, even briefly: create the rows the test changes. A test that depends on everything published while it runs goes in the `new-notices` project, which runs alone before the others.
 - Find elements by role, label or the French text a reader sees. Before typing into a form, `await page.waitForLoadState('networkidle')`: text typed before React hydrates the page is lost.
 - An assertion that something is absent (`toHaveCount(0)`) proves nothing until the page has loaded: assert something visible first, such as an empty state.
 - Chromium and WebKit come from `vp exec playwright install chromium webkit`, once per machine. Tests whose title names an iPhone run in WebKit with iPhone emulation, the others in Chromium.

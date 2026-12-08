@@ -1,4 +1,4 @@
-import { expect, notices, places, test } from './fixtures';
+import { accounts, artists, expect, notices, places, test } from './fixtures';
 
 test.describe('a reader', () => {
   test('finds the published notices, not the drafts', async ({ page }) => {
@@ -23,12 +23,23 @@ test.describe('a reader', () => {
   });
 
   test('describes the painting to search engines, escaping its text', async ({ page, db }) => {
-    const where = { id: notices.icarus.id };
-    const title = 'Icare </script><script>alert(1)</script>';
-    const before = await db.artwork.findUniqueOrThrow({ where });
-    await db.artwork.update({ where, data: { title, updatedAt: before.updatedAt } });
+    const title = `Icare ${Date.now()} </script><script>alert(1)</script>`;
+    const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+    // Its own notice, without a place: the map counts the notices of the seed places
+    const artwork = await db.artwork.create({
+      data: {
+        title,
+        creationYear: 'vers 1560',
+        medium: 'Huile sur toile',
+        dimensions: '73,5 × 112 cm',
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        writerId: admin.id,
+        artists: { create: { artistId: artists.bruegel.id } },
+      },
+    });
     try {
-      const html = await (await page.request.get(`/artworks/${notices.icarus.id}`)).text();
+      const html = await (await page.request.get(`/artworks/${artwork.id}`)).text();
       const scripts = [
         ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
       ].map(match => JSON.parse(match[1]));
@@ -40,13 +51,9 @@ test.describe('a reader', () => {
         dateCreated: 'vers 1560',
         artMedium: 'Huile sur toile',
         size: '73,5 × 112 cm',
-        contentLocation: { name: places.fineArts.name },
       });
     } finally {
-      await db.artwork.update({
-        where,
-        data: { title: before.title, updatedAt: before.updatedAt },
-      });
+      await db.artwork.delete({ where: { id: artwork.id } });
     }
   });
 

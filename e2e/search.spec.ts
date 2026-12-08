@@ -32,7 +32,8 @@ test('a writer searches the dashboard lists without typing accents', async ({ pa
       box: 'Rechercher par titre',
       text: 'bethleem',
       found: notices.census.title,
-      other: notices.icarus.title,
+      // Not icarus: duplicating.spec.ts adds a copy whose title contains it
+      other: notices.lamb.title,
     },
     {
       path: '/dashboard/artists',
