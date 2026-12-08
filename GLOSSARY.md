@@ -79,6 +79,14 @@ An admin's view of any notice exactly as readers would see it, whatever its stat
 A published notice whose publication date is after the reader last opened the notices list, and that the reader has not opened since it was published. For a reader who is not signed in, it is tracked per browser. For a signed-in reader, it is tracked per account. In French, « Nouveau ».
 _Avoid_: Unread notice, notification, recent notice
 
+**Notification**:
+A message a device shows when a notice gets a publication date, even with ArtNote closed. Opening it opens the notice. In French, « notification ».
+_Avoid_: Alert, push (as a noun), new notice
+
+**Subscription**:
+One device's consent to receive notifications, for every newly published notice. It belongs to the device, not to an account, and ends when the reader unsubscribes or the device no longer accepts notifications. In French, « abonnement ».
+_Avoid_: Opt-in, follow, registration
+
 **Saved notice**:
 A published notice that a signed-in account kept to find again. Only that account sees it. It leaves the account's list while the notice is not published, and comes back when the notice is published again. It is gone when the notice or the account is deleted.
 _Avoid_: Favourite, bookmark, read later
