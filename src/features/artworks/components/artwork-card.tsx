@@ -3,6 +3,7 @@ import type { PublicArtwork } from '@/schemas/artwork';
 import { Link } from '@tanstack/react-router';
 import { artistNames, cartelLine, mainImage } from '../lib/artwork-display';
 import { Painting } from '@/components/painting';
+import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
 
 interface ArtworkCardProps {
   artwork: PublicArtwork;
@@ -37,6 +38,7 @@ export function ArtworkCard({ artwork, priority, headingLevel = 2 }: ArtworkCard
         imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
       <div className="space-y-1 px-1 pt-4">
+        <NewNoticeTag notice={artwork} />
         {artist && <p className="text-sm font-semibold text-foreground">{artist}</p>}
         <Heading className="work-title text-[1.375rem] leading-snug text-foreground decoration-primary/40 decoration-1 underline-offset-4 group-hover:underline">
           {title}

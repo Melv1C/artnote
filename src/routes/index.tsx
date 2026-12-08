@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { fetchLatestPublishedArtworks } from '@/features/artworks/actions/artwork-queries';
 import { ArtworkCard } from '@/features/artworks/components/artwork-card';
+import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
 import { InstallCard } from '@/features/install/components/install-prompt';
 import { Painting } from '@/components/painting';
 import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
@@ -85,7 +86,10 @@ function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
       />
       <div className="flex items-end justify-between gap-4 px-4 pt-4 sm:px-1">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-primary">Dernière notice</p>
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-medium text-primary">Dernière notice</p>
+            <NewNoticeTag notice={artwork} />
+          </div>
           <p className="work-title mt-1 text-2xl leading-snug sm:text-3xl">{artwork.title}</p>
           {artistAndDate && <p className="mt-1 text-sm text-muted-foreground">{artistAndDate}</p>}
         </div>

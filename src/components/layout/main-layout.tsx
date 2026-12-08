@@ -1,5 +1,6 @@
 import { PullToRefresh } from '@/components/pull-to-refresh';
 import { InstallStrip } from '@/features/install/components/install-prompt';
+import { useTrackSeenNotices } from '@/features/new-notices/hooks/use-new-notices';
 import { useMatches } from '@tanstack/react-router';
 import { Footer } from './footer';
 import { Header } from './header';
@@ -11,6 +12,7 @@ interface MainLayoutProps {
 
 /** The reader's shell: header, page, footer, and the tab bar on phones. */
 export function MainLayout({ children }: MainLayoutProps) {
+  useTrackSeenNotices();
   const fillsPhoneScreen = useMatches({
     select: matches => matches.some(match => match.staticData.fillsPhoneScreen),
   });

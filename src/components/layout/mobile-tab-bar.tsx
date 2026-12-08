@@ -1,3 +1,4 @@
+import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
 import { SITE_NAV } from './site-navigation';
@@ -27,11 +28,12 @@ export function MobileTabBar() {
                 <>
                   <span
                     className={cn(
-                      'flex h-7 w-12 items-center justify-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring',
+                      'relative flex h-7 w-12 items-center justify-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring',
                       isActive && 'bg-accent',
                     )}
                   >
                     <item.icon className="size-5" strokeWidth={isActive ? 2.25 : 1.75} />
+                    {item.to === '/artworks' && <NewNoticesDot className="top-0.5 right-2.5" />}
                   </span>
                   {item.label}
                 </>
