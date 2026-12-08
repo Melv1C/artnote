@@ -35,6 +35,7 @@ export async function notifySubscribers(artworkId: string): Promise<void> {
         try {
           await sendNotification({ endpoint, keys: { p256dh, auth } }, payload, {
             vapidDetails: push,
+            timeout: 10_000,
           });
         } catch (error) {
           if (error instanceof WebPushError && isGoneSubscription(error.statusCode)) {
