@@ -9,7 +9,7 @@ const env = e2eEnv(process.env);
 
 export default defineConfig({
   testDir: 'e2e',
-  // One worker: the tests share the seeded database and the dev server compiles pages on first visit
+  // One worker: the tests share the seeded database
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
@@ -26,10 +26,11 @@ export default defineConfig({
     { name: 'iphone', use: { ...devices['iPhone 13'] }, grep: /iPhone/ },
   ],
   webServer: {
-    command: 'vpx scripts/e2e-database.ts && vp dev',
+    // The built app, as readers get it: pages load and hydrate faster than on the dev server
+    command: 'vpx scripts/e2e-database.ts && vp build && node .output/server/index.mjs',
     url: env.BASE_URL,
     // Views are counted only for requests carrying this header (reading.spec.ts sends it)
-    env: { ...env, CLIENT_IP_HEADER: 'x-real-ip' },
+    env: { ...env, PORT: new URL(env.BASE_URL).port, CLIENT_IP_HEADER: 'x-real-ip' },
     // Never reuse a server: it would run on data this run did not seed
     reuseExistingServer: false,
     timeout: 180_000,

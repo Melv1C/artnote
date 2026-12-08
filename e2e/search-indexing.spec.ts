@@ -1,6 +1,6 @@
 import { expect, notices, test } from './fixtures';
 
-// The dev server behaves like staging and previews: only production sets ALLOW_INDEXING.
+// The e2e server behaves like staging and previews: only production sets ALLOW_INDEXING.
 test.describe('outside production, search engines', () => {
   test('are told not to index a page', async ({ page }) => {
     const response = await page.goto('/');
