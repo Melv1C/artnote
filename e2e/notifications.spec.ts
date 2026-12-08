@@ -1,7 +1,8 @@
 import { expect, test } from './fixtures';
 
 // Headless Chromium cannot reach a push service (its registration fails with "permission
-// denied"), so the page's PushManager is stubbed with a fake subscription. The service worker,
+// denied") and reports the notification permission as denied, so the page's PushManager is
+// stubbed with a fake subscription and the permission as not asked yet. The service worker,
 // the server functions and the database are real.
 test('a reader subscribes this device to notifications, once, and unsubscribes it', async ({
   page,
@@ -24,6 +25,7 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
     } as unknown as PushSubscription;
     PushManager.prototype.subscribe = async () => (current = subscription);
     PushManager.prototype.getSubscription = async () => current;
+    Object.defineProperty(Notification, 'permission', { get: () => 'default' });
   }, endpoint);
   const rows = () => db.pushSubscription.count({ where: { endpoint } });
 
@@ -53,4 +55,51 @@ test('a browser without the Push API gets no notifications button', async ({ pag
   await expect(page.getByRole('heading', { name: 'Notices' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expect(page.getByRole('button', { name: /nouvelles notices/ })).toHaveCount(0);
+});
+
+test('a reader on an iPhone is asked to add ArtNote to the home screen before subscribing', async ({
+  page,
+}) => {
+  await page.goto('/artworks');
+  await page
+    .getByRole('button', {
+      name: 'Ajoutez ArtNote à l’écran d’accueil pour recevoir les notifications',
+    })
+    .click();
+  const sheet = page.getByRole('dialog', { name: 'Emportez ArtNote au musée' });
+  await expect(sheet.getByText('Sur l’écran d’accueil')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Recevoir les nouvelles notices' })).toHaveCount(0);
+});
+
+test('a reader who blocked notifications reads why there is no button', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'denied' });
+  });
+  await page.goto('/artworks');
+  await expect(
+    page.getByText('Notifications bloquées dans les réglages du navigateur'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /nouvelles notices/ })).toHaveCount(0);
+});
+
+test.describe('on iOS', () => {
+  // Chromium with Safari's user agent: WebKit on Linux, which the iPhone tests use, has no Push API
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+
+  test('a reader who opened ArtNote from the home screen gets the subscribe button', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'standalone', { get: () => true });
+      Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+    });
+    await page.goto('/artworks');
+    await expect(
+      page.getByRole('button', { name: 'Recevoir les nouvelles notices' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /écran d’accueil/ })).toHaveCount(0);
+  });
 });
