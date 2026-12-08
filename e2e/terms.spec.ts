@@ -1,4 +1,16 @@
+import type { Page } from '@playwright/test';
 import { accounts, expect, notices, startNotice, test } from './fixtures';
+
+/**
+ * Search the glossary for `label` and wait until the list shows only its matches: a row's menu
+ * opened before then closes when the list refreshes.
+ */
+async function searchTerm(page: Page, label: string) {
+  const seedTerm = page.getByRole('row').filter({ hasText: 'glacis' });
+  await expect(seedTerm).toBeVisible();
+  await page.getByLabel('Rechercher un terme').fill(label);
+  await expect(seedTerm).toHaveCount(0);
+}
 
 test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   // Unique to each run: a retry finds the term the first try created
@@ -30,7 +42,7 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   await expect(page.getByText('Un terme porte déjà ce libellé.')).toBeVisible();
 
   await page.goto('/dashboard/terms');
-  await page.getByLabel('Rechercher un terme').fill(label);
+  await searchTerm(page, label);
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Modifier' }).click();
   await page.waitForLoadState('networkidle');
@@ -40,7 +52,7 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   await page.getByRole('button', { name: 'Modifier' }).click();
   await expect(page.getByText('Terme modifié')).toBeVisible();
 
-  await page.getByLabel('Rechercher un terme').fill(label);
+  await searchTerm(page, label);
   await expect(row).toContainText('garde la trace du pinceau');
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
@@ -161,7 +173,7 @@ test('a deleted term reads as plain text in the notices that marked it', async (
 
     await signIn('admin');
     await page.goto('/dashboard/terms');
-    await page.getByLabel('Rechercher un terme').fill(label);
+    await searchTerm(page, label);
     const row = page.getByRole('row').filter({ hasText: label });
     await row.getByRole('button', { name: 'Plus d’actions' }).click();
     await page.getByRole('menuitem', { name: 'Supprimer' }).click();
