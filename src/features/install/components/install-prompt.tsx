@@ -70,12 +70,60 @@ const BENEFITS = [
   { icon: Maximize, text: 'Plus de barre de navigateur' },
 ];
 
+/** Why and how to install ArtNote, opened from the strip or the notifications button. */
+export function InstallSheet({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { platform, install } = useInstallPrompt();
+  if (!platform) return null;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="pb-safe gap-0 rounded-t-3xl px-6 pt-8">
+        <div className="flex flex-col items-center text-center">
+          <AppIcon className="size-16" />
+          <SheetTitle className="mt-4 font-serif text-2xl font-medium tracking-tight">
+            Emportez ArtNote au musée
+          </SheetTitle>
+          <SheetDescription className="mt-1">
+            Une icône sur votre écran d’accueil, et les notices s’ouvrent en plein écran.
+          </SheetDescription>
+        </div>
+        <ul className="my-5 space-y-2 text-sm">
+          {BENEFITS.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-3">
+              <Icon className="size-4 text-primary" /> {text}
+            </li>
+          ))}
+        </ul>
+        <InstallAction
+          platform={platform}
+          install={() => {
+            onOpenChange(false);
+            install();
+          }}
+          className={platform === 'ios' ? 'rounded-2xl bg-muted/60 p-4' : undefined}
+        />
+        <SheetClose asChild>
+          <Button variant="ghost" className="mt-2 mb-3 w-full">
+            Plus tard
+          </Button>
+        </SheetClose>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 /**
  * A slim strip under the header on phones, until the reader installs ArtNote or dismisses it. A
  * tap opens a sheet that tells why and how.
  */
 export function InstallStrip() {
-  const { platform, view, opened, dismiss, install } = useInstallPrompt();
+  const { platform, view, opened, dismiss } = useInstallPrompt();
   const [sheetOpen, setSheetOpen] = useState(false);
   if (!platform || view !== 'strip') return null;
 
@@ -105,39 +153,7 @@ export function InstallStrip() {
         <X className="size-4" />
       </button>
 
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="pb-safe gap-0 rounded-t-3xl px-6 pt-8">
-          <div className="flex flex-col items-center text-center">
-            <AppIcon className="size-16" />
-            <SheetTitle className="mt-4 font-serif text-2xl font-medium tracking-tight">
-              Emportez ArtNote au musée
-            </SheetTitle>
-            <SheetDescription className="mt-1">
-              Une icône sur votre écran d’accueil, et les notices s’ouvrent en plein écran.
-            </SheetDescription>
-          </div>
-          <ul className="my-5 space-y-2 text-sm">
-            {BENEFITS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3">
-                <Icon className="size-4 text-primary" /> {text}
-              </li>
-            ))}
-          </ul>
-          <InstallAction
-            platform={platform}
-            install={() => {
-              setSheetOpen(false);
-              install();
-            }}
-            className={platform === 'ios' ? 'rounded-2xl bg-muted/60 p-4' : undefined}
-          />
-          <SheetClose asChild>
-            <Button variant="ghost" className="mt-2 mb-3 w-full">
-              Plus tard
-            </Button>
-          </SheetClose>
-        </SheetContent>
-      </Sheet>
+      <InstallSheet open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   );
 }

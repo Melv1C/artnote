@@ -1,3 +1,5 @@
+import { isStandalone } from '@/components/pull-to-refresh';
+import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
 import { withUmami } from '@/features/analytics/hooks/use-umami-page-views';
 import { PUSH_EVENTS } from '@/features/analytics/lib/umami';
 import { runMutation } from '@/lib/run-mutation';
@@ -8,12 +10,16 @@ import {
   subscribeToNotices,
   unsubscribeFromNotices,
 } from '../actions/push-subscriptions';
-import { pushAvailability } from '../lib/push-availability';
+import { pushAvailability, type PushAvailability } from '../lib/push-availability';
 
 const SERVICE_WORKER_URL = '/sw.js';
 
 function isPushSupported() {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+
+function permission() {
+  return 'Notification' in window ? Notification.permission : 'default';
 }
 
 async function currentSubscription() {
@@ -56,8 +62,9 @@ async function unsubscribe() {
 }
 
 /**
- * Whether this device receives notifications, and a toggle. `subscribed` is null where push is
- * off, the browser cannot receive notifications, or before the page has checked.
+ * Whether this device can receive notifications (`availability`), whether it does, and a toggle.
+ * `availability` is null where push is off or before the page has checked; `subscribed` is null
+ * until the device can subscribe.
  */
 export function usePushSubscription() {
   const { data: publicKey } = useQuery({
@@ -65,11 +72,21 @@ export function usePushSubscription() {
     queryFn: () => getPushPublicKey(),
     staleTime: Infinity,
   });
+  const { platform } = useInstallPrompt();
+  const [availability, setAvailability] = useState<PushAvailability | null>(null);
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (!publicKey || pushAvailability({ supported: isPushSupported() }) !== 'available') return;
+    if (!publicKey) return;
+    const next = pushAvailability({
+      platform,
+      installed: isStandalone(),
+      supported: isPushSupported(),
+      permission: permission(),
+    });
+    setAvailability(next);
+    if (next !== 'available') return;
     let active = true;
     void currentSubscription().then(subscription => {
       if (active) setSubscribed(subscription !== null);
@@ -77,7 +94,7 @@ export function usePushSubscription() {
     return () => {
       active = false;
     };
-  }, [publicKey]);
+  }, [publicKey, platform]);
 
   async function toggle() {
     if (!publicKey || subscribed === null) return;
@@ -92,10 +109,12 @@ export function usePushSubscription() {
           failure: 'Impossible d’activer les notifications',
         });
     setPending(false);
+    // The reader refused in the browser's prompt
+    if (permission() === 'denied') setAvailability('blocked');
     if (!done) return;
     track(subscribed ? PUSH_EVENTS.unsubscribed : PUSH_EVENTS.subscribed);
     setSubscribed(!subscribed);
   }
 
-  return { subscribed, pending, toggle };
+  return { availability, subscribed, pending, toggle };
 }
