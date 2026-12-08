@@ -1,3 +1,5 @@
+import { notifySubscribers } from '@/features/notifications/actions/notify-subscribers';
+import { isNewPublication } from '@/features/notifications/lib/notice-notification';
 import { termIdsIn } from '@/features/terms/lib/term-ids';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
@@ -76,18 +78,17 @@ export const createArtwork = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(ArtworkFormSchema)
   .handler(async ({ data: form, context: { user } }) => {
-    await prisma.$transaction(async tx => {
+    const publishedAt = nextPublishedAt(form.status, null);
+    const artworkId = await prisma.$transaction(async tx => {
       const artwork = await tx.artwork.create({
-        data: {
-          ...toArtworkFields(form),
-          publishedAt: nextPublishedAt(form.status, null),
-          writerId: user.id,
-        },
+        data: { ...toArtworkFields(form), publishedAt, writerId: user.id },
       });
       await tx.artworkImage.createMany({ data: toImageRows(artwork.id, user.id, form) });
       await tx.artworkArtist.createMany({ data: toArtistRows(artwork.id, form) });
       await syncArtworkTerms(tx, artwork.id, form.notice);
+      return artwork.id;
     });
+    if (isNewPublication(null, publishedAt)) await notifySubscribers(artworkId);
   });
 
 export const updateArtwork = createServerFn({ method: 'POST' })
@@ -95,14 +96,12 @@ export const updateArtwork = createServerFn({ method: 'POST' })
   .validator(z.object({ artworkId: IdSchema, data: ArtworkFormSchema }))
   .handler(async ({ data: { artworkId, data: form }, context: { user } }) => {
     const existing = await findOwnArtwork(artworkId, user.id);
+    const publishedAt = nextPublishedAt(form.status, existing.publishedAt);
 
     await prisma.$transaction(async tx => {
       await tx.artwork.update({
         where: { id: artworkId },
-        data: {
-          ...toArtworkFields(form),
-          publishedAt: nextPublishedAt(form.status, existing.publishedAt),
-        },
+        data: { ...toArtworkFields(form), publishedAt },
       });
       await tx.artworkImage.deleteMany({ where: { artworkId } });
       await tx.artworkImage.createMany({ data: toImageRows(artworkId, user.id, form) });
@@ -110,6 +109,7 @@ export const updateArtwork = createServerFn({ method: 'POST' })
       await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form) });
       await syncArtworkTerms(tx, artworkId, form.notice);
     });
+    if (isNewPublication(existing.publishedAt, publishedAt)) await notifySubscribers(artworkId);
   });
 
 export const deleteArtwork = createServerFn({ method: 'POST' })
@@ -178,10 +178,9 @@ export const changeArtworkStatus = createServerFn({ method: 'POST' })
   .validator(z.object({ artworkId: IdSchema, status: ArtworkStatusSchema }))
   .handler(async ({ data: { artworkId, status }, context: { user } }) => {
     const existing = await findOwnArtwork(artworkId, user.id);
-    await prisma.artwork.update({
-      where: { id: artworkId },
-      data: { status, publishedAt: nextPublishedAt(status, existing.publishedAt) },
-    });
+    const publishedAt = nextPublishedAt(status, existing.publishedAt);
+    await prisma.artwork.update({ where: { id: artworkId }, data: { status, publishedAt } });
+    if (isNewPublication(existing.publishedAt, publishedAt)) await notifySubscribers(artworkId);
   });
 
 const ImageUploadSchema = z.instanceof(FormData);
