@@ -3,6 +3,7 @@ import { ArtistFormSchema } from './artist';
 import { ArtworkFormSchema, PublicArtworkSchema, toArtworkForm } from './artwork';
 import { MAX_IMAGES_PER_NOTICE } from './image';
 import { PlaceFormSchema } from './place';
+import { PushSubscriptionSchema } from './push-subscription';
 import { UserProfileFormSchema } from './user';
 
 const audit = {
@@ -164,5 +165,40 @@ describe('ArtistFormSchema', () => {
   it('takes an artist known by a single name, without a last name', () => {
     expect(ArtistFormSchema.parse({ firstName: 'Giotto', lastName: '' }).lastName).toBe('');
     expect(ArtistFormSchema.safeParse({ firstName: '', lastName: 'Giotto' }).success).toBe(false);
+  });
+});
+
+describe('PushSubscriptionSchema', () => {
+  // As a browser's PushSubscription.toJSON() gives it
+  const subscription = {
+    endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
+    expirationTime: null,
+    keys: { p256dh: `B${'a'.repeat(86)}`, auth: 'b'.repeat(22) },
+  };
+
+  it('accepts a browser subscription', () => {
+    expect(PushSubscriptionSchema.parse(subscription)).toEqual({
+      endpoint: subscription.endpoint,
+      keys: subscription.keys,
+    });
+  });
+
+  it('refuses an endpoint that is not https, or too long', () => {
+    for (const endpoint of [
+      'http://fcm.googleapis.com/fcm/send/abc123',
+      'javascript:alert(1)',
+      `https://push.example.com/${'a'.repeat(1000)}`,
+    ]) {
+      expect(PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).success).toBe(false);
+    }
+  });
+
+  it('refuses keys of the wrong length', () => {
+    expect(
+      PushSubscriptionSchema.safeParse({
+        ...subscription,
+        keys: { ...subscription.keys, auth: 'b' },
+      }).success,
+    ).toBe(false);
   });
 });

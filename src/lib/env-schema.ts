@@ -9,6 +9,7 @@ const STORAGE_KEYS = [
   'S3_SECRET_ACCESS_KEY',
   'S3_PUBLIC_URL',
 ] as const;
+const VAPID_KEYS = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'] as const;
 
 const envSchema = z
   .object({
@@ -45,6 +46,14 @@ const envSchema = z
     // `true` in production only: elsewhere (staging, previews, the dev server) every response
     // carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.
     ALLOW_INDEXING: z.stringbool().default(false),
+    // Web Push key pair and contact (ADR 0015). All three or none; without them, or on a Dokploy
+    // preview, push is off. Staging and production each have their own pair.
+    VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+    VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+    VAPID_SUBJECT: z
+      .string()
+      .regex(/^(mailto|https):/)
+      .optional(),
   })
   .superRefine((env, ctx) => {
     // Only a local dev server may fall back to the public dev secret
@@ -61,6 +70,16 @@ const envSchema = z
         ctx.addIssue({ code: 'custom', path: [key], message: 'set all S3_* variables, or none' });
       }
     }
+    const vapidKeys = VAPID_KEYS.filter(key => env[key] !== undefined);
+    if (vapidKeys.length > 0 && vapidKeys.length < VAPID_KEYS.length) {
+      for (const key of VAPID_KEYS.filter(key => env[key] === undefined)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: 'set all VAPID_* variables, or none',
+        });
+      }
+    }
   })
   .transform(
     ({
@@ -70,6 +89,9 @@ const envSchema = z
       S3_ACCESS_KEY_ID,
       S3_SECRET_ACCESS_KEY,
       S3_PUBLIC_URL,
+      VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY,
+      VAPID_SUBJECT,
       ...env
     }) => ({
       ...env,
@@ -86,6 +108,11 @@ const envSchema = z
               secretAccessKey: S3_SECRET_ACCESS_KEY,
               publicUrl: S3_PUBLIC_URL.replace(/\/+$/, ''),
             }
+          : null,
+      // A preview shares staging's database and subscribers: it never sends
+      push:
+        VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT && !DOKPLOY_DEPLOY_URL
+          ? { publicKey: VAPID_PUBLIC_KEY, privateKey: VAPID_PRIVATE_KEY, subject: VAPID_SUBJECT }
           : null,
     }),
   );
