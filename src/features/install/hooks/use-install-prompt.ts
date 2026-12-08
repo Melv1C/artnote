@@ -102,7 +102,7 @@ export function useInstallPrompt() {
   return {
     platform,
     view,
-    /** The reader opened the sheet from the strip */
+    /** The reader opened the sheet, from the strip or the notifications button */
     opened: () => track('opened', platform),
     /** Hides the strip for 30 days; the home page shows the card meanwhile */
     dismiss: () => {
