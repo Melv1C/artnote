@@ -1,3 +1,4 @@
+import { SlotHeader } from '@/features/notifications/components/notifications-prototype';
 import { Logo } from '@/components/brand/logo';
 import { ModeToggle } from '@/components/theme/theme-toggle';
 import { AuthButton } from '@/features/auth/components/auth-button';
@@ -35,6 +36,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1.5">
+            <SlotHeader />
             <ModeToggle />
             <AuthButton onSignInClick={() => setIsAuthDialogOpen(true)} />
           </div>

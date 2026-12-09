@@ -3,7 +3,12 @@ import { ArtworksList } from '@/features/artworks/components/artworks-list';
 import { ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
 import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/artwork-search';
 import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { NotificationsButton } from '@/features/notifications/components/notifications-button';
+import {
+  PrototypeSwitcher,
+  SlotAboveList,
+  SlotBesideTitle,
+  SlotUnderTitle,
+} from '@/features/notifications/components/notifications-prototype';
 import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
 import { pageMeta, pageTitle } from '@/lib/seo';
 import { createFileRoute } from '@tanstack/react-router';
@@ -32,16 +37,22 @@ function ArtworksPage() {
   return (
     <div className="page-width pt-6 pb-10 md:pt-12">
       <header className="mb-6 max-w-2xl md:mb-8">
-        <h1 className="font-serif text-4xl font-medium tracking-tight md:text-5xl">Notices</h1>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="font-serif text-4xl font-medium tracking-tight md:text-5xl">Notices</h1>
+          <SlotBesideTitle />
+        </div>
         <p className="mt-2 text-muted-foreground md:text-lg">
           Chaque notice raconte une œuvre : son sujet, son histoire, et où la voir.
         </p>
-        <NotificationsButton />
+        <SlotUnderTitle />
       </header>
 
       <div className="sticky top-(--header-total) page-bleed z-30 mb-8 bg-background py-3">
         <ArtworksFilter />
       </div>
+
+      <SlotAboveList />
+      <PrototypeSwitcher />
 
       <Suspense fallback={<ArtworkGridSkeleton />}>
         <ShownSeenNotices value={shownWith}>
