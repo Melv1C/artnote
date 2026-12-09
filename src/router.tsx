@@ -2,6 +2,7 @@ import { NotFound } from '@/components/layout/not-found';
 import { PageLoading } from '@/components/layout/page-loading';
 import { RouteError } from '@/components/layout/route-error';
 import { createRouter } from '@tanstack/react-router';
+import { getGlobalStartContext } from '@tanstack/react-start';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -12,6 +13,8 @@ export function getRouter() {
     defaultPendingComponent: PageLoading,
     defaultNotFoundComponent: NotFound,
     defaultErrorComponent: RouteError,
+    // The Content-Security-Policy nonce of the request (src/start.ts), for the inline scripts
+    ssr: { nonce: getGlobalStartContext()?.nonce },
   });
 
   return router;
