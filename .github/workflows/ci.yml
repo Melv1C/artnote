@@ -34,7 +34,7 @@ jobs:
       - name: Fail if the build changed committed files (route tree)
         run: git diff --exit-code
 
-      - run: vp pm audit -- --audit-level=critical
+      - run: vp pm audit -- --audit-level=high
 
   e2e-shard:
     name: E2E shard ${{ matrix.shard }}/3
