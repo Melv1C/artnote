@@ -1,8 +1,9 @@
 import '@tanstack/react-start/server-only';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
 import { env } from '@/lib/env';
 import { imageHeader } from '@/lib/image-header';
+import { imageKey } from '@/lib/image-key';
 import { z } from '@/lib/zod';
 import {
   IMAGE_FORMAT_NAMES,
@@ -47,13 +48,13 @@ const s3 =
   });
 
 /**
- * Upload to the object storage (MinIO) as `<folder>/<random>.<ext>`; the client's file name is
+ * Upload to the object storage (MinIO) as `<prefix><random>.<ext>`; the client's file name is
  * not used. The bucket is publicly readable, so the returned URL is a plain link.
  */
-export async function uploadPublicImage(folder: 'artworks' | 'avatars', image: ImageUpload) {
+export async function uploadPublicImage(prefix: string, image: ImageUpload) {
   if (!storage || !s3) throw new Error("Le stockage des images n'est pas configuré");
   const extension = IMAGE_FORMATS[image.mimeType]?.extensions[0] ?? '.img';
-  const key = `${folder}/${randomUUID()}${extension}`;
+  const key = `${prefix}${randomUUID()}${extension}`;
   await s3.send(
     new PutObjectCommand({
       Bucket: storage.bucket,
@@ -65,4 +66,18 @@ export async function uploadPublicImage(folder: 'artworks' | 'avatars', image: I
     }),
   );
   return { url: `${storage.publicUrl}/${key}` };
+}
+
+/**
+ * Delete an image this app uploaded with a key starting with `prefix`; any other URL is left
+ * alone. A failure is logged, not thrown: the caller's change has already succeeded.
+ */
+export async function deletePublicImage(prefix: string, url: string | null) {
+  const key = storage && imageKey(url, storage.publicUrl, prefix);
+  if (!key || !s3) return;
+  try {
+    await s3.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));
+  } catch (error) {
+    console.error(`Failed to delete the image ${key}`, error);
+  }
 }
