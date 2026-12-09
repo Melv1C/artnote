@@ -30,56 +30,73 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
   const rows = () => db.pushSubscription.count({ where: { endpoint } });
 
   await page.goto('/artworks');
-  await page.getByRole('button', { name: 'Recevoir les nouvelles notices' }).click();
-  const stop = page.getByRole('button', { name: 'Ne plus recevoir les nouvelles notices' });
-  await expect(stop).toBeVisible();
+  await page.getByRole('button', { name: 'Me prévenir' }).click();
+  await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
   await expect.poll(rows).toBe(1);
 
   // The browser forgot its subscription (the stub's lives in the page): subscribing again
   // stores the same endpoint once
   await page.reload();
-  await page.getByRole('button', { name: 'Recevoir les nouvelles notices' }).click();
-  await expect(stop).toBeVisible();
+  await page.getByRole('button', { name: 'Me prévenir' }).click();
+  await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
   expect(await rows()).toBe(1);
 
-  await stop.click();
-  await expect(page.getByRole('button', { name: 'Recevoir les nouvelles notices' })).toBeVisible();
+  // The bell in the header stops it, from any page (a link: a reload would drop the stub's subscription)
+  await page
+    .getByRole('navigation', { name: 'Navigation principale' })
+    .getByRole('link', { name: 'Carte' })
+    .click();
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await page.getByRole('button', { name: 'Ne plus me prévenir' }).click();
   await expect.poll(rows).toBe(0);
+  await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
 });
 
-test('a browser without the Push API gets no notifications button', async ({ page }) => {
+test('a reader hides the invitation for good and keeps the bell', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+  });
+  await page.goto('/artworks');
+  await page.getByRole('button', { name: 'Masquer' }).click();
+  await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Notifications' })).toBeVisible();
+  await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
+});
+
+test('a browser without the Push API gets no invitation and no bell', async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, 'PushManager');
   });
   await page.goto('/artworks');
   await expect(page.getByRole('heading', { name: 'Notices' })).toBeVisible();
   await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('button', { name: /nouvelles notices/ })).toHaveCount(0);
+  await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Notifications' })).toHaveCount(0);
 });
 
 test('a reader on an iPhone is asked to add ArtNote to the home screen before subscribing', async ({
   page,
 }) => {
   await page.goto('/artworks');
-  await page
-    .getByRole('button', {
-      name: 'Ajoutez ArtNote à l’écran d’accueil pour recevoir les notifications',
-    })
-    .click();
+  await page.getByRole('button', { name: 'Comment faire ?' }).click();
   const sheet = page.getByRole('dialog', { name: 'Emportez ArtNote au musée' });
   await expect(sheet.getByText('Sur l’écran d’accueil')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Recevoir les nouvelles notices' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Me prévenir' })).toHaveCount(0);
 });
 
-test('a reader who blocked notifications reads why there is no button', async ({ page }) => {
+test('a reader who blocked notifications reads why in the bell, not in the list', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Object.defineProperty(Notification, 'permission', { get: () => 'denied' });
   });
   await page.goto('/artworks');
-  await expect(
-    page.getByText('Notifications bloquées dans les réglages du navigateur'),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: /nouvelles notices/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await expect(page.getByText(/Vous avez bloqué les notifications d’ArtNote/)).toBeVisible();
+  await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Me prévenir' })).toHaveCount(0);
 });
 
 test.describe('on iOS', () => {
@@ -89,7 +106,7 @@ test.describe('on iOS', () => {
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
   });
 
-  test('a reader who opened ArtNote from the home screen gets the subscribe button', async ({
+  test('a reader who opened ArtNote from the home screen is invited to subscribe', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -97,9 +114,7 @@ test.describe('on iOS', () => {
       Object.defineProperty(Notification, 'permission', { get: () => 'default' });
     });
     await page.goto('/artworks');
-    await expect(
-      page.getByRole('button', { name: 'Recevoir les nouvelles notices' }),
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: /écran d’accueil/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Comment faire ?' })).toHaveCount(0);
   });
 });

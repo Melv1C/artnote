@@ -3,8 +3,8 @@ import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
 import { withUmami } from '@/features/analytics/hooks/use-umami-page-views';
 import { PUSH_EVENTS } from '@/features/analytics/lib/umami';
 import { runMutation } from '@/lib/run-mutation';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import {
   getPushPublicKey,
   subscribeToNotices,
@@ -61,40 +61,41 @@ async function unsubscribe() {
   await subscription.unsubscribe();
 }
 
+const PUSH_KEY = ['push-device'] as const;
+
 /**
  * Whether this device can receive notifications (`availability`), whether it does, and a toggle.
- * `availability` is null where push is off or before the page has checked; `subscribed` is null
- * until the device can subscribe.
+ * Shared by every caller through React Query, so the list's invitation and the header's bell
+ * agree. `availability` is null where push is off or before the page has checked; `subscribed`
+ * is null until the device can subscribe.
  */
 export function usePushSubscription() {
+  const queryClient = useQueryClient();
   const { data: publicKey } = useQuery({
     queryKey: ['push-public-key'],
     queryFn: () => getPushPublicKey(),
     staleTime: Infinity,
   });
   const { platform } = useInstallPrompt();
-  const [availability, setAvailability] = useState<PushAvailability | null>(null);
-  const [subscribed, setSubscribed] = useState<boolean | null>(null);
+  const { data: device } = useQuery({
+    queryKey: [...PUSH_KEY, platform],
+    enabled: Boolean(publicKey),
+    staleTime: Infinity,
+    queryFn: async () => {
+      const availability = pushAvailability({
+        platform,
+        installed: isStandalone(),
+        supported: isPushSupported(),
+        permission: permission(),
+      });
+      const subscribed =
+        availability === 'available' ? (await currentSubscription()) !== null : null;
+      return { availability, subscribed };
+    },
+  });
   const [pending, setPending] = useState(false);
-
-  useEffect(() => {
-    if (!publicKey) return;
-    const next = pushAvailability({
-      platform,
-      installed: isStandalone(),
-      supported: isPushSupported(),
-      permission: permission(),
-    });
-    setAvailability(next);
-    if (next !== 'available') return;
-    let active = true;
-    void currentSubscription().then(subscription => {
-      if (active) setSubscribed(subscription !== null);
-    });
-    return () => {
-      active = false;
-    };
-  }, [publicKey, platform]);
+  const availability: PushAvailability | null = device?.availability ?? null;
+  const subscribed = device?.subscribed ?? null;
 
   async function toggle() {
     if (!publicKey || subscribed === null) return;
@@ -109,11 +110,9 @@ export function usePushSubscription() {
           failure: 'Impossible d’activer les notifications',
         });
     setPending(false);
-    // The reader refused in the browser's prompt
-    if (permission() === 'denied') setAvailability('blocked');
-    if (!done) return;
-    track(subscribed ? PUSH_EVENTS.unsubscribed : PUSH_EVENTS.subscribed);
-    setSubscribed(!subscribed);
+    if (done) track(subscribed ? PUSH_EVENTS.unsubscribed : PUSH_EVENTS.subscribed);
+    // Read the device again: subscribed, or blocked if the reader refused in the browser's prompt
+    await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
   }
 
   return { availability, subscribed, pending, toggle };

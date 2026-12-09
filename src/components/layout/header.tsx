@@ -2,6 +2,7 @@ import { Logo } from '@/components/brand/logo';
 import { ModeToggle } from '@/components/theme/theme-toggle';
 import { AuthButton } from '@/features/auth/components/auth-button';
 import { AuthDialog } from '@/features/auth/components/auth-dialog';
+import { NotificationsBell } from '@/features/notifications/components/notifications';
 import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -35,6 +36,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1.5">
+            <NotificationsBell />
             <ModeToggle />
             <AuthButton onSignInClick={() => setIsAuthDialogOpen(true)} />
           </div>
