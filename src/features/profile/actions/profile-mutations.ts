@@ -22,8 +22,7 @@ export const uploadAvatar = createServerFn({ method: 'POST' })
   .middleware([requireAuth])
   .validator(z.instanceof(FormData))
   .handler(async ({ data: formData, context: { user } }) => {
-    const { file } = readImageUpload(formData);
-    const upload = await uploadPublicImage('avatars', file);
+    const upload = await uploadPublicImage('avatars', await readImageUpload(formData));
     await prisma.user.update({ where: { id: user.id }, data: { image: upload.url } });
     return { url: upload.url };
   });
