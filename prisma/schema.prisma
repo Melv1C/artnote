@@ -165,14 +165,16 @@ model Artwork {
 }
 
 model Image {
-  id       String  @id @default(cuid())
-  url      String
-  alt      String?
-  caption  String?
-  width    Int?
-  height   Int?
-  size     Int?
-  mimeType String?
+  id        String   @id @default(cuid())
+  url       String
+  alt       String?
+  caption   String?
+  width     Int?
+  height    Int?
+  size      Int?
+  mimeType  String?
+  // When it was uploaded: the nightly cron deletes an unused image only a day after it
+  createdAt DateTime @default(now())
 
   artworks ArtworkImage[]
 
