@@ -46,12 +46,30 @@ test('an image is stored in the format of its bytes, not the declared one', asyn
   expect(stored.headers()['content-type']).toBe('image/png');
 });
 
-test('a reader changes their avatar', async ({ page, signIn, newReader }) => {
+test('a reader changes their avatar, and their previous avatar file is deleted', async ({
+  page,
+  signIn,
+  newReader,
+  db,
+}) => {
   await signIn(newReader);
   await page.goto('/profile');
   await page.waitForLoadState('networkidle');
-  const fileChooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Changer' }).click();
-  await (await fileChooser).setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
-  await expect(page.getByText('Avatar mis à jour')).toBeVisible();
+  const avatarUrl = async () =>
+    (await db.user.findUniqueOrThrow({ where: { email: newReader.email } })).image ?? '';
+  const changeAvatar = async () => {
+    const before = await avatarUrl();
+    const fileChooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Changer' }).click();
+    await (await fileChooser).setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+    await expect.poll(avatarUrl).not.toBe(before);
+    await expect(page.getByRole('button', { name: 'Changer' })).toBeEnabled();
+    return avatarUrl();
+  };
+
+  const first = await changeAvatar();
+  expect((await page.request.get(first)).ok()).toBe(true);
+  const second = await changeAvatar();
+  expect((await page.request.get(second)).ok()).toBe(true);
+  expect((await page.request.get(first)).status()).toBe(404);
 });
