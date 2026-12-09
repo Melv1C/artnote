@@ -137,7 +137,7 @@ function PrivacyPage() {
         <section className="space-y-3">
           <h2 className="font-serif text-2xl font-medium">Notifications</h2>
           <p>
-            Sur la page des{' '}
+            Avec la cloche en haut de l’écran, ou depuis la page des{' '}
             <Link to="/artworks" className="text-primary underline underline-offset-4">
               notices
             </Link>
@@ -148,9 +148,9 @@ function PrivacyPage() {
             compte, pour seule fin de vous envoyer ces notifications.
           </p>
           <p>
-            Pour arrêter, appuyez à nouveau sur le même bouton : l’abonnement est supprimé. Il l’est
-            aussi quand le service de notifications le signale comme disparu, par exemple après la
-            désinstallation d’ArtNote ou l’effacement des données du navigateur.
+            Pour arrêter, choisissez « Ne plus me prévenir » sous la cloche : l’abonnement est
+            supprimé. Il l’est aussi quand le service de notifications le signale comme disparu, par
+            exemple après la désinstallation d’ArtNote ou l’effacement des données du navigateur.
           </p>
         </section>
 

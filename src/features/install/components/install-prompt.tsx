@@ -70,7 +70,7 @@ const BENEFITS = [
   { icon: Maximize, text: 'Plus de barre de navigateur' },
 ];
 
-/** Why and how to install ArtNote, opened from the strip or the notifications button. */
+/** Why and how to install ArtNote, opened from the strip, the notifications invitation or the bell. */
 export function InstallSheet({
   open,
   onOpenChange,

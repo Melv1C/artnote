@@ -1,5 +1,5 @@
 // What ArtNote sends to Umami (ADR 0010): which page views, the notice reading event, the
-// install prompt's events and the notifications button's events.
+// install prompt's events and the notifications invitation and bell's events.
 
 import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 
@@ -85,7 +85,7 @@ export function installPromptEvent(
   return { name: INSTALL_PROMPT_EVENTS[kind], data: { platform } };
 }
 
-/** The notifications button's events: a device subscribed or unsubscribed. */
+/** The notifications invitation and bell's events: a device subscribed or unsubscribed. */
 export const PUSH_EVENTS = {
   subscribed: 'push_subscribed',
   unsubscribed: 'push_unsubscribed',
