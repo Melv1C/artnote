@@ -22,12 +22,12 @@ test('a shared notice carries its title, description and image, without the defa
   });
   try {
     const html = await (await request.get(`/artworks/${artwork.id}`)).text();
-    expect(html).toContain(`<meta property="og:title" content="ArtNote - ${artwork.title}"/>`);
+    expect(html).toContain(`<meta property="og:title" content="ArtNote - ${artwork.title}"`);
     expect(html).toContain(
-      `<meta property="og:description" content="Découvrez la notice &quot;${artwork.title}&quot;."/>`,
+      `<meta property="og:description" content="Découvrez la notice &quot;${artwork.title}&quot;."`,
     );
     expect(html).toContain(
-      '<meta property="og:image" content="https://example.com/sans-taille.jpg"/>',
+      '<meta property="og:image" content="https://example.com/sans-taille.jpg"',
     );
     expect(html).not.toContain('og:image:width');
     expect(html).not.toContain('og:image:height');

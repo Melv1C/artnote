@@ -15,7 +15,13 @@ import {
   pageMeta,
 } from '@/lib/seo';
 import { cn } from '@/lib/utils';
-import { HeadContent, Scripts, createRootRoute, useMatches } from '@tanstack/react-router';
+import {
+  HeadContent,
+  Scripts,
+  createRootRoute,
+  useMatches,
+  useRouter,
+} from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
 import { type PropsWithChildren } from 'react';
 import { Toaster } from '@/components/ui/sonner';
@@ -84,6 +90,8 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: PropsWithChildren) {
   useUmamiPageViews();
+  // next-themes' inline script needs the Content-Security-Policy nonce (src/start.ts)
+  const nonce = useRouter().options.ssr?.nonce;
   // A page not found anywhere matches only this root, so it gets the reader's shell
   const hasOwnLayout = useMatches({
     select: matches => matches.some(match => match.staticData.hasOwnLayout),
@@ -99,6 +107,7 @@ function RootDocument({ children }: PropsWithChildren) {
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          nonce={nonce}
         >
           <QueryProvider>
             <ConfirmProvider>

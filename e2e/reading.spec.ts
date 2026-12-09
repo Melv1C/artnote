@@ -41,7 +41,7 @@ test.describe('a reader', () => {
     try {
       const html = await (await page.request.get(`/artworks/${artwork.id}`)).text();
       const scripts = [
-        ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs),
       ].map(match => JSON.parse(match[1]));
       expect(scripts).toHaveLength(1);
       expect(scripts[0]).toMatchObject({
