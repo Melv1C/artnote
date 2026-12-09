@@ -4,7 +4,6 @@ import { termIdsIn } from '@/features/terms/lib/term-ids';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { env } from '@/lib/env';
-import { imageDimensions } from '@/lib/image-dimensions';
 import { readImageUpload, uploadPublicImage } from '@/lib/image-upload';
 import { prisma } from '@/lib/prisma';
 import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork';
@@ -190,11 +189,16 @@ export const uploadArtworkImage = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(ImageUploadSchema)
   .handler(async ({ data: formData }) => {
-    const { file } = readImageUpload(formData);
+    const file = await readImageUpload(formData);
     const upload = await uploadPublicImage('artworks', file);
-    const dimensions = imageDimensions(new Uint8Array(await file.arrayBuffer()));
     const image = await prisma.image.create({
-      data: { url: upload.url, size: file.size, mimeType: file.type, ...dimensions },
+      data: {
+        url: upload.url,
+        size: file.size,
+        mimeType: file.mimeType,
+        width: file.width,
+        height: file.height,
+      },
     });
     return ImageSchema.parse(image);
   });
