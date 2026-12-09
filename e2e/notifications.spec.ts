@@ -1,15 +1,12 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // Headless Chromium cannot reach a push service (its registration fails with "permission
 // denied") and reports the notification permission as denied, so the page's PushManager is
 // stubbed with a fake subscription and the permission as not asked yet. The service worker,
 // the server functions and the database are real.
-test('a reader subscribes this device to notifications, once, and unsubscribes it', async ({
-  page,
-  db,
-}, testInfo) => {
-  const endpoint = `https://push.example.com/e2e-${testInfo.testId}`;
-  await page.addInitScript(endpoint => {
+function stubPushManager(page: Page, endpoint: string) {
+  return page.addInitScript(endpoint => {
     let current: PushSubscription | null = null;
     const subscription = {
       endpoint,
@@ -27,6 +24,15 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
     PushManager.prototype.getSubscription = async () => current;
     Object.defineProperty(Notification, 'permission', { get: () => 'default' });
   }, endpoint);
+}
+
+test('a reader subscribes this device to notifications, once, and unsubscribes it', async ({
+  page,
+  db,
+}, testInfo) => {
+  // A Windows push service host that does not resolve: no notification leaves the test
+  const endpoint = `https://e2e.notify.windows.com/w/?token=${testInfo.testId}`;
+  await stubPushManager(page, endpoint);
   const rows = () => db.pushSubscription.count({ where: { endpoint } });
 
   await page.goto('/artworks');
@@ -50,6 +56,17 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
   await page.getByRole('button', { name: 'Ne plus me prévenir' }).click();
   await expect.poll(rows).toBe(0);
   await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
+});
+
+test('a device whose push service is unknown is not subscribed', async ({ page, db }, testInfo) => {
+  const endpoint = `https://push.example.com/e2e-${testInfo.testId}`;
+  await stubPushManager(page, endpoint);
+
+  await page.goto('/artworks');
+  await page.getByRole('button', { name: 'Me prévenir' }).click();
+  await expect(page.getByText('Impossible d’activer les notifications')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
+  expect(await db.pushSubscription.count({ where: { endpoint } })).toBe(0);
 });
 
 test('a reader hides the invitation for good and keeps the bell', async ({ page }) => {

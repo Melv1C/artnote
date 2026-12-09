@@ -183,11 +183,37 @@ describe('PushSubscriptionSchema', () => {
     });
   });
 
+  it('accepts the push services of Chrome, Firefox, Safari and Edge', () => {
+    for (const endpoint of [
+      'https://fcm.googleapis.com/fcm/send/abc123',
+      'https://updates.push.services.mozilla.com/wpush/v2/abc123',
+      'https://web.push.apple.com/abc123',
+      'https://wns2-par02p.notify.windows.com/w/?token=abc123',
+    ]) {
+      expect(PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).success).toBe(true);
+    }
+  });
+
+  it('refuses an endpoint on any other host', () => {
+    for (const endpoint of [
+      'https://push.example.com/abc123',
+      'https://fcm.googleapis.com.example.com/fcm/send/abc123',
+      'https://evilnotify.windows.com/w/',
+      'https://fcm.googleapis.com@example.com/fcm/send/abc123',
+      'https://localhost/abc123',
+    ]) {
+      expect(PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).error?.issues).toEqual(
+        [expect.objectContaining({ message: 'Service de notification inconnu' })],
+      );
+    }
+  });
+
   it('refuses an endpoint that is not https, or too long', () => {
     for (const endpoint of [
       'http://fcm.googleapis.com/fcm/send/abc123',
       'javascript:alert(1)',
-      `https://push.example.com/${'a'.repeat(1000)}`,
+      'not a url',
+      `https://fcm.googleapis.com/fcm/send/${'a'.repeat(1000)}`,
     ]) {
       expect(PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).success).toBe(false);
     }
