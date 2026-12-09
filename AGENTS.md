@@ -200,5 +200,5 @@ Read configuration from `env` (`src/lib/env.ts`), never from `process.env` (lint
 ## Branches and releases
 
 - Branch from `main` as `feat/*` or `fix/*` and open the PR against `main`. `main` deploys to staging; the `preview` label on a PR gives it a Dokploy preview.
-- CI (`.github/workflows/ci.yml`) has two required checks on `main`. "Check" runs `vp run check`, fails if the build changed committed files, and runs `vp pm audit -- --audit-level=critical`. "E2E" passes when three parallel shards of `vp run test:e2e` pass, each against its own Postgres service.
+- CI (`.github/workflows/ci.yml`) has two required checks on `main`. "Check" runs `vp run check`, fails if the build changed committed files, and runs `vp pm audit -- --audit-level=high`. "E2E" passes when three parallel shards of `vp run test:e2e` pass, each against its own Postgres service.
 - Nobody pushes to `main`, `v*` tags or `production`. A release is the Release workflow (`workflow_dispatch` with `patch`, `minor` or `major`): it bumps `package.json`, tags, creates the GitHub Release and moves `production`; Rollback moves `production` to an earlier tag (ADR 0012). See the README's Deployments section.
