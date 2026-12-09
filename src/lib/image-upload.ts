@@ -70,14 +70,17 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
 
 /**
  * Delete an image this app uploaded with a key starting with `prefix`; any other URL is left
- * alone. A failure is logged, not thrown: the caller's change has already succeeded.
+ * alone. A failure is logged, not thrown: the caller's change has already succeeded. Returns
+ * false only when the deletion failed.
  */
 export async function deletePublicImage(prefix: string, url: string | null) {
   const key = storage && imageKey(url, storage.publicUrl, prefix);
-  if (!key || !s3) return;
+  if (!key || !s3) return true;
   try {
     await s3.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));
+    return true;
   } catch (error) {
     console.error(`Failed to delete the image ${key}`, error);
+    return false;
   }
 }
