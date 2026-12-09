@@ -84,6 +84,13 @@ test('a reader on an iPhone is asked to add ArtNote to the home screen before su
   const sheet = page.getByRole('dialog', { name: 'Emportez ArtNote au musée' });
   await expect(sheet.getByText('Sur l’écran d’accueil')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Me prévenir' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+
+  // The bell leads to the same steps
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await page.getByRole('button', { name: 'Ajouter à l’écran d’accueil' }).click();
+  await expect(sheet.getByText('Sur l’écran d’accueil')).toBeVisible();
 });
 
 test('a reader who blocked notifications reads why in the bell, not in the list', async ({

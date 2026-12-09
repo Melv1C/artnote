@@ -109,10 +109,10 @@ export function usePushSubscription() {
           success: 'Notifications activées sur cet appareil',
           failure: 'Impossible d’activer les notifications',
         });
-    setPending(false);
     if (done) track(subscribed ? PUSH_EVENTS.unsubscribed : PUSH_EVENTS.subscribed);
     // Read the device again: subscribed, or blocked if the reader refused in the browser's prompt
     await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
+    setPending(false);
   }
 
   return { availability, subscribed, pending, toggle };

@@ -83,7 +83,7 @@ export function NotificationsInvitation() {
       )}
       <button
         aria-label="Masquer"
-        className="absolute top-3 right-3 rounded-full p-1 text-muted-foreground hover:text-foreground"
+        className="absolute top-3 right-3 rounded-full p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         onClick={dismiss}
       >
         <X className="size-4" />
