@@ -44,6 +44,5 @@ yarn-error.log*
 .env*.local
 .vitest/
 
-# verification runs (.agents/skills/verify-artnote)
-/.verify/
+# playwright-cli sessions
 /.playwright-cli/
