@@ -13,7 +13,7 @@ export const Route = createFileRoute('/artworks/')({
   validateSearch: ArtworksSearchSchema,
   loaderDeps: ({ search }) => toArtworkFilters(search),
   // Not awaited: the list streams in behind its Suspense skeleton
-  loader: ({ deps }) => ({ artworks: fetchFilteredArtworks({ data: deps }) }),
+  loader: ({ deps }) => ({ results: fetchFilteredArtworks({ data: deps }) }),
   head: () => ({
     meta: pageMeta(
       pageTitle('Toutes les notices'),
@@ -24,9 +24,10 @@ export const Route = createFileRoute('/artworks/')({
 });
 
 function ArtworksPage() {
-  const { artworks } = Route.useLoaderData();
-  const { search, place } = Route.useLoaderDeps();
-  const isFiltered = Boolean(search || place);
+  const { results } = Route.useLoaderData();
+  const { search, place, page = 1 } = Route.useLoaderDeps();
+  // A page past the last one is empty too, and offers the way back to the whole list
+  const isFiltered = Boolean(search || place || page > 1);
   const shownWith = useOpenNoticesList();
 
   return (
@@ -46,7 +47,7 @@ function ArtworksPage() {
 
       <Suspense fallback={<ArtworkGridSkeleton />}>
         <ShownSeenNotices value={shownWith}>
-          <ArtworksList artworksPromise={artworks} isFiltered={isFiltered} />
+          <ArtworksList resultsPromise={results} isFiltered={isFiltered} />
         </ShownSeenNotices>
       </Suspense>
     </div>

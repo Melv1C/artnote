@@ -58,7 +58,8 @@ export function ArtworksFilter() {
         to: '/artworks',
         replace: true,
         resetScroll: false,
-        search: prev => ({ ...prev, ...changes }),
+        // A new search or sort starts again from the first page
+        search: prev => ({ ...prev, ...changes, page: undefined }),
       });
     },
     [navigate],
@@ -160,7 +161,7 @@ export function ArtworksFilter() {
               to: '/artworks',
               replace: true,
               resetScroll: false,
-              search: ({ place: _removed, ...rest }) => rest,
+              search: ({ place: _removed, page: _page, ...rest }) => rest,
             })
           }
           className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-input bg-card py-1.5 pr-2 pl-3 text-sm shadow-xs transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
