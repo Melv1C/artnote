@@ -1,4 +1,4 @@
-import { expect, startNotice, test } from './fixtures';
+import { expect, startNotice, test, waitForHydration } from './fixtures';
 
 test('a writer reopens a notice they just edited and finds the saved values', async ({
   page,
@@ -18,7 +18,7 @@ test('a writer reopens a notice they just edited and finds the saved values', as
   };
 
   await openEditor();
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await titleField.fill(`${title} révisée`);
   await page.getByRole('button', { name: 'Mettre à jour' }).click();
   await expect(page).toHaveURL(/\/dashboard\/artworks$/);

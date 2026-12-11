@@ -1,10 +1,10 @@
-import { expect, test } from './fixtures';
+import { expect, test, waitForHydration } from './fixtures';
 
 test.describe('the theme button', () => {
   test('switches between light and dark on each click, and keeps the choice', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     // Each button names the theme it switches to
     const toDark = page.getByRole('button', { name: 'Passer au thème sombre' });
     const toLight = page.getByRole('button', { name: 'Passer au thème clair' });

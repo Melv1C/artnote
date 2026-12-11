@@ -1,4 +1,4 @@
-import { expect, notices, test } from './fixtures';
+import { expect, notices, test, waitForHydration } from './fixtures';
 
 test('every response carries the security headers', async ({ page, request }) => {
   for (const response of [await page.goto('/'), await request.get('/robots.txt')]) {
@@ -40,7 +40,7 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
   await signIn('admin');
   await page.goto('/dashboard/artworks/create');
   await expect(page.getByLabel('Titre *', { exact: true })).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   expect(violations).toEqual([]);
 });

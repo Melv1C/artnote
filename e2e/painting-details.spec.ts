@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { accounts, expect, notices, images, startNotice, test } from './fixtures';
+import { accounts, expect, notices, images, startNotice, test, waitForHydration } from './fixtures';
 
 /** The seeded detail, on the Agneau mystique's only image */
 const lambRegion = { x: 0.455, y: 0.68, w: 0.09, h: 0.1 };
@@ -39,7 +39,7 @@ test('a reader opens the seeded detail and the viewer zooms on it', async ({ pag
   await page.goto(`/artworks/${notices.lamb.id}`);
   const detail = page.getByRole('button', { name: 'l’Agneau sur un autel' });
   // A click before React hydrates the page opens nothing
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await detail.click();
 
   const viewer = page.getByRole('dialog');
@@ -95,7 +95,7 @@ test('a detail survives a save, and one whose image left the notice reads as pla
 
     await signIn('admin');
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await page.getByLabel('Titre *', { exact: true }).fill(`${title} révisée`);
     // An edit makes the editor write the notice HTML again
     await page.getByRole('textbox', { name: 'Notice' }).click();
@@ -137,7 +137,7 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
   try {
     await signIn('admin');
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     const notice = page.getByRole('textbox', { name: 'Notice' });
     const detailButton = page.getByRole('button', { name: 'Détail' });
 
@@ -184,7 +184,7 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
     // A reader, signed out, opens the detail
     await page.context().clearCookies();
     await page.goto(`/artworks/${artwork.id}`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await page.getByRole('button', { name: 'la main de la Vierge' }).click();
     await expect(page.getByRole('dialog').getByText('Détail : la main de la Vierge')).toBeVisible();
   } finally {
@@ -232,7 +232,7 @@ test('a writer edits and removes a detail, and details and terms never overlap',
   try {
     await signIn('admin');
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     const notice = page.getByRole('textbox', { name: 'Notice' });
     const detailButton = page.getByRole('button', { name: 'Détail' });
     const termButton = page.getByRole('button', { name: 'Terme' });
@@ -339,7 +339,7 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
   });
   try {
     await page.goto(`/artworks/${artwork.id}`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     const passage = page.getByRole('button', { name: 'le panneau central' });
     const viewer = page.getByRole('dialog');
     const caption = viewer.getByText('Détail : le panneau central');
@@ -383,7 +383,7 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
 /** Open the seeded detail from its passage, close the viewer, and open it again: it lands on it both times. */
 async function openLambDetailTwice(page: Page, settle = 0) {
   await page.goto(`/artworks/${notices.lamb.id}`);
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   const passage = page.getByRole('button', { name: 'l’Agneau sur un autel' });
   const viewer = page.getByRole('dialog');
   const caption = viewer.getByText('Détail : l’Agneau sur un autel');
@@ -447,7 +447,7 @@ test('a detail at the edge of the painting keeps the painting over that side of 
   });
   try {
     await page.goto(`/artworks/${artwork.id}`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await page.getByRole('button', { name: 'le volet gauche' }).click();
     const viewer = page.getByRole('dialog');
     const image = viewer.getByRole('img', { name: images.lamb.alt });

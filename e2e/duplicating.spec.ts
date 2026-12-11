@@ -1,4 +1,4 @@
-import { accounts, expect, notices, test } from './fixtures';
+import { accounts, expect, notices, test, waitForHydration } from './fixtures';
 
 test('a writer duplicates a published notice as a draft of their own', async ({
   page,
@@ -24,7 +24,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
     await signIn('admin');
     await page.goto('/dashboard/artworks');
     // A click before React hydrates the page opens no menu
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await page
       .getByRole('row')
       .filter({ hasText: original.title })

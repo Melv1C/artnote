@@ -1,4 +1,4 @@
-import { artists, expect, test } from './fixtures';
+import { artists, expect, test, waitForHydration } from './fixtures';
 
 // Names are unique to each run of a test: a retry finds the artist the first try created
 
@@ -6,7 +6,7 @@ test('a writer gives an artist dates as the sources state them', async ({ page, 
   const lastName = `Patinir ${Date.now()}`;
   await signIn('admin');
   await page.goto('/dashboard/artists/create');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   await page.getByLabel('Prénom *', { exact: true }).fill('Joachim');
   await page.getByLabel('Nom', { exact: true }).fill(lastName);
@@ -24,7 +24,7 @@ test('a writer creates an artist known by a single name', async ({ page, signIn 
   const name = `Giotto ${Date.now()}`;
   await signIn('admin');
   await page.goto('/dashboard/artists/create');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   await page.getByLabel('Prénom *', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Créer' }).click();
@@ -37,7 +37,7 @@ test('a writer formats an artist’s biography', async ({ page, signIn, db }) =>
   const { magritte } = artists;
   await signIn('admin');
   await page.goto(`/dashboard/artists/${magritte.id}`);
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   const biography = page.getByRole('textbox', { name: 'Biographie', exact: true });
   await expect(biography).toHaveText('Peintre surréaliste belge.');
@@ -50,7 +50,7 @@ test('a writer formats an artist’s biography', async ({ page, signIn, db }) =>
     await expect(page.getByText('Artiste modifié')).toBeVisible();
 
     await page.goto(`/dashboard/artists/${magritte.id}`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await expect(biography.locator('strong')).toHaveText('Peintre surréaliste belge.');
   } finally {
     await db.artist.update({

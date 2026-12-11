@@ -1,4 +1,4 @@
-import { expect, places, test } from './fixtures';
+import { expect, places, test, waitForHydration } from './fixtures';
 
 // This test moves a seed place: put it back for a rerun
 test.afterEach(async ({ db }) => {
@@ -12,7 +12,7 @@ test('a writer moves a place and finds the new position when editing it again', 
 }) => {
   await signIn('admin');
   await page.goto(`/dashboard/places/${places.groeninge.id}`);
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   await page.getByLabel('Latitude *').fill('51.2051');
   await page.getByLabel('Longitude *').fill('3.2253');

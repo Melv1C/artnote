@@ -23,7 +23,7 @@ import {
   useRouter,
 } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
-import { type PropsWithChildren } from 'react';
+import { type PropsWithChildren, useEffect } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { THEME_COLORS, ThemeColor } from '@/components/theme/theme-color';
 import appCss from '../styles.css?url';
@@ -90,6 +90,10 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: PropsWithChildren) {
   useUmamiPageViews();
+  // Tells end-to-end tests the page is hydrated: a click or a keystroke before it is lost
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = '';
+  }, []);
   // next-themes' inline script needs the Content-Security-Policy nonce (src/start.ts)
   const nonce = useRouter().options.ssr?.nonce;
   // A page not found anywhere matches only this root, so it gets the reader's shell

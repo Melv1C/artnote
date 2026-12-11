@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, waitForHydration } from './fixtures';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -7,7 +7,7 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await page.evaluate(() => Object.assign(window, { beforeReload: true }));
 
   const reloaded = page.waitForEvent('load');
