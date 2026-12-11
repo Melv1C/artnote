@@ -40,13 +40,13 @@ const envSchema = z
     S3_SECRET_ACCESS_KEY: z.string().min(8).optional(),
     // Public base URL of the bucket's objects, such as https://files.artnote.melvyn.be/artnote
     S3_PUBLIC_URL: z.url().optional(),
-    // Umami Cloud website id (ADR 0010). Not a secret: it ends up in page HTML. Set in
+    // Umami Cloud website id. Not a secret: it ends up in page HTML. Set in
     // production only; where it is unset, no tracker loads and nothing is measured.
     UMAMI_WEBSITE_ID: z.uuid().optional(),
     // `true` in production only: elsewhere (staging, previews, the dev server) every response
     // carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.
     ALLOW_INDEXING: z.stringbool().default(false),
-    // Web Push key pair and contact (ADR 0015). All three or none; without them, or on a Dokploy
+    // Web Push key pair and contact. All three or none; without them, or on a Dokploy
     // preview, push is off. Staging and production each have their own pair.
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),

@@ -67,7 +67,7 @@ export const Route = createRootRoute({
       // Ready for a PWA: installable metadata, no service worker yet
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
-    // Umami (ADR 0010), only where its website id is set. Served and sending through /stats/ on
+    // Umami, only where its website id is set. Served and sending through /stats/ on
     // our own domain (Nitro route rules in vite.config.ts). Page views are sent by
     // useUmamiPageViews, so routes declared `measured: false` can be left out.
     scripts: umamiWebsiteId

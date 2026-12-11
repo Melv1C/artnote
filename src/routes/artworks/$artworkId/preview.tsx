@@ -22,7 +22,7 @@ function ArtworkPreviewPage() {
   const artwork = Route.useLoaderData();
   const isPublished = artwork.status === ArtworkStatusSchema.enum.PUBLISHED;
   const { user } = useAuth();
-  // Only the writer can edit a notice (ADR 0003); other admins only preview it
+  // Only the writer can edit a notice; other admins only preview it
   const isOwn = user?.id === artwork.writer.id;
 
   return (

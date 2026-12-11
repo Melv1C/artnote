@@ -1,4 +1,4 @@
-// What a notification says and when one is sent (ADR 0015).
+// What a notification says and when one is sent.
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
 
 /** A notice gets a publication date it did not have: publishing it notifies the subscribers. */

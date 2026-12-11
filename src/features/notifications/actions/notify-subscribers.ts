@@ -5,7 +5,7 @@ import { sendNotification, WebPushError } from 'web-push';
 import { isGoneSubscription, noticeNotification } from '../lib/notice-notification';
 
 /**
- * Notify every subscribed device that a notice was published (ADR 0015). Deletes the
+ * Notify every subscribed device that a notice was published. Deletes the
  * subscriptions their push service reports gone; logs every other failure and never throws, so a
  * publication never fails on it. Does nothing where push is off.
  */

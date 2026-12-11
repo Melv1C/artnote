@@ -1,7 +1,7 @@
 import type * as MapLibreGL from 'maplibre-gl';
 import type { PopupOptions, MarkerOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-// MapLibre's worker is served by the app, not unpkg (ADR 0013). The file is self-contained
+// MapLibre's worker is served by the app, not unpkg. The file is self-contained
 // (maplibre-gl-shared.mjs is empty), so Vite can emit it alone as an asset.
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import {
@@ -43,7 +43,7 @@ function loadMapLibre() {
   return maplibrePromise;
 }
 
-/** OpenFreeMap's styles, following the app theme (ADR 0013). */
+/** OpenFreeMap's styles, following the app theme. */
 const MAP_STYLES = {
   light: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/fiord',

@@ -19,7 +19,7 @@ import { TermForm } from './term-form';
 
 /**
  * The notice editor's "Terme" button: it links the selected words to a glossary term, or relinks
- * or unlinks the marked term under the cursor, through a palette (ADR 0014).
+ * or unlinks the marked term under the cursor, through a palette.
  */
 export function TermButton({ editor }: { editor: Editor }) {
   const [search, setSearch] = useState<string | null>(null);

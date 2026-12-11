@@ -11,7 +11,7 @@ export function contentSecurityPolicy(nonce: string, filesUrl: string | null) {
     "style-src 'self' 'unsafe-inline'",
     // Seed and demo images are hotlinked from Wikimedia Commons; the map draws into blob: and data:
     `img-src 'self' data: blob: https://upload.wikimedia.org${files}`,
-    // Map tiles, styles, glyphs and sprites (ADR 0013)
+    // Map tiles, styles, glyphs and sprites
     "connect-src 'self' https://tiles.openfreemap.org",
     "worker-src 'self' blob:",
     "object-src 'none'",

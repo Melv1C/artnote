@@ -1,6 +1,6 @@
 // Set up this git worktree (`vp run worktree:setup`, run by t3.json after `vp install`): write
 // its .env, start Postgres and MinIO, generate the Prisma client, create its database, migrate and
-// seed it (ADR 0007).
+// seed it.
 import { parse } from 'dotenv';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';

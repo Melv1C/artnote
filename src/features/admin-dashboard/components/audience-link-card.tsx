@@ -1,6 +1,6 @@
 import { BarChart3, ExternalLink } from 'lucide-react';
 
-/** Umami Cloud's dashboard, where admins read the audience figures (ADR 0010). */
+/** Umami Cloud's dashboard, where admins read the audience figures. */
 const UMAMI_DASHBOARD_URL = 'https://cloud.umami.is';
 
 export function AudienceLinkCard() {

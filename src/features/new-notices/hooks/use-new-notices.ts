@@ -14,7 +14,7 @@ import { fetchNoticesPublishedSince } from '../actions/new-notice-queries';
 import { isNewNotice, mergeSeenNotices, type SeenNotices } from '../lib/new-notices';
 
 // What this browser has seen, shared by every component, kept in localStorage, and merged into
-// the signed-in account (GLOSSARY.md, "New notice")
+// the signed-in account
 
 const STORAGE_KEY = 'artnote:seen-notices';
 

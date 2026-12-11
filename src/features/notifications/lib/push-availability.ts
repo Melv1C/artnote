@@ -1,4 +1,4 @@
-// Whether a reader can subscribe this device to notifications (ADR 0015).
+// Whether a reader can subscribe this device to notifications.
 
 import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 

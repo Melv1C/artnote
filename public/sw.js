@@ -1,4 +1,4 @@
-// ArtNote's service worker (ADR 0015): it shows notifications and opens their notice. It caches
+// ArtNote's service worker: it shows notifications and opens their notice. It caches
 // nothing, so it never serves a stale page.
 
 // Control the open pages at once, so a notification's click can navigate them
