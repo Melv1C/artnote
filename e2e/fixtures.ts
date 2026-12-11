@@ -87,14 +87,19 @@ export const test = base.extend<
   ],
 });
 
+/** Wait until React has hydrated the page: a click or a keystroke before it is lost. */
+export async function waitForHydration(page: Page) {
+  await page.waitForLoadState('networkidle');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+}
+
 /**
  * Open the new notice form and type its title, published or as the default draft. The notice is
  * not saved: the test goes on with the form, then clicks "Créer la notice".
  */
 export async function startNotice(page: Page, title: string, { published = false } = {}) {
   await page.goto('/dashboard/artworks/create');
-  // Text typed before React hydrates the form is lost
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await page.getByLabel('Titre *', { exact: true }).fill(title);
   if (published) {
     await page.getByRole('combobox', { name: 'Statut', exact: true }).click();

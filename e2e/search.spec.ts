@@ -1,10 +1,10 @@
-import { expect, notices, places, test } from './fixtures';
+import { expect, notices, places, test, waitForHydration } from './fixtures';
 
 // French readers search without accents: "denombrement" finds "Dénombrement", and the other way round
 
 test('a reader finds notices by their title or place without typing accents', async ({ page }) => {
   await page.goto('/artworks');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
 
   const heading = (title: string) => page.getByRole('heading', { name: title });
@@ -52,7 +52,7 @@ test('a writer searches the dashboard lists without typing accents', async ({ pa
   ];
   for (const { path, box, text, found, other } of lists) {
     await page.goto(path);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await expect(page.getByRole('row').filter({ hasText: other })).toBeVisible();
     await page.getByRole('textbox', { name: box }).fill(text);
     await expect(page.getByRole('row').filter({ hasText: other })).toHaveCount(0);
@@ -64,7 +64,7 @@ test('a writer searches the dashboard lists without typing accents', async ({ pa
 
 test('the search ignores the markup of notices and biographies', async ({ page, signIn }) => {
   await page.goto('/artworks');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
   // A word of the notice's text still matches
   await search.fill('laboureur');
@@ -76,7 +76,7 @@ test('the search ignores the markup of notices and biographies', async ({ page, 
 
   await signIn('admin');
   await page.goto('/dashboard/artists');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await page.getByRole('textbox', { name: 'Rechercher un artiste' }).fill('<p>');
   await expect(page.getByText('Aucun artiste trouvé.')).toBeVisible();
 });

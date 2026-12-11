@@ -1,4 +1,4 @@
-import { expect, notices, places, test } from './fixtures';
+import { expect, notices, places, test, waitForHydration } from './fixtures';
 
 // The reader's side is built for phones first
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -19,7 +19,7 @@ test.describe('a reader on a phone', () => {
 
   test('searches the notices and clears a search that finds nothing', async ({ page }) => {
     await page.goto('/artworks');
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await page.getByRole('searchbox', { name: 'Rechercher une notice' }).fill('zzzz');
     await expect(page.getByText('Aucune notice ne correspond')).toBeVisible();
 

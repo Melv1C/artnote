@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { accounts, expect, notices, startNotice, test } from './fixtures';
+import { accounts, expect, notices, startNotice, test, waitForHydration } from './fixtures';
 
 /**
  * Search the glossary for `label` and wait until the list shows only its matches: a row's menu
@@ -20,7 +20,7 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   await page.getByRole('link', { name: 'Glossaire' }).click();
   await expect(page.getByRole('heading', { name: 'Glossaire' })).toBeVisible();
   await page.getByRole('link', { name: 'Nouveau terme' }).click();
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   await page.getByLabel('Libellé *').fill(label);
   await page.getByLabel('Définition *').fill('Couche de peinture épaisse.');
@@ -35,7 +35,7 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
 
   // A second term with the same label, ignoring case and accents, is refused
   await page.goto('/dashboard/terms/create');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await page.getByLabel('Libellé *').fill(label.replace('â', 'a').toUpperCase());
   await page.getByLabel('Définition *').fill('Doublon.');
   await page.getByRole('button', { name: 'Créer' }).click();
@@ -45,7 +45,7 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   await searchTerm(page, label);
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Modifier' }).click();
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   await page
     .getByLabel('Définition *')
     .fill('Couche de peinture épaisse qui garde la trace du pinceau.');

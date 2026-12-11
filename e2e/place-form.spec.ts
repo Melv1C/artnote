@@ -1,10 +1,10 @@
-import { expect, places, test } from './fixtures';
+import { expect, places, test, waitForHydration } from './fixtures';
 
 // A refused save keeps what the writer typed and marks the field at fault beside it
 test('creating a place without a position keeps the typed fields', async ({ page, signIn }) => {
   await signIn('admin');
   await page.goto('/dashboard/places/create');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   await page.getByLabel('Nom *').fill('[QA] Musée sans position');
   await page.getByRole('combobox', { name: 'Type *' }).click();
@@ -40,7 +40,7 @@ test('editing a place with an invalid value keeps the unsaved changes', async ({
 }) => {
   await signIn('admin');
   await page.goto(`/dashboard/places/${places.fineArts.id}`);
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   await page.getByLabel('Nom *').fill('Musées royaux, nom changé');
   await page.getByLabel('Description').fill('Description changée.');

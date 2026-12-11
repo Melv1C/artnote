@@ -1,10 +1,10 @@
-import { expect, test } from './fixtures';
+import { expect, test, waitForHydration } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /** Pick a role for an account from its row's action menu in /dashboard/users. */
 async function setRole(page: Page, email: string, roleLabel: string) {
   await page.goto('/dashboard/users');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   const row = page.getByRole('row').filter({ hasText: email });
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Modifier le rôle' }).hover();

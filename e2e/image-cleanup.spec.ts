@@ -1,4 +1,4 @@
-import { accounts, expect, test } from './fixtures';
+import { accounts, expect, test, waitForHydration } from './fixtures';
 
 // A 3×2 PNG
 const PIXEL = Buffer.from(
@@ -16,7 +16,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   // An upload left in an editor that was never saved, two days ago
   await signIn('admin');
   await page.goto('/dashboard/artworks/create');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   const fileChooser = page.waitForEvent('filechooser');
   await page.getByText('cliquez pour parcourir').click();
   await (await fileChooser).setFiles({ name: 'oubli.png', mimeType: 'image/png', buffer: PIXEL });
@@ -35,7 +35,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   const notice = await db.artwork.create({
     data: {
       title: 'Notice avec une image ancienne',
-      status: 'draft',
+      status: 'DRAFT',
       writerId: admin.id,
       images: { create: { imageId: used.id, createdById: admin.id, updatedById: admin.id } },
     },

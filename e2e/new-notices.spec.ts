@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { accounts, expect, test } from './fixtures';
+import { accounts, expect, test, waitForHydration } from './fixtures';
 
 const noticesLink = (page: Page, isNew: boolean) =>
   page
@@ -18,7 +18,7 @@ test('a reader sees the notices published since their last visit, until they ope
   db,
 }) => {
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
   // The first visit marks nothing as new
   await expect(noticesLink(page, false)).toBeVisible();
 
@@ -55,7 +55,7 @@ test('a reader sees the notices published since their last visit, until they ope
     await expect(noticeLink(page, second).getByText('Nouveau')).toBeVisible();
     await expect(noticesLink(page, false)).toBeVisible();
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await expect(noticeLink(page, second)).toBeVisible();
     await expect(noticeLink(page, second).getByText('Nouveau')).toHaveCount(0);
     await expect(noticesLink(page, false)).toBeVisible();
@@ -75,12 +75,12 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
   // The other device first visits while signed out
   const other = await (await browser.newContext()).newPage();
   await other.goto('/');
-  await other.waitForLoadState('networkidle');
+  await waitForHydration(other);
   await expect(noticesLink(other, false)).toBeVisible();
 
   await signIn(newReader);
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await waitForHydration(page);
 
   const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
   const notice = await db.artwork.create({
@@ -98,7 +98,7 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
 
     await page.goto('/artworks');
     await expect(noticeLink(page, notice.title).getByText('Nouveau')).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
 
     // Signing in on the other device brings what the account has seen
     const response = await other.request.post('/api/auth/sign-in/email', {
@@ -107,7 +107,7 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
     });
     expect(response.ok()).toBe(true);
     await other.reload();
-    await other.waitForLoadState('networkidle');
+    await waitForHydration(other);
     await expect(noticesLink(other, false)).toBeVisible();
   } finally {
     await db.artwork.delete({ where: { id: notice.id } });

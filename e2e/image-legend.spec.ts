@@ -1,4 +1,4 @@
-import { accounts, expect, images, startNotice, test } from './fixtures';
+import { accounts, expect, images, startNotice, test, waitForHydration } from './fixtures';
 
 // A 3×2 PNG
 const PIXEL = Buffer.from(
@@ -92,13 +92,13 @@ test('after a reload, the gallery shows the legend of the image in view', async 
   });
   try {
     await page.goto(`/artworks/${artwork.id}`);
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await page.getByRole('button', { name: 'Image suivante' }).click();
     await expect(page.getByText('Image 2 sur 2')).toBeVisible();
 
     // The browser scrolls the gallery back to image 2 before the page hydrates
     await page.reload();
-    await page.waitForLoadState('networkidle');
+    await waitForHydration(page);
     await expect(page.getByText('Image 2 sur 2')).toBeVisible();
     await expect(page.getByText('Légende 2')).toBeVisible();
   } finally {
