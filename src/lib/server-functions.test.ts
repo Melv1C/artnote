@@ -19,7 +19,7 @@ const PUBLIC_SERVER_FUNCTIONS = new Set([
   'getUmamiWebsiteId', // Umami website id, rendered in every page's HTML
   'fetchNoticesPublishedSince', // ids and dates of published notices, for the new notices dot
   'getPushPublicKey', // VAPID public key, meant for browsers
-  'subscribeToNotices', // a device's own subscription, no account needed (ADR 0015)
+  'subscribeToNotices', // a device's own subscription, no account needed
   'unsubscribeFromNotices', // by endpoint, which only the device knows
 ]);
 

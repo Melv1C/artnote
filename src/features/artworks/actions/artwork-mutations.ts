@@ -57,7 +57,7 @@ const toArtistRows = (artworkId: string, form: ArtworkForm) =>
   form.artistIds.map(artistId => ({ artworkId, artistId, role: null }));
 
 /**
- * Make a notice's term links match the terms its HTML marks (ADR 0014). Ids of deleted or
+ * Make a notice's term links match the terms its HTML marks. Ids of deleted or
  * unknown terms are dropped.
  */
 async function syncArtworkTerms(

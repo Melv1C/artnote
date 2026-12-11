@@ -13,7 +13,7 @@ export const seedUsers = {
     name: 'Admin ArtNote',
     role: 'admin',
   },
-  // A second writer: the seed notices belong to the first, so this one sees none of them (ADR 0003)
+  // A second writer: the seed notices belong to the first, so this one sees none of them
   writer: {
     id: 'seed-user-writer',
     email: 'writer@example.com',

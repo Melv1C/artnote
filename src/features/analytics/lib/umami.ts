@@ -1,4 +1,4 @@
-// What ArtNote sends to Umami (ADR 0010): which page views, the notice reading event, the
+// What ArtNote sends to Umami: which page views, the notice reading event, the
 // install prompt's events and the notifications invitation and bell's events.
 
 import type { InstallPlatform } from '@/features/install/lib/install-prompt';

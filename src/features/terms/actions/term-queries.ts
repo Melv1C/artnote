@@ -8,7 +8,7 @@ import { TermFiltersSchema, TermWithUsageSchema } from '@/schemas/term';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
-// Every writer's notices, drafts included; only the count leaves the server (ADR 0003)
+// Every writer's notices, drafts included; only the count leaves the server
 const usage = { _count: { select: { artworks: true } } } as const;
 const withUsage = <T extends { _count: { artworks: number } }>({ _count, ...term }: T) => ({
   ...term,

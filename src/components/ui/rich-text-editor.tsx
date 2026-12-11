@@ -98,7 +98,7 @@ const headingsClass =
 export const richTextLinkClass =
   'text-primary hover:text-primary/80 underline underline-offset-2 decoration-primary/50';
 
-/** Words of a notice linked to a glossary term: `<span data-term-id="…">` (ADR 0014). */
+/** Words of a notice linked to a glossary term: `<span data-term-id="…">`. */
 export const TermMark = Mark.create({
   name: 'term',
   // Typing after a term does not extend it

@@ -1,7 +1,7 @@
 name: Release
 
 # Run from the Actions tab on main: bumps package.json, tags the bump commit,
-# creates the GitHub Release and moves `production`, which Dokploy deploys (ADR 0012).
+# creates the GitHub Release and moves `production`, which Dokploy deploys.
 on:
   workflow_dispatch:
     inputs:

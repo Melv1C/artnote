@@ -1,10 +1,10 @@
 # ArtNote
 
-ArtNote is a [TanStack Start](https://tanstack.com/start) application that publishes scholarly notices about paintings for a French-speaking audience. It uses Prisma on a PostgreSQL database, MinIO for uploaded images, and Better Auth for authentication. It is self-hosted on Dokploy (`docs/adr/0011-self-hosted-on-dokploy.md`).
+ArtNote is a [TanStack Start](https://tanstack.com/start) application that publishes scholarly notices about paintings for a French-speaking audience. It uses Prisma on a PostgreSQL database, MinIO for uploaded images, and Better Auth for authentication. It is self-hosted on Dokploy.
 
 ## Setup
 
-1. Install [Vite+](https://viteplus.dev/guide/), the one toolchain for this project: it manages Node.js and the package manager, and runs the dev server, build, tests, lint and format (ADR 0008).
+1. Install [Vite+](https://viteplus.dev/guide/), the one toolchain for this project: it manages Node.js and the package manager, and runs the dev server, build, tests, lint and format.
 
    ```bash
    curl -fsSL https://vite.plus | bash
@@ -56,7 +56,7 @@ Run the `package.json` scripts with `vp run <script>`. `vp dev`, `vp build`, `vp
 
 ## Deployments
 
-Dokploy, on our own server, builds the `Dockerfile` from GitHub (ADR 0011):
+Dokploy, on our own server, builds the `Dockerfile` from GitHub:
 
 | Environment | Address                         | Deploys on                                                  | Database and MinIO |
 | ----------- | ------------------------------- | ----------------------------------------------------------- | ------------------ |
@@ -64,9 +64,9 @@ Dokploy, on our own server, builds the `Dockerfile` from GitHub (ADR 0011):
 | Staging     | https://stg.artnote.melvyn.be   | a push to `main`                                            | its own            |
 | Preview     | a `*.artnote.melvyn.be` address | a PR from this repository labelled `preview`                | staging's          |
 
-Uploaded files are served from https://files.artnote.melvyn.be (production) and https://files.stg.artnote.melvyn.be (staging and previews). Every container runs `prisma migrate deploy` before it starts, so a preview's migration reaches the staging database (ADR 0006). Deploys don't wait for CI.
+Uploaded files are served from https://files.artnote.melvyn.be (production) and https://files.stg.artnote.melvyn.be (staging and previews). Every container runs `prisma migrate deploy` before it starts, so a preview's migration reaches the staging database. Deploys don't wait for CI.
 
-Nobody pushes to `main`, `v*` tags or `production`: rulesets allow it only to the release workflows' deploy key (ADR 0012).
+Nobody pushes to `main`, `v*` tags or `production`: rulesets allow it only to the release workflows' deploy key.
 
 To release, run the **Release** workflow from the Actions tab on `main` and pick `patch`, `minor` or `major` (or `gh workflow run release.yml -f bump=minor`). It requires a passing Check on `main`'s HEAD, commits `chore(release): vX.Y.Z` bumping `package.json`, pushes it with its tag, creates the GitHub Release and moves `production`, which Dokploy deploys.
 
@@ -74,7 +74,7 @@ To roll back, run the **Rollback** workflow with an earlier tag (`gh workflow ru
 
 Each Dokploy app sets these variables (`src/lib/env-schema.ts`): `BASE_URL`, `PRISMA_DATABASE_URL`, `BETTER_AUTH_SECRET`, `CRON_SECRET`, `CLIENT_IP_HEADER=x-real-ip`, the five `S3_*` variables, and `UMAMI_WEBSITE_ID` and `ALLOW_INDEXING=true` in production only (without it, search engines are told not to index the site). Staging and production also set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` or `https:` contact) for notifications, each with its own key pair. Generate a pair with `vpx web-push generate-vapid-keys`. Changing a pair ends every subscription.
 
-Previews do not get staging's values: Dokploy gives them a separate copy of the variables, the staging app's preview environment. It holds no VAPID keys, so previews never send notifications to staging's subscribers (ADR 0015). Dokploy adds `DOKPLOY_DEPLOY_URL`, which replaces `BASE_URL` and also turns push off. A Dokploy schedule on production and staging calls the nightly cron from inside the container:
+Previews do not get staging's values: Dokploy gives them a separate copy of the variables, the staging app's preview environment. It holds no VAPID keys, so previews never send notifications to staging's subscribers. Dokploy adds `DOKPLOY_DEPLOY_URL`, which replaces `BASE_URL` and also turns push off. A Dokploy schedule on production and staging calls the nightly cron from inside the container:
 
 ```bash
 node -e "fetch('http://localhost:3000/api/cron/prune-view-records',{headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(console.log)"
@@ -84,8 +84,8 @@ A new MinIO gets its bucket from `scripts/storage/init-bucket.sh` (public reads,
 
 ## Code structure
 
-`AGENTS.md` describes the folder layout, how to write a server function (guard, Zod validator, errors), how the UI reads and mutates data, and audience measurement. `GLOSSARY.md` defines the domain terms, and `docs/adr/` records the decisions behind the architecture.
+`AGENTS.md` describes the folder layout, how to write a server function (guard, Zod validator, errors), how the UI reads and mutates data, and audience measurement.
 
 ## Toolchain
 
-[Vite+](https://viteplus.dev) (`vp`) is the toolchain: Vite for dev and build, Vitest for tests, Oxlint for linting and Oxfmt for formatting, all configured in `vite.config.ts`. `vp check` formats, lints and type-checks in one pass. knip covers unused code. See `docs/adr/0008-vite-plus-toolchain.md`.
+[Vite+](https://viteplus.dev) (`vp`) is the toolchain: Vite for dev and build, Vitest for tests, Oxlint for linting and Oxfmt for formatting, all configured in `vite.config.ts`. `vp check` formats, lints and type-checks in one pass. knip covers unused code.

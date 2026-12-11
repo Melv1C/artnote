@@ -1,4 +1,5 @@
-// Which published notices are new to a reader (GLOSSARY.md, "New notice").
+// Which published notices are new to a reader: published after the reader last opened
+// the notices list, and not opened since it was published.
 
 /** What a reader has seen, as milliseconds since the epoch. */
 export interface SeenNotices {

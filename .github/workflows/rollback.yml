@@ -1,8 +1,7 @@
 name: Rollback
 
 # Run from the Actions tab: moves `production` back to an earlier release tag, which Dokploy
-# deploys. Changes no version, tag or Release; migrations stay, as they are backward compatible
-# (ADR 0006, ADR 0012).
+# deploys. Changes no version, tag or Release; migrations stay, as they are backward compatible.
 on:
   workflow_dispatch:
     inputs:

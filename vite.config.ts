@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
         // Pinned so a stray VERCEL_ENV in .env cannot switch the build to Vercel's output
         preset: 'node-server',
         // Umami's tracker and collect endpoint, served from our own domain so ad-blockers that
-        // block Umami's domains let them through (ADR 0010)
+        // block Umami's domains let them through
         routeRules: {
           '/stats/script.js': { proxy: 'https://cloud.umami.is/script.js' },
           '/stats/api/send': { proxy: 'https://gateway.umami.is/api/send' },

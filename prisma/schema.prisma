@@ -24,7 +24,7 @@ model User {
   artworks       Artwork[]
   savedArtworks  SavedArtwork[]
   noticeOpenings NoticeOpening[]
-  // When the account last opened the notices list (GLOSSARY.md, "New notice"); empty until its first visit
+  // When the account last opened the notices list; empty until its first visit
   noticesSeenAt  DateTime?
 
   artistsCreated Artist[]       @relation("ArtistCreatedBy")
@@ -277,7 +277,7 @@ model Term {
   @@map("term")
 }
 
-/// A term marked in a notice. Derived from the notice HTML, which holds the marks (ADR 0014).
+/// A term marked in a notice. Derived from the notice HTML, which holds the marks.
 model ArtworkTerm {
   id        String @id @default(cuid())
   artworkId String
@@ -291,7 +291,7 @@ model ArtworkTerm {
   @@map("artwork_term")
 }
 
-/// A device subscribed to notifications (ADR 0015). Linked to no account.
+/// A device subscribed to notifications. Linked to no account.
 model PushSubscription {
   id        String   @id @default(cuid())
   endpoint  String   @unique

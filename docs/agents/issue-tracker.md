@@ -23,15 +23,21 @@ File issues only into this repo. In a fork, `gh` can default to the upstream par
 
 A status is a label. An issue carries at most one; setting one removes the others.
 
-| Status      | Label                | Set by                                                                                       |
-| ----------- | -------------------- | -------------------------------------------------------------------------------------------- |
-| ready       | `status:ready`       | `to-tickets` and `wayfinder` on each ticket they create; a spec carries no label while ready |
-| in-progress | `status:in-progress` | `conduct` on a launched ticket and on its spec; `wayfinder` on a claimed ticket              |
-| review      | `status:review`      | `conduct`, once a ticket's PR is filed                                                       |
-| qa          | `status:qa`          | `conduct`, once the spec's tickets are done or a ticket alone merged                         |
-| done        | closed, no label     | whoever closes it                                                                            |
+| Status      | Label                |
+| ----------- | -------------------- |
+| ready       | `status:ready`       |
+| in-progress | `status:in-progress` |
+| review      | `status:review`      |
+| qa          | `status:qa`          |
+| done        | closed, no label     |
 
-`wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` and `wayfinder:task` are **type** labels, not statuses: `wayfinder` keeps them alongside the status.
+A spec and a ticket each start with `status:ready`. A spec is the issue that has sub-issues.
+
+- **Set status**: add the new label and remove the current one in one call: `gh issue edit <n> --add-label status:review --remove-label status:in-progress`. For done, close the issue (`gh issue close <n>`) and remove its last status label.
+- **A ticket's spec**: `gh api repos/<owner>/<repo>/issues/<n>/parent --jq .number`. A 404 means the ticket has no spec.
+- **A spec's tickets**: `gh api repos/<owner>/<repo>/issues/<spec>/sub_issues --jq '.[] | {number, title, state, labels: [.labels[].name]}'`, in number order. Without sub-issues, the issues whose body starts with `Part of #<spec>`: `gh issue list --state all --search '"Part of #<spec>" in:body'`.
+- **Open blockers**: see **Count open blockers** under Conventions.
+- **A ticket's PRs**: the PRs that mention it: `gh api --paginate repos/<owner>/<repo>/issues/<n>/timeline --jq '.[] | select(.event == "cross-referenced" and .source.issue.pull_request) | .source.issue.html_url'`, then `gh pr view <url> --json state`.
 
 ## When a skill says "publish to the issue tracker"
 
@@ -40,26 +46,3 @@ Create a GitHub issue.
 ## When a skill says "fetch the relevant ticket"
 
 Read it as in **Read an issue** above.
-
-## Wayfinding operations
-
-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
-
-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`. The map carries no status.
-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`) and `status:ready`.
-- **Blocking**: see **Blocking** under Conventions.
-- **Frontier query**: list the map's open children labelled `status:ready` (`gh issue list --state open --label status:ready`, scoped to the map's sub-issues / task list), drop any with an open blocker (see **Count open blockers**, or an open issue in the `Blocked by` line); first in map order wins.
-- **Claim**: `gh issue edit <n> --add-label status:in-progress --remove-label status:ready`, the session's first write.
-- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n> && gh issue edit <n> --remove-label status:in-progress`, then append a context pointer (gist + link) to the map's Decisions-so-far.
-- **Editing the map body**: a body is saved whole, never merged, so two sessions editing the map at once lose one's change. Re-read the map right before every edit, change only your own lines, and read it back after saving; restore any line that vanished.
-- **Throwaway branches** (`research/<name>`, `prototype/<name>`): push them so other sessions can read them; never open a PR.
-
-## Conducting operations
-
-Used by `/conduct`. The **spec** is an issue; its **tickets** are its sub-issues.
-
-- **List tickets**: `gh api repos/<owner>/<repo>/issues/<spec>/sub_issues --jq '.[] | {number, title, state, labels: [.labels[].name]}'`. Without sub-issues, the open and closed issues whose body starts with `Part of #<spec>`: `gh issue list --state all --search '"Part of #<spec>" in:body'`.
-- **Open blockers**: see **Count open blockers** under Conventions.
-- **Set status**: add the new status label and remove the one the issue carries, in one call: `gh issue edit <n> --add-label status:review --remove-label status:in-progress`.
-- **Done**: nothing closes the ticket on merge. Once its PR has merged (`gh pr view`), close it with `gh issue close <n>` and remove its last status label.
-- **Close**: the spec or the ticket alone, as **Close** under Conventions, after the user approves the comment; then remove its `status:qa` label.

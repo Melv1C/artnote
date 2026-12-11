@@ -1,6 +1,6 @@
 # Dashboard notices
 
-A writer (an admin) manages their own notices in "Mes notices": creates one in the editor with its place, artists and rich-text notice, edits it, changes its status (Brouillon, Publiée, Archivée) and deletes it. Another writer never sees it: their list omits it and its edit URL is not found (ADR 0003).
+A writer (an admin) manages their own notices in "Mes notices": creates one in the editor with its place, artists and rich-text notice, edits it, changes its status (Brouillon, Publiée, Archivée) and deletes it. Another writer never sees it: their list omits it and its edit URL is not found.
 
 ## Sub-features
 

@@ -1,6 +1,6 @@
 import { expect, notices, test } from './fixtures';
 
-// ADR 0003: a writer reads, edits, publishes and deletes only their own notices; another
+// A writer reads, edits, publishes and deletes only their own notices; another
 // writer's notice is reported as not found. Every seed notice belongs to admin@example.com.
 test.describe('notice ownership', () => {
   test('the writer edits their own notice', async ({ page, signIn }) => {

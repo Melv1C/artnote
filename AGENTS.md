@@ -1,8 +1,8 @@
 # ArtNote: agent guide
 
-ArtNote publishes scholarly notices about paintings for a French-speaking (Belgian) audience. Readers browse and read notices; admins write them in `/dashboard`. Use the domain terms of `GLOSSARY.md` (notice, writer, author, view count…), and read the decisions in `docs/adr/` before changing an area they cover.
+ArtNote publishes scholarly notices about paintings for a French-speaking (Belgian) audience. Readers browse and read notices; admins write them in `/dashboard`.
 
-Stack: TanStack Start (React 19, Vite, Nitro), TanStack Router (file routes), Prisma 7 on PostgreSQL, Better Auth, Tailwind 4 + shadcn, Tiptap, Zod 4. Toolchain: Vite+ (`vp`: Node.js and package manager, Vite, Vitest, Oxlint, Oxfmt) plus knip, configured in `vite.config.ts` and `package.json` (ADR 0008). Self-hosted on Dokploy with MinIO for uploads (ADR 0011). Single app, not a monorepo.
+Stack: TanStack Start (React 19, Vite, Nitro), TanStack Router (file routes), Prisma 7 on PostgreSQL, Better Auth, Tailwind 4 + shadcn, Tiptap, Zod 4. Toolchain: Vite+ (`vp`: Node.js and package manager, Vite, Vitest, Oxlint, Oxfmt) plus knip, configured in `vite.config.ts` and `package.json`. Self-hosted on Dokploy with MinIO for uploads. Single app, not a monorepo.
 
 ## Local setup
 
@@ -16,16 +16,16 @@ vp run dev              # the URL worktree:setup printed (BASE_URL in .env)
 
 In T3 Code, `t3.json` runs `vp install && vp run worktree:setup` when a worktree is created, and offers Dev and Check actions. That hook does not always run: when `vp run dev` or `vp run check` stops with "This checkout is not set up" (`scripts/preflight.ts`), run `vp install && vp run worktree:setup` and try again.
 
-Each worktree gets its own database and dev port (ADR 0007). On its first run, `worktree:setup` writes `.env` in three layers, each overriding the last: `.env.example`, the main checkout's `.env` (the first path `git worktree list` prints), then this worktree's own database, named after its folder (`artnote_<folder>`) in the shared Docker Postgres, and a free port in 3100–3999 as `BASE_URL` (`scripts/worktree-env.ts`). An existing `.env` is never overwritten: to pick up later changes to the main `.env`, stop the dev server, delete this `.env` and run `vp run worktree:setup` again; the database and port stay the same. The dev server listens on `BASE_URL`'s port and fails rather than move to another one, because Better Auth rejects sign-ins from any other origin.
+Each worktree gets its own database and dev port. On its first run, `worktree:setup` writes `.env` in three layers, each overriding the last: `.env.example`, the main checkout's `.env` (the first path `git worktree list` prints), then this worktree's own database, named after its folder (`artnote_<folder>`) in the shared Docker Postgres, and a free port in 3100–3999 as `BASE_URL` (`scripts/worktree-env.ts`). An existing `.env` is never overwritten: to pick up later changes to the main `.env`, stop the dev server, delete this `.env` and run `vp run worktree:setup` again; the database and port stay the same. The dev server listens on `BASE_URL`'s port and fails rather than move to another one, because Better Auth rejects sign-ins from any other origin.
 
 Seeded accounts (password `artnote-dev-password`):
 
-| Email                | Role   | Use it to test                                                      |
-| -------------------- | ------ | ------------------------------------------------------------------- |
-| `admin@example.com`  | admin  | the dashboard, as writer of every seed notice                       |
-| `writer@example.com` | admin  | notice ownership: another writer's notices are not found (ADR 0003) |
-| `user@example.com`   | user   | a signed-in reader, refused from `/dashboard`                       |
-| `banned@example.com` | banned | a refused sign-in                                                   |
+| Email                | Role   | Use it to test                                           |
+| -------------------- | ------ | -------------------------------------------------------- |
+| `admin@example.com`  | admin  | the dashboard, as writer of every seed notice            |
+| `writer@example.com` | admin  | notice ownership: another writer's notices are not found |
+| `user@example.com`   | user   | a signed-in reader, refused from `/dashboard`            |
+| `banned@example.com` | banned | a refused sign-in                                        |
 
 The seed also creates 4 places (one whose only notice is a draft, one without a notice), 3 artists, 3 glossary terms and 4 notices (3 published, 1 draft), all by `admin@example.com`. « L’Adoration de l’Agneau mystique » has one image, hotlinked from Wikimedia Commons, and one detail on it.
 
@@ -53,7 +53,7 @@ To verify a change: run `vp run check` and commit any `src/routeTree.gen.ts` cha
 
 ### End-to-end tests
 
-`e2e/*.spec.ts` drive the real app in Chromium through Playwright (`playwright.config.ts`): sign-ins, access to the dashboard, notice ownership (ADR 0003), publishing and reading. Each run recreates a database of its own, `<this worktree's database>_e2e` (`scripts/e2e-database.ts`: drop, create, `migrate deploy`, seed), then builds the app and serves the build (`vp build`, `node .output/server/index.mjs`) on the dev port plus 1000 (`scripts/e2e-env.ts`), so tests may create and change data freely without touching the worktree's database or its dev server.
+`e2e/*.spec.ts` drive the real app in Chromium through Playwright (`playwright.config.ts`): sign-ins, access to the dashboard, notice ownership, publishing and reading. Each run recreates a database of its own, `<this worktree's database>_e2e` (`scripts/e2e-database.ts`: drop, create, `migrate deploy`, seed), then builds the app and serves the build (`vp build`, `node .output/server/index.mjs`) on the dev port plus 1000 (`scripts/e2e-env.ts`), so tests may create and change data freely without touching the worktree's database or its dev server.
 
 - Run one spec with `vp run test:e2e e2e/<name>.spec.ts`. Don't add `--`: with it, Playwright drops the filter and runs the whole suite.
 - Import `test` and `expect` from `e2e/fixtures.ts`, not `@playwright/test`. Its `signIn('admin' | 'writer' | 'user' | 'banned')` fixture signs in through Better Auth's endpoint; `notices` and `places` name the seed rows (`prisma/seed-data.ts`, which the seed writes from); `startNotice` opens the notice editor with a title.
@@ -73,7 +73,7 @@ To verify a change: run `vp run check` and commit any `src/routeTree.gen.ts` cha
 | Staging     | https://stg.artnote.melvyn.be   | each push to `main` (a merged PR), a few minutes later       | its own, seeded                       |
 | Production  | https://artnote.melvyn.be       | a push to `production`, moved by the Release workflow        | real notices and readers              |
 
-Dokploy builds the `Dockerfile` for each one; the container migrates the database before it starts (ADR 0011). Deploys don't wait for CI. Dokploy posts a preview's address on its PR.
+Dokploy builds the `Dockerfile` for each one; the container migrates the database before it starts. Deploys don't wait for CI. Dokploy posts a preview's address on its PR.
 
 **QA a change on staging or its preview, never on production.** Staging has the same four accounts as the local seed, with their own passwords. They live in the main checkout's `.env`, so `worktree:setup` copies them into this worktree's `.env`: `STAGING_URL`, `QA_ADMIN_EMAIL`/`QA_ADMIN_PASSWORD`, `QA_WRITER_…`, `QA_USER_…` and `QA_BANNED_…`. Read them from there:
 
@@ -115,7 +115,7 @@ e2e/                   Playwright end-to-end tests and their fixtures (fixtures.
 scripts/               Setup scripts: worktree setup, the e2e database, preflight checks.
 ```
 
-Features: `artworks` (notices, public and dashboard, and the view count), `artists`, `places` (and the maps), `terms` (the glossary), `analytics` (the Umami tracker: page views and notice readings), `admin-dashboard` (the dashboard home's own cards: content figures, quick actions and the link to Umami), `user-management`, `profile`, `auth`, `install` (the prompt to add ArtNote to a phone's home screen: a strip under the header, and the home page's card for 30 days after the strip is dismissed), `new-notices` (the dot on « Notices » and the « Nouveau » tag: what each reader has seen, in the browser and, signed in, on the account), `notifications` (Web Push: the « Ne manquez aucune notice » invitation above the notices list and the bell in the header, device subscriptions, the service worker `public/sw.js`, and `notifySubscribers`, which the notice mutations call when a notice gets a publication date; ADR 0015).
+Features: `artworks` (notices, public and dashboard, and the view count), `artists`, `places` (and the maps), `terms` (the glossary), `analytics` (the Umami tracker: page views and notice readings), `admin-dashboard` (the dashboard home's own cards: content figures, quick actions and the link to Umami), `user-management`, `profile`, `auth`, `install` (the prompt to add ArtNote to a phone's home screen: a strip under the header, and the home page's card for 30 days after the strip is dismissed), `new-notices` (the dot on « Notices » and the « Nouveau » tag: what each reader has seen, in the browser and, signed in, on the account), `notifications` (Web Push: the « Ne manquez aucune notice » invitation above the notices list and the bell in the header, device subscriptions, the service worker `public/sw.js`, and `notifySubscribers`, which the notice mutations call when a notice gets a publication date).
 
 Dashboard lists come in two kinds. Artists and places are server-paginated: `PagedTable` (`src/components/data-table/paged-table.tsx`) renders one page, the server filters, orders and pages (`paginate`, `pageWindow` in `src/lib/pagination.ts`), and each feature keeps its filter-to-`where` mapping as a pure builder in `lib/` (`buildPlaceWhere`; the text filters of both match through `idsContaining` (`src/lib/text-search.ts`), which ignores case and accents with Postgres `unaccent`). The writer's notices and the users are small lists loaded whole and filtered in the browser by tested `lib/` functions (`filterAdminArtworks`, `filterUsers`; users are capped at 100 by `fetchUsers`). The artists, places and users tables filter through `useTableFilters`, and every dashboard row's actions are a `RowMenu` (`EditMenuItem`, `DeleteMenuItem`). `buildArtworkWhere` belongs to the public notices list, not the dashboard.
 
@@ -123,21 +123,21 @@ Import from the file that defines a symbol (`@/features/artworks/actions/artwork
 
 ## Domain terms in code
 
-`GLOSSARY.md` names the concepts; some carry other names in the schema and code:
+Some domain terms carry other names in the schema and code:
 
-| Term                      | In code                                                                                |
-| ------------------------- | -------------------------------------------------------------------------------------- |
-| Notice                    | `Artwork` model, `artwork*` in code; `noticeId` in the Umami notice reading (ADR 0001) |
-| Image attachment          | `ArtworkImage` model                                                                   |
-| Artist credit             | `ArtworkArtist` model (an artist and their role on one notice)                         |
-| Writer / Author           | `Artwork.writer` (a `User`) / `AuthorSchema`                                           |
-| Page view, notice reading | Umami page views and `notice_read` events, sent from `features/analytics` (no table)   |
-| View count                | `Artwork.viewCount`; its deduplication records are the `ViewRecord` model              |
-| New notice                | `isNewNotice`; for an account, `User.noticesSeenAt` and `NoticeOpening`                |
+| Term                      | In code                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| Notice                    | `Artwork` model, `artwork*` in code; `noticeId` in the Umami notice reading          |
+| Image attachment          | `ArtworkImage` model                                                                 |
+| Artist credit             | `ArtworkArtist` model (an artist and their role on one notice)                       |
+| Writer / Author           | `Artwork.writer` (a `User`) / `AuthorSchema`                                         |
+| Page view, notice reading | Umami page views and `notice_read` events, sent from `features/analytics` (no table) |
+| View count                | `Artwork.viewCount`; its deduplication records are the `ViewRecord` model            |
+| New notice                | `isNewNotice`; for an account, `User.noticesSeenAt` and `NoticeOpening`              |
 
 ## Writing a server function
 
-All app data goes through `createServerFn` server functions (ADR 0002). They are public HTTP endpoints, so each one has a guard (unless it serves public data) and a Zod validator:
+All app data goes through `createServerFn` server functions. They are public HTTP endpoints, so each one has a guard (unless it serves public data) and a Zod validator:
 
 ```ts
 export const updatePlace = createServerFn({ method: 'POST' })
@@ -153,7 +153,7 @@ export const updatePlace = createServerFn({ method: 'POST' })
 - **Enforced by a test**: `src/lib/server-functions.test.ts` reads every `createServerFn` and fails when one has no guard (unless listed in its `PUBLIC_SERVER_FUNCTIONS`) or reads input without a schema. Adding a public server function means adding it to that list, on purpose.
 - **Output**: parse Prisma results through the schemas in `src/schemas/`. Zod drops every key a schema does not declare, so the schema decides what leaves the server. Public reads use the public schemas: `PublicArtworkSchema` (no `writerId` or view counters), `PublicPlaceSchema` and `PublicArtistSchema` (no audit ids), and `AuthorSchema` for a writer (`id`, `name`, `image`), never `UserSchema`.
 - **Errors**: server functions throw. A missing record is `throw notFound()`; a broken rule is `throw new Error('<message in French>')`. They never return `{ success, error }` objects and never swallow errors into `null` or `[]`. Guards are the one exception: they throw `UNAUTHORIZED_ERROR`, a marker that `UnauthorizedOrError` (`components/layout/unauthorized.tsx`) renders as a French page.
-- **Notice ownership**: a writer reads, edits, publishes and deletes only their own notices in the dashboard: every such query filters with `ownedBy(user.id, …)` (`features/artworks/lib/artwork-status.ts`), and another writer's notice is reported as not found (ADR 0003). Any admin can preview any notice. Public reads filter with `publishedWhere`.
+- **Notice ownership**: a writer reads, edits, publishes and deletes only their own notices in the dashboard: every such query filters with `ownedBy(user.id, …)` (`features/artworks/lib/artwork-status.ts`), and another writer's notice is reported as not found. Any admin can preview any notice. Public reads filter with `publishedWhere`.
 - **Loaders have no side effects**: the router preloads a route's loader when a link is hovered (`defaultPreload: 'intent'`), so a loader's server function must only read. Writes triggered by visiting a page run from the page component (see `useRecordNoticeView`).
 - **User administration** calls Better Auth's server API (`auth.api.*` with `getRequestHeaders()`), never the browser `authClient`.
 
@@ -166,20 +166,20 @@ export const updatePlace = createServerFn({ method: 'POST' })
 
 ## Analytics
 
-Audience measurement uses Umami Cloud (ADR 0010, which supersedes ADR 0004). The root layout renders Umami's script only where `UMAMI_WEBSITE_ID` is set (production), served with its collect endpoint under `/stats/` on our own domain (Nitro route rules in `vite.config.ts`). Automatic page views are off: `useUmamiPageViews` sends one for each page, except where a route declares `staticData: { measured: false }` (the dashboard and notice previews), and notice pages send a `notice_read` with its reading-time bracket when the reader leaves (`useNoticeReading`). The rules live in the pure, tested `features/analytics/lib/umami.ts`. The install prompt sends `install_prompt_opened`, `install_prompt_dismissed` and `app_installed` (Android only: iOS reports no install). The invitation and the bell send `push_subscribed` and `push_unsubscribed`. Umami is cookieless, and missing or blocked it does nothing. Admins read the figures in Umami, from the "Voir les statistiques" link on the dashboard home; the app has no analytics charts or queries. The first-party analytics tables were dropped; their earlier daily summaries survive only in a CSV archive outside the repo.
+Audience measurement uses Umami Cloud. The root layout renders Umami's script only where `UMAMI_WEBSITE_ID` is set (production), served with its collect endpoint under `/stats/` on our own domain (Nitro route rules in `vite.config.ts`). Automatic page views are off: `useUmamiPageViews` sends one for each page, except where a route declares `staticData: { measured: false }` (the dashboard and notice previews), and notice pages send a `notice_read` with its reading-time bracket when the reader leaves (`useNoticeReading`). The rules live in the pure, tested `features/analytics/lib/umami.ts`. The install prompt sends `install_prompt_opened`, `install_prompt_dismissed` and `app_installed` (Android only: iOS reports no install). The invitation and the bell send `push_subscribed` and `push_unsubscribed`. Umami is cookieless, and missing or blocked it does nothing. Admins read the figures in Umami, from the "Voir les statistiques" link on the dashboard home; the app has no analytics charts or queries. The first-party analytics tables were dropped; their earlier daily summaries survive only in a CSV archive outside the repo.
 
 `Artwork.viewCount` is a separate server-side counter: the notice page calls `recordNoticeView` on mount (`useRecordNoticeView`), which counts published notices only, once per client IP per 30 minutes, and stores only salted IP hashes (`features/artworks/actions/view-count.ts`). A Dokploy schedule calls `/api/cron/prune-view-records` nightly with `CRON_SECRET` to delete the deduplication records that can no longer affect a count, and the images no notice uses, with their files, a day after their upload (`features/artworks/actions/image-cleanup.ts`); it is the only cron (README, Deployments). The IP comes from the header named by `CLIENT_IP_HEADER` (`x-real-ip`, set by Traefik); where it is unset, such as on the local dev server, views are not counted.
 
 ## Environment
 
-Read configuration from `env` (`src/lib/env.ts`), never from `process.env` (lint enforces it). The schema is in `src/lib/env-schema.ts`. With `NODE_ENV=production` (the Docker image) the server refuses to start without `BETTER_AUTH_SECRET`. On a Dokploy preview, `DOKPLOY_DEPLOY_URL` replaces `BASE_URL`. The `S3_*` variables are all set or all unset; without them uploads fail. The cron endpoint rejects every request when `CRON_SECRET` is unset. `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` are all set or all unset; push is on only with them and without `DOKPLOY_DEPLOY_URL` (ADR 0015), so the invitation and the bell are hidden on previews and on a dev server without a key pair. `UMAMI_WEBSITE_ID` is optional and set in production only; without it no Umami script is rendered. `ALLOW_INDEXING=true` is set in production only and decides what "production" means for search engines: without it (staging, previews, the dev server) every response carries `X-Robots-Tag: noindex, nofollow` (`src/start.ts`) and `/robots.txt` disallows everything (`src/lib/search-indexing.ts`); with it, `/robots.txt` names `/sitemap.xml`, which lists the public pages and every published notice.
+Read configuration from `env` (`src/lib/env.ts`), never from `process.env` (lint enforces it). The schema is in `src/lib/env-schema.ts`. With `NODE_ENV=production` (the Docker image) the server refuses to start without `BETTER_AUTH_SECRET`. On a Dokploy preview, `DOKPLOY_DEPLOY_URL` replaces `BASE_URL`. The `S3_*` variables are all set or all unset; without them uploads fail. The cron endpoint rejects every request when `CRON_SECRET` is unset. `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` are all set or all unset; push is on only with them and without `DOKPLOY_DEPLOY_URL`, so the invitation and the bell are hidden on previews and on a dev server without a key pair. `UMAMI_WEBSITE_ID` is optional and set in production only; without it no Umami script is rendered. `ALLOW_INDEXING=true` is set in production only and decides what "production" means for search engines: without it (staging, previews, the dev server) every response carries `X-Robots-Tag: noindex, nofollow` (`src/start.ts`) and `/robots.txt` disallows everything (`src/lib/search-indexing.ts`); with it, `/robots.txt` names `/sitemap.xml`, which lists the public pages and every published notice.
 
 ## Database
 
 - `PRISMA_DATABASE_URL` selects the connection (`src/lib/prisma-client.ts`), a `postgresql://` URL through `@prisma/adapter-pg`.
 - Schema: `prisma/schema.prisma`. The client is generated into `src/generated/prisma` (gitignored) and imported from `@/generated/prisma/client`.
-- `status`, `role` and place `type` are plain strings; the allowed values live in Zod enums in `src/schemas/common.ts` (ADR 0005).
-- Every container runs `prisma migrate deploy` when it starts, previews included, and previews share staging's database, so a migration reaches it as soon as a branch deploys: keep migrations backward compatible (ADR 0006).
+- `status`, `role` and place `type` are plain strings; the allowed values live in Zod enums in `src/schemas/common.ts`.
+- Every container runs `prisma migrate deploy` when it starts, previews included, and previews share staging's database, so a migration reaches it as soon as a branch deploys: keep migrations backward compatible.
 - Worktrees share one Postgres container (`compose.yaml`, port 5432) but each uses its own database, so seeding or resetting one never touches another.
 - Only run migrations, resets and seeds against the local Docker database. `worktree:setup`, `db:reset` and the seed refuse a non-local host (`scripts/assert-local-db.ts`).
 
@@ -201,4 +201,4 @@ Read configuration from `env` (`src/lib/env.ts`), never from `process.env` (lint
 
 - Branch from `main` as `feat/*` or `fix/*` and open the PR against `main`. `main` deploys to staging; the `preview` label on a PR gives it a Dokploy preview.
 - CI (`.github/workflows/ci.yml`) has two required checks on `main`. "Check" runs `vp run check`, fails if the build changed committed files, and runs `vp pm audit -- --audit-level=high`. "E2E" passes when three parallel shards of `vp run test:e2e` pass, each against its own Postgres service.
-- Nobody pushes to `main`, `v*` tags or `production`. A release is the Release workflow (`workflow_dispatch` with `patch`, `minor` or `major`): it bumps `package.json`, tags, creates the GitHub Release and moves `production`; Rollback moves `production` to an earlier tag (ADR 0012). See the README's Deployments section.
+- Nobody pushes to `main`, `v*` tags or `production`. A release is the Release workflow (`workflow_dispatch` with `patch`, `minor` or `major`): it bumps `package.json`, tags, creates the GitHub Release and moves `production`; Rollback moves `production` to an earlier tag. See the README's Deployments section.
