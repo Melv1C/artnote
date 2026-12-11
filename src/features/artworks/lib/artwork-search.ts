@@ -33,7 +33,7 @@ export const ArtworksSearchSchema = z.object({
   place: searchValue,
   sort: ArtworkSortSchema.optional().catch(undefined),
   order: SortOrderSchema.optional().catch(undefined),
-  page: z.number().int().min(1).optional().catch(undefined),
+  page: z.number().int().min(1).max(10_000).optional().catch(undefined),
 });
 
 export type ArtworksSearch = z.infer<typeof ArtworksSearchSchema>;
@@ -44,7 +44,7 @@ export const ArtworkFiltersSchema = z.object({
   place: SearchTextSchema.optional(),
   sort: ArtworkSortSchema.default(DEFAULT_ARTWORK_SORT.sort),
   order: SortOrderSchema.default(DEFAULT_ARTWORK_SORT.order),
-  page: z.number().int().min(1).default(1),
+  page: z.number().int().min(1).max(10_000).default(1),
 });
 
 export type ArtworkFilters = z.input<typeof ArtworkFiltersSchema>;

@@ -26,6 +26,7 @@ describe('public notice search', () => {
   it('drops an over-long URL value or a page below 1 instead of failing the page', () => {
     expect(ArtworksSearchSchema.parse({ search: 'x'.repeat(201) }).search).toBeUndefined();
     expect(ArtworksSearchSchema.parse({ page: 0 }).page).toBeUndefined();
+    expect(ArtworksSearchSchema.parse({ page: 1e12 }).page).toBeUndefined();
   });
 
   it('only ever matches published notices', () => {
