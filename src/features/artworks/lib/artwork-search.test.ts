@@ -13,13 +13,19 @@ const filters = (input: Parameters<typeof ArtworkFiltersSchema.parse>[0]) =>
 
 describe('public notice search', () => {
   it('keeps numeric URL params and turns them into string filters', () => {
-    const search = ArtworksSearchSchema.parse({ search: 1890, sort: 'year', order: 'sideways' });
-    expect(search).toEqual({ search: 1890, sort: 'year', order: undefined });
-    expect(toArtworkFilters(search)).toMatchObject({ search: '1890', sort: 'year' });
+    const search = ArtworksSearchSchema.parse({
+      search: 1890,
+      sort: 'year',
+      order: 'sideways',
+      page: 2,
+    });
+    expect(search).toEqual({ search: 1890, sort: 'year', order: undefined, page: 2 });
+    expect(toArtworkFilters(search)).toMatchObject({ search: '1890', sort: 'year', page: 2 });
   });
 
-  it('drops an over-long URL value instead of failing the page', () => {
+  it('drops an over-long URL value or a page below 1 instead of failing the page', () => {
     expect(ArtworksSearchSchema.parse({ search: 'x'.repeat(201) }).search).toBeUndefined();
+    expect(ArtworksSearchSchema.parse({ page: 0 }).page).toBeUndefined();
   });
 
   it('only ever matches published notices', () => {
@@ -51,11 +57,12 @@ describe('public notice search', () => {
     });
   });
 
-  it('orders by title by default and breaks ties by title', () => {
-    expect(buildArtworkOrderBy(filters({}))).toEqual([{ title: 'asc' }]);
+  it('orders by title by default and breaks ties by title, then id, so pages never overlap', () => {
+    expect(buildArtworkOrderBy(filters({}))).toEqual([{ title: 'asc' }, { id: 'asc' }]);
     expect(buildArtworkOrderBy(filters({ sort: 'year', order: 'desc' }))).toEqual([
       { creationYear: 'desc' },
       { title: 'asc' },
+      { id: 'asc' },
     ]);
   });
 

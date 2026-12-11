@@ -114,3 +114,41 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
     await other.context().close();
   }
 });
+
+// Here because it publishes more notices than a page holds: they would push other tests' notices
+// off the list's first page
+test('a reader moves to the second page of the list, where new notices are still tagged', async ({
+  page,
+  db,
+}) => {
+  await page.goto('/');
+  await waitForHydration(page);
+
+  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const stamp = Date.now();
+  const title = (n: number) => `Notice paginée ${stamp} ${String(n).padStart(2, '0')}`;
+  await db.artwork.createMany({
+    data: Array.from({ length: 25 }, (_, i) => ({
+      title: title(i + 1),
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      writerId: admin.id,
+    })),
+  });
+
+  try {
+    await page.goto(`/artworks?search=${stamp}`);
+    await expect(page.getByRole('status').getByText('25 notices')).toBeAttached();
+    await expect(noticeLink(page, title(24))).toBeVisible();
+    await expect(noticeLink(page, title(25))).toHaveCount(0);
+
+    await waitForHydration(page);
+    await page.getByRole('link', { name: 'Suivant' }).click();
+    await expect(page).toHaveURL(/[?&]page=2/);
+    await expect(noticeLink(page, title(25)).getByText('Nouveau')).toBeVisible();
+    await expect(noticeLink(page, title(24))).toHaveCount(0);
+    await expect(page.getByText('Page 2 sur 2')).toBeVisible();
+  } finally {
+    await db.artwork.deleteMany({ where: { title: { startsWith: `Notice paginée ${stamp}` } } });
+  }
+});

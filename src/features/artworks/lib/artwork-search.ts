@@ -16,6 +16,9 @@ export const DEFAULT_ARTWORK_SORT = { sort: 'title', order: 'asc' } as const sat
   order: SortOrder;
 };
 
+/** Notices per page of the public list: full rows of one, two or three cards. */
+export const NOTICES_PAGE_SIZE = 24;
+
 // Default search parsing turns numeric values (e.g. `?search=1890`) into numbers, so accept both
 // and keep the parsed value to avoid rewriting the URL. Over-long values are dropped, not errors.
 const searchValue = z
@@ -30,6 +33,7 @@ export const ArtworksSearchSchema = z.object({
   place: searchValue,
   sort: ArtworkSortSchema.optional().catch(undefined),
   order: SortOrderSchema.optional().catch(undefined),
+  page: z.number().int().min(1).optional().catch(undefined),
 });
 
 export type ArtworksSearch = z.infer<typeof ArtworksSearchSchema>;
@@ -40,6 +44,7 @@ export const ArtworkFiltersSchema = z.object({
   place: SearchTextSchema.optional(),
   sort: ArtworkSortSchema.default(DEFAULT_ARTWORK_SORT.sort),
   order: SortOrderSchema.default(DEFAULT_ARTWORK_SORT.order),
+  page: z.number().int().min(1).default(1),
 });
 
 export type ArtworkFilters = z.input<typeof ArtworkFiltersSchema>;
@@ -52,6 +57,7 @@ export const toArtworkFilters = (search: ArtworksSearch): ArtworkFilters => ({
   place: str(search.place),
   sort: search.sort,
   order: search.order,
+  page: search.page,
 });
 
 /** Ids of the rows the search matches, from `idsContaining`; `undefined` without a search. */
@@ -88,12 +94,19 @@ export function buildArtworkWhere(
 
 /**
  * Prisma `orderBy` for a sort. Sorting by artist happens after the query
- * (see `sortByFirstArtist`), so the database only orders by title.
+ * (see `sortByFirstArtist`), so the database only orders by title. The id breaks the last ties,
+ * so a notice never shows on two pages.
  */
 export function buildArtworkOrderBy(
   filters: z.output<typeof ArtworkFiltersSchema>,
 ): Prisma.ArtworkOrderByWithRelationInput[] {
-  const { sort, order } = filters;
+  return [...sortOrderBy(filters), { id: 'asc' }];
+}
+
+function sortOrderBy({
+  sort,
+  order,
+}: z.output<typeof ArtworkFiltersSchema>): Prisma.ArtworkOrderByWithRelationInput[] {
   switch (sort) {
     case 'title':
     case 'artist':
