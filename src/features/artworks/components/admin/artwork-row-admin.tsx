@@ -124,7 +124,12 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
         {/* A narrow list has no status, date or views columns */}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @4xl:hidden">
           <StatusBadge status={status} />
-          <time dateTime={updatedAt.toISOString()} title={formatLongDate(updatedAt)}>
+          <time
+            dateTime={updatedAt.toISOString()}
+            title={formatLongDate(updatedAt)}
+            // The browser hydrates a moment after the server rendered: "il y a" may have moved on
+            suppressHydrationWarning
+          >
             Modifiée {formatAgo(updatedAt)}
           </time>
           {/* A draft has no views; a phone keeps the status and the date */}
@@ -139,7 +144,11 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
       </div>
 
       <div role="cell" className="hidden text-sm text-muted-foreground @4xl:block">
-        <time dateTime={updatedAt.toISOString()} title={formatLongDate(updatedAt)}>
+        <time
+          dateTime={updatedAt.toISOString()}
+          title={formatLongDate(updatedAt)}
+          suppressHydrationWarning
+        >
           {formatAgo(updatedAt)}
         </time>
       </div>
