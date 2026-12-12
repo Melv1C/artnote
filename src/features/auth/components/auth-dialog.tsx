@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useState } from 'react';
+import { ForgotPasswordForm } from './forgot-password-form';
 import { SignInForm } from './sign-in-form';
 import { SignUpForm } from './sign-up-form';
 
@@ -36,12 +37,23 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   );
 }
 
+type Mode = 'signin' | 'signup' | 'forgot';
+
+const headings: Record<Mode, { title: string; description: string }> = {
+  signin: { title: 'Se connecter', description: 'Retrouvez votre compte ArtNote.' },
+  signup: { title: 'Créer un compte', description: 'Un compte gratuit, en quelques secondes.' },
+  forgot: {
+    title: 'Mot de passe oublié',
+    description: 'Recevez par e-mail un lien pour en choisir un nouveau.',
+  },
+};
+
 /**
- * Sign-in or sign-up. Mounted with the dialog's content, which unmounts once its closing animation
- * is over: each opening starts at sign-in.
+ * Sign-in, sign-up or a reset link. Mounted with the dialog's content, which unmounts once its
+ * closing animation is over: each opening starts at sign-in.
  */
 function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<Mode>('signin');
 
   return (
     <>
@@ -53,28 +65,29 @@ function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
           height={48}
           className="mb-2 size-12 rounded-xl bg-white ring-1 ring-border"
         />
-        <DialogTitle>{mode === 'signin' ? 'Se connecter' : 'Créer un compte'}</DialogTitle>
-        <DialogDescription>
-          {mode === 'signin'
-            ? 'Retrouvez votre compte ArtNote.'
-            : 'Un compte gratuit, en quelques secondes.'}
-        </DialogDescription>
+        <DialogTitle>{headings[mode].title}</DialogTitle>
+        <DialogDescription>{headings[mode].description}</DialogDescription>
       </DialogHeader>
 
-      {mode === 'signin' ? (
-        <SignInForm onSuccess={onSuccess} />
-      ) : (
-        <SignUpForm onSuccess={onSuccess} />
+      {mode === 'signin' && (
+        <SignInForm onSuccess={onSuccess} onForgotPassword={() => setMode('forgot')} />
       )}
+      {mode === 'signup' && <SignUpForm onSuccess={onSuccess} />}
+      {mode === 'forgot' && <ForgotPasswordForm />}
 
       <p className="text-center text-sm text-muted-foreground">
-        {mode === 'signin' ? 'Pas encore de compte ?' : 'Déjà un compte ?'}{' '}
+        {mode === 'signin' && 'Pas encore de compte ? '}
+        {mode === 'signup' && 'Déjà un compte ? '}
         <Button
           variant="link"
           onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
           className="h-auto p-0 text-sm font-semibold"
         >
-          {mode === 'signin' ? 'Créer un compte' : 'Se connecter'}
+          {mode === 'signin'
+            ? 'Créer un compte'
+            : mode === 'signup'
+              ? 'Se connecter'
+              : 'Retour à la connexion'}
         </Button>
       </p>
     </>

@@ -66,10 +66,9 @@ export const SUSPENSION_SECONDS = 7 * 24 * 60 * 60;
 /** The shortest password an account may have: Better Auth enforces it, the form says it first. */
 export const MIN_PASSWORD_LENGTH = 8;
 
-export const SignUpSchema = z
+/** A new password and its confirmation, at sign-up and on a reset. */
+export const ResetPasswordSchema = z
   .object({
-    name: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
-    email: z.email(),
     password: z
       .string()
       .min(
@@ -83,6 +82,15 @@ export const SignUpSchema = z
     path: ['confirmPassword'],
   });
 
+export const SignUpSchema = z
+  .object({
+    name: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
+    email: z.email(),
+  })
+  .and(ResetPasswordSchema);
+
+export const ForgotPasswordSchema = z.object({ email: z.email() });
+
 export const UserIdSchema = z.object({ userId: IdSchema });
 
 export const SetUserRoleSchema = UserIdSchema.extend({ role: UserRoleSchema });
@@ -95,3 +103,5 @@ export type User = z.infer<typeof UserSchema>;
 export type UserProfileForm = z.infer<typeof UserProfileFormSchema>;
 export type SignInInput = z.infer<typeof SignInSchema>;
 export type SignUpInput = z.infer<typeof SignUpSchema>;
+export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>;
+export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;

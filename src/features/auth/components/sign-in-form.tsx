@@ -18,7 +18,13 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { SignInSchema, type SignInInput } from '@/schemas/user';
 
-export function SignInForm({ onSuccess }: { onSuccess: () => void }) {
+export function SignInForm({
+  onSuccess,
+  onForgotPassword,
+}: {
+  onSuccess: () => void;
+  onForgotPassword: () => void;
+}) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,7 +91,17 @@ export function SignInForm({ onSuccess }: { onSuccess: () => void }) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Mot de passe</FormLabel>
+              <div className="flex items-center justify-between">
+                <FormLabel>Mot de passe</FormLabel>
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={onForgotPassword}
+                  className="h-auto p-0 text-sm font-normal text-muted-foreground"
+                >
+                  Mot de passe oublié ?
+                </Button>
+              </div>
               <FormControl>
                 <PasswordInput autoComplete="current-password" disabled={isLoading} {...field} />
               </FormControl>

@@ -16,6 +16,7 @@ import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as NoticesEnregistreesRouteImport } from './routes/notices-enregistrees'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ArtworksIndexRouteImport } from './routes/artworks/index'
@@ -72,6 +73,11 @@ const NoticesEnregistreesRoute = NoticesEnregistreesRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
+  id: '/reinitialiser-mot-de-passe',
+  path: '/reinitialiser-mot-de-passe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
+  '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
+  '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
+  '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
@@ -291,6 +300,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/notices-enregistrees'
     | '/profile'
+    | '/reinitialiser-mot-de-passe'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/dashboard/users'
@@ -321,6 +331,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/notices-enregistrees'
     | '/profile'
+    | '/reinitialiser-mot-de-passe'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/dashboard/users'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/notices-enregistrees'
     | '/profile'
+    | '/reinitialiser-mot-de-passe'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/dashboard/users'
@@ -384,6 +396,7 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   NoticesEnregistreesRoute: typeof NoticesEnregistreesRoute
   ProfileRoute: typeof ProfileRoute
+  ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArtworksIndexRoute: typeof ArtworksIndexRoute
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reinitialiser-mot-de-passe': {
+      id: '/reinitialiser-mot-de-passe'
+      path: '/reinitialiser-mot-de-passe'
+      fullPath: '/reinitialiser-mot-de-passe'
+      preLoaderRoute: typeof ReinitialiserMotDePasseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -648,6 +668,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   NoticesEnregistreesRoute: NoticesEnregistreesRoute,
   ProfileRoute: ProfileRoute,
+  ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArtworksIndexRoute: ArtworksIndexRoute,
