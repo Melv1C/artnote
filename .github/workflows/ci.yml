@@ -80,7 +80,10 @@ jobs:
           vp exec prisma migrate deploy
           vp exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
 
-      - run: vp exec playwright install --with-deps chromium webkit
+      # Retried once: an apt mirror of the runner image can fail for a few minutes
+      - run: |
+          vp exec playwright install --with-deps chromium webkit ||
+            (sleep 60 && vp exec playwright install --with-deps chromium webkit)
 
       # MinIO and its bucket, started as worktree:setup does: a job service cannot take MinIO's command
       - run: docker compose up -d --wait storage && docker compose run --rm storage-init
