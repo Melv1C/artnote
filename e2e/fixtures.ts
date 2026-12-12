@@ -32,7 +32,7 @@ export const test = base.extend<
     attemptSignIn: (account: Account | Credentials) => Promise<APIResponse>;
     /** Sign in through Better Auth's endpoint; the session cookie lands in the page's context. */
     signIn: (account: Account | Credentials) => Promise<void>;
-    /** A reader account signed up for this test alone, with the user role. */
+    /** A reader account signed up for this test alone, with the user role and a confirmed address. */
     newReader: Credentials;
   },
   { db: ReturnType<typeof createPrismaClient> }
@@ -59,7 +59,7 @@ export const test = base.extend<
     });
   },
 
-  newReader: async ({ request, baseURL }, provide, testInfo) => {
+  newReader: async ({ request, baseURL, db }, provide, testInfo) => {
     const reader = {
       email: `reader-${testInfo.testId}-${Date.now()}@example.com`,
       password: SEED_PASSWORD,
@@ -70,6 +70,8 @@ export const test = base.extend<
       headers: { origin: baseURL ?? '' },
     });
     expect(response.ok(), `sign-up as ${reader.email}`).toBe(true);
+    // As if the reader had opened the confirmation link, so the account can sign in
+    await db.user.update({ where: { email: reader.email }, data: { emailVerified: true } });
     await provide(reader);
   },
 

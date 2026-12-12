@@ -155,10 +155,11 @@ function PrivacyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl font-medium">Mot de passe oublié</h2>
+          <h2 className="font-serif text-2xl font-medium">E-mails</h2>
           <p>
-            Quand vous demandez à réinitialiser votre mot de passe, ArtNote envoie le lien par
-            e-mail avec{' '}
+            ArtNote vous envoie deux liens par e-mail : le lien qui confirme votre adresse quand
+            vous créez un compte, et le lien qui réinitialise votre mot de passe quand vous le
+            demandez. Ces e-mails partent avec{' '}
             <a
               href="https://resend.com"
               className="text-primary underline underline-offset-4"
@@ -168,7 +169,7 @@ function PrivacyPage() {
               Resend
             </a>
             , un service d’envoi d’e-mails. Resend reçoit alors votre adresse e-mail, pour seule fin
-            d’envoyer ce message.
+            d’envoyer ces messages.
           </p>
         </section>
 

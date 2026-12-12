@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
+import { confirmationSent } from './sign-up-form';
 import { signIn } from '@/lib/auth-client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2 } from 'lucide-react';
@@ -40,7 +41,12 @@ export function SignInForm({
     try {
       const result = await signIn.email(data);
       if (result.error) {
-        setError('Email ou mot de passe incorrect');
+        // Better Auth refuses an unconfirmed account only after the password check, and sends a new link
+        setError(
+          result.error.code === 'EMAIL_NOT_VERIFIED'
+            ? confirmationSent(data.email)
+            : 'Email ou mot de passe incorrect',
+        );
         return;
       }
       toast.success('Connexion réussie !');

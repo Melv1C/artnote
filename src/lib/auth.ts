@@ -8,7 +8,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from './env';
 import { ac, roles } from './permissions';
 import { prisma } from './prisma';
-import { sendResetPasswordEmail } from './reset-password-email';
+import { sendLinkEmail } from './email';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -26,14 +26,44 @@ export const auth = betterAuth({
     // The link stays valid for an hour, Better Auth's default. Not awaited: a slower answer for an
     // existing account would tell who has one
     sendResetPassword: async ({ user, url }) => {
-      void sendResetPasswordEmail(user.email, url).catch(console.error);
+      void sendLinkEmail({
+        to: user.email,
+        subject: 'Réinitialisez votre mot de passe ArtNote',
+        intro: 'Vous avez demandé à réinitialiser votre mot de passe ArtNote.',
+        action: 'Choisir un nouveau mot de passe',
+        url,
+        outro:
+          'Le lien est valable une heure. Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
+      }).catch(console.error);
     },
+    requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
     signUp: {
       enabled: true,
       fields: {
         name: { type: 'text', required: true },
       },
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    // A refused sign-in from an unconfirmed account is the only way to get a new link
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
+    // The link stays valid for an hour, Better Auth's default. It opens the home page, which shows
+    // a toast for `confirmation`, or for the `error` Better Auth adds when the link is refused
+    sendVerificationEmail: async ({ user, url }) => {
+      const link = new URL(url);
+      link.searchParams.set('callbackURL', '/?confirmation=email');
+      void sendLinkEmail({
+        to: user.email,
+        subject: 'Confirmez votre adresse e-mail ArtNote',
+        intro: 'Confirmez votre adresse e-mail pour activer votre compte ArtNote.',
+        action: 'Confirmer mon adresse e-mail',
+        url: link.href,
+        outro:
+          'Le lien est valable une heure. Si vous n’avez pas créé de compte ArtNote, ignorez cet e-mail.',
+      }).catch(console.error);
     },
   },
   user: {
