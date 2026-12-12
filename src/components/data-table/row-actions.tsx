@@ -51,7 +51,7 @@ interface DeleteMenuItemProps {
   confirmLabel?: string;
   /** Deletes the row and refreshes what shows it */
   onDelete: () => Promise<unknown>;
-  messages: { deleted: string; failed: string };
+  messages: { deleted: string; failed: string | ((error: unknown) => string) };
 }
 
 /** A menu item that deletes the row once the writer confirms it. */

@@ -13,6 +13,8 @@ import { sendLinkEmail } from './email';
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
+    // A failed user delete must roll back the sessions and accounts it removed first
+    transaction: true,
   }),
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BASE_URL,

@@ -32,3 +32,28 @@ test('an admin changes a reader’s role, which opens and closes the dashboard t
   await page.goto('/dashboard');
   await expect(page.getByText('Accès non autorisé')).toBeVisible();
 });
+
+// A reader signed up for this test, so a broken refusal deletes no seed account
+test('an admin cannot delete an account that wrote a notice, and the account still signs in', async ({
+  page,
+  signIn,
+  newReader,
+  db,
+}) => {
+  const { id: writerId } = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
+  const notice = await db.artwork.create({
+    data: { title: 'Notice d’un compte à supprimer', status: 'draft', writerId },
+  });
+
+  await signIn('admin');
+  await page.goto('/dashboard/users');
+  await waitForHydration(page);
+  const row = page.getByRole('row').filter({ hasText: newReader.email });
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+  await page.getByRole('button', { name: 'Supprimer le compte' }).click();
+  await expect(page.getByText('Suspendez-le plutôt.', { exact: false })).toBeVisible();
+
+  await signIn(newReader);
+  await db.artwork.delete({ where: { id: notice.id } });
+});
