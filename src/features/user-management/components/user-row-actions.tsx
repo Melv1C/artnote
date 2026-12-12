@@ -10,7 +10,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { runMutation } from '@/lib/run-mutation';
 import { UserRoleSchema, type UserRole } from '@/schemas/common';
-import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS, type User } from '@/schemas/user';
+import {
+  IMPERSONATION_SECONDS,
+  SUSPENSION_SECONDS,
+  USER_HAS_CONTENT_ERROR,
+  type User,
+} from '@/schemas/user';
 import { formatDuration } from '@/lib/format';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
@@ -140,7 +145,10 @@ export function UserRowActions({ user }: { user: User }) {
         }}
         messages={{
           deleted: 'Utilisateur supprimé',
-          failed: 'L’utilisateur n’a pas pu être supprimé.',
+          failed: error =>
+            error instanceof Error && error.message === USER_HAS_CONTENT_ERROR
+              ? USER_HAS_CONTENT_ERROR
+              : 'L’utilisateur n’a pas pu être supprimé.',
         }}
       />
     </RowMenu>

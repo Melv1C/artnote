@@ -1,7 +1,13 @@
 import { auth } from '@/lib/auth';
 import { requirePermission } from '@/lib/auth-functions';
+import { prisma } from '@/lib/prisma';
 import { IdSchema } from '@/schemas/common';
-import { BanUserSchema, SetUserRoleSchema, UserIdSchema } from '@/schemas/user';
+import {
+  BanUserSchema,
+  SetUserRoleSchema,
+  USER_HAS_CONTENT_ERROR,
+  UserIdSchema,
+} from '@/schemas/user';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 
@@ -20,11 +26,31 @@ export const updateUserRole = createServerFn({ method: 'POST' })
     await auth.api.setRole({ body: { userId, role }, headers: getRequestHeaders() });
   });
 
+// The relations whose foreign keys forbid deleting the user
+const CONTENT_RELATIONS = {
+  artworks: true,
+  artistsCreated: true,
+  artistsUpdated: true,
+  placesCreated: true,
+  placesUpdated: true,
+  termsCreated: true,
+  termsUpdated: true,
+  imagesCreated: true,
+  imagesUpdated: true,
+} as const;
+
 export const deleteUser = createServerFn({ method: 'POST' })
   .middleware([requirePermission({ user: ['delete'] })])
   .validator(IdSchema)
   .handler(async ({ data: userId, context: { user } }) => {
     assertNotSelf(user.id, userId);
+    const target = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { _count: { select: CONTENT_RELATIONS } },
+    });
+    if (target && Object.values(target._count).some(count => count > 0)) {
+      throw new Error(USER_HAS_CONTENT_ERROR);
+    }
     await auth.api.removeUser({ body: { userId }, headers: getRequestHeaders() });
   });
 
