@@ -38,7 +38,7 @@ export function withUmami(send: (umami: Umami) => void): () => void {
  * Sends one Umami page view for each page the reader opens, unless one of its routes declares
  * `measured: false` (`measuredPagePath`). The tracker's own automatic page views are off. It
  * follows pushState navigation for the referrer, but not back and forward, so the URL is set from
- * the router's path (which carries no query string).
+ * the router's path and its `utm_*` parameters.
  */
 export function useUmamiPageViews() {
   const path = useRouterState({ select: measuredPagePath });

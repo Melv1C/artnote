@@ -5,16 +5,16 @@ import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 
 /** The parts of the router's state a page view depends on. */
 interface PageState {
-  location: { pathname: string };
+  location: { pathname: string; searchStr: string };
   /** The location once its page has loaded: behind `location` while a navigation is under way */
   resolvedLocation?: { pathname: string };
   matches: { staticData: { measured?: boolean } }[];
 }
 
 /**
- * The path to send a page view for, or undefined: while a navigation is under way, when the
- * matches can still be the previous page's, and on a page one of whose routes declares
- * `measured: false`.
+ * The path to send a page view for, with its `utm_*` parameters, or undefined: while a navigation
+ * is under way, when the matches can still be the previous page's, and on a page one of whose
+ * routes declares `measured: false`.
  */
 export function measuredPagePath({
   location,
@@ -23,7 +23,11 @@ export function measuredPagePath({
 }: PageState): string | undefined {
   if (resolvedLocation?.pathname !== location.pathname) return undefined;
   if (matches.some(match => match.staticData.measured === false)) return undefined;
-  return location.pathname;
+  const utm = [...new URLSearchParams(location.searchStr)].filter(([key]) =>
+    key.startsWith('utm_'),
+  );
+  const query = new URLSearchParams(utm).toString();
+  return query ? `${location.pathname}?${query}` : location.pathname;
 }
 
 const SECOND = 1000;

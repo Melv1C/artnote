@@ -33,7 +33,7 @@ describe('noticeNotification', () => {
       title: 'Nouvelle notice',
       body: 'L’Adoration de l’Agneau mystique\nHubert van Eyck et Jan van Eyck',
       image: 'https://example.com/main.jpg',
-      url: '/artworks/notice-1?utm_source=push',
+      url: '/artworks/notice-1/l-adoration-de-l-agneau-mystique?utm_source=push',
     });
   });
 
@@ -42,7 +42,7 @@ describe('noticeNotification', () => {
       title: 'Nouvelle notice',
       body: 'Sans titre',
       image: undefined,
-      url: '/artworks/n?utm_source=push',
+      url: '/artworks/n/sans-titre?utm_source=push',
     });
   });
 });

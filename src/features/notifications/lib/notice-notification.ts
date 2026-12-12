@@ -1,5 +1,6 @@
 // What a notification says and when one is sent.
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
+import { noticeParams } from '@/features/artworks/lib/notice-slug';
 
 /** A notice gets a publication date it did not have: publishing it notifies the subscribers. */
 export const isNewPublication = (previous: Date | null, next: Date | null) =>
@@ -14,11 +15,12 @@ interface PublishedNotice {
 
 /** The payload `public/sw.js` shows: the notice's title and artists, its main image, its page. */
 export function noticeNotification(notice: PublishedNotice) {
+  const { artworkId, slug } = noticeParams(notice);
   return {
     title: 'Nouvelle notice',
     body: [notice.title, artistNames(notice.artists)].filter(Boolean).join('\n'),
     image: mainImage(notice.images)?.image.url,
-    url: `/artworks/${notice.id}?utm_source=push`,
+    url: `/artworks/${artworkId}/${slug}?utm_source=push`,
   };
 }
 

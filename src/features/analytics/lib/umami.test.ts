@@ -7,14 +7,25 @@ import {
 } from './umami';
 
 describe('measuredPagePath', () => {
-  const page = (path: string, resolvedPath: string | undefined, measured?: boolean) => ({
-    location: { pathname: path },
+  const page = (
+    path: string,
+    resolvedPath: string | undefined,
+    measured?: boolean,
+    searchStr = '',
+  ) => ({
+    location: { pathname: path, searchStr },
     resolvedLocation: resolvedPath === undefined ? undefined : { pathname: resolvedPath },
     matches: [{ staticData: {} }, { staticData: { measured } }],
   });
 
   it('is the path of a loaded page', () => {
     expect(measuredPagePath(page('/artworks/abc123', '/artworks/abc123'))).toBe('/artworks/abc123');
+  });
+
+  it('keeps the utm parameters, and only them', () => {
+    expect(
+      measuredPagePath(page('/artworks/a', '/artworks/a', undefined, '?utm_source=push&q=x')),
+    ).toBe('/artworks/a?utm_source=push');
   });
 
   it('waits for the page to load: until then the matches can be the previous page’s', () => {
