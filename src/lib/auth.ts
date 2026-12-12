@@ -23,8 +23,11 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
-    // The link stays valid for an hour, Better Auth's default
-    sendResetPassword: ({ user, url }) => sendResetPasswordEmail(user.email, url),
+    // The link stays valid for an hour, Better Auth's default. Not awaited: a slower answer for an
+    // existing account would tell who has one
+    sendResetPassword: async ({ user, url }) => {
+      void sendResetPasswordEmail(user.email, url).catch(console.error);
+    },
     revokeSessionsOnPasswordReset: true,
     signUp: {
       enabled: true,
