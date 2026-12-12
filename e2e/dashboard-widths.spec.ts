@@ -56,9 +56,9 @@ for (const { label, viewport, phone } of [
         expect((box?.x ?? Infinity) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport.width);
         await expectNoSidewaysScroll(page);
         // Filters beside it never squeeze the search box below a readable width
-        expect(await widthOf(page.getByRole('textbox', { name: search }))).toBeGreaterThanOrEqual(
-          200,
-        );
+        await expect
+          .poll(() => widthOf(page.getByRole('textbox', { name: search })))
+          .toBeGreaterThanOrEqual(200);
       });
     }
 
