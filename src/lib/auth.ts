@@ -8,6 +8,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from './env';
 import { ac, roles } from './permissions';
 import { prisma } from './prisma';
+import { sendResetPasswordEmail } from './reset-password-email';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -22,6 +23,9 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
+    // The link stays valid for an hour, Better Auth's default
+    sendResetPassword: ({ user, url }) => sendResetPasswordEmail(user.email, url),
+    revokeSessionsOnPasswordReset: true,
     signUp: {
       enabled: true,
       fields: {

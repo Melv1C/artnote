@@ -54,6 +54,9 @@ const envSchema = z
       .string()
       .regex(/^(mailto|https):/)
       .optional(),
+    // Resend sending key for password reset emails. Set on staging and production only;
+    // elsewhere the server logs the reset link instead of sending it.
+    RESEND_API_KEY: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     // Only a local dev server may fall back to the public dev secret
