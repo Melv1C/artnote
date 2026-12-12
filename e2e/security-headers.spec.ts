@@ -44,5 +44,7 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
 
   // Tests running alongside publish notices with fake images from example.com, which the policy
   // rightly blocks
-  expect(violations.filter(violation => !violation.includes('https://example.com/'))).toEqual([]);
+  expect(
+    violations.filter(violation => !violation.startsWith('img-src https://example.com/')),
+  ).toEqual([]);
 });
