@@ -72,7 +72,7 @@ function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
       {mode === 'signin' && (
         <SignInForm onSuccess={onSuccess} onForgotPassword={() => setMode('forgot')} />
       )}
-      {mode === 'signup' && <SignUpForm onSuccess={onSuccess} />}
+      {mode === 'signup' && <SignUpForm />}
       {mode === 'forgot' && <ForgotPasswordForm />}
 
       <p className="text-center text-sm text-muted-foreground">

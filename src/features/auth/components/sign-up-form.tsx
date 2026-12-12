@@ -12,15 +12,19 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
 import { signUp } from '@/lib/auth-client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { SignUpSchema, type SignUpInput } from '@/schemas/user';
 
-export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
+/** What the dialog shows once a confirmation link went to `email`: on sign-up, or on a refused sign-in. */
+export const confirmationSent = (email: string) =>
+  `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
+
+export function SignUpForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const form = useForm<SignUpInput>({
     resolver: zodResolver(SignUpSchema),
@@ -38,18 +42,13 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
         password: data.password,
       });
 
+      // An address that already has an account also succeeds, so the answer tells nobody who has one
       if (result.error) {
-        // Better Auth's error codes USER_ALREADY_EXISTS and USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL
-        if (result.error.code?.startsWith('USER_ALREADY_EXISTS')) {
-          setError('Cette adresse email est déjà utilisée');
-        } else {
-          setError('Erreur lors de la création du compte');
-        }
+        setError('Erreur lors de la création du compte');
         return;
       }
 
-      toast.success('Compte créé avec succès !');
-      onSuccess();
+      setSentTo(data.email);
     } catch (err) {
       console.error('Sign up error:', err);
       setError('Une erreur est survenue lors de la création du compte');
@@ -57,6 +56,15 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
       setIsLoading(false);
     }
   };
+
+  if (sentTo) {
+    return (
+      <Alert>
+        <MailCheck className="h-4 w-4" />
+        <AlertDescription>{confirmationSent(sentTo)}</AlertDescription>
+      </Alert>
+    );
+  }
 
   return (
     <Form {...form}>
