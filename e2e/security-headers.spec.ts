@@ -42,5 +42,7 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
   await expect(page.getByLabel('Titre *', { exact: true })).toBeVisible();
   await waitForHydration(page);
 
-  expect(violations).toEqual([]);
+  // Tests running alongside publish notices with fake images from example.com, which the policy
+  // rightly blocks
+  expect(violations.filter(violation => !violation.includes('https://example.com/'))).toEqual([]);
 });
