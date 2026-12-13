@@ -1,5 +1,6 @@
 import { test as base, expect, type APIResponse, type Page } from '@playwright/test';
 import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data';
+import type { E2eEnv } from '../scripts/e2e-env';
 import { createPrismaClient } from '../src/lib/prisma-client';
 
 // The seed, in the run's own database. Every seed notice is written by admin; `empire` is a draft.
@@ -35,8 +36,26 @@ export const test = base.extend<
     /** A reader account signed up for this test alone, with the user role and a confirmed address. */
     newReader: Credentials;
   },
-  { db: ReturnType<typeof createPrismaClient> }
+  {
+    /** Every worker's server and database, from playwright.config.ts. */
+    e2eWorkers: E2eEnv[];
+    /** This worker's server and database. */
+    server: E2eEnv;
+    db: ReturnType<typeof createPrismaClient>;
+  }
 >({
+  e2eWorkers: [[], { option: true, scope: 'worker' }],
+  // Each worker has its own server and database: no test sees another worker's writes
+  server: [
+    async ({ e2eWorkers }, provide, workerInfo) => {
+      await provide(e2eWorkers[workerInfo.parallelIndex]);
+    },
+    { scope: 'worker' },
+  ],
+  baseURL: async ({ server }, provide) => {
+    await provide(server.BASE_URL);
+  },
+
   // Every page load waits for React to hydrate the page: a click or a keystroke before it is lost
   context: async ({ context }, provide) => {
     context.on('page', page => {
@@ -94,13 +113,10 @@ export const test = base.extend<
     await provide(reader);
   },
 
-  /** The run's database, the one the web server uses, to restore seed rows a test changed. */
+  /** The worker's database, the one its web server uses, to restore seed rows a test changed. */
   db: [
-    // oxlint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from it
-    async ({}, provide, workerInfo) => {
-      const url = workerInfo.config.webServer?.env?.PRISMA_DATABASE_URL;
-      if (!url) throw new Error('playwright.config.ts gives the web server no PRISMA_DATABASE_URL');
-      const prisma = createPrismaClient(url);
+    async ({ server }, provide) => {
+      const prisma = createPrismaClient(server.PRISMA_DATABASE_URL);
       await provide(prisma);
       await prisma.$disconnect();
     },

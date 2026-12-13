@@ -1,4 +1,5 @@
 import { createEmailVerificationToken } from 'better-auth/api';
+import { E2E_SERVER_ENV } from '../scripts/e2e-env';
 import { PASSWORD, accounts, expect, test } from './fixtures';
 
 const SENT = (email: string) =>
@@ -15,11 +16,6 @@ async function confirmationLink(
   });
   return `/api/auth/verify-email?token=${token}&callbackURL=${encodeURIComponent('/?confirmation=email')}`;
 }
-
-const secretOf = (env: Record<string, string> | undefined) => {
-  if (!env?.BETTER_AUTH_SECRET) throw new Error('playwright.config.ts gives no BETTER_AUTH_SECRET');
-  return env.BETTER_AUTH_SECRET;
-};
 
 test('a new reader confirms their address before signing in', async ({ page, db }, testInfo) => {
   const email = `confirm-${testInfo.testId}-${Date.now()}@example.com`;
@@ -45,17 +41,14 @@ test('a new reader confirms their address before signing in', async ({ page, db 
   await expect(dialog.getByText(SENT(email))).toBeVisible();
 
   const user = await db.user.findUniqueOrThrow({ where: { email } });
-  await page.goto(await confirmationLink(secretOf(testInfo.config.webServer?.env), user));
+  await page.goto(await confirmationLink(E2E_SERVER_ENV.BETTER_AUTH_SECRET, user));
   await expect(page.getByText('Adresse email confirmée')).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('button', { name: 'Compte de Lectrice à confirmer' })).toBeVisible();
   expect((await db.user.findUniqueOrThrow({ where: { email } })).emailVerified).toBe(true);
 });
 
-test('a wrong or expired confirmation link tells the reader to sign in', async ({
-  page,
-  db,
-}, testInfo) => {
+test('a wrong or expired confirmation link tells the reader to sign in', async ({ page, db }) => {
   const expired = 'Ce lien n’est plus valable. Connectez-vous pour en recevoir un nouveau.';
   await page.goto(
     `/api/auth/verify-email?token=un-mauvais-jeton&callbackURL=${encodeURIComponent('/?confirmation=email')}`,
@@ -63,6 +56,6 @@ test('a wrong or expired confirmation link tells the reader to sign in', async (
   await expect(page.getByText(expired)).toBeVisible();
 
   const user = await db.user.findUniqueOrThrow({ where: { email: accounts.user } });
-  await page.goto(await confirmationLink(secretOf(testInfo.config.webServer?.env), user, -60));
+  await page.goto(await confirmationLink(E2E_SERVER_ENV.BETTER_AUTH_SECRET, user, -60));
   await expect(page.getByText(expired)).toBeVisible();
 });

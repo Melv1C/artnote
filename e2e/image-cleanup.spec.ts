@@ -1,3 +1,4 @@
+import { E2E_SERVER_ENV } from '../scripts/e2e-env';
 import { accounts, expect, test } from './fixtures';
 
 // A 3×2 PNG
@@ -46,7 +47,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   const response = await page.request.get('/api/cron/prune-view-records', {
     headers: {
-      authorization: `Bearer ${test.info().config.webServer?.env?.CRON_SECRET}`,
+      authorization: `Bearer ${E2E_SERVER_ENV.CRON_SECRET}`,
     },
   });
   expect(response.ok()).toBe(true);

@@ -54,12 +54,14 @@ describe('database names', () => {
   it("keeps a worktree's database and its end-to-end one within Postgres' 63 characters", () => {
     const slug = 'a'.repeat(70);
     expect(worktreeDatabaseName(slug)).toBe(`artnote_${'a'.repeat(55)}`);
-    expect(e2eDatabaseName(worktreeDatabaseName(slug))).toBe(`artnote_${'a'.repeat(51)}_e2e`);
+    expect(e2eDatabaseName(worktreeDatabaseName(slug))).toBe(`artnote_${'a'.repeat(50)}_e2e`);
+    expect(e2eDatabaseName(worktreeDatabaseName(slug), 3)).toBe(`artnote_${'a'.repeat(50)}_e2e3`);
     expect(e2eDatabaseName('artnote_feat_x')).toBe('artnote_feat_x_e2e');
   });
 
   it('treats only an end-to-end database as throwaway', () => {
     expect(isE2eDatabaseName('artnote_feat_x_e2e')).toBe(true);
+    expect(isE2eDatabaseName('artnote_feat_x_e2e3')).toBe(true);
     expect(isE2eDatabaseName('artnote_feat_x')).toBe(false);
     expect(isE2eDatabaseName('_e2e')).toBe(false);
   });

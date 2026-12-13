@@ -40,13 +40,15 @@ const E2E_SUFFIX = '_e2e';
 export const worktreeDatabaseName = (slug: string) =>
   `artnote_${slug}`.slice(0, POSTGRES_NAME_LIMIT);
 
-/** The end-to-end run's database beside `name`, recreated on every run. */
-export const e2eDatabaseName = (name: string) =>
-  `${name.slice(0, POSTGRES_NAME_LIMIT - E2E_SUFFIX.length)}${E2E_SUFFIX}`;
+/**
+ * The end-to-end run's database beside `name` for one worker, recreated on every run. Worker 0's is
+ * `<name>_e2e`; the others' are copies of it, `<name>_e2e<worker>`.
+ */
+export const e2eDatabaseName = (name: string, worker = 0) =>
+  `${name.slice(0, POSTGRES_NAME_LIMIT - E2E_SUFFIX.length - 1)}${E2E_SUFFIX}${worker || ''}`;
 
 /** Only an end-to-end database is throwaway. */
-export const isE2eDatabaseName = (name: string) =>
-  name.length > E2E_SUFFIX.length && name.endsWith(E2E_SUFFIX);
+export const isE2eDatabaseName = (name: string) => /^.+_e2e\d?$/.test(name);
 
 /** `url` with its database replaced by `name`: same server, login and options. */
 export function withDatabase(url: string, name: string) {
