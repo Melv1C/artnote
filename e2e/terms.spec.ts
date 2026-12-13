@@ -35,7 +35,6 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
 
   // A second term with the same label, ignoring case and accents, is refused
   await page.goto('/dashboard/terms/create');
-  await waitForHydration(page);
   await page.getByLabel('Libellé *').fill(label.replace('â', 'a').toUpperCase());
   await page.getByLabel('Définition *').fill('Doublon.');
   await page.getByRole('button', { name: 'Créer' }).click();

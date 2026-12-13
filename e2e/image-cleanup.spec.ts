@@ -1,4 +1,4 @@
-import { accounts, expect, test, waitForHydration } from './fixtures';
+import { accounts, expect, test } from './fixtures';
 
 // A 3×2 PNG
 const PIXEL = Buffer.from(
@@ -16,7 +16,6 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   // An upload left in an editor that was never saved, two days ago
   await signIn('admin');
   await page.goto('/dashboard/artworks/create');
-  await waitForHydration(page);
   const fileChooser = page.waitForEvent('filechooser');
   await page.getByText('cliquez pour parcourir').click();
   await (await fileChooser).setFiles({ name: 'oubli.png', mimeType: 'image/png', buffer: PIXEL });

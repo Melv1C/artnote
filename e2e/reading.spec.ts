@@ -1,4 +1,4 @@
-import { accounts, artists, expect, notices, places, test, waitForHydration } from './fixtures';
+import { accounts, artists, expect, notices, places, test } from './fixtures';
 
 test.describe('a reader', () => {
   test('finds the published notices, not the drafts', async ({ page }) => {
@@ -117,7 +117,6 @@ test.describe('the notices list filtered by a place', () => {
     });
     await expect(filter).toBeVisible();
 
-    await waitForHydration(page);
     await filter.click();
     await expect(page).toHaveURL(/\/artworks$/);
     await expect(filter).toHaveCount(0);

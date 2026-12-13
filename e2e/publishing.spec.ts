@@ -1,4 +1,4 @@
-import { expect, startNotice, test } from './fixtures';
+import { expect, startNotice, test, waitForHydration } from './fixtures';
 
 test('a long address in the bibliography shows as its site, without widening the page on a phone', async ({
   page,
@@ -20,13 +20,9 @@ test('a long address in the bibliography shows as its site, without widening the
   // A reader who never signed in finds it in the list
   const reader = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await reader.goto('/artworks');
-  // A click while React hydrates the list can be lost: click until the notice opens
-  await expect(async () => {
-    await reader.getByRole('heading', { name: title, exact: true }).click();
-    await expect(reader.getByRole('heading', { level: 1, name: title })).toBeVisible({
-      timeout: 2000,
-    });
-  }).toPass();
+  await waitForHydration(reader);
+  await reader.getByRole('heading', { name: title, exact: true }).click();
+  await expect(reader.getByRole('heading', { level: 1, name: title })).toBeVisible();
   const link = reader.getByRole('link', { name: 'maisondesgeants.lescollections.be', exact: true });
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', address);
