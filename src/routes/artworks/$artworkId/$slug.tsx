@@ -7,7 +7,7 @@ import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
 import { DEFAULT_OG_IMAGE, ogImageMeta, pageMeta, pageTitle } from '@/lib/seo';
-import { noticeDescription } from '@/features/artworks/lib/notice-description';
+import { noticeSummary } from '@/features/artworks/lib/notice-description';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
 import { createFileRoute, redirect } from '@tanstack/react-router';
@@ -37,8 +37,7 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
       meta: [
         ...pageMeta(
           pageTitle(artwork.title),
-          noticeDescription(artwork.notice) ??
-            `Découvrez la notice "${artwork.title}"${artists ? ` de ${artists}` : ''}.`,
+          noticeSummary(artwork.title, artwork.notice, artists),
         ),
         { property: 'og:url', content: url.toString() },
         ...ogImageMeta(siteUrl, [

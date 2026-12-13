@@ -23,3 +23,10 @@ export function noticeDescription(html: string | null): string | null {
   const cut = text.slice(0, MAX_LENGTH);
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
+
+/** A notice's summary for link previews and the feed: its text, else an invitation to read it. */
+export function noticeSummary(title: string, html: string | null, artists: string): string {
+  return (
+    noticeDescription(html) ?? `Découvrez la notice "${title}"${artists ? ` de ${artists}` : ''}.`
+  );
+}

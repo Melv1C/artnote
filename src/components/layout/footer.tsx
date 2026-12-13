@@ -32,6 +32,14 @@ export function Footer({ className }: { className?: string }) {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href="/feed.xml"
+                className="inline-block py-2 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Flux RSS
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

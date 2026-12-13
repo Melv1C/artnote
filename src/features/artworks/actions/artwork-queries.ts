@@ -20,7 +20,7 @@ import {
 } from '../lib/artwork-search';
 
 // A notice's first artist, the one the artist sort uses
-const artistOrder = {
+export const artistOrder = {
   artist: { lastName: 'asc' },
 } satisfies Prisma.ArtworkArtistOrderByWithRelationInput;
 

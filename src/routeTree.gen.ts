@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CarteRouteImport } from './routes/carte'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as NoticesEnregistreesRouteImport } from './routes/notices-enregistrees'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
@@ -63,6 +64,11 @@ const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
+  id: '/feed.xml',
+  path: '/feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NoticesEnregistreesRoute = NoticesEnregistreesRouteImport.update({
@@ -200,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/carte': typeof CarteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/carte': typeof CarteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/carte': typeof CarteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/notices-enregistrees': typeof NoticesEnregistreesRoute
   '/profile': typeof ProfileRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/carte'
     | '/confidentialite'
+    | '/feed.xml'
     | '/notices-enregistrees'
     | '/profile'
     | '/reinitialiser-mot-de-passe'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/carte'
     | '/confidentialite'
+    | '/feed.xml'
     | '/notices-enregistrees'
     | '/profile'
     | '/reinitialiser-mot-de-passe'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/carte'
     | '/confidentialite'
+    | '/feed.xml'
     | '/notices-enregistrees'
     | '/profile'
     | '/reinitialiser-mot-de-passe'
@@ -394,6 +406,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CarteRoute: typeof CarteRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
+  FeedDotxmlRoute: typeof FeedDotxmlRoute
   NoticesEnregistreesRoute: typeof NoticesEnregistreesRoute
   ProfileRoute: typeof ProfileRoute
   ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
@@ -442,6 +455,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.xml': {
+      id: '/feed.xml'
+      path: '/feed.xml'
+      fullPath: '/feed.xml'
+      preLoaderRoute: typeof FeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notices-enregistrees': {
@@ -666,6 +686,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CarteRoute: CarteRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
+  FeedDotxmlRoute: FeedDotxmlRoute,
   NoticesEnregistreesRoute: NoticesEnregistreesRoute,
   ProfileRoute: ProfileRoute,
   ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
