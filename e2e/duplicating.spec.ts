@@ -48,7 +48,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
       notice: original.notice,
       placeId: original.placeId,
     });
-    expect(copy.artists).toMatchObject([{ artistId: original.artistId, role: 'peintre' }]);
+    expect(copy.artists).toMatchObject([{ artistId: original.artistId }]);
     expect(copy.images).toMatchObject([{ imageId: image.id, isMain: true, legend: 'Légende' }]);
 
     // The original is unchanged

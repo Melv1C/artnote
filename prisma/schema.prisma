@@ -180,10 +180,9 @@ model Image {
 }
 
 model ArtworkArtist {
-  id        String  @id @default(cuid())
+  id        String @id @default(cuid())
   artworkId String
   artistId  String
-  role      String? // "painter", "sculptor", "attributed to", etc.
 
   artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
   artist  Artist  @relation(fields: [artistId], references: [id], onDelete: Cascade)

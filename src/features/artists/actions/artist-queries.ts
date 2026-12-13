@@ -12,7 +12,6 @@ const artistInclude = {
   artworks: {
     select: {
       id: true,
-      role: true,
       artwork: { select: { id: true, title: true, status: true } },
     },
   },

@@ -1,4 +1,3 @@
-import { artistFullName } from '@/features/artists/lib/artist-name';
 import { Button } from '@/components/ui/button';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { UserAvatar } from '@/components/user-avatar';
@@ -42,7 +41,6 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
   } = artwork;
   const images = galleryOrder(artwork.images);
   const artist = artistNames(artists);
-  const roles = artists.filter(a => a.role && a.role !== 'peintre');
 
   const [viewer, setViewer] = useState<{ open: boolean; index: number; detail?: PaintingDetail }>({
     open: false,
@@ -84,15 +82,10 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
             {creationYear && <p className="text-lg text-muted-foreground">{creationYear}</p>}
           </header>
 
-          {(medium || dimensions || roles.length > 0) && (
+          {(medium || dimensions) && (
             <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-5 text-sm">
               {medium && <Fact label="Technique">{medium}</Fact>}
               {dimensions && <Fact label="Dimensions">{dimensions}</Fact>}
-              {roles.map(({ artist: a, role }) => (
-                <Fact key={a.id} label={capitalize(role ?? '')}>
-                  {artistFullName(a)}
-                </Fact>
-              ))}
             </dl>
           )}
 
@@ -215,10 +208,6 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 function isWebLink(url: string | null): url is string {
   return WebLinkSchema.safeParse(url).success;
-}
-
-function capitalize(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Back to where the reader came from, or to the list. An installed app has no back button. */

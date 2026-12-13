@@ -52,7 +52,7 @@ const toImageRows = (artworkId: string, form: ArtworkForm) =>
   }));
 
 const toArtistRows = (artworkId: string, form: ArtworkForm) =>
-  form.artistIds.map(artistId => ({ artworkId, artistId, role: null }));
+  form.artistIds.map(artistId => ({ artworkId, artistId }));
 
 /**
  * Make a notice's term links match the terms its HTML marks. Ids of deleted or
@@ -157,11 +157,7 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
         })),
       });
       await tx.artworkArtist.createMany({
-        data: original.artists.map(({ artistId, role }) => ({
-          artworkId: copy.id,
-          artistId,
-          role,
-        })),
+        data: original.artists.map(({ artistId }) => ({ artworkId: copy.id, artistId })),
       });
       await syncArtworkTerms(tx, copy.id, copy.notice);
       return copy.id;

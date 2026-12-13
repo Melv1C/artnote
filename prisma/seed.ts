@@ -77,7 +77,7 @@ async function seedCatalogue(adminId: string) {
     await prisma.artworkArtist.upsert({
       where: { artworkId_artistId: { artworkId: artwork.id, artistId } },
       update: {},
-      create: { artworkId: artwork.id, artistId, role: 'peintre' },
+      create: { artworkId: artwork.id, artistId },
     });
     for (const termId of termIdsIn(artwork.notice)) {
       await prisma.artworkTerm.upsert({

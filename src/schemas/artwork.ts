@@ -26,7 +26,7 @@ export const ArtworkSchema = z.object({
   viewCount: z.number().int().min(0),
   lastViewedAt: z.date().nullable(),
   images: ArtworkImageSchema.array(),
-  artists: z.object({ artist: ArtistSchema, role: z.string().nullable() }).array(),
+  artists: z.object({ artist: ArtistSchema }).array(),
 });
 
 /**
@@ -39,7 +39,7 @@ export const PublicArtworkSchema = ArtworkSchema.omit({
   lastViewedAt: true,
 }).extend({
   place: PublicPlaceSchema.nullable(),
-  artists: z.object({ artist: PublicArtistSchema, role: z.string().nullable() }).array(),
+  artists: z.object({ artist: PublicArtistSchema }).array(),
   writer: AuthorSchema,
 });
 
