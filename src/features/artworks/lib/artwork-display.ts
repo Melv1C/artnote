@@ -3,7 +3,6 @@ import type { ArtworkImage } from '@/schemas/artwork-image';
 
 interface NamedArtist {
   artist: { firstName: string; lastName: string };
-  role?: string | null;
 }
 
 /** "Pieter Bruegel l’Ancien", or "Hubert van Eyck et Jan van Eyck" for two, "A, B et C" for more. */

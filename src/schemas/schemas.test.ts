@@ -46,7 +46,6 @@ describe('PublicArtworkSchema', () => {
     images: [],
     artists: [
       {
-        role: null,
         artist: {
           id: 'ar1',
           firstName: 'Jacques-Louis',

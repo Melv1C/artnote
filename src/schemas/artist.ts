@@ -22,7 +22,6 @@ export const ArtistWithRelationsSchema = ArtistSchema.extend({
   artworks: z.array(
     z.object({
       id: z.string(),
-      role: z.string().nullable(),
       artwork: z.object({ id: z.string(), title: z.string(), status: ArtworkStatusSchema }),
     }),
   ),
