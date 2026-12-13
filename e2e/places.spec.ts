@@ -45,5 +45,4 @@ test('a writer sees how many notices a place holds before deleting it', async ({
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
   await expect(page.getByText('Ce lieu conserve 1 notice, qui n’aura plus de lieu.')).toBeVisible();
-  await page.getByRole('button', { name: 'Annuler' }).click();
 });

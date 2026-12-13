@@ -75,5 +75,4 @@ test('a writer sees how many notices credit an artist before deleting it', async
   await expect(
     page.getByText('Cet artiste est crédité dans 1 notice, qui perdra ce crédit.'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Annuler' }).click();
 });
