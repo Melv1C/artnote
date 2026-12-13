@@ -55,3 +55,23 @@ test('a writer formats an artist’s biography', async ({ page, signIn, db }) =>
     });
   }
 });
+
+test('a writer sees how many notices credit an artist before deleting it', async ({
+  page,
+  signIn,
+}) => {
+  const name = artists.vanEyck.lastName;
+  await signIn('admin');
+  await page.goto('/dashboard/artists');
+  const bruegel = page.getByRole('row').filter({ hasText: artists.bruegel.lastName });
+  await expect(bruegel).toBeVisible();
+  await page.getByLabel('Rechercher un artiste').fill(name);
+  await expect(bruegel).toHaveCount(0);
+
+  const row = page.getByRole('row').filter({ hasText: name });
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+  await expect(
+    page.getByText('Cet artiste est crédité dans 1 notice, qui perdra ce crédit.'),
+  ).toBeVisible();
+});
