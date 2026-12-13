@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { createECDH, randomBytes } from 'node:crypto';
+import { createServer } from 'node:net';
+import { expect, startNotice, test } from './fixtures';
 
 // Headless Chromium cannot reach a push service (its registration fails with "permission
 // denied") and reports the notification permission as denied, so the page's PushManager is
@@ -67,6 +69,37 @@ test('a device whose push service is unknown is not subscribed', async ({ page, 
   await expect(page.getByText('Impossible d’activer les notifications')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
   expect(await db.pushSubscription.count({ where: { endpoint } })).toBe(0);
+});
+
+test('a writer publishes without waiting for a push service that does not answer', async ({
+  page,
+  signIn,
+  db,
+}) => {
+  // A push service that accepts the connection and never answers: sending to it takes 10 s
+  let connections = 0;
+  const stalled = createServer(() => connections++);
+  await new Promise<void>(resolve => stalled.listen(0, '127.0.0.1', resolve));
+  const { port } = stalled.address() as { port: number };
+  const endpoint = `https://127.0.0.1:${port}/e2e-${Date.now()}`;
+  await db.pushSubscription.create({
+    data: {
+      endpoint,
+      p256dh: createECDH('prime256v1').generateKeys('base64url'),
+      auth: randomBytes(16).toString('base64url'),
+    },
+  });
+  try {
+    await signIn('admin');
+    await startNotice(page, `Notice sans attente ${Date.now()}`, { published: true });
+    await page.getByRole('button', { name: 'Créer la notice' }).click();
+    await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5_000 });
+    // The notification still leaves, after the response
+    await expect.poll(() => connections).toBe(1);
+  } finally {
+    await db.pushSubscription.deleteMany({ where: { endpoint } });
+    stalled.close();
+  }
 });
 
 test('a reader hides the invitation for good and keeps the bell', async ({ page }) => {

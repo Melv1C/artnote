@@ -85,7 +85,7 @@ export const createArtwork = createServerFn({ method: 'POST' })
       await syncArtworkTerms(tx, artwork.id, form.notice);
       return artwork.id;
     });
-    if (isNewPublication(null, publishedAt)) await notifySubscribers(artworkId);
+    if (isNewPublication(null, publishedAt)) void notifySubscribers(artworkId);
   });
 
 export const updateArtwork = createServerFn({ method: 'POST' })
@@ -106,7 +106,7 @@ export const updateArtwork = createServerFn({ method: 'POST' })
       await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form) });
       await syncArtworkTerms(tx, artworkId, form.notice);
     });
-    if (isNewPublication(existing.publishedAt, publishedAt)) await notifySubscribers(artworkId);
+    if (isNewPublication(existing.publishedAt, publishedAt)) void notifySubscribers(artworkId);
   });
 
 export const deleteArtwork = createServerFn({ method: 'POST' })
@@ -175,7 +175,7 @@ export const changeArtworkStatus = createServerFn({ method: 'POST' })
     const existing = await findOwnArtwork(artworkId, user.id);
     const publishedAt = nextPublishedAt(status, existing.publishedAt);
     await prisma.artwork.update({ where: { id: artworkId }, data: { status, publishedAt } });
-    if (isNewPublication(existing.publishedAt, publishedAt)) await notifySubscribers(artworkId);
+    if (isNewPublication(existing.publishedAt, publishedAt)) void notifySubscribers(artworkId);
   });
 
 const ImageUploadSchema = z.instanceof(FormData);
