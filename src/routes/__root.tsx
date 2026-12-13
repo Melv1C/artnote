@@ -66,6 +66,12 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       // Ready for a PWA: installable metadata, no service worker yet
       { rel: 'manifest', href: '/manifest.webmanifest' },
+      {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        title: 'ArtNote - Notices',
+        href: '/feed.xml',
+      },
     ],
     // Umami, only where its website id is set. Served and sending through /stats/ on
     // our own domain (Nitro route rules in vite.config.ts). Page views are sent by

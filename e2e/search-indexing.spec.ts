@@ -29,3 +29,25 @@ test('a notice page describes itself with its own text', async ({ page }) => {
     'Au premier plan, un laboureur poursuit son travail. Icare, lui, disparaît presque dans un coin de la mer.',
   );
 });
+
+test('the feed lists published notices and not drafts', async ({ request }) => {
+  const response = await request.get('/feed.xml');
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toBe('application/rss+xml');
+  const xml = await response.text();
+  expect(xml).toContain(
+    `/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare?utm_source=rss</link>`,
+  );
+  expect(xml).not.toContain(notices.empire.id);
+});
+
+test('pages point readers and feed apps to the feed', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
+    'href',
+    '/feed.xml',
+  );
+  await expect(
+    page.getByRole('navigation', { name: 'Pied de page' }).getByRole('link', { name: 'Flux RSS' }),
+  ).toHaveAttribute('href', '/feed.xml');
+});
