@@ -1,23 +1,24 @@
 import { defineConfig, devices } from '@playwright/test';
-import { e2eEnv } from './scripts/e2e-env';
+import { E2E_SERVER_ENV, E2E_WORKERS, type E2eEnv, e2eEnv } from './scripts/e2e-env';
 import { loadEnvFiles } from './scripts/env-files';
 
 loadEnvFiles();
 
-// A database and port of its own, recreated on every run: tests may write freely
-const env = e2eEnv(process.env);
+// Each worker has a database and a port of its own, recreated on every run: tests may write freely
+const workers = Array.from({ length: E2E_WORKERS }, (_, worker) => e2eEnv(process.env, worker));
 
-export default defineConfig({
+export default defineConfig<object, { e2eWorkers: E2eEnv[] }>({
   testDir: 'e2e',
-  // Tests run side by side on the one seeded database: each changes only rows it created, or rows
-  // no other test reads
+  // Tests run side by side, each worker on its own copy of the seeded database (baseURL in
+  // e2e/fixtures.ts). The tests of one worker share its copy: each changes only rows it created, or
+  // rows no other test reads
   fullyParallel: true,
-  workers: 4,
+  workers: E2E_WORKERS,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 60_000,
   use: {
-    baseURL: env.BASE_URL,
+    e2eWorkers: workers,
     locale: 'fr-BE',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -47,29 +48,19 @@ export default defineConfig({
       dependencies: ['new-notices'],
     },
   ],
-  webServer: {
+  // One server per worker, started in order: the first recreates the databases and builds the app
+  webServer: workers.map((env, worker) => ({
     // The built app, as readers get it: pages load and hydrate faster than on the dev server
-    command: 'vpx scripts/e2e-database.ts && vp build && node .output/server/index.mjs',
+    command:
+      worker === 0
+        ? 'vpx scripts/e2e-database.ts && vp build && node .output/server/index.mjs'
+        : 'node .output/server/index.mjs',
     url: env.BASE_URL,
-    // Views are counted only for requests carrying this header (reading.spec.ts sends it)
-    // A key pair for these tests only, so push is on (notifications.spec.ts)
-    env: {
-      ...env,
-      PORT: new URL(env.BASE_URL).port,
-      CLIENT_IP_HEADER: 'x-real-ip',
-      VAPID_PUBLIC_KEY:
-        'BB5-7HYkxWipN8f9y3xk3WoqBFT_AbkW8FBs6JBe9Pk8wu1gTiFUuYY350rRVKDn7L1yU0NMUb5jJMtwvYV84zY',
-      VAPID_PRIVATE_KEY: 'JNm04kt_vfco-BRm3FqHizepncutgvuVbWemfz1QSas',
-      VAPID_SUBJECT: 'mailto:e2e@example.com',
-      // Signs Better Auth's tokens: email-confirmation.spec.ts builds confirmation links with it
-      BETTER_AUTH_SECRET: 'e2e-better-auth-secret-0123456789',
-      // The nightly cron's secret, for image-cleanup.spec.ts
-      CRON_SECRET: 'e2e-cron-secret-0123456789',
-    },
+    env: { ...E2E_SERVER_ENV, ...env, PORT: new URL(env.BASE_URL).port },
     // Never reuse a server: it would run on data this run did not seed
     reuseExistingServer: false,
     timeout: 180_000,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+    stdout: 'ignore' as const,
+    stderr: 'pipe' as const,
+  })),
 });
