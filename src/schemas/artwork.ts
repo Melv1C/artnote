@@ -52,6 +52,7 @@ export const PublicArtworkDetailSchema = PublicArtworkSchema.extend({
 });
 
 const optionalText = (max: number) => z.string().max(max).nullable();
+const isUnique = (ids: string[]) => new Set(ids).size === ids.length;
 
 /** What the notice editor submits for create and update. */
 export const ArtworkFormSchema = z.object({
@@ -67,8 +68,13 @@ export const ArtworkFormSchema = z.object({
   sources: optionalText(100_000),
   status: ArtworkStatusSchema,
   placeId: IdSchema.nullable(),
-  images: ArtworkImageInputSchema.array().max(MAX_IMAGES_PER_NOTICE),
-  artistIds: IdSchema.array().max(50),
+  images: ArtworkImageInputSchema.array()
+    .max(MAX_IMAGES_PER_NOTICE)
+    .refine(
+      images => isUnique(images.map(image => image.imageId)),
+      'Une image est ajoutée deux fois',
+    ),
+  artistIds: IdSchema.array().max(50).refine(isUnique, 'Un artiste est ajouté deux fois'),
 });
 
 export type Artwork = z.infer<typeof ArtworkSchema>;

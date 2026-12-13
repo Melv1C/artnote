@@ -98,11 +98,23 @@ describe('ArtworkFormSchema', () => {
 
   it('accepts no more images than the editor lets a writer attach', () => {
     const images = (count: number) =>
-      Array.from({ length: count }, (_, sortOrder) => ({ ...attachment, sortOrder }));
+      Array.from({ length: count }, (_, sortOrder) => ({
+        ...attachment,
+        imageId: `img${sortOrder}`,
+        sortOrder,
+      }));
     const parse = (count: number) =>
       ArtworkFormSchema.safeParse({ ...form, images: images(count) }).success;
     expect(parse(MAX_IMAGES_PER_NOTICE)).toBe(true);
     expect(parse(MAX_IMAGES_PER_NOTICE + 1)).toBe(false);
+  });
+
+  it('rejects an artist or an image given twice', () => {
+    const parse = (values: object) =>
+      ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
+    expect(parse({ artistIds: ['ar1', 'ar2'] }).success).toBe(true);
+    expect(parse({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
+    expect(parse({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(false);
   });
 
   it('submits the editor’s chosen artists and place as ids', () => {
