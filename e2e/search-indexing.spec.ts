@@ -21,3 +21,11 @@ test('the sitemap lists published notices and not drafts', async ({ request }) =
   expect(xml).toContain(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare</loc>`);
   expect(xml).not.toContain(notices.empire.id);
 });
+
+test('a notice page describes itself with its own text', async ({ page }) => {
+  await page.goto(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare`);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'Au premier plan, un laboureur poursuit son travail. Icare, lui, disparaît presque dans un coin de la mer.',
+  );
+});
