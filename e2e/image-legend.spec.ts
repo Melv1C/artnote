@@ -85,8 +85,6 @@ test('after a reload, the gallery shows the legend of the image in view', async 
           sortOrder,
           isMain: sortOrder === 0,
           legend: `Légende ${sortOrder + 1}`,
-          createdById: admin.id,
-          updatedById: admin.id,
         })),
       },
     },

@@ -16,7 +16,7 @@ test('a shared notice carries its title, description and image, without the defa
       publishedAt: new Date(),
       writerId: admin.id,
       images: {
-        create: { imageId: image.id, isMain: true, createdById: admin.id, updatedById: admin.id },
+        create: { imageId: image.id, isMain: true },
       },
     },
   });

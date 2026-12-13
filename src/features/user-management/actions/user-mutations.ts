@@ -35,8 +35,6 @@ const CONTENT_RELATIONS = {
   placesUpdated: true,
   termsCreated: true,
   termsUpdated: true,
-  imagesCreated: true,
-  imagesUpdated: true,
 } as const;
 
 export const deleteUser = createServerFn({ method: 'POST' })
