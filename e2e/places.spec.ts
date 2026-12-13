@@ -35,7 +35,6 @@ test('a writer sees how many notices a place holds before deleting it', async ({
   const { name } = places.saintBavo;
   await signIn('admin');
   await page.goto('/dashboard/places');
-  await waitForHydration(page);
   const fineArts = page.getByRole('row').filter({ hasText: places.fineArts.name });
   await expect(fineArts).toBeVisible();
   await page.getByLabel('Rechercher un lieu').fill(name);

@@ -63,7 +63,6 @@ test('a writer sees how many notices credit an artist before deleting it', async
   const name = artists.vanEyck.lastName;
   await signIn('admin');
   await page.goto('/dashboard/artists');
-  await waitForHydration(page);
   const bruegel = page.getByRole('row').filter({ hasText: artists.bruegel.lastName });
   await expect(bruegel).toBeVisible();
   await page.getByLabel('Rechercher un artiste').fill(name);
