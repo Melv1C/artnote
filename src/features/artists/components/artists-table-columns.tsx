@@ -97,7 +97,7 @@ function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
       />
       <DeleteMenuItem
         title={`Supprimer ${artistFullName(artist)} ?`}
-        consequence="L’artiste sera retiré des notices qui le citent."
+        consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${artist.artworks.length >= 2 ? 'perdront' : 'perdra'} ce crédit.`}
         onDelete={async () => {
           await deleteArtist({ data: artist.id });
           await queryClient.invalidateQueries({ queryKey: artistKeys.all });

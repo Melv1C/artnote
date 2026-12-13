@@ -95,7 +95,7 @@ function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
       />
       <DeleteMenuItem
         title={`Supprimer ${place.name} ?`}
-        consequence="Les notices conservées dans ce lieu n’auront plus de lieu."
+        consequence={`Ce lieu conserve ${plural(place.artworks.length, 'notice')}, qui ${place.artworks.length >= 2 ? 'n’auront' : 'n’aura'} plus de lieu.`}
         onDelete={async () => {
           await deletePlace({ data: place.id });
           await queryClient.invalidateQueries({ queryKey: placeKeys.all });
