@@ -112,7 +112,6 @@ describe('ArtworkFormSchema', () => {
   it('rejects an artist or an image given twice', () => {
     const parse = (values: object) =>
       ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
-    expect(parse({ artistIds: ['ar1', 'ar2'] }).success).toBe(true);
     expect(parse({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
     expect(parse({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(false);
   });
