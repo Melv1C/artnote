@@ -2,8 +2,6 @@ import { assertLocalDatabase } from './assert-local-db';
 import { DEFAULT_BASE_URL, portOf } from '../src/lib/base-url';
 import { databaseName, e2eDatabaseName, withDatabase } from './worktree-env';
 
-const E2E_PORT_OFFSET = 1000;
-
 /** What every end-to-end server gets beside its own database and port (playwright.config.ts). */
 export const E2E_SERVER_ENV = {
   // Views are counted only for requests carrying this header (reading.spec.ts sends it)
@@ -24,14 +22,14 @@ export const E2E_WORKERS = 4;
 
 /**
  * Where one worker of the end-to-end run serves the app and keeps its data: a database of its own
- * beside this worktree's (recreated on every run), and the dev port plus 1000 for each worker
- * (4000 for worker 0, 5000 for worker 1…), so workers never see each other's data or the
- * worktree's, and never collide with its dev server.
+ * beside this worktree's (recreated on every run), and a port of its own in 10000–13999, 4 per dev
+ * port in 3000–3999. Workers never see each other's data or the worktree's, and never collide with
+ * a dev server, another worktree's run, Postgres or MinIO. Browsers refuse some lower ports (6000).
  */
 export function e2eEnv(env: { BASE_URL?: string; PRISMA_DATABASE_URL?: string }, worker = 0) {
   const url = assertLocalDatabase(env.PRISMA_DATABASE_URL);
   const base = new URL(env.BASE_URL ?? DEFAULT_BASE_URL);
-  base.port = String(portOf(base.href) + E2E_PORT_OFFSET * (worker + 1));
+  base.port = String(10_000 + E2E_WORKERS * (portOf(base.href) % 1000) + worker);
 
   return {
     BASE_URL: base.origin,
