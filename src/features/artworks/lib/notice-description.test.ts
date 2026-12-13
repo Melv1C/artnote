@@ -20,9 +20,10 @@ describe('noticeDescription', () => {
     const words =
       'Sous la neige, un village flamand se presse devant l’auberge où l’on se fait recenser ; Marie et Joseph passent presque inaperçus parmi les villageois';
     const description = noticeDescription(
-      `<p>${words} et les enfants qui jouent sur la glace.</p>`,
+      `<p>${words} et leurs enfants qui jouent sur la glace.</p>`,
     );
-    expect(description).toBe(`${words} et les…`);
+    expect(description).toBe(`${words} et leurs…`);
+    expect(description).toHaveLength(160);
   });
 
   it('gives nothing for a notice without text', () => {
