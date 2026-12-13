@@ -1,10 +1,9 @@
-import { expect, test, waitForHydration } from './fixtures';
+import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /** Pick a role for an account from its row's action menu in /dashboard/users. */
 async function setRole(page: Page, email: string, roleLabel: string) {
   await page.goto('/dashboard/users');
-  await waitForHydration(page);
   const row = page.getByRole('row').filter({ hasText: email });
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Modifier le rôle' }).hover();
@@ -47,7 +46,6 @@ test('an admin cannot delete an account that wrote a notice, and the account sti
 
   await signIn('admin');
   await page.goto('/dashboard/users');
-  await waitForHydration(page);
   const row = page.getByRole('row').filter({ hasText: newReader.email });
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();

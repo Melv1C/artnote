@@ -51,6 +51,7 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   const reader = await browser.newPage();
   await reader.goto('/artworks');
+  await waitForHydration(reader);
   await reader.getByRole('heading', { name: title, exact: true }).click();
   await expect(reader.getByRole('heading', { level: 1, name: title })).toBeVisible();
   const caption = reader.getByText('Paysage avec la chute d’Icare, vers 1560');
@@ -92,13 +93,11 @@ test('after a reload, the gallery shows the legend of the image in view', async 
   });
   try {
     await page.goto(`/artworks/${artwork.id}`);
-    await waitForHydration(page);
     await page.getByRole('button', { name: 'Image suivante' }).click();
     await expect(page.getByText('Image 2 sur 2')).toBeVisible();
 
     // The browser scrolls the gallery back to image 2 before the page hydrates
     await page.reload();
-    await waitForHydration(page);
     await expect(page.getByText('Image 2 sur 2')).toBeVisible();
     await expect(page.getByText('Légende 2')).toBeVisible();
   } finally {

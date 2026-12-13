@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, waitForHydration } from './fixtures';
+import { expect, test } from './fixtures';
 
 // Headless Chromium cannot reach a push service (its registration fails with "permission
 // denied") and reports the notification permission as denied, so the page's PushManager is
@@ -88,7 +88,6 @@ test('a browser without the Push API gets no invitation and no bell', async ({ p
   });
   await page.goto('/artworks');
   await expect(page.getByRole('heading', { name: 'Notices' })).toBeVisible();
-  await waitForHydration(page);
   await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Notifications' })).toHaveCount(0);
 });

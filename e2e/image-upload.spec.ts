@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, waitForHydration } from './fixtures';
+import { expect, test } from './fixtures';
 
 // A 3×2 PNG
 const PIXEL = Buffer.from(
@@ -12,7 +12,6 @@ async function chooseNoticeImage(
   file: { name: string; mimeType: string; buffer: Buffer },
 ) {
   await page.goto('/dashboard/artworks/create');
-  await waitForHydration(page);
   const fileChooser = page.waitForEvent('filechooser');
   await page.getByText('cliquez pour parcourir').click();
   await (await fileChooser).setFiles(file);
@@ -54,7 +53,6 @@ test('a reader changes their avatar, and their previous avatar file is deleted',
 }) => {
   await signIn(newReader);
   await page.goto('/profile');
-  await waitForHydration(page);
   const avatarUrl = async () =>
     (await db.user.findUniqueOrThrow({ where: { email: newReader.email } })).image ?? '';
   const changeAvatar = async () => {

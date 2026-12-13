@@ -1,4 +1,4 @@
-import { expect, test, waitForHydration } from './fixtures';
+import { expect, test } from './fixtures';
 
 const NEW_PASSWORD = 'un-nouveau-mot-de-passe';
 
@@ -23,7 +23,6 @@ test('a reader resets a forgotten password and signs in with the new one', async
   expect(signedIn.ok()).toBe(true);
 
   await page.goto('/');
-  await waitForHydration(page);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Mot de passe oublié ?' }).click();
@@ -38,7 +37,6 @@ test('a reader resets a forgotten password and signs in with the new one', async
     where: { value: user.id, identifier: { startsWith: 'reset-password:' } },
   });
   await page.goto(resetLink(identifier.replace('reset-password:', '')));
-  await waitForHydration(page);
   await page.getByLabel('Nouveau mot de passe').fill(NEW_PASSWORD);
   await page.getByLabel('Confirmer le mot de passe').fill(NEW_PASSWORD);
   await page.getByRole('button', { name: 'Changer le mot de passe' }).click();
@@ -62,7 +60,6 @@ test('a wrong reset link shows an error', async ({ page }) => {
 
   // A token Better Auth refuses when the form is sent, such as one that expired meanwhile
   await page.goto('/reinitialiser-mot-de-passe?token=un-mauvais-jeton');
-  await waitForHydration(page);
   await page.getByLabel('Nouveau mot de passe').fill(NEW_PASSWORD);
   await page.getByLabel('Confirmer le mot de passe').fill(NEW_PASSWORD);
   await page.getByRole('button', { name: 'Changer le mot de passe' }).click();

@@ -18,7 +18,6 @@ test('a reader sees the notices published since their last visit, until they ope
   db,
 }) => {
   await page.goto('/');
-  await waitForHydration(page);
   // The first visit marks nothing as new
   await expect(noticesLink(page, false)).toBeVisible();
 
@@ -55,7 +54,6 @@ test('a reader sees the notices published since their last visit, until they ope
     await expect(noticeLink(page, second).getByText('Nouveau')).toBeVisible();
     await expect(noticesLink(page, false)).toBeVisible();
     await page.goto('/');
-    await waitForHydration(page);
     await expect(noticeLink(page, second)).toBeVisible();
     await expect(noticeLink(page, second).getByText('Nouveau')).toHaveCount(0);
     await expect(noticesLink(page, false)).toBeVisible();
@@ -80,7 +78,6 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
 
   await signIn(newReader);
   await page.goto('/');
-  await waitForHydration(page);
 
   const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
   const notice = await db.artwork.create({
@@ -98,7 +95,6 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
 
     await page.goto('/artworks');
     await expect(noticeLink(page, notice.title).getByText('Nouveau')).toBeVisible();
-    await waitForHydration(page);
 
     // Signing in on the other device brings what the account has seen
     const response = await other.request.post('/api/auth/sign-in/email', {
@@ -122,7 +118,6 @@ test('a reader moves to the second page of the list, where new notices are still
   db,
 }) => {
   await page.goto('/');
-  await waitForHydration(page);
 
   const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
   const stamp = Date.now();
@@ -142,7 +137,6 @@ test('a reader moves to the second page of the list, where new notices are still
     await expect(noticeLink(page, title(24))).toBeVisible();
     await expect(noticeLink(page, title(25))).toHaveCount(0);
 
-    await waitForHydration(page);
     await page.getByRole('link', { name: 'Suivant' }).click();
     await expect(page).toHaveURL(/[?&]page=2/);
     await expect(noticeLink(page, title(25)).getByText('Nouveau')).toBeVisible();

@@ -37,6 +37,25 @@ export const test = base.extend<
   },
   { db: ReturnType<typeof createPrismaClient> }
 >({
+  // Every page load waits for React to hydrate the page: a click or a keystroke before it is lost
+  context: async ({ context }, provide) => {
+    context.on('page', page => {
+      const goto = page.goto.bind(page);
+      const reload = page.reload.bind(page);
+      page.goto = async (...args) => {
+        const response = await goto(...args);
+        await waitForHydration(page);
+        return response;
+      };
+      page.reload = async (...args) => {
+        const response = await reload(...args);
+        await waitForHydration(page);
+        return response;
+      };
+    });
+    await provide(context);
+  },
+
   attemptSignIn: async ({ page, baseURL }, provide) => {
     await provide(account => {
       const { email, password } =
@@ -93,6 +112,12 @@ export const test = base.extend<
 export async function waitForHydration(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  // Content behind a <Suspense> hydrates after the shell: wait until React owns every component
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-slot]')].every(element =>
+      Object.keys(element).some(key => key.startsWith('__reactProps$')),
+    ),
+  );
 }
 
 /**
@@ -101,7 +126,6 @@ export async function waitForHydration(page: Page) {
  */
 export async function startNotice(page: Page, title: string, { published = false } = {}) {
   await page.goto('/dashboard/artworks/create');
-  await waitForHydration(page);
   await page.getByLabel('Titre *', { exact: true }).fill(title);
   if (published) {
     await page.getByRole('combobox', { name: 'Statut', exact: true }).click();

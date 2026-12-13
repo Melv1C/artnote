@@ -1,5 +1,5 @@
 import { createEmailVerificationToken } from 'better-auth/api';
-import { PASSWORD, accounts, expect, test, waitForHydration } from './fixtures';
+import { PASSWORD, accounts, expect, test } from './fixtures';
 
 const SENT = (email: string) =>
   `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
@@ -25,7 +25,6 @@ test('a new reader confirms their address before signing in', async ({ page, db 
   const email = `confirm-${testInfo.testId}-${Date.now()}@example.com`;
 
   await page.goto('/');
-  await waitForHydration(page);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Créer un compte' }).click();
