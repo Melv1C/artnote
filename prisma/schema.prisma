@@ -159,6 +159,9 @@ model Artwork {
   openings    NoticeOpening[]
   terms       ArtworkTerm[]
 
+  @@index([status, publishedAt])
+  @@index([writerId])
+  @@index([placeId])
   @@map("artwork")
 }
 
@@ -188,6 +191,7 @@ model ArtworkArtist {
   artist  Artist  @relation(fields: [artistId], references: [id], onDelete: Cascade)
 
   @@unique([artworkId, artistId])
+  @@index([artistId])
   @@map("artwork_artist")
 }
 
