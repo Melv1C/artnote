@@ -41,7 +41,7 @@ const toArtworkFields = (form: ArtworkForm) => ({
   placeId: form.placeId,
 });
 
-const toImageRows = (artworkId: string, userId: string, form: ArtworkForm) =>
+const toImageRows = (artworkId: string, form: ArtworkForm) =>
   form.images.map(image => ({
     artworkId,
     imageId: image.imageId,
@@ -49,8 +49,6 @@ const toImageRows = (artworkId: string, userId: string, form: ArtworkForm) =>
     isMain: image.isMain,
     legend: image.legend,
     source: image.source,
-    createdById: userId,
-    updatedById: userId,
   }));
 
 const toArtistRows = (artworkId: string, form: ArtworkForm) =>
@@ -82,7 +80,7 @@ export const createArtwork = createServerFn({ method: 'POST' })
       const artwork = await tx.artwork.create({
         data: { ...toArtworkFields(form), publishedAt, writerId: user.id },
       });
-      await tx.artworkImage.createMany({ data: toImageRows(artwork.id, user.id, form) });
+      await tx.artworkImage.createMany({ data: toImageRows(artwork.id, form) });
       await tx.artworkArtist.createMany({ data: toArtistRows(artwork.id, form) });
       await syncArtworkTerms(tx, artwork.id, form.notice);
       return artwork.id;
@@ -103,7 +101,7 @@ export const updateArtwork = createServerFn({ method: 'POST' })
         data: { ...toArtworkFields(form), publishedAt },
       });
       await tx.artworkImage.deleteMany({ where: { artworkId } });
-      await tx.artworkImage.createMany({ data: toImageRows(artworkId, user.id, form) });
+      await tx.artworkImage.createMany({ data: toImageRows(artworkId, form) });
       await tx.artworkArtist.deleteMany({ where: { artworkId } });
       await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form) });
       await syncArtworkTerms(tx, artworkId, form.notice);
@@ -156,8 +154,6 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
           isMain,
           legend,
           source,
-          createdById: user.id,
-          updatedById: user.id,
         })),
       });
       await tx.artworkArtist.createMany({

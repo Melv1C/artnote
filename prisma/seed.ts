@@ -93,7 +93,7 @@ async function seedCatalogue(adminId: string) {
     await prisma.artworkImage.upsert({
       where: { artworkId_imageId: { artworkId, imageId: image.id } },
       update: { source },
-      create: { artworkId, imageId: image.id, isMain: true, source, ...audit },
+      create: { artworkId, imageId: image.id, isMain: true, source },
     });
   }
 }

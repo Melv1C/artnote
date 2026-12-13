@@ -15,8 +15,6 @@ test('a writer duplicates a published notice as a draft of their own', async ({
       imageId: image.id,
       isMain: true,
       legend: 'Légende',
-      createdById: admin.id,
-      updatedById: admin.id,
     },
   });
 

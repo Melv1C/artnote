@@ -27,14 +27,12 @@ model User {
   // When the account last opened the notices list; empty until its first visit
   noticesSeenAt  DateTime?
 
-  artistsCreated Artist[]       @relation("ArtistCreatedBy")
-  artistsUpdated Artist[]       @relation("ArtistUpdatedBy")
-  placesCreated  Place[]        @relation("PlaceCreatedBy")
-  placesUpdated  Place[]        @relation("PlaceUpdatedBy")
-  termsCreated   Term[]         @relation("TermCreatedBy")
-  termsUpdated   Term[]         @relation("TermUpdatedBy")
-  imagesCreated  ArtworkImage[] @relation("ImageCreatedBy")
-  imagesUpdated  ArtworkImage[] @relation("ImageUpdatedBy")
+  artistsCreated Artist[] @relation("ArtistCreatedBy")
+  artistsUpdated Artist[] @relation("ArtistUpdatedBy")
+  placesCreated  Place[]  @relation("PlaceCreatedBy")
+  placesUpdated  Place[]  @relation("PlaceUpdatedBy")
+  termsCreated   Term[]   @relation("TermCreatedBy")
+  termsUpdated   Term[]   @relation("TermUpdatedBy")
 
   banned     Boolean?
   banReason  String?
@@ -203,16 +201,8 @@ model ArtworkImage {
   legend    String? // Rich text legend/caption for the image
   source    String? // Source/credit for the image
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  createdById String
-  updatedById String
-
   artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
   image   Image   @relation(fields: [imageId], references: [id], onDelete: Cascade)
-
-  createdBy User @relation("ImageCreatedBy", fields: [createdById], references: [id])
-  updatedBy User @relation("ImageUpdatedBy", fields: [updatedById], references: [id])
 
   @@unique([artworkId, imageId])
   @@map("artwork_image")

@@ -3,7 +3,7 @@ import { IdSchema, UserRoleSchema } from './common';
 
 /** Why `deleteUser` refuses an account that notices or audit ids still reference */
 export const USER_HAS_CONTENT_ERROR =
-  'Cet utilisateur a écrit des notices ou modifié des artistes, lieux, termes ou images : il ne peut pas être supprimé. Suspendez-le plutôt.';
+  'Cet utilisateur a écrit des notices ou modifié des artistes, lieux ou termes : il ne peut pas être supprimé. Suspendez-le plutôt.';
 
 /** A user as Better Auth returns it. Private: never send it from a public server function. */
 export const UserSchema = z.object({

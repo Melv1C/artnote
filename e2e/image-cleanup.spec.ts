@@ -36,7 +36,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
       title: 'Notice avec une image ancienne',
       status: 'DRAFT',
       writerId: admin.id,
-      images: { create: { imageId: used.id, createdById: admin.id, updatedById: admin.id } },
+      images: { create: { imageId: used.id } },
     },
   });
   // An old unused image whose file fails to delete: the storage refuses a key over 1024 bytes
