@@ -60,7 +60,7 @@ export const toArtworkFilters = (search: ArtworksSearch): ArtworkFilters => ({
   page: search.page,
 });
 
-/** Ids of the rows one search word matches, from `idsContaining`. */
+/** Ids of the rows one search word matches, from `idsMatching`. */
 export type ArtworkSearchIds = {
   /** Notices whose title, medium or text contains the word */
   artworks: string[];
