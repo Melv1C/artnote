@@ -82,3 +82,23 @@ test('the search ignores the markup of notices and biographies', async ({ page, 
   await page.getByRole('textbox', { name: 'Rechercher un artiste' }).fill('<p>');
   await expect(page.getByText('Aucun artiste trouvé.')).toBeVisible();
 });
+
+test('the search reads a paragraph break as a space', async ({ page, db }) => {
+  const { icarus } = notices;
+  await db.artwork.update({
+    where: { id: icarus.id },
+    data: { notice: '<p>Icare tombe à la fin.</p><p>Début du labour.</p>' },
+  });
+  try {
+    await page.goto('/artworks');
+    const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
+    await search.fill('fin. Début');
+    await expect(page.getByRole('heading', { name: notices.lamb.title })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: icarus.title })).toBeVisible();
+
+    await search.fill('fin.Début');
+    await expect(page.getByText('Aucune notice ne correspond')).toBeVisible();
+  } finally {
+    await db.artwork.update({ where: { id: icarus.id }, data: { notice: icarus.notice } });
+  }
+});
