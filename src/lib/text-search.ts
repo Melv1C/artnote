@@ -13,6 +13,9 @@ type SearchableColumns = {
 /** Columns that store the rich text editor's HTML: only the text between tags is searched. */
 const htmlColumns = new Set(['biography', 'notice']);
 
+/** A run of the editor's block tags, such as `</p><p>`: read as one space, like a line break. */
+const blockTags = '(</?(p|h[1-6]|ul|ol|li|blockquote|pre|br|hr)( [^>]*)?/?>)+';
+
 /**
  * Ids of the `table` rows where one of `columns` contains `text`, ignoring case and accents
  * (Postgres `unaccent`, which Prisma's `contains` cannot call). `undefined` without a text.
@@ -28,7 +31,7 @@ export async function idsContaining<T extends keyof SearchableColumns>(
   const matches = columns.map(column => {
     const value = Prisma.raw(`"${column}"`);
     const searched = htmlColumns.has(column)
-      ? Prisma.sql`regexp_replace(${value}, '<[^>]*>', '', 'g')`
+      ? Prisma.sql`regexp_replace(regexp_replace(${value}, ${blockTags}, ' ', 'g'), '<[^>]*>', '', 'g')`
       : value;
     return Prisma.sql`unaccent(${searched}) ILIKE unaccent(${pattern})`;
   });
