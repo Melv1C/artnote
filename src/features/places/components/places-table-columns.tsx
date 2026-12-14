@@ -1,12 +1,13 @@
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
-import { formatShortDate, plural } from '@/lib/format';
+import { formatShortDate, isPlural, plural } from '@/lib/format';
 import type { PlaceWithRelations } from '@/schemas/place';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { deletePlace } from '../actions/place-mutations';
 import { placeKeys } from '../hooks/use-places';
+import { placeLocality } from '../lib/place-display';
 import { PLACE_TYPE_LABELS } from '../lib/place-types';
 
 export const columns: PagedColumnDef<PlaceWithRelations>[] = [
@@ -27,8 +28,8 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
         <p className="text-xs text-muted-foreground @3xl:hidden">
           {[
             PLACE_TYPE_LABELS[row.original.type],
-            [row.original.city, row.original.country].filter(Boolean).join(', '),
-            plural(row.original.artworks.length, 'œuvre'),
+            placeLocality(row.original),
+            plural(row.original.noticeCount, 'œuvre'),
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -49,9 +50,7 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
     cell: ({ row }) => (
       <>
         {/* With the country, until its column shows */}
-        <span className="@4xl:hidden">
-          {[row.original.city, row.original.country].filter(Boolean).join(', ') || '—'}
-        </span>
+        <span className="@4xl:hidden">{placeLocality(row.original) || '—'}</span>
         <span className="hidden @4xl:inline">{row.original.city || '—'}</span>
       </>
     ),
@@ -68,7 +67,7 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
     meta: { className: 'hidden @3xl:table-cell' },
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
-        {plural(row.original.artworks.length, 'œuvre')}
+        {plural(row.original.noticeCount, 'œuvre')}
       </span>
     ),
   },
@@ -95,7 +94,7 @@ function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
       />
       <DeleteMenuItem
         title={`Supprimer ${place.name} ?`}
-        consequence={`Ce lieu conserve ${plural(place.artworks.length, 'notice')}, qui ${place.artworks.length >= 2 ? 'n’auront' : 'n’aura'} plus de lieu.`}
+        consequence={`Ce lieu conserve ${plural(place.noticeCount, 'notice')}, qui ${isPlural(place.noticeCount) ? 'n’auront' : 'n’aura'} plus de lieu.`}
         onDelete={async () => {
           await deletePlace({ data: place.id });
           await queryClient.invalidateQueries({ queryKey: placeKeys.all });

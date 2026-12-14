@@ -3,7 +3,7 @@ import { ImageSchema } from './image';
 import {
   WebLinkSchema,
   IdSchema,
-  PaginationSchema,
+  SearchPageSchema,
   PlaceTypeSchema,
   SearchTextSchema,
 } from './common';
@@ -44,13 +44,12 @@ export const MapPlaceSchema = PublicPlaceSchema.extend({
   notices: MapNoticeSchema.array(),
 });
 
-/** A place with the notices located there (dashboard). */
+/** A place with its number of notices, every writer's (dashboard). */
 export const PlaceWithRelationsSchema = PlaceSchema.extend({
-  artworks: z.array(z.object({ id: z.string(), title: z.string() })),
+  noticeCount: z.number().int(),
 });
 
-export const PlaceFiltersSchema = PaginationSchema.extend({
-  search: SearchTextSchema.optional(),
+export const PlaceFiltersSchema = SearchPageSchema.extend({
   type: PlaceTypeSchema.optional(),
   city: SearchTextSchema.optional(),
   country: SearchTextSchema.optional(),

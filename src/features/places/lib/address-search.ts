@@ -1,3 +1,4 @@
+import { z } from '@/lib/zod';
 import type { AddressResult } from '@/schemas/place';
 import { formatCoordinate } from './place-position';
 
@@ -5,12 +6,14 @@ import { formatCoordinate } from './place-position';
 export const MAX_ADDRESS_RESULTS = 5;
 
 /** The fields of a Nominatim search result (`format=jsonv2&addressdetails=1`) we read. */
-export interface NominatimPlace {
-  lat: string;
-  lon: string;
-  display_name: string;
-  address?: Partial<Record<string, string>>;
-}
+export const NominatimPlaceSchema = z.object({
+  lat: z.string(),
+  lon: z.string(),
+  display_name: z.string(),
+  address: z.record(z.string(), z.string()).optional(),
+});
+
+type NominatimPlace = z.infer<typeof NominatimPlaceSchema>;
 
 /**
  * Nominatim's search response as address search results: its full label, its position, the

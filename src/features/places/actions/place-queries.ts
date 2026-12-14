@@ -1,19 +1,19 @@
-import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { pageWindow, paginate } from '@/lib/pagination';
 import { prisma } from '@/lib/prisma';
 import { idsContaining, idsContainingWords } from '@/lib/text-search';
 import { IdSchema } from '@/schemas/common';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
-import { MapPlaceSchema, PlaceFiltersSchema, PlaceWithRelationsSchema } from '@/schemas/place';
+import {
+  MapPlaceSchema,
+  PlaceFiltersSchema,
+  PlaceSchema,
+  PlaceWithRelationsSchema,
+} from '@/schemas/place';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { buildPlaceWhere } from '../lib/place-filters';
 import { MAP_NOTICES_SHOWN } from '../lib/place-map';
-
-const placeInclude = {
-  artworks: { select: { id: true, title: true } },
-} satisfies Prisma.PlaceInclude;
 
 export const fetchPlaces = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
@@ -30,14 +30,17 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
       prisma.place.count({ where }),
       prisma.place.findMany({
         where,
-        include: placeInclude,
+        // Every writer's notices, drafts included
+        include: { _count: { select: { artworks: true } } },
         orderBy: { createdAt: 'desc' },
         ...pageWindow(filters.page, filters.limit),
       }),
     ]);
 
     return {
-      places: PlaceWithRelationsSchema.array().parse(places),
+      places: PlaceWithRelationsSchema.array().parse(
+        places.map(({ _count, ...place }) => ({ ...place, noticeCount: _count.artworks })),
+      ),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };
   });
@@ -46,9 +49,9 @@ export const fetchPlace = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
   .validator(IdSchema)
   .handler(async ({ data: placeId }) => {
-    const place = await prisma.place.findUnique({ where: { id: placeId }, include: placeInclude });
+    const place = await prisma.place.findUnique({ where: { id: placeId } });
     if (!place) throw notFound();
-    return PlaceWithRelationsSchema.parse(place);
+    return PlaceSchema.parse(place);
   });
 
 /**

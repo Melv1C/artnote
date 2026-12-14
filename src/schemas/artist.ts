@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { ArtworkStatusSchema, IdSchema, PaginationSchema, SearchTextSchema } from './common';
+import { IdSchema, SearchPageSchema } from './common';
 
 export const ArtistSchema = z.object({
   id: z.string(),
@@ -17,19 +17,12 @@ export const ArtistSchema = z.object({
 /** An artist as public pages show it: no audit columns. */
 export const PublicArtistSchema = ArtistSchema.omit({ createdById: true, updatedById: true });
 
-/** An artist with the notices it appears in (dashboard). */
+/** An artist with the titles of the notices that credit it, every writer's (dashboard). */
 export const ArtistWithRelationsSchema = ArtistSchema.extend({
-  artworks: z.array(
-    z.object({
-      id: z.string(),
-      artwork: z.object({ id: z.string(), title: z.string(), status: ArtworkStatusSchema }),
-    }),
-  ),
+  artworks: z.array(z.object({ artwork: z.object({ title: z.string() }) })),
 });
 
-export const ArtistFiltersSchema = PaginationSchema.extend({
-  search: SearchTextSchema.optional(),
-});
+export const ArtistFiltersSchema = SearchPageSchema;
 
 /** A birth or death date as the sources give it: "1950", "01/01/1950", "vers 1525", "XIXe siècle". */
 const artistDate = z.string().trim().max(100);
