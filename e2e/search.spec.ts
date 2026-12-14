@@ -2,7 +2,9 @@ import { expect, notices, places, test } from './fixtures';
 
 // French readers search without accents: "denombrement" finds "Dénombrement", and the other way round
 
-test('a reader finds notices by their title or place without typing accents', async ({ page }) => {
+test('a reader finds notices by their title, place or city without typing accents', async ({
+  page,
+}) => {
   await page.goto('/artworks');
   const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
 
@@ -21,6 +23,10 @@ test('a reader finds notices by their title or place without typing accents', as
   await search.fill('pàysage');
   await expect(heading(notices.lamb.title)).toHaveCount(0);
   await expect(heading(notices.icarus.title)).toBeVisible();
+
+  await search.fill('gand');
+  await expect(heading(notices.icarus.title)).toHaveCount(0);
+  await expect(heading(notices.lamb.title)).toBeVisible();
 });
 
 test('a writer searches the dashboard lists without typing accents', async ({ page, signIn }) => {

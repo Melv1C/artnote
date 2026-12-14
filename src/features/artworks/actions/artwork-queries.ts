@@ -50,7 +50,7 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
     const [artworks, artists, places] = await Promise.all([
       idsContaining('artwork', ['title', 'medium', 'notice'], filters.search),
       idsContaining('artist', ['firstName', 'lastName'], filters.search),
-      idsContaining('place', ['name'], filters.search),
+      idsContaining('place', ['name', 'city'], filters.search),
     ]);
     const where = buildArtworkWhere(filters, { artworks, artists, places });
     const orderBy = buildArtworkOrderBy(filters);
