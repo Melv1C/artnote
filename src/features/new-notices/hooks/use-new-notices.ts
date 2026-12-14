@@ -1,4 +1,5 @@
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
 import { SeenNoticesSchema } from '@/schemas/new-notices';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -24,11 +25,9 @@ const listeners = new Set<() => void>();
 
 function readStored(): SeenNotices | null {
   try {
-    const result = SeenNoticesSchema.safeParse(
-      JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'),
-    );
-    return result.success ? result.data : null;
+    return SeenNoticesSchema.parse(JSON.parse(readStorage(STORAGE_KEY) ?? 'null'));
   } catch {
+    // Nothing stored, or not what this version stores: start afresh
     return null;
   }
 }
@@ -41,11 +40,7 @@ function current(): SeenNotices {
 
 function store(next: SeenNotices) {
   seen = next;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Private browsing or blocked storage: the memory copy lasts until the page reloads
-  }
+  writeStorage(STORAGE_KEY, JSON.stringify(next));
   for (const listener of listeners) listener();
 }
 

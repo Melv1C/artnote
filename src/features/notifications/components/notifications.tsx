@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { InstallSheet } from '@/features/install/components/install-prompt';
 import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
 import { cn } from '@/lib/utils';
 import { Bell, BellOff, BellRing, X } from 'lucide-react';
 import { useState } from 'react';
@@ -12,13 +13,7 @@ const PRIVACY =
 
 const DISMISSED_KEY = 'artnote:notifications-invitation-dismissed';
 
-function readDismissed() {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
+const readDismissed = () => readStorage(DISMISSED_KEY) !== null;
 
 /** The install steps, for an iPhone where notifications need ArtNote on the home screen. */
 function InstallFirstButton({ children, className }: { children: string; className?: string }) {
@@ -53,11 +48,7 @@ export function NotificationsInvitation() {
 
   function dismiss() {
     setDismissed(true);
-    try {
-      localStorage.setItem(DISMISSED_KEY, '1');
-    } catch {
-      // Private browsing or blocked storage: hidden until the page reloads
-    }
+    writeStorage(DISMISSED_KEY, '1');
   }
 
   return (

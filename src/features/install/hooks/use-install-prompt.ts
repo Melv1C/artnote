@@ -1,4 +1,5 @@
 import { trackEvent } from '@/features/analytics/hooks/track-event';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
 import { isStandalone } from '@/lib/standalone';
 import { useSyncExternalStore } from 'react';
 import {
@@ -28,21 +29,13 @@ let state: InstallState | undefined;
 const listeners = new Set<() => void>();
 
 function readDismissedAt() {
-  try {
-    const value = Number(localStorage.getItem(DISMISSED_AT_KEY));
-    return value > 0 ? value : null;
-  } catch {
-    return null;
-  }
+  const value = Number(readStorage(DISMISSED_AT_KEY));
+  return value > 0 ? value : null;
 }
 
 function writeDismissedAt(value: number) {
   dismissedAt = value;
-  try {
-    localStorage.setItem(DISMISSED_AT_KEY, String(value));
-  } catch {
-    // Private browsing or blocked storage: the memory copy is enough for this visit
-  }
+  writeStorage(DISMISSED_AT_KEY, String(value));
 }
 
 function getState(): InstallState {
