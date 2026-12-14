@@ -103,6 +103,28 @@ test('the search reads a paragraph break as a space', async ({ page, db }) => {
   }
 });
 
+test('the search reads HTML entities as their characters', async ({ page, db }) => {
+  const { icarus } = notices;
+  await db.artwork.update({
+    where: { id: icarus.id },
+    data: { notice: '<p>Pieter&amp;Jan&nbsp;Steen</p>' },
+  });
+  try {
+    await page.goto('/artworks');
+    const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
+    await search.fill('Pieter&Jan Steen');
+    await expect(page.getByRole('heading', { name: notices.lamb.title })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: icarus.title })).toBeVisible();
+
+    for (const text of ['amp', 'nbsp']) {
+      await search.fill(text);
+      await expect(page.getByText('Aucune notice ne correspond')).toBeVisible();
+    }
+  } finally {
+    await db.artwork.update({ where: { id: icarus.id }, data: { notice: icarus.notice } });
+  }
+});
+
 // Each word of a search may match a different place: a first and a last name, an artist and a title
 
 test('a reader finds a notice when the words sit in different fields', async ({ page }) => {
