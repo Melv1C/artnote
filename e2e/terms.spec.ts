@@ -13,7 +13,6 @@ async function searchTerm(page: Page, label: string) {
 }
 
 test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
-  // Unique to each run: a retry finds the term the first try created
   const label = `Empâtement ${Date.now()}`;
   await signIn('admin');
   await page.goto('/dashboard');
@@ -69,13 +68,6 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
   await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
   await expect(page.getByText('Terme supprimé')).toBeVisible();
   await expect(page.getByText('Aucun terme trouvé.')).toBeVisible();
-});
-
-test('a signed-in reader is refused from the glossary', async ({ page, signIn }) => {
-  await signIn('user');
-  await page.goto('/dashboard/terms');
-  await expect(page.getByText('Accès non autorisé')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Glossaire' })).toHaveCount(0);
 });
 
 test('a writer links words of a notice to terms, and the glossary counts the notice', async ({

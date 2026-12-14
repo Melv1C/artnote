@@ -22,7 +22,7 @@ export const SearchTextSchema = z.string().trim().max(200);
  */
 export const WebLinkSchema = z.url({ protocol: /^https?$/, message: 'URL invalide' });
 
-export const PaginationSchema = z.object({
+const PaginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DASHBOARD_PAGE_SIZE),
 });

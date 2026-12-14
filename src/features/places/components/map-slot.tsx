@@ -13,7 +13,6 @@ export function MapSlot({
   unavailable,
   className,
 }: {
-  /** The lazy map */
   children: ReactNode;
   unavailable: string;
   /** The placeholder's size and shape, the map's own */

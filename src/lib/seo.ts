@@ -3,7 +3,6 @@ import { env } from './env';
 
 export const SITE_NAME = 'ArtNote';
 
-/** A page's `<title>`: "ArtNote - <page>". */
 export const pageTitle = (page: string) => `${SITE_NAME} - ${page}`;
 
 export const SITE_TITLE = pageTitle('La peinture dans tout son art');

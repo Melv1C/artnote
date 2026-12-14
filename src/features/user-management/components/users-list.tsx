@@ -9,7 +9,7 @@ import { useUsersTable } from './users-table';
 
 /**
  * Every account, filtered and sorted in the browser: `fetchUsers` returns at most 100. Past that,
- * move search and paging to the server, as `PagedTable` does for artists and places.
+ * move search and paging to the server, as `PagedTable` does for artists, places and terms.
  */
 export function UsersList() {
   const { data, isLoading, isError } = useUsers();

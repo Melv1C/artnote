@@ -1,7 +1,5 @@
 import { artists, expect, test } from './fixtures';
 
-// Names are unique to each run of a test: a retry finds the artist the first try created
-
 test('a writer gives an artist dates as the sources state them', async ({ page, signIn }) => {
   const lastName = `Patinir ${Date.now()}`;
   await signIn('admin');
