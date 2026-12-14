@@ -10,6 +10,9 @@ export {
   seedNotices as notices,
   seedPlaces as places,
   seedImages as images,
+  seedLambDetail as lambDetail,
+  seedTerms as terms,
+  seedUsers as users,
 } from '../prisma/seed-data';
 
 export const accounts = {

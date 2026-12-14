@@ -1,11 +1,11 @@
-import { accounts, expect, test } from './fixtures';
+import { expect, test, users } from './fixtures';
 
 // Messaging apps build a shared link's card from the Open Graph tags of the served HTML
 test('a shared notice carries its title, description and image, without the default image size', async ({
   request,
   db,
 }) => {
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const image = await db.image.create({
     data: { url: 'https://example.com/sans-taille.jpg', alt: 'Une image sans taille' },
   });

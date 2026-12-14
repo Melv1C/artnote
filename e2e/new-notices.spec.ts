@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { accounts, expect, test, waitForHydration } from './fixtures';
+import { expect, test, users, waitForHydration } from './fixtures';
 
 const noticesLink = (page: Page, isNew: boolean) =>
   page
@@ -21,7 +21,7 @@ test('a reader sees the notices published since their last visit, until they ope
   // The first visit marks nothing as new
   await expect(noticesLink(page, false)).toBeVisible();
 
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const stamp = Date.now();
   const titles = [`Notice nouvelle A ${stamp}`, `Notice nouvelle B ${stamp}`];
   const created = [];
@@ -79,7 +79,7 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
   await signIn(newReader);
   await page.goto('/');
 
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const notice = await db.artwork.create({
     data: {
       title: `Notice nouvelle C ${Date.now()}`,
@@ -119,7 +119,7 @@ test('a reader moves to the second page of the list, where new notices are still
 }) => {
   await page.goto('/');
 
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const stamp = Date.now();
   const title = (n: number) => `Notice paginée ${stamp} ${String(n).padStart(2, '0')}`;
   await db.artwork.createMany({

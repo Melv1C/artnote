@@ -1,8 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { accounts, expect, notices, images, startNotice, test } from './fixtures';
-
-/** The seeded detail, on the Agneau mystique's only image */
-const lambRegion = { x: 0.455, y: 0.68, w: 0.09, h: 0.1 };
+import { expect, images, lambDetail, notices, startNotice, terms, test, users } from './fixtures';
 
 /** The zoom transform's rounding can leave edges that should meet 1/8192 px apart. */
 const ROUNDING = 0.5;
@@ -70,7 +67,7 @@ test('a detail survives a save, and one whose image left the notice reads as pla
   db,
 }) => {
   const title = `Notice aux détails ${Date.now()}`;
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const image = await db.image.create({ data: { url: 'https://example.com/retable.png' } });
   const kept = `<span data-detail-image="${image.id}" data-detail-region="0.1,0.2,0.3,0.4">le manteau</span>`;
   const artwork = await db.artwork.create({
@@ -114,7 +111,7 @@ test('a detail survives a save, and one whose image left the notice reads as pla
 
 test('a writer marks words as a detail, and a reader opens it', async ({ page, signIn, db }) => {
   const title = `Notice au détail ${Date.now()}`;
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const artwork = await db.artwork.create({
     data: {
       title,
@@ -199,7 +196,7 @@ test('a writer edits and removes a detail, and details and terms never overlap',
   signIn,
   db,
 }) => {
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   // No alternative text: the dialog names it by its place among the notice's images
   const second = await db.image.create({ data: { url: images.lamb.url } });
   const artwork = await db.artwork.create({
@@ -210,7 +207,7 @@ test('a writer edits and removes a detail, and details and terms never overlap',
       notice:
         `<p>Voyez <span data-detail-image="${second.id}" data-detail-region="0.1,0.2,0.3,0.4">la main</span>, ` +
         '<span data-detail-image="missing-image" data-detail-region="0,0,1,1">le manteau</span> ' +
-        'et le <span data-term-id="seed-term-polyptyque">polyptyque</span>.</p>',
+        `et le <span data-term-id="${terms.polyptyque.id}">polyptyque</span>.</p>`,
       images: {
         create: [images.lamb.id, second.id].map((imageId, sortOrder) => ({
           imageId,
@@ -306,7 +303,7 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
   page,
   db,
 }) => {
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const second = await db.image.create({ data: { url: images.lamb.url, alt: 'Le retable fermé' } });
   const region = { x: 0.4, y: 0.3, w: 0.2, h: 0.4 };
   const artwork = await db.artwork.create({
@@ -379,7 +376,7 @@ async function openLambDetailTwice(page: Page, settle = 0) {
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
     // Let a late size callback land before checking where the view settled
     await page.waitForTimeout(settle);
-    await expectDetailInView(viewer, caption, image, lambRegion);
+    await expectDetailInView(viewer, caption, image, lambDetail);
     if (close === 'Escape') await page.keyboard.press('Escape');
     else await viewer.getByRole('button', { name: 'Fermer' }).click();
     await expect(viewer).toBeHidden();
@@ -412,7 +409,7 @@ test('a detail at the edge of the painting keeps the painting over that side of 
   page,
   db,
 }) => {
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const region = { x: 0, y: 0.45, w: 0.1, h: 0.1 };
   const artwork = await db.artwork.create({
     data: {

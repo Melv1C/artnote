@@ -1,4 +1,4 @@
-import { accounts, expect, notices, test } from './fixtures';
+import { expect, notices, test, users } from './fixtures';
 
 test('a writer duplicates a published notice as a draft of their own', async ({
   page,
@@ -6,7 +6,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
   db,
 }) => {
   const original = notices.icarus;
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   // Icarus has no image in the seed: attach one for this test
   const image = await db.image.create({ data: { url: 'https://example.com/icare.png' } });
   const attachment = await db.artworkImage.create({
@@ -29,7 +29,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
     await page.getByRole('menuitem', { name: 'Dupliquer' }).click();
 
     // The copy opens in the editor
-    await expect(page).toHaveURL(/\/dashboard\/artworks\/(?!seed-artwork-icarus)[^/]+\/edit$/);
+    await expect(page).toHaveURL(new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`));
     const copyTitle = `${original.title} (copie)`;
     await expect(page.getByLabel('Titre *', { exact: true })).toHaveValue(copyTitle);
 

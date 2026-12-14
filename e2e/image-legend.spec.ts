@@ -1,4 +1,4 @@
-import { accounts, expect, images, startNotice, test, waitForHydration } from './fixtures';
+import { expect, images, startNotice, test, users, waitForHydration } from './fixtures';
 
 // A 3×2 PNG
 const PIXEL = Buffer.from(
@@ -71,7 +71,7 @@ test('a writer sets an image legend in italics and links its source, and readers
 });
 
 test('after a reload, the gallery shows the legend of the image in view', async ({ page, db }) => {
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const second = await db.image.create({ data: { url: images.lamb.url, alt: 'Le retable fermé' } });
   const artwork = await db.artwork.create({
     data: {

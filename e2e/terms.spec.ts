@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { accounts, expect, notices, startNotice, test, waitForHydration } from './fixtures';
+import { expect, notices, startNotice, test, users, waitForHydration } from './fixtures';
 
 /**
  * Search the glossary for `label` and wait until the list shows only its matches: a row's menu
@@ -161,7 +161,7 @@ test('a deleted term reads as plain text in the notices that marked it', async (
   db,
 }) => {
   const label = `Craquelure ${Date.now()}`;
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const audit = { createdById: admin.id, updatedById: admin.id };
   const term = await db.term.create({
     data: { label, definition: 'Fissure du vernis.', ...audit },
