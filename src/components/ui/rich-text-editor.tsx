@@ -1,31 +1,15 @@
 import './rich-text-editor.css';
 
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { PaintingDetailButton } from '@/features/artworks/components/admin/painting-detail-button';
-import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
-import { TermButton } from '@/features/terms/components/term-palette';
 import { linkHref, shortenAddressLinks } from '@/lib/rich-text-links';
-import type { Image } from '@/schemas/image';
-import type { PublicTerm } from '@/schemas/term';
 import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Superscript } from '@tiptap/extension-superscript';
 import { TextAlign } from '@tiptap/extension-text-align';
-import {
-  type AnyExtension,
-  type Editor,
-  EditorContent,
-  Extension,
-  Mark,
-  mergeAttributes,
-  useEditor,
-} from '@tiptap/react';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { type AnyExtension, type Editor, EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {
   AlignCenter,
@@ -50,13 +34,13 @@ import {
   Undo,
   Unlink,
 } from 'lucide-react';
-import { Fragment, type ReactNode, useEffect, useState } from 'react';
+import { Fragment, type ReactNode, useEffect } from 'react';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
 
 /**
  * The formatting a rich text field keeps. Every editor loads all of it, so saving never drops
  * formatting a stored text already has; `features` only chooses the toolbar's buttons. Undo and
- * redo are always there.
+ * redo are always there. A field adds its own marks and buttons through `extensions` and `tools`.
  */
 const ALL_FEATURES = [
   'headings',
@@ -71,20 +55,11 @@ const ALL_FEATURES = [
   'blockquote',
   'link',
   'footnotes',
-  'terms',
-  'details',
 ] as const;
 
 type RichTextFeature = (typeof ALL_FEATURES)[number];
 
-// Glossary terms and details belong to notices only
-const DEFAULT_FEATURES = ALL_FEATURES.filter(
-  feature => feature !== 'terms' && feature !== 'details',
-);
-
 export const editorPresets = {
-  /** A notice: every button, the glossary's "Terme" and "Détail" included */
-  notice: ALL_FEATURES,
   /** References and links: no headings, footnotes or layout */
   bibliography: ['bold', 'italic', 'strike', 'lists', 'link'],
   /** An artist's life and work: emphasis, lists and links */
@@ -98,147 +73,7 @@ const headingsClass =
 export const richTextLinkClass =
   'text-primary hover:text-primary/80 underline underline-offset-2 decoration-primary/50';
 
-/** Words of a notice linked to a glossary term: `<span data-term-id="…">`. */
-export const TermMark = Mark.create({
-  name: 'term',
-  // Typing after a term does not extend it
-  inclusive: false,
-  addAttributes: () => ({
-    termId: {
-      default: null,
-      parseHTML: element => element.getAttribute('data-term-id'),
-      renderHTML: attributes => ({ 'data-term-id': attributes.termId as string }),
-    },
-  }),
-  parseHTML: () => [{ tag: 'span[data-term-id]' }],
-  renderHTML: ({ HTMLAttributes }) => [
-    'span',
-    mergeAttributes(HTMLAttributes, { class: termMarkClass }),
-    0,
-  ],
-});
-
-const termMarkClass =
-  'underline decoration-dotted decoration-primary decoration-2 underline-offset-4';
-
-/**
- * In a viewer, a mark of one of `termIds` is a button that opens its term's definition; a mark of
- * any other term, such as a deleted one, reads as plain text.
- */
-function viewerTermMark(termIds: ReadonlySet<string>) {
-  return TermMark.extend({
-    renderHTML: ({ mark, HTMLAttributes }) =>
-      termIds.has(mark.attrs.termId as string)
-        ? [
-            'span',
-            mergeAttributes(HTMLAttributes, {
-              role: 'button',
-              tabindex: '0',
-              'aria-haspopup': 'dialog',
-              class: cn(
-                termMarkClass,
-                'cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-ring',
-              ),
-            }),
-            0,
-          ]
-        : ['span', 0],
-  });
-}
-
-/**
- * Words of a notice linked to a detail, a rectangle of one of its images:
- * `<span data-detail-image="<imageId>" data-detail-region="x,y,w,h">`, in fractions of the image.
- */
-export const PaintingDetailMark = Mark.create({
-  name: 'paintingDetail',
-  inclusive: false,
-  // Words are a detail or a term, never both
-  excludes: 'paintingDetail term',
-  addAttributes: () => ({
-    imageId: {
-      default: null,
-      parseHTML: element => element.getAttribute('data-detail-image'),
-      renderHTML: attributes => ({ 'data-detail-image': attributes.imageId as string }),
-    },
-    region: {
-      default: null,
-      parseHTML: element => element.getAttribute('data-detail-region'),
-      renderHTML: attributes => ({ 'data-detail-region': attributes.region as string }),
-    },
-  }),
-  parseHTML: () => [{ tag: 'span[data-detail-image]' }],
-  renderHTML: ({ HTMLAttributes }) => [
-    'span',
-    mergeAttributes(HTMLAttributes, { class: detailMarkClass }),
-    0,
-  ],
-});
-
-// A magnifier after the words (rich-text-editor.css) tells it from a term
-const detailMarkClass =
-  'painting-detail underline decoration-dashed decoration-primary decoration-1 underline-offset-4';
-
-/**
- * In a viewer, a detail mark on one of `imageIds` is a button that opens the image on it; a mark
- * on any other image, such as one removed from the notice, reads as plain text.
- */
-function viewerDetailMark(imageIds: ReadonlySet<string>) {
-  return PaintingDetailMark.extend({
-    renderHTML: ({ mark, HTMLAttributes }) =>
-      imageIds.has(mark.attrs.imageId as string) && parseDetailRegion(mark.attrs.region as string)
-        ? [
-            'span',
-            mergeAttributes(HTMLAttributes, {
-              role: 'button',
-              tabindex: '0',
-              'aria-haspopup': 'dialog',
-              class: cn(
-                detailMarkClass,
-                'cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-ring',
-              ),
-            }),
-            0,
-          ]
-        : ['span', 0],
-  });
-}
-
-// The notice's current images, which the editor sends in a transaction's meta
-const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
-
-/** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
-const BrokenDetails = Extension.create({
-  name: 'brokenDetails',
-  addProseMirrorPlugins: () => [
-    new Plugin<ReadonlySet<string>>({
-      key: detailImagesKey,
-      state: {
-        init: () => new Set(),
-        apply: (tr, imageIds) => tr.getMeta(detailImagesKey) ?? imageIds,
-      },
-      props: {
-        decorations: state => {
-          const imageIds = detailImagesKey.getState(state);
-          const broken: Decoration[] = [];
-          state.doc.descendants((node, pos) => {
-            const mark = node.marks.find(({ type }) => type.name === 'paintingDetail');
-            if (mark && !imageIds?.has(mark.attrs.imageId as string))
-              broken.push(
-                Decoration.inline(pos, pos + node.nodeSize, {
-                  class: 'text-destructive line-through',
-                  title: 'Image retirée de la notice : modifiez ou retirez ce détail',
-                }),
-              );
-          });
-          return DecorationSet.create(state.doc, broken);
-        },
-      },
-    }),
-  ],
-});
-
-function editorExtensions(marks: AnyExtension[] = [TermMark, PaintingDetailMark]): AnyExtension[] {
+function editorExtensions(extensions: readonly AnyExtension[]): AnyExtension[] {
   return [
     StarterKit.configure({
       // tiptap-footnotes needs a document that ends with the footnotes, added below
@@ -265,7 +100,7 @@ function editorExtensions(marks: AnyExtension[] = [TermMark, PaintingDetailMark]
     Footnotes,
     Footnote,
     FootnoteReference,
-    ...marks,
+    ...extensions,
   ];
 }
 
@@ -383,11 +218,11 @@ function ToggleButtons({ editor, buttons }: { editor: Editor; buttons: ToggleBut
 function Toolbar({
   editor,
   features,
-  images,
+  tools,
 }: {
   editor: Editor;
   features: readonly RichTextFeature[];
-  images: readonly DetailImage[];
+  tools?: (editor: Editor) => ReactNode[];
 }) {
   const has = (feature: RichTextFeature) => features.includes(feature);
   const marks = MARK_BUTTONS.filter(({ feature }) => has(feature));
@@ -534,8 +369,7 @@ function Toolbar({
         <sup className="text-xs font-bold ml-0.5">1</sup>
       </Button>
     ),
-    has('terms') && <TermButton key="terms" editor={editor} />,
-    has('details') && <PaintingDetailButton key="details" editor={editor} images={images} />,
+    ...(tools?.(editor) ?? []),
   ].filter(Boolean);
 
   return (
@@ -560,11 +394,11 @@ interface RichTextEditorProps {
   className?: string;
   placeholder?: string;
   features?: readonly RichTextFeature[];
-  /** The notice's images, on which "Détail" draws */
-  images?: readonly DetailImage[];
+  /** The field's own marks and plugins, after the formatting every field keeps */
+  extensions?: readonly AnyExtension[];
+  /** The field's own toolbar groups, each with a `key`, after the formatting buttons */
+  tools?: (editor: Editor) => ReactNode[];
 }
-
-type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
 
 export function RichTextEditor({
   value,
@@ -572,11 +406,12 @@ export function RichTextEditor({
   label,
   className,
   placeholder = 'Commencez à écrire…',
-  features = DEFAULT_FEATURES,
-  images = [],
+  features = ALL_FEATURES,
+  extensions = [],
+  tools,
 }: RichTextEditorProps) {
   const editor = useEditor({
-    extensions: [...editorExtensions(), BrokenDetails],
+    extensions: editorExtensions(extensions),
     content: value || '',
     immediatelyRender: false,
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? null : editor.getHTML()),
@@ -590,12 +425,6 @@ export function RichTextEditor({
     },
   });
   useEditorValue(editor, value);
-  const imageIdList = images.map(({ id }) => id).join();
-  useEffect(() => {
-    editor?.view.dispatch(
-      editor.state.tr.setMeta(detailImagesKey, new Set(imageIdList.split(','))),
-    );
-  }, [editor, imageIdList]);
 
   if (!editor) {
     return (
@@ -614,7 +443,7 @@ export function RichTextEditor({
 
   return (
     <div className={cn('border rounded-lg overflow-hidden', className)}>
-      <Toolbar editor={editor} features={features} images={images} />
+      <Toolbar editor={editor} features={features} tools={tools} />
       <div className="relative p-4">
         <EditorContent editor={editor} className={headingsClass} />
         {editor.isEmpty && (
@@ -627,63 +456,30 @@ export function RichTextEditor({
   );
 }
 
+/**
+ * Rich text to read. `extensions` add a field's own marks, such as marks that open something:
+ * the viewer is rebuilt when their identity changes, so a caller memoizes them.
+ */
 export function RichTextViewer({
   content,
-  terms = [],
-  detailImageIds = [],
-  onOpenDetail,
+  extensions = NO_EXTENSIONS,
   className,
 }: {
   content: string | null;
-  /** The glossary terms whose marks open their definition */
-  terms?: readonly PublicTerm[];
-  /** The notice's images: a detail mark on one of them calls `onOpenDetail` */
-  detailImageIds?: readonly string[];
-  onOpenDetail?: (detail: PaintingDetail) => void;
+  extensions?: readonly AnyExtension[];
   className?: string;
 }) {
   const html = content ? shortenAddressLinks(content) : '';
-  const termIds = terms.map(({ id }) => id);
   const editor = useEditor(
     {
-      extensions: editorExtensions([
-        viewerTermMark(new Set(termIds)),
-        viewerDetailMark(new Set(onOpenDetail ? detailImageIds : [])),
-      ]),
+      extensions: editorExtensions(extensions),
       content: html,
       immediatelyRender: false,
       editable: false,
     },
-    // Rebuilt only when the terms or images change, not on every render
-    [termIds.join(), onOpenDetail && detailImageIds.join()],
+    [extensions],
   );
   useEditorValue(editor, html);
-  const [opened, setOpened] = useState<{ term: PublicTerm; element: HTMLElement } | null>(null);
-
-  // Opens or closes the definition of the term mark at `target`, if there is one
-  const toggleTerm = (target: EventTarget) => {
-    const element =
-      target instanceof Element ? target.closest<HTMLElement>('[data-term-id][role=button]') : null;
-    const term = terms.find(({ id }) => id === element?.dataset.termId);
-    if (!element || !term) return false;
-    setOpened(current => (current?.element === element ? null : { term, element }));
-    return true;
-  };
-
-  // Opens the detail mark at `target`, if there is one
-  const openDetail = (target: EventTarget) => {
-    const element =
-      target instanceof Element
-        ? target.closest<HTMLElement>('[data-detail-image][role=button]')
-        : null;
-    const region = parseDetailRegion(element?.dataset.detailRegion);
-    if (!element?.dataset.detailImage || !region || !onOpenDetail) return false;
-    // A click leaves the focus elsewhere: the viewer gives it back to the passage on closing
-    element.focus();
-    onOpenDetail({ imageId: element.dataset.detailImage, region, text: element.textContent ?? '' });
-    return true;
-  };
-  const activate = (target: EventTarget) => toggleTerm(target) || openDetail(target);
 
   if (!html.trim() || html === '<p></p>') return null;
 
@@ -700,31 +496,10 @@ export function RichTextViewer({
   }
 
   return (
-    <div
-      className={cn('wrap-anywhere', className)}
-      onClick={event => activate(event.target)}
-      onKeyDown={event => {
-        if ((event.key === 'Enter' || event.key === ' ') && activate(event.target))
-          event.preventDefault();
-      }}
-    >
+    <div className={cn('wrap-anywhere', className)}>
       <EditorContent editor={editor} className={headingsClass} />
-      {opened && (
-        <Popover open onOpenChange={open => !open && setOpened(null)}>
-          <PopoverAnchor virtualRef={{ current: opened.element }} />
-          <PopoverContent
-            aria-label={opened.term.label}
-            // A tap on the open term closes it through its own click
-            onInteractOutside={event => {
-              if (opened.element.contains(event.target as Node)) event.preventDefault();
-            }}
-            onEscapeKeyDown={() => opened.element.focus()}
-          >
-            <p className="font-serif text-lg font-medium">{opened.term.label}</p>
-            <p className="mt-1 text-sm leading-relaxed">{opened.term.definition}</p>
-          </PopoverContent>
-        </Popover>
-      )}
     </div>
   );
 }
+
+const NO_EXTENSIONS: readonly AnyExtension[] = [];

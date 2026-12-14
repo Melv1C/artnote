@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
+import { NoticeTextEditor } from './notice-text-editor';
 import {
   Select,
   SelectContent,
@@ -127,11 +128,9 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                   <FormItem>
                     <FormLabel>Notice</FormLabel>
                     <FormControl>
-                      <RichTextEditor
-                        label="Notice"
+                      <NoticeTextEditor
                         value={field.value}
                         onChange={field.onChange}
-                        features={editorPresets.notice}
                         images={images.map(attachment => attachment.image)}
                       />
                     </FormControl>

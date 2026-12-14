@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { NoticeTextViewer } from './notice-text-viewer';
 import { UserAvatar } from '@/components/user-avatar';
 import { WebLinkSchema } from '@/schemas/common';
 import { cn } from '@/lib/utils';
@@ -108,10 +109,10 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
               <h2 id="notice-heading" className="sr-only">
                 Notice
               </h2>
-              <RichTextViewer
+              <NoticeTextViewer
                 content={notice}
                 terms={terms}
-                detailImageIds={images.map(({ imageId }) => imageId)}
+                imageIds={images.map(({ imageId }) => imageId)}
                 onOpenDetail={openDetail}
                 className="reading max-w-[65ch]"
               />
