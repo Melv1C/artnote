@@ -2,7 +2,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { pageWindow, paginate } from '@/lib/pagination';
 import { prisma } from '@/lib/prisma';
-import { idsContaining } from '@/lib/text-search';
+import { idsContainingWords } from '@/lib/text-search';
 import { IdSchema } from '@/schemas/common';
 import { TermFiltersSchema, TermWithUsageSchema } from '@/schemas/term';
 import { notFound } from '@tanstack/react-router';
@@ -19,7 +19,7 @@ export const fetchTerms = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
   .validator(TermFiltersSchema)
   .handler(async ({ data: filters }) => {
-    const ids = await idsContaining('term', ['label', 'definition'], filters.search);
+    const ids = await idsContainingWords('term', ['label', 'definition'], filters.search);
     const where: Prisma.TermWhereInput = ids ? { id: { in: ids } } : {};
 
     const [totalCount, terms] = await Promise.all([

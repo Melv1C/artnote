@@ -30,29 +30,37 @@ describe('public notice search', () => {
   });
 
   it('only ever matches published notices', () => {
-    const where = buildArtworkWhere(filters({ search: 'Ensor', place: 'Musée Magritte' }), {
-      artworks: ['a'],
-    });
+    const where = buildArtworkWhere(filters({ search: 'Ensor', place: 'Musée Magritte' }), [
+      { artworks: ['a'], artists: [], places: [] },
+    ]);
     expect(where).toMatchObject({ status: 'PUBLISHED', publishedAt: { not: null } });
   });
 
-  it('matches a notice the search finds in itself, one of its artists or its place', () => {
-    const where = buildArtworkWhere(filters({ search: 'Beaux-Arts' }), {
-      artworks: ['notice'],
-      artists: ['artist'],
-      places: ['place'],
-    });
-    expect(where.AND).toContainEqual({
-      OR: [
-        { id: { in: ['notice'] } },
-        { artists: { some: { artistId: { in: ['artist'] } } } },
-        { placeId: { in: ['place'] } },
-      ],
-    });
+  it('matches a notice when each word is found in itself, one of its artists or its place', () => {
+    const where = buildArtworkWhere(filters({ search: 'Bruegel Icare' }), [
+      { artworks: [], artists: ['bruegel'], places: [] },
+      { artworks: ['icarus'], artists: [], places: [] },
+    ]);
+    expect(where.AND).toEqual([
+      {
+        OR: [
+          { id: { in: [] } },
+          { artists: { some: { artistId: { in: ['bruegel'] } } } },
+          { placeId: { in: [] } },
+        ],
+      },
+      {
+        OR: [
+          { id: { in: ['icarus'] } },
+          { artists: { some: { artistId: { in: [] } } } },
+          { placeId: { in: [] } },
+        ],
+      },
+    ]);
   });
 
   it('narrows to one place by its whole name, not every place whose name contains it', () => {
-    const where = buildArtworkWhere(filters({ place: 'Musée Magritte' }), {});
+    const where = buildArtworkWhere(filters({ place: 'Musée Magritte' }), []);
     expect(where.AND).toContainEqual({
       place: { name: { equals: 'Musée Magritte', mode: 'insensitive' } },
     });
