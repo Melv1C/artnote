@@ -46,7 +46,14 @@ test('a writer formats an artist’s biography', async ({ page, signIn, db }) =>
     await page.getByRole('button', { name: 'Modifier', exact: true }).click();
     await expect(page.getByText('Artiste modifié')).toBeVisible();
 
-    await page.goto(`/dashboard/artists/${magritte.id}`);
+    // Opened again from the list, the form shows the saved biography, not the page as first opened
+    await page
+      .getByRole('row')
+      .filter({ hasText: magritte.lastName })
+      .getByRole('button', { name: 'Plus d’actions' })
+      .click();
+    await page.getByRole('menuitem', { name: 'Modifier' }).click();
+    await expect(page).toHaveURL(new RegExp(`/dashboard/artists/${magritte.id}$`));
     await expect(biography.locator('strong')).toHaveText('Peintre surréaliste belge.');
   } finally {
     await db.artist.update({

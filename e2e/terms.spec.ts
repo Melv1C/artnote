@@ -53,6 +53,16 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
 
   await searchTerm(page, label);
   await expect(row).toContainText('garde la trace du pinceau');
+
+  // Opened again from the list, the form shows the saved definition, not the page as first opened
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
+  await expect(page.getByLabel('Définition *')).toHaveValue(
+    'Couche de peinture épaisse qui garde la trace du pinceau.',
+  );
+  await page.getByRole('button', { name: 'Annuler' }).last().click();
+
+  await searchTerm(page, label);
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
   await expect(page.getByText('Ce terme est utilisé dans 0 notice.')).toBeVisible();
