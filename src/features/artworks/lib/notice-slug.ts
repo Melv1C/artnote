@@ -1,14 +1,11 @@
+import { foldText } from '@/lib/fold-text';
+
 /**
  * The words of a notice's URL, from its title: `Église Saint-Martin` → `eglise-saint-martin`.
  * The id in the URL decides which notice opens; the slug only makes the URL readable.
  */
 export function noticeSlug(title: string): string {
-  const slug = title
-    .toLowerCase()
-    .replaceAll('œ', 'oe')
-    .replaceAll('æ', 'ae')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+  const slug = foldText(title)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
   return slug || 'notice';
