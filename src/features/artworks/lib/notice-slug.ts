@@ -19,3 +19,7 @@ export const noticeParams = ({ id, title }: { id: string; title: string }) => ({
   artworkId: id,
   slug: noticeSlug(title),
 });
+
+/** The path of a notice's public page, for links made outside the router. */
+export const noticePath = (notice: { id: string; title: string }) =>
+  `/artworks/${notice.id}/${noticeSlug(notice.title)}`;
