@@ -60,34 +60,35 @@ export const toArtworkFilters = (search: ArtworksSearch): ArtworkFilters => ({
   page: search.page,
 });
 
-/** Ids of the rows the search matches, from `idsContaining`; `undefined` without a search. */
+/** Ids of the rows one search word matches, from `idsMatching`. */
 export type ArtworkSearchIds = {
-  /** Notices whose title, medium or text contains the search */
-  artworks?: string[];
+  /** Notices whose title, medium or text contains the word */
+  artworks: string[];
   /** Artists whose first or last name contains it */
-  artists?: string[];
-  /** Places whose name contains it */
-  places?: string[];
+  artists: string[];
+  /** Places whose name or city contains it */
+  places: string[];
 };
 
-/** Prisma `where` for published notices matching `filters`, given the rows the search matches. */
+/**
+ * Prisma `where` for published notices matching `filters`, given the rows each search word
+ * matches: every word must match the notice, one of its artists or its place.
+ */
 export function buildArtworkWhere(
   { place }: z.output<typeof ArtworkFiltersSchema>,
-  found: ArtworkSearchIds,
+  words: ArtworkSearchIds[],
 ): Prisma.ArtworkWhereInput {
   return {
     ...publishedWhere,
     AND: [
-      found.artworks
-        ? {
-            OR: [
-              { id: { in: found.artworks } },
-              { artists: { some: { artistId: { in: found.artists ?? [] } } } },
-              { placeId: { in: found.places ?? [] } },
-            ],
-          }
-        : {},
-      place ? { place: { name: { equals: place, mode: 'insensitive' } } } : {},
+      ...words.map(found => ({
+        OR: [
+          { id: { in: found.artworks } },
+          { artists: { some: { artistId: { in: found.artists } } } },
+          { placeId: { in: found.places } },
+        ],
+      })),
+      ...(place ? [{ place: { name: { equals: place, mode: 'insensitive' as const } } }] : []),
     ],
   };
 }

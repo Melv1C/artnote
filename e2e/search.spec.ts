@@ -102,3 +102,54 @@ test('the search reads a paragraph break as a space', async ({ page, db }) => {
     await db.artwork.update({ where: { id: icarus.id }, data: { notice: icarus.notice } });
   }
 });
+
+// Each word of a search may match a different place: a first and a last name, an artist and a title
+
+test('a reader finds a notice when the words sit in different fields', async ({ page }) => {
+  await page.goto('/artworks');
+  const search = page.getByRole('searchbox', { name: 'Rechercher une notice' });
+  const heading = (title: string) => page.getByRole('heading', { name: title });
+
+  await search.fill('Jan van Eyck');
+  await expect(heading(notices.icarus.title)).toHaveCount(0);
+  await expect(heading(notices.lamb.title)).toBeVisible();
+
+  await search.fill('Bruegel Icare');
+  await expect(heading(notices.lamb.title)).toHaveCount(0);
+  await expect(heading(notices.icarus.title)).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('1 notice');
+});
+
+test('a writer finds dashboard rows by words in any order', async ({ page, signIn }) => {
+  await signIn('admin');
+  const lists = [
+    {
+      path: '/dashboard/artists',
+      box: 'Rechercher un artiste',
+      text: 'Jan van Eyck',
+      found: 'Jan van Eyck',
+      other: 'René Magritte',
+    },
+    {
+      path: '/dashboard/places',
+      box: 'Rechercher un lieu',
+      text: 'groeninge musee',
+      found: places.groeninge.name,
+      other: places.saintBavo.name,
+    },
+    {
+      path: '/dashboard/terms',
+      box: 'Rechercher un terme',
+      text: 'transparente couche',
+      found: 'glacis',
+      other: 'sfumato',
+    },
+  ];
+  for (const { path, box, text, found, other } of lists) {
+    await page.goto(path);
+    await expect(page.getByRole('row').filter({ hasText: other })).toBeVisible();
+    await page.getByRole('textbox', { name: box }).fill(text);
+    await expect(page.getByRole('row').filter({ hasText: other })).toHaveCount(0);
+    await expect(page.getByRole('row').filter({ hasText: found })).toBeVisible();
+  }
+});

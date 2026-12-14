@@ -2,7 +2,8 @@ import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { pageWindow, paginate } from '@/lib/pagination';
 import { prisma } from '@/lib/prisma';
-import { idsContaining } from '@/lib/text-search';
+import { searchWords } from '@/lib/search-words';
+import { idsMatching } from '@/lib/text-search';
 import { ArtworkSchema, PublicArtworkDetailSchema, PublicArtworkSchema } from '@/schemas/artwork';
 import { IdSchema, type ArtworkStatus } from '@/schemas/common';
 import { authorSelect } from '@/schemas/user';
@@ -47,12 +48,17 @@ const artworkDetailInclude = {
 export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
   .validator(ArtworkFiltersSchema)
   .handler(async ({ data: filters }) => {
-    const [artworks, artists, places] = await Promise.all([
-      idsContaining('artwork', ['title', 'medium', 'notice'], filters.search),
-      idsContaining('artist', ['firstName', 'lastName'], filters.search),
-      idsContaining('place', ['name', 'city'], filters.search),
-    ]);
-    const where = buildArtworkWhere(filters, { artworks, artists, places });
+    const words = await Promise.all(
+      searchWords(filters.search).map(async word => {
+        const [artworks, artists, places] = await Promise.all([
+          idsMatching('artwork', ['title', 'medium', 'notice'], [word]),
+          idsMatching('artist', ['firstName', 'lastName'], [word]),
+          idsMatching('place', ['name', 'city'], [word]),
+        ]);
+        return { artworks, artists, places };
+      }),
+    );
+    const where = buildArtworkWhere(filters, words);
     const orderBy = buildArtworkOrderBy(filters);
     const window = pageWindow(filters.page, NOTICES_PAGE_SIZE);
     const [totalCount, found] = await Promise.all([
