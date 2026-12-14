@@ -7,7 +7,7 @@ import { env } from '@/lib/env';
 import { readImageUpload, uploadPublicImage } from '@/lib/image-upload';
 import { prisma } from '@/lib/prisma';
 import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork';
-import { ArtworkStatusSchema, emptyToNull, IdSchema } from '@/schemas/common';
+import { type ArtworkStatus, ArtworkStatusSchema, emptyToNull, IdSchema } from '@/schemas/common';
 import { ImageSchema } from '@/schemas/image';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
@@ -15,6 +15,7 @@ import { getRequestHeader } from '@tanstack/react-start/server';
 import { z } from '@/lib/zod';
 import { nextPublishedAt, ownedBy } from '../lib/artwork-status';
 import { clientIpFrom } from '../lib/view-count';
+import { ARTWORK_IMAGE_FOLDER } from './image-cleanup';
 import { recordView } from './view-count';
 
 /**
@@ -30,29 +31,44 @@ async function findOwnArtwork(artworkId: string, userId: string) {
   return artwork;
 }
 
-const toArtworkFields = (form: ArtworkForm) => ({
-  title: form.title,
-  creationYear: emptyToNull(form.creationYear),
-  medium: emptyToNull(form.medium),
-  dimensions: emptyToNull(form.dimensions),
-  notice: emptyToNull(form.notice),
-  sources: emptyToNull(form.sources),
-  status: form.status,
-  placeId: form.placeId,
+/** The columns a writer edits, from the form or from a notice being copied. */
+const toArtworkFields = (fields: Omit<ArtworkForm, 'images' | 'artistIds'>) => ({
+  title: fields.title,
+  creationYear: emptyToNull(fields.creationYear),
+  medium: emptyToNull(fields.medium),
+  dimensions: emptyToNull(fields.dimensions),
+  notice: emptyToNull(fields.notice),
+  sources: emptyToNull(fields.sources),
+  status: fields.status,
+  placeId: fields.placeId,
 });
 
-const toImageRows = (artworkId: string, form: ArtworkForm) =>
-  form.images.map(image => ({
+const toImageRows = (artworkId: string, images: ArtworkForm['images']) =>
+  images.map(({ imageId, sortOrder, isMain, legend, source }) => ({
     artworkId,
-    imageId: image.imageId,
-    sortOrder: image.sortOrder,
-    isMain: image.isMain,
-    legend: image.legend,
-    source: image.source,
+    imageId,
+    sortOrder,
+    isMain,
+    legend,
+    source,
   }));
 
-const toArtistRows = (artworkId: string, form: ArtworkForm) =>
-  form.artistIds.map(artistId => ({ artworkId, artistId }));
+const toArtistRows = (artworkId: string, artistIds: string[]) =>
+  artistIds.map(artistId => ({ artworkId, artistId }));
+
+/**
+ * The publication date a notice gets on moving to `status`, and the notification a first
+ * publication sends once the change is saved.
+ */
+function publication(status: ArtworkStatus, previous: Date | null) {
+  const publishedAt = nextPublishedAt(status, previous);
+  return {
+    publishedAt,
+    notify: (artworkId: string) => {
+      if (isNewPublication(previous, publishedAt)) void notifySubscribers(artworkId);
+    },
+  };
+}
 
 /**
  * Make a notice's term links match the terms its HTML marks. Ids of deleted or
@@ -75,17 +91,17 @@ export const createArtwork = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(ArtworkFormSchema)
   .handler(async ({ data: form, context: { user } }) => {
-    const publishedAt = nextPublishedAt(form.status, null);
+    const { publishedAt, notify } = publication(form.status, null);
     const artworkId = await prisma.$transaction(async tx => {
       const artwork = await tx.artwork.create({
         data: { ...toArtworkFields(form), publishedAt, writerId: user.id },
       });
-      await tx.artworkImage.createMany({ data: toImageRows(artwork.id, form) });
-      await tx.artworkArtist.createMany({ data: toArtistRows(artwork.id, form) });
+      await tx.artworkImage.createMany({ data: toImageRows(artwork.id, form.images) });
+      await tx.artworkArtist.createMany({ data: toArtistRows(artwork.id, form.artistIds) });
       await syncArtworkTerms(tx, artwork.id, form.notice);
       return artwork.id;
     });
-    if (isNewPublication(null, publishedAt)) void notifySubscribers(artworkId);
+    notify(artworkId);
   });
 
 export const updateArtwork = createServerFn({ method: 'POST' })
@@ -93,7 +109,7 @@ export const updateArtwork = createServerFn({ method: 'POST' })
   .validator(z.object({ artworkId: IdSchema, data: ArtworkFormSchema }))
   .handler(async ({ data: { artworkId, data: form }, context: { user } }) => {
     const existing = await findOwnArtwork(artworkId, user.id);
-    const publishedAt = nextPublishedAt(form.status, existing.publishedAt);
+    const { publishedAt, notify } = publication(form.status, existing.publishedAt);
 
     await prisma.$transaction(async tx => {
       await tx.artwork.update({
@@ -101,12 +117,12 @@ export const updateArtwork = createServerFn({ method: 'POST' })
         data: { ...toArtworkFields(form), publishedAt },
       });
       await tx.artworkImage.deleteMany({ where: { artworkId } });
-      await tx.artworkImage.createMany({ data: toImageRows(artworkId, form) });
+      await tx.artworkImage.createMany({ data: toImageRows(artworkId, form.images) });
       await tx.artworkArtist.deleteMany({ where: { artworkId } });
-      await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form) });
+      await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form.artistIds) });
       await syncArtworkTerms(tx, artworkId, form.notice);
     });
-    if (isNewPublication(existing.publishedAt, publishedAt)) void notifySubscribers(artworkId);
+    notify(artworkId);
   });
 
 export const deleteArtwork = createServerFn({ method: 'POST' })
@@ -135,29 +151,20 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
     return prisma.$transaction(async tx => {
       const copy = await tx.artwork.create({
         data: {
-          title: `${original.title} (copie)`,
-          creationYear: original.creationYear,
-          medium: original.medium,
-          dimensions: original.dimensions,
-          notice: original.notice,
-          sources: original.sources,
-          status: ArtworkStatusSchema.enum.DRAFT,
-          placeId: original.placeId,
+          ...toArtworkFields({
+            ...original,
+            title: `${original.title} (copie)`,
+            status: ArtworkStatusSchema.enum.DRAFT,
+          }),
           writerId: user.id,
         },
       });
-      await tx.artworkImage.createMany({
-        data: original.images.map(({ imageId, sortOrder, isMain, legend, source }) => ({
-          artworkId: copy.id,
-          imageId,
-          sortOrder,
-          isMain,
-          legend,
-          source,
-        })),
-      });
+      await tx.artworkImage.createMany({ data: toImageRows(copy.id, original.images) });
       await tx.artworkArtist.createMany({
-        data: original.artists.map(({ artistId }) => ({ artworkId: copy.id, artistId })),
+        data: toArtistRows(
+          copy.id,
+          original.artists.map(({ artistId }) => artistId),
+        ),
       });
       await syncArtworkTerms(tx, copy.id, copy.notice);
       return copy.id;
@@ -169,9 +176,9 @@ export const changeArtworkStatus = createServerFn({ method: 'POST' })
   .validator(z.object({ artworkId: IdSchema, status: ArtworkStatusSchema }))
   .handler(async ({ data: { artworkId, status }, context: { user } }) => {
     const existing = await findOwnArtwork(artworkId, user.id);
-    const publishedAt = nextPublishedAt(status, existing.publishedAt);
+    const { publishedAt, notify } = publication(status, existing.publishedAt);
     await prisma.artwork.update({ where: { id: artworkId }, data: { status, publishedAt } });
-    if (isNewPublication(existing.publishedAt, publishedAt)) void notifySubscribers(artworkId);
+    notify(artworkId);
   });
 
 const ImageUploadSchema = z.instanceof(FormData);
@@ -182,7 +189,7 @@ export const uploadArtworkImage = createServerFn({ method: 'POST' })
   .validator(ImageUploadSchema)
   .handler(async ({ data: formData }) => {
     const file = await readImageUpload(formData);
-    const upload = await uploadPublicImage('artworks/', file);
+    const upload = await uploadPublicImage(ARTWORK_IMAGE_FOLDER, file);
     const image = await prisma.image.create({
       data: {
         url: upload.url,
