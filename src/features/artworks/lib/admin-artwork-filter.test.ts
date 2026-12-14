@@ -63,6 +63,12 @@ describe('filterAdminArtworks', () => {
     expect(search('ÉGLISE')).toEqual(['Eglise de village']);
   });
 
+  it('matches each search word on its own', () => {
+    expect(titles(filterAdminArtworks(artworks, filter({ search: 'toile intrigue' })))).toEqual([
+      "L'Intrigue",
+    ]);
+  });
+
   it('filters by creation date, inclusive of the whole end day', () => {
     expect(
       titles(

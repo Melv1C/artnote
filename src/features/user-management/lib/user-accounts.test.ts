@@ -48,6 +48,11 @@ describe('filterUsers', () => {
     expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'dupont' })).toEqual([marie]);
   });
 
+  it('matches each word on its own, ignoring accents', () => {
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'dupont marie' })).toEqual([marie]);
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'bânni' })).toEqual([banned]);
+  });
+
   it('combines role, verification and status', () => {
     expect(filterUsers(all, { ...DEFAULT_USER_FILTER, role: 'admin' })).toEqual([admin]);
     expect(filterUsers(all, { ...DEFAULT_USER_FILTER, emailVerified: 'unverified' })).toEqual([
