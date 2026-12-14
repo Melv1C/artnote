@@ -3,6 +3,7 @@ import { expect, test, users } from './fixtures';
 // Messaging apps build a shared link's card from the Open Graph tags of the served HTML
 test('a shared notice carries its title, description and image, without the default image size', async ({
   page,
+  request,
   db,
 }) => {
   const admin = users.admin;
@@ -21,7 +22,9 @@ test('a shared notice carries its title, description and image, without the defa
     },
   });
   try {
-    await page.goto(`/artworks/${artwork.id}`);
+    // The served HTML alone, without the scripts that run in a browser
+    const html = await (await request.get(`/artworks/${artwork.id}`)).text();
+    await page.setContent(html.replace(/<script[\s\S]*?<\/script>/g, ''));
     const meta = (property: string) => page.locator(`meta[property="${property}"]`);
     await expect(meta('og:title')).toHaveAttribute('content', `ArtNote - ${artwork.title}`);
     await expect(meta('og:description')).toHaveAttribute(

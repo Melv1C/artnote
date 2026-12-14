@@ -70,14 +70,19 @@ describe('filterAdminArtworks', () => {
   });
 
   it('filters by creation date, inclusive of the whole end day', () => {
+    const dated = [
+      artwork('La veille', { createdAt: new Date(2026, 0, 9, 23, 30) }),
+      artwork('Le jour même', { createdAt: new Date(2026, 0, 10, 23, 30) }),
+      artwork('Le lendemain', { createdAt: new Date(2026, 0, 11, 0, 30) }),
+    ];
     expect(
       titles(
         filterAdminArtworks(
-          artworks,
+          dated,
           filter({ createdAfter: '2026-01-10', createdBefore: '2026-01-10' }),
         ),
       ),
-    ).toEqual(['La Mort de Marat', "L'Intrigue"]);
+    ).toEqual(['Le jour même']);
   });
 
   it('counts the whole start day in the writer’s time zone', () => {
@@ -88,8 +93,12 @@ describe('filterAdminArtworks', () => {
   });
 
   it('sorts by any column in either direction', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ sortBy: 'viewCount' })))[0]).toBe(
-      'La Mort de Marat',
+    const viewed = [
+      artwork('Récente, peu lue', { updatedAt: new Date('2026-03-01'), viewCount: 1 }),
+      artwork('Ancienne, très lue', { updatedAt: new Date('2026-01-01'), viewCount: 50 }),
+    ];
+    expect(titles(filterAdminArtworks(viewed, filter({ sortBy: 'viewCount' })))[0]).toBe(
+      'Ancienne, très lue',
     );
     expect(
       titles(filterAdminArtworks(artworks, filter({ sortBy: 'title', sortOrder: 'asc' }))),

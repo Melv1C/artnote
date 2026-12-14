@@ -1,10 +1,4 @@
-import { expect, images, startNotice, test, users, waitForHydration } from './fixtures';
-
-// A 3×2 PNG
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { expect, images, PIXEL, startNotice, test, users, waitForHydration } from './fixtures';
 
 test('a writer sets an image legend in italics and links its source, and readers see both', async ({
   page,

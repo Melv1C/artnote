@@ -1,6 +1,7 @@
 import { RichTextEditor } from '@/components/ui/rich-text-editor';
 import { TermButton } from '@/features/terms/components/term-palette';
-import { PaintingDetailMark, TermMark } from '../notice-marks';
+import { TermMark } from '@/features/terms/components/term-mark';
+import { PaintingDetailMark } from '../notice-marks';
 import { BrokenDetails, type DetailImage, PaintingDetailButton } from './painting-detail-button';
 
 const NOTICE_EXTENSIONS = [TermMark, PaintingDetailMark, BrokenDetails];

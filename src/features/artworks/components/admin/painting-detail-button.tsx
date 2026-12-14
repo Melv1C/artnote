@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { Image } from '@/schemas/image';
+import { TermMark } from '@/features/terms/components/term-mark';
+import { PaintingDetailMark } from '../notice-marks';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension, useEditorState } from '@tiptap/react';
@@ -47,7 +49,7 @@ export const BrokenDetails = Extension.create({
           const imageIds = detailImagesKey.getState(state);
           const broken: Decoration[] = [];
           state.doc.descendants((node, pos) => {
-            const mark = node.marks.find(({ type }) => type.name === 'paintingDetail');
+            const mark = node.marks.find(({ type }) => type.name === PaintingDetailMark.name);
             if (mark && !imageIds?.has(mark.attrs.imageId as string))
               broken.push(
                 Decoration.inline(pos, pos + node.nodeSize, {
@@ -84,12 +86,12 @@ export function PaintingDetailButton({
     selector: ({ editor }) => {
       const { from, to, empty } = editor.state.selection;
       const { term, paintingDetail } = editor.schema.marks;
-      const active = editor.isActive('paintingDetail');
+      const active = editor.isActive(PaintingDetailMark.name);
       return {
         active,
         // A selection that only partly covers a term or a detail counts: a detail would split it
         overlaps:
-          editor.isActive('term') ||
+          editor.isActive(TermMark.name) ||
           editor.state.doc.rangeHasMark(from, to, term) ||
           (!active && editor.state.doc.rangeHasMark(from, to, paintingDetail)),
         empty,
@@ -97,7 +99,7 @@ export function PaintingDetailButton({
     },
   });
   const current = active
-    ? (editor.getAttributes('paintingDetail') as { imageId: string; region: string })
+    ? (editor.getAttributes(PaintingDetailMark.name) as { imageId: string; region: string })
     : undefined;
 
   const save = (imageId: string, region: DetailRegion) => {
@@ -105,12 +107,17 @@ export function PaintingDetailButton({
     editor
       .chain()
       .focus()
-      .extendMarkRange('paintingDetail')
-      .setMark('paintingDetail', { imageId, region: formatDetailRegion(region) })
+      .extendMarkRange(PaintingDetailMark.name)
+      .setMark(PaintingDetailMark.name, { imageId, region: formatDetailRegion(region) })
       .run();
   };
   const remove = () =>
-    editor.chain().focus().extendMarkRange('paintingDetail').unsetMark('paintingDetail').run();
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange(PaintingDetailMark.name)
+      .unsetMark(PaintingDetailMark.name)
+      .run();
 
   const button = (
     <Button

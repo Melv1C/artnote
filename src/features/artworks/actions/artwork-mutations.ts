@@ -14,8 +14,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
 import { z } from '@/lib/zod';
 import { nextPublishedAt, ownedBy } from '../lib/artwork-status';
+import { ARTWORK_IMAGE_FOLDER } from '../lib/image-attachments';
 import { clientIpFrom } from '../lib/view-count';
-import { ARTWORK_IMAGE_FOLDER } from './image-cleanup';
 import { recordView } from './view-count';
 
 /**

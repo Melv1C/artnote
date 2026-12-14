@@ -1,11 +1,5 @@
 import { E2E_SERVER_ENV } from '../scripts/e2e-env';
-import { expect, test, users } from './fixtures';
-
-// A 3×2 PNG
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { expect, PIXEL, test, users } from './fixtures';
 
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 

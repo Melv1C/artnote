@@ -54,7 +54,7 @@ export const e2eDatabaseName = (name: string, worker = 0) =>
 export const workerDatabaseName = (e2eName: string, worker: number) => `${e2eName}${worker || ''}`;
 
 /** Only an end-to-end database is throwaway. */
-export const isE2eDatabaseName = (name: string) => /^.+_e2e\d?$/.test(name);
+export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/.test(name);
 
 /** `url` with its database replaced by `name`: same server, login and options. */
 export function withDatabase(url: string, name: string) {

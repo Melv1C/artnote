@@ -1,5 +1,6 @@
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
 import type { PublicTerm } from '@/schemas/term';
 import { useMemo, useState } from 'react';
 import { parseDetailRegion, type PaintingDetail } from '../lib/painting-detail';
@@ -33,8 +34,10 @@ export function NoticeTextViewer({
   // Opens or closes the definition of the term mark at `target`, if there is one
   const toggleTerm = (target: EventTarget) => {
     const element =
-      target instanceof Element ? target.closest<HTMLElement>('[data-term-id][role=button]') : null;
-    const term = terms.find(({ id }) => id === element?.dataset.termId);
+      target instanceof Element
+        ? target.closest<HTMLElement>(`[${TERM_ID_ATTRIBUTE}][role=button]`)
+        : null;
+    const term = terms.find(({ id }) => id === element?.getAttribute(TERM_ID_ATTRIBUTE));
     if (!element || !term) return false;
     setOpened(current => (current?.element === element ? null : { term, element }));
     return true;

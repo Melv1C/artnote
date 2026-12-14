@@ -1,34 +1,12 @@
 // The marks a notice's text carries besides formatting: glossary terms and painting details.
 
-import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
+import { TermMark, termMarkClass } from '@/features/terms/components/term-mark';
 import { cn } from '@/lib/utils';
 import { Mark, mergeAttributes } from '@tiptap/react';
 import { parseDetailRegion } from '../lib/painting-detail';
+import './notice-marks.css';
 
-const termMarkClass =
-  'underline decoration-dotted decoration-primary decoration-2 underline-offset-4';
-
-/** Words of a notice linked to a glossary term. */
-export const TermMark = Mark.create({
-  name: 'term',
-  // Typing after a term does not extend it
-  inclusive: false,
-  addAttributes: () => ({
-    termId: {
-      default: null,
-      parseHTML: element => element.getAttribute(TERM_ID_ATTRIBUTE),
-      renderHTML: attributes => ({ [TERM_ID_ATTRIBUTE]: attributes.termId as string }),
-    },
-  }),
-  parseHTML: () => [{ tag: `span[${TERM_ID_ATTRIBUTE}]` }],
-  renderHTML: ({ HTMLAttributes }) => [
-    'span',
-    mergeAttributes(HTMLAttributes, { class: termMarkClass }),
-    0,
-  ],
-});
-
-// A magnifier after the words (rich-text-editor.css) tells it from a term
+// A magnifier after the words (notice-marks.css) tells it from a term
 const detailMarkClass =
   'painting-detail underline decoration-dashed decoration-primary decoration-1 underline-offset-4';
 
@@ -40,7 +18,7 @@ export const PaintingDetailMark = Mark.create({
   name: 'paintingDetail',
   inclusive: false,
   // Words are a detail or a term, never both
-  excludes: 'paintingDetail term',
+  excludes: `paintingDetail ${TermMark.name}`,
   addAttributes: () => ({
     imageId: {
       default: null,
