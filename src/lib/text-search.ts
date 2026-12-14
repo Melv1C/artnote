@@ -17,6 +17,15 @@ const htmlColumns = new Set(['biography', 'notice']);
 /** A run of the editor's block tags, such as `</p><p>`: read as one space, like a line break. */
 const blockTags = '(</?(p|h[1-6]|ul|ol|li|blockquote|pre|br|hr)( [^>]*)?/?>)+';
 
+/** The editor's HTML entities and the characters they stand for; `&amp;` last, so `&amp;lt;` reads `&lt;`. */
+const entities = [
+  ['&nbsp;', ' '],
+  ['&lt;', '<'],
+  ['&gt;', '>'],
+  ['&quot;', '"'],
+  ['&amp;', '&'],
+];
+
 /**
  * Ids of the `table` rows where one of `columns` contains `text` as a whole, ignoring case and
  * accents. `undefined` without a text.
@@ -57,7 +66,10 @@ export async function idsMatching<T extends keyof SearchableColumns>(
     const inColumns = columns.map(column => {
       const value = Prisma.raw(`"${column}"`);
       const searched = htmlColumns.has(column)
-        ? Prisma.sql`regexp_replace(regexp_replace(${value}, ${blockTags}, ' ', 'g'), '<[^>]*>', '', 'g')`
+        ? entities.reduce(
+            (text, [entity, character]) => Prisma.sql`replace(${text}, ${entity}, ${character})`,
+            Prisma.sql`regexp_replace(regexp_replace(${value}, ${blockTags}, ' ', 'g'), '<[^>]*>', '', 'g')`,
+          )
         : value;
       return Prisma.sql`unaccent(${searched}) ILIKE unaccent(${pattern})`;
     });
