@@ -1,7 +1,6 @@
-import { isStandalone } from '@/components/pull-to-refresh';
+import { trackEvent } from '@/features/analytics/hooks/track-event';
 import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
-import { withUmami } from '@/features/analytics/hooks/use-umami-page-views';
-import { PUSH_EVENTS } from '@/features/analytics/lib/umami';
+import { isStandalone } from '@/lib/standalone';
 import { runMutation } from '@/lib/run-mutation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -25,10 +24,6 @@ function permission() {
 async function currentSubscription() {
   const registration = await navigator.serviceWorker.getRegistration();
   return (await registration?.pushManager.getSubscription()) ?? null;
-}
-
-function track(name: string) {
-  withUmami(umami => umami.track(props => ({ ...props, name })));
 }
 
 async function subscribe(publicKey: string) {
@@ -109,7 +104,7 @@ export function usePushSubscription() {
           success: 'Notifications activées sur cet appareil',
           failure: 'Impossible d’activer les notifications',
         });
-    if (done) track(subscribed ? PUSH_EVENTS.unsubscribed : PUSH_EVENTS.subscribed);
+    if (done) trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
     // Read the device again: subscribed, or blocked if the reader refused in the browser's prompt
     await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
     setPending(false);

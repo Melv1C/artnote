@@ -1,3 +1,4 @@
+import { isStandalone } from '@/lib/standalone';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -8,14 +9,6 @@ const RESISTANCE = 0.5;
 // Where pulling down already means something else
 const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
 
-/** An app opened from the home screen has no browser gesture to reload its page. */
-export function isStandalone() {
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
-
 function isAtTop(target: Element | null) {
   if (window.scrollY > 0) return false;
   for (let el = target; el && el !== document.body; el = el.parentElement) {
@@ -24,7 +17,7 @@ function isAtTop(target: Element | null) {
   return true;
 }
 
-/** Pull the page down from its top to reload it, in the installed app only. */
+/** Pull the page down from its top to reload it, in the installed app only: it has no browser gesture for it. */
 export function PullToRefresh() {
   const indicatorRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<SVGSVGElement>(null);

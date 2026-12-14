@@ -1,6 +1,5 @@
-import { isStandalone } from '@/components/pull-to-refresh';
-import { installPromptEvent } from '@/features/analytics/lib/umami';
-import { withUmami } from '@/features/analytics/hooks/use-umami-page-views';
+import { trackEvent } from '@/features/analytics/hooks/track-event';
+import { isStandalone } from '@/lib/standalone';
 import { useSyncExternalStore } from 'react';
 import {
   installPlatform,
@@ -74,10 +73,11 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-function track(kind: Parameters<typeof installPromptEvent>[0], platform: InstallPlatform | null) {
-  if (!platform) return;
-  const event = installPromptEvent(kind, platform);
-  withUmami(umami => umami.track(props => ({ ...props, ...event })));
+type InstallPromptEvent = 'install_prompt_opened' | 'install_prompt_dismissed' | 'app_installed';
+
+/** An install prompt event, with the install flow the reader was offered. */
+function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
+  if (platform) trackEvent({ name, data: { platform } });
 }
 
 // Listened to as the bundle loads: the browser can fire them before React hydrates the page
@@ -89,7 +89,7 @@ if (typeof window !== 'undefined') {
     changed();
   });
   window.addEventListener('appinstalled', () => {
-    track('installed', 'android');
+    track('app_installed', 'android');
     installed = true;
     changed();
   });
@@ -103,10 +103,10 @@ export function useInstallPrompt() {
     platform,
     view,
     /** The reader opened the sheet, from the strip, the notifications invitation or the bell */
-    opened: () => track('opened', platform),
+    opened: () => track('install_prompt_opened', platform),
     /** Hides the strip for 30 days; the home page shows the card meanwhile */
     dismiss: () => {
-      track('dismissed', platform);
+      track('install_prompt_dismissed', platform);
       writeDismissedAt(Date.now());
       changed();
     },
