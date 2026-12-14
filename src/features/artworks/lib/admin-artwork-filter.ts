@@ -1,3 +1,4 @@
+import { matchesWords } from '@/lib/search-words';
 import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
 import type { SortOrder } from './artwork-search';
 import { ARTWORK_STATUS } from './artwork-status';
@@ -82,9 +83,6 @@ export function inStatusView(view: ArtworkStatusView, status: ArtworkStatus): bo
   return Boolean(ARTWORK_STATUS_VIEWS.find(({ id }) => id === view)?.statuses.includes(status));
 }
 
-/** `text` in lower case without accents, so a search ignores both. */
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 // A date-only string parses as UTC midnight; with a time it parses in the writer's own time zone
 const startOfDay = (isoDate: string) => new Date(`${isoDate}T00:00:00`);
 const endOfDay = (isoDate: string) => new Date(`${isoDate}T23:59:59.999`);
@@ -111,19 +109,14 @@ export function filterAdminArtworks<T extends FilterableArtwork>(
   artworks: T[],
   filter: AdminArtworkFilter,
 ): T[] {
-  const search = fold(filter.search.trim());
   const after = filter.createdAfter ? startOfDay(filter.createdAfter) : null;
   const before = filter.createdBefore ? endOfDay(filter.createdBefore) : null;
   const direction = filter.sortOrder === 'asc' ? 1 : -1;
 
   return artworks
     .filter(artwork => inStatusView(filter.view, artwork.status))
-    .filter(
-      artwork =>
-        !search ||
-        [artwork.title, artwork.medium, artwork.creationYear].some(
-          field => field && fold(field).includes(search),
-        ),
+    .filter(artwork =>
+      matchesWords([artwork.title, artwork.medium, artwork.creationYear], filter.search),
     )
     .filter(artwork => !after || artwork.createdAt >= after)
     .filter(artwork => !before || artwork.createdAt <= before)

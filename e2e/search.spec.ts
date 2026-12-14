@@ -166,6 +166,21 @@ test('a writer finds dashboard rows by words in any order', async ({ page, signI
       found: 'glacis',
       other: 'sfumato',
     },
+    {
+      path: '/dashboard/artworks',
+      box: 'Rechercher par titre',
+      // A keyboard apostrophe finds the title's typographic one
+      text: "agneau l'adoration",
+      found: notices.lamb.title,
+      other: notices.census.title,
+    },
+    {
+      path: '/dashboard/users',
+      box: 'Rechercher par nom',
+      text: 'artnote redactrice',
+      found: 'Rédactrice ArtNote',
+      other: 'Lecteur ArtNote',
+    },
   ];
   for (const { path, box, text, found, other } of lists) {
     await page.goto(path);

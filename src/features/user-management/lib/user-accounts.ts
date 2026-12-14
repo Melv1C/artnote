@@ -1,3 +1,4 @@
+import { matchesWords } from '@/lib/search-words';
 import type { UserRole } from '@/schemas/common';
 
 export const USER_ROLE_LABELS: Record<UserRole, string> = {
@@ -44,14 +45,11 @@ export const DEFAULT_USER_FILTER: UserFilter = {
   status: 'all',
 };
 
-/** The accounts matching every filter: name or email containing the search, ignoring case. */
+/** The accounts matching every filter: each search word in the name or email (`matchesWords`). */
 export function filterUsers<T extends Account>(accounts: T[], filter: UserFilter): T[] {
-  const search = filter.search.trim().toLowerCase();
   return accounts.filter(
     account =>
-      (!search ||
-        account.name.toLowerCase().includes(search) ||
-        account.email.toLowerCase().includes(search)) &&
+      matchesWords([account.name, account.email], filter.search) &&
       (filter.role === 'all' || account.role === filter.role) &&
       (filter.emailVerified === 'all' ||
         account.emailVerified === (filter.emailVerified === 'verified')) &&
