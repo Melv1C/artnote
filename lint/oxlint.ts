@@ -1,0 +1,94 @@
+import type { OxlintConfig } from 'vite-plus/lint';
+
+import { severity } from './severity';
+
+type Rules = NonNullable<OxlintConfig['rules']>;
+
+export const OXLINT_OFF: Rules = {
+  ...severity('eslint', 'off', [
+    'func-style',
+    'id-length',
+    'max-statements',
+    'no-console',
+    'no-magic-numbers',
+    'no-ternary',
+    'no-undef',
+    'no-undefined',
+    'one-var',
+    'require-await',
+    'sort-imports',
+    'sort-keys',
+  ]),
+  ...severity('typescript', 'off', [
+    'explicit-function-return-type',
+    'explicit-module-boundary-types',
+    'no-confusing-void-expression',
+    'prefer-readonly-parameter-types',
+  ]),
+  ...severity('react', 'off', [
+    'forbid-component-props',
+    'jsx-filename-extension',
+    'jsx-max-depth',
+    'jsx-no-literals',
+    'jsx-props-no-spreading',
+    'no-multi-comp',
+    'react-in-jsx-scope',
+  ]),
+  ...severity('oxc', 'off', [
+    'no-async-await',
+    'no-optional-chaining',
+    'no-rest-spread-properties',
+  ]),
+  ...severity('import', 'off', [
+    'consistent-type-specifier-style',
+    'exports-last',
+    'group-exports',
+    'no-named-export',
+    'no-nodejs-modules',
+    'prefer-default-export',
+    'unambiguous',
+  ]),
+  ...severity('unicorn', 'off', ['no-negated-condition', 'no-nested-ternary', 'no-null']),
+  ...severity('vitest', 'off', [
+    'consistent-test-filename',
+    'no-importing-vitest-globals',
+    'prefer-expect-assertions',
+    'prefer-to-be-falsy',
+    'prefer-to-be-truthy',
+    'require-hook',
+    'require-test-timeout',
+  ]),
+  'node/no-top-level-await': 'off',
+};
+
+export const OXLINT_SETTINGS: Rules = {
+  'eslint/max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
+  'eslint/no-void': ['error', { allowAsStatement: true }],
+  'import/no-unassigned-import': [
+    'error',
+    { allow: ['**/*.css', '@tanstack/react-start/server-only'] },
+  ],
+  'typescript/only-throw-error': [
+    'error',
+    {
+      allow: [
+        { from: 'package', package: '@tanstack/router-core', name: ['NotFoundError', 'Redirect'] },
+      ],
+    },
+  ],
+  'vitest/valid-expect': ['error', { maxArgs: 2 }],
+};
+
+export const TEST_RELAXED: Rules = {
+  'eslint/max-lines-per-function': 'off',
+  'node/no-sync': 'off',
+  ...severity('typescript', 'off', [
+    'no-non-null-assertion',
+    'no-unsafe-argument',
+    'no-unsafe-assignment',
+    'no-unsafe-call',
+    'no-unsafe-member-access',
+    'no-unsafe-return',
+    'no-unsafe-type-assertion',
+  ]),
+};
