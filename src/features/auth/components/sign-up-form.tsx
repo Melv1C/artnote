@@ -10,12 +10,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
-import { signUp } from '@/lib/auth-client';
+import { signUp } from '@/lib/auth/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { SignUpSchema, type SignUpInput } from '@/schemas/user';
+import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
 
 /** What the dialog shows once a confirmation link went to `email`: on sign-up, or on a refused sign-in. */
 export const confirmationSent = (email: string) =>
@@ -33,6 +33,7 @@ export function SignUpForm() {
 
   const onSubmit = async (data: SignUpInput) => {
     setIsLoading(true);
+
     setError(null);
 
     try {
@@ -42,15 +43,17 @@ export function SignUpForm() {
         password: data.password,
       });
 
-      // An address that already has an account also succeeds, so the answer tells nobody who has one
+      // WARNING: an address that already has an account also succeeds, so the answer tells nobody who has one
       if (result.error) {
         setError('Erreur lors de la création du compte');
+
         return;
       }
 
       setSentTo(data.email);
     } catch (err) {
       console.error('Sign up error:', err);
+
       setError('Une erreur est survenue lors de la création du compte');
     } finally {
       setIsLoading(false);

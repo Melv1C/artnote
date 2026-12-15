@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
 /** MapLibre's own words in French: the map region's accessible name, its marker and popup labels. */
 export const MAPLIBRE_FRENCH_LOCALE = {
@@ -9,7 +9,6 @@ export const MAPLIBRE_FRENCH_LOCALE = {
   'Popup.Close': 'Fermer',
 };
 
-/** A label in French where the tiles have a French name (Gand, Anvers), else the local name. */
 const FRENCH_NAME: ExpressionSpecification = ['coalesce', ['get', 'name:fr'], ['get', 'name']];
 
 const readsName = (expression: unknown): boolean =>
@@ -23,13 +22,13 @@ const readsName = (expression: unknown): boolean =>
  * The style with every place and street name in French when available. OpenFreeMap's styles
  * label in English (Ghent, Antwerp); labels that are not names, such as road numbers, stay.
  */
-export function withFrenchLabels(style: StyleSpecification): StyleSpecification {
+export function withFrenchLabels(style: StyleSpecification) {
   return {
     ...style,
-    layers: style.layers.map((layer): LayerSpecification =>
+    layers: style.layers.map(layer =>
       layer.type === 'symbol' && readsName(layer.layout?.['text-field'])
         ? { ...layer, layout: { ...layer.layout, 'text-field': FRENCH_NAME } }
         : layer,
     ),
-  };
+  } satisfies StyleSpecification;
 }

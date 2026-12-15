@@ -1,4 +1,4 @@
-import { env } from '@/lib/env';
+import { env } from '@/lib/env/env';
 import { createServerFn } from '@tanstack/react-start';
 
 /**

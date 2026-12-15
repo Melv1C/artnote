@@ -1,15 +1,12 @@
-import { dashboardAccessMiddleware } from '@/lib/auth-functions';
-import { pageWindow, paginate } from '@/lib/pagination';
-import { prisma } from '@/lib/prisma';
-import { idsContaining, idsContainingWords } from '@/lib/text-search';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { pageWindow, paginate } from '@/lib/db/pagination';
+import { prisma } from '@/lib/db/prisma';
+import { idsContaining, idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
-import {
-  MapPlaceSchema,
-  PlaceFiltersSchema,
-  PlaceSchema,
-  PlaceWithRelationsSchema,
-} from '@/schemas/place';
+import { PlaceSchema, PlaceWithRelationsSchema } from '@/schemas/place/place';
+import { PlaceFiltersSchema } from '@/schemas/place/filters';
+import { MapPlaceSchema } from '@/schemas/place/map-place';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { buildPlaceWhere } from '../lib/place-filters';
@@ -24,13 +21,13 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
       idsContaining('place', ['city'], filters.city),
       idsContaining('place', ['country'], filters.country),
     ]);
+
     const where = buildPlaceWhere(filters, textIds);
 
     const [totalCount, places] = await Promise.all([
       prisma.place.count({ where }),
       prisma.place.findMany({
         where,
-        // Every writer's notices, drafts included
         include: { _count: { select: { artworks: true } } },
         orderBy: { createdAt: 'desc' },
         ...pageWindow(filters.page, filters.limit),
@@ -50,7 +47,9 @@ export const fetchPlace = createServerFn({ method: 'GET' })
   .validator(IdSchema)
   .handler(async ({ data: placeId }) => {
     const place = await prisma.place.findUnique({ where: { id: placeId } });
+
     if (!place) throw notFound();
+
     return PlaceSchema.parse(place);
   });
 

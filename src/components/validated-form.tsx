@@ -18,25 +18,35 @@ export function useValidatedForm<S extends z.ZodObject>(
   save: (data: z.output<S>) => Promise<FieldErrors<S> | void>,
 ) {
   type Field = keyof z.output<S> & string;
+
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<FieldErrors<S>>({});
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     const form = event.currentTarget;
     const parsed = schema.safeParse(Object.fromEntries(new FormData(form)));
+
     if (!parsed.success) {
       const fieldErrors = z.flattenError(parsed.error).fieldErrors as FieldErrors<S>;
+
       setErrors(fieldErrors);
+
       const first = Array.from(form.elements).find(element =>
         Object.hasOwn(fieldErrors, element.id),
       );
+
       if (first instanceof HTMLElement) first.focus();
+
       return;
     }
+
     setErrors({});
+
     startTransition(async () => {
       const refused = await save(parsed.data);
+
       if (refused) setErrors(refused);
     });
   };
@@ -49,6 +59,7 @@ export function useValidatedForm<S extends z.ZodObject>(
 
   const fieldError = (name: Field) => {
     const message = errors[name]?.[0];
+
     return message ? (
       <p id={`${name}-error`} className="text-sm text-destructive">
         {message}

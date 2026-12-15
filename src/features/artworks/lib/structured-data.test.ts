@@ -59,6 +59,7 @@ describe('visualArtworkJsonLd', () => {
       images: [],
       place: { ...notice.place, address: null, city: null, country: null },
     };
+
     expect(JSON.parse(visualArtworkJsonLd(bare, 'https://a.example/n'))).toEqual({
       '@context': 'https://schema.org',
       '@type': 'VisualArtwork',
@@ -70,6 +71,7 @@ describe('visualArtworkJsonLd', () => {
         geo: { '@type': 'GeoCoordinates', latitude: 50.8417, longitude: 4.3579 },
       },
     });
+
     expect(
       JSON.parse(visualArtworkJsonLd({ ...bare, place: null }, 'https://a.example/n')),
     ).not.toHaveProperty('contentLocation');
@@ -78,6 +80,7 @@ describe('visualArtworkJsonLd', () => {
   it('cannot be closed by a title', () => {
     const title = '</script><script>alert(1)</script>';
     const json = visualArtworkJsonLd({ ...notice, title }, 'https://a.example/n');
+
     expect(json).not.toContain('</');
     expect(JSON.parse(json).name).toBe(title);
   });

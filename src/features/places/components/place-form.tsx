@@ -9,13 +9,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { PlaceTypeSchema } from '@/schemas/common';
-import {
-  COORDINATE_LIMITS,
-  PlaceFormSchema,
-  type AddressResult,
-  type Place,
-} from '@/schemas/place';
+import { PlaceTypeSchema } from '@/schemas/enums';
+import { type Place } from '@/schemas/place/place';
+import { type AddressResult } from '@/schemas/place/address-search';
+import { COORDINATE_LIMITS, PlaceFormSchema } from '@/schemas/place/form';
 import { useValidatedForm } from '@/components/validated-form';
 import { runMutation } from '@/lib/run-mutation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,7 +38,7 @@ interface PlaceFormProps {
 export function PlaceForm({ place }: PlaceFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // The fields hold what the writer typed; the map shows it once it is a valid position
+
   const [fields, setFields] = useState<AddressFields>({
     latitude: place?.latitude.toString() ?? '',
     longitude: place?.longitude.toString() ?? '',
@@ -49,7 +46,9 @@ export function PlaceForm({ place }: PlaceFormProps) {
     city: place?.city ?? '',
     country: place?.country ?? '',
   });
+
   const position = parsePosition(fields.latitude, fields.longitude);
+
   const setField = (name: keyof AddressFields) => (value: string) =>
     setFields(current => ({ ...current, [name]: value }));
 
@@ -61,10 +60,11 @@ export function PlaceForm({ place }: PlaceFormProps) {
     }));
   }, []);
 
-  // A picked result moves the map to it, not only the marker
   const [focus, setFocus] = useState<PlacePosition | null>(null);
+
   const handleAddressPick = (result: AddressResult) => {
     setFields(current => applyAddressResult(current, result));
+
     setFocus({ latitude: result.latitude, longitude: result.longitude });
   };
 
@@ -74,6 +74,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
       const saved = await runMutation(
         async () => {
           await (place ? updatePlace({ data: { ...data, id: place.id } }) : createPlace({ data }));
+
           await queryClient.invalidateQueries({ queryKey: placeKeys.all });
         },
         {
@@ -81,6 +82,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
           failure: 'Le lieu n’a pas pu être enregistré.',
         },
       );
+
       if (saved) await navigate({ to: '/dashboard/places' });
     },
   );

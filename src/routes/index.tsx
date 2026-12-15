@@ -7,7 +7,7 @@ import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
 import { InstallCard } from '@/features/install/components/install-prompt';
 import { Painting } from '@/components/painting';
 import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
-import type { PublicArtwork } from '@/schemas/artwork';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { z } from '@/lib/zod';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
@@ -15,19 +15,17 @@ import { Suspense, use, useEffect } from 'react';
 import { toast } from 'sonner';
 
 export const Route = createFileRoute('/')({
-  // The confirmation email's link opens `/?confirmation=email`, with the `error` Better Auth adds
-  // when it refuses the link (src/lib/auth.ts)
   validateSearch: z.object({
     confirmation: z.literal('email').optional().catch(undefined),
     error: z.string().max(200).optional().catch(undefined),
   }),
-  // Not awaited: the featured notice streams in behind its skeleton
   loader: () => ({ latest: fetchLatestPublishedArtworks({ data: 4 }) }),
   component: HomePage,
 });
 
 function HomePage() {
   const { latest } = Route.useLoaderData();
+
   useEmailConfirmationToast();
 
   return (
@@ -70,15 +68,17 @@ function HomePage() {
 
 type Latest = ReturnType<typeof fetchLatestPublishedArtworks>;
 
-/** The latest notice, as large as the screen allows: the reason to come back. */
 function Featured({ latest }: { latest: Latest }) {
   const [artwork] = use(latest);
+
   if (!artwork) return null;
+
   return <FeaturedNotice artwork={artwork} />;
 }
 
 function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
   const artistAndDate = cartelLine(artwork, ['artist', 'year']);
+
   return (
     <Link
       to="/artworks/$artworkId/$slug"
@@ -110,18 +110,19 @@ function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
   );
 }
 
-/** Tell the reader what the confirmation link did, then drop it from the address. */
 function useEmailConfirmationToast() {
   const { confirmation, error } = Route.useSearch();
   const navigate = Route.useNavigate();
 
   useEffect(() => {
     if (!confirmation) return;
+
     if (error) {
       toast.error('Ce lien n’est plus valable. Connectez-vous pour en recevoir un nouveau.');
     } else {
       toast.success('Adresse email confirmée');
     }
+
     void navigate({ search: {}, replace: true });
   }, [confirmation, error, navigate]);
 }
@@ -138,9 +139,9 @@ function FeaturedSkeleton() {
   );
 }
 
-/** The notices published before the featured one. */
 function Recent({ latest }: { latest: Latest }) {
   const recent = use(latest).slice(1);
+
   if (recent.length === 0) return null;
 
   return (

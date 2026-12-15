@@ -1,6 +1,6 @@
-import { pageTitle } from '@/lib/seo';
-import { DashboardBreadcrumbs } from '@/components/layout/dashboard-breadcrumbs';
-import { DashboardSidebar } from '@/components/layout/dashboard-sidebar';
+import { pageTitle } from '@/lib/site';
+import { DashboardBreadcrumbs } from '@/components/layout/dashboard/breadcrumbs';
+import { DashboardSidebar } from '@/components/layout/dashboard/sidebar';
 import { UnauthorizedOrError } from '@/components/layout/unauthorized';
 import { ModeToggle } from '@/components/theme/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import {
   UNAUTHORIZED_ERROR,
   getDashboardAccess,
   setUnauthorizedStatus,
-} from '@/lib/auth-functions';
+} from '@/lib/auth/functions';
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard')({
@@ -19,6 +19,7 @@ export const Route = createFileRoute('/dashboard')({
 
     if (!user || !canViewDashboard) {
       setUnauthorizedStatus();
+
       throw new Error(UNAUTHORIZED_ERROR);
     }
 
@@ -36,7 +37,6 @@ function DashboardLayout() {
   return (
     <SidebarProvider>
       <DashboardSidebar user={user} />
-      {/* min-w-0: a wide table scrolls in its own box rather than widening the page */}
       <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-xl md:rounded-t-xl lg:px-6">
           <SidebarTrigger className="-ml-1" />
@@ -49,7 +49,6 @@ function DashboardLayout() {
           </Button>
           <ModeToggle />
         </header>
-        {/* A container: page grids follow the room the sidebar leaves (`@xl:`), not the screen */}
         <div className="@container mx-auto w-full max-w-7xl flex-1 px-4 py-8 lg:px-8">
           <Outlet />
         </div>

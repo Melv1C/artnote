@@ -1,5 +1,5 @@
-import type { PlaceFilters } from '@/schemas/place';
-import { MAX_PAGE_SIZE } from '@/lib/pagination';
+import type { PlaceFilters } from '@/schemas/place/filters';
+import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchPlaces } from '../actions/place-queries';
 

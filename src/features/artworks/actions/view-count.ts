@@ -1,11 +1,10 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { createHash } from 'node:crypto';
 import { publishedWhere } from '../lib/artwork-status';
 import { VIEW_DEDUPLICATION_WINDOW_MS, viewRecordsExpireBefore } from '../lib/view-count';
 
-/** Keep the client IP only as a salted hash, so stored rows can't be traced back to an address. */
 const hashIp = (ip: string) =>
   createHash('sha256').update(`${env.BETTER_AUTH_SECRET}:${ip}`).digest('hex');
 
@@ -20,13 +19,12 @@ export async function recordView({
 }: {
   artworkId: string;
   clientIp: string | null;
-}): Promise<void> {
+}) {
   if (!clientIp) return;
+
   try {
     const ipHash = hashIp(clientIp);
 
-    // Not atomic with the write below: two simultaneous requests may both count, which is
-    // acceptable for a view counter
     const recentView = await prisma.viewRecord.findFirst({
       where: {
         artworkId,
@@ -35,6 +33,7 @@ export async function recordView({
       },
       select: { id: true },
     });
+
     if (recentView) return;
 
     await prisma.$transaction(async tx => {
@@ -42,9 +41,10 @@ export async function recordView({
         where: { id: artworkId, ...publishedWhere },
         select: { updatedAt: true },
       });
+
       if (!artwork) return;
-      // A view is not an edit: keep the modified date that `@updatedAt` would otherwise move. An
-      // edit saved since the read wins, and this view goes uncounted.
+
+      // WARNING: a view is not an edit: keep the modified date that `@updatedAt` would move
       const { count } = await tx.artwork.updateMany({
         where: { id: artworkId, updatedAt: artwork.updatedAt },
         data: {
@@ -53,6 +53,7 @@ export async function recordView({
           updatedAt: artwork.updatedAt,
         },
       });
+
       if (count) await tx.viewRecord.create({ data: { artworkId, ipAddress: ipHash } });
     });
   } catch (error) {
@@ -61,9 +62,10 @@ export async function recordView({
 }
 
 /** Delete the deduplication records that can no longer affect a count. Run by the nightly cron. */
-export async function pruneViewRecords(): Promise<number> {
+export async function pruneViewRecords() {
   const { count } = await prisma.viewRecord.deleteMany({
     where: { createdAt: { lt: viewRecordsExpireBefore(new Date()) } },
   });
+
   return count;
 }

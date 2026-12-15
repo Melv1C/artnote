@@ -3,7 +3,7 @@ import './rich-text-editor.css';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { linkHref, shortenAddressLinks } from '@/lib/rich-text-links';
+import { linkHref, shortenAddressLinks } from '@/lib/text/rich-text-links';
 import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { Highlight } from '@tiptap/extension-highlight';

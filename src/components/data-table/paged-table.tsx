@@ -1,4 +1,4 @@
-import type { PageInfo } from '@/lib/pagination';
+import type { PageInfo } from '@/lib/db/pagination';
 import {
   rowPaginationFeature,
   tableFeatures,
@@ -39,7 +39,6 @@ export function PagedTable<TRow extends RowData>({
   onPageChange,
   ...view
 }: PagedTableProps<TRow>) {
-  // After deleting the last row of the last page, go back to the new last page
   useEffect(() => {
     if (page && page.totalPages > 0 && page.page > page.totalPages) onPageChange(page.totalPages);
   }, [page, onPageChange]);

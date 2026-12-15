@@ -17,12 +17,8 @@ import {
 } from '@/components/ui/select';
 import { Filter, X } from 'lucide-react';
 import { useId } from 'react';
-import {
-  ACCOUNT_STATUS_LABELS,
-  countActiveUserFilters,
-  USER_ROLE_LABELS,
-  type UserFilter,
-} from '../lib/user-accounts';
+import { ACCOUNT_STATUS_LABELS, USER_ROLE_LABELS } from '../lib/user-accounts';
+import { countActiveUserFilters, type UserFilter } from '../lib/user-filter';
 
 type Choice = Exclude<keyof UserFilter, 'search'>;
 

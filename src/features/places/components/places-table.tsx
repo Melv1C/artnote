@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PlaceTypeSchema } from '@/schemas/common';
+import { PlaceTypeSchema } from '@/schemas/enums';
 import { usePlaces } from '../hooks/use-places';
 import { PLACE_TYPE_LABELS } from '../lib/place-types';
 import { columns } from './places-table-columns';
@@ -21,6 +21,7 @@ export function PlacesTable() {
     city: '',
     country: '',
   });
+
   const { data, isLoading, isError } = usePlaces({
     page,
     search: debounced.search || undefined,

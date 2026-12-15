@@ -7,8 +7,9 @@ test('a writer duplicates a published notice as a draft of their own', async ({
 }) => {
   const original = notices.icarus;
   const admin = users.admin;
-  // Icarus has no image in the seed: attach one for this test
+
   const image = await db.image.create({ data: { url: 'https://example.com/icare.png' } });
+
   const attachment = await db.artworkImage.create({
     data: {
       artworkId: original.id,
@@ -20,23 +21,28 @@ test('a writer duplicates a published notice as a draft of their own', async ({
 
   try {
     await signIn('admin');
+
     await page.goto('/dashboard/artworks');
+
     await page
       .getByRole('row')
       .filter({ hasText: original.title })
       .getByRole('button', { name: 'Plus d’actions' })
       .click();
+
     await page.getByRole('menuitem', { name: 'Dupliquer' }).click();
 
-    // The copy opens in the editor
     await expect(page).toHaveURL(new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`));
+
     const copyTitle = `${original.title} (copie)`;
+
     await expect(page.getByLabel('Titre *', { exact: true })).toHaveValue(copyTitle);
 
     const copy = await db.artwork.findFirstOrThrow({
       where: { title: copyTitle },
       include: { artists: true, images: true },
     });
+
     expect(copy).toMatchObject({
       status: 'DRAFT',
       publishedAt: null,
@@ -48,10 +54,10 @@ test('a writer duplicates a published notice as a draft of their own', async ({
       notice: original.notice,
       placeId: original.placeId,
     });
+
     expect(copy.artists).toMatchObject([{ artistId: original.artistId }]);
     expect(copy.images).toMatchObject([{ imageId: image.id, isMain: true, legend: 'Légende' }]);
 
-    // The original is unchanged
     await expect(
       db.artwork.findUniqueOrThrow({ where: { id: original.id } }),
     ).resolves.toMatchObject({ title: original.title, status: 'PUBLISHED' });
@@ -59,6 +65,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
     await db.artwork.delete({ where: { id: copy.id } });
   } finally {
     await db.artworkImage.delete({ where: { id: attachment.id } });
+
     await db.image.delete({ where: { id: image.id } });
   }
 });

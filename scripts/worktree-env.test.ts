@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { buildWorktreeEnv } from './worktree-env';
 import {
-  buildWorktreeEnv,
   databaseName,
   e2eDatabaseName,
   isE2eDatabaseName,
   worktreeDatabaseName,
-} from './worktree-env';
+} from './database-names';
 
 const EXAMPLE = `# Public base URL
 BASE_URL="http://localhost:3000"
@@ -17,6 +17,7 @@ S3_BUCKET="artnote"
 describe('buildWorktreeEnv', () => {
   it("takes the main checkout's values over the example and keeps the variables only it has", () => {
     const main = 'S3_BUCKET="main-bucket"\nQA_ADMIN_PASSWORD="from-main"\n';
+
     expect(buildWorktreeEnv(EXAMPLE, main, {})).toBe(`# Public base URL
 BASE_URL="http://localhost:3000"
 
@@ -30,6 +31,7 @@ QA_ADMIN_PASSWORD="from-main"
 
   it("gives the worktree its own base URL over the main checkout's", () => {
     const main = 'BASE_URL="http://localhost:3999"\n';
+
     expect(buildWorktreeEnv(EXAMPLE, main, { BASE_URL: 'http://localhost:3142' }))
       .toBe(`# Public base URL
 BASE_URL="http://localhost:3142"
@@ -53,6 +55,7 @@ S3_BUCKET="artnote"
 describe('database names', () => {
   it("keeps a worktree's database and its end-to-end one within Postgres' 63 characters", () => {
     const slug = 'a'.repeat(70);
+
     expect(worktreeDatabaseName(slug)).toBe(`artnote_${'a'.repeat(55)}`);
     expect(e2eDatabaseName(worktreeDatabaseName(slug))).toBe(`artnote_${'a'.repeat(50)}_e2e`);
     expect(e2eDatabaseName(worktreeDatabaseName(slug), 3)).toBe(`artnote_${'a'.repeat(50)}_e2e3`);

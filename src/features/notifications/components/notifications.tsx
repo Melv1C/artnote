@@ -15,16 +15,17 @@ const DISMISSED_KEY = 'artnote:notifications-invitation-dismissed';
 
 const readDismissed = () => readStorage(DISMISSED_KEY) !== null;
 
-/** The install steps, for an iPhone where notifications need ArtNote on the home screen. */
 function InstallFirstButton({ children, className }: { children: string; className?: string }) {
   const { opened } = useInstallPrompt();
   const [open, setOpen] = useState(false);
+
   return (
     <>
       <Button
         className={cn('rounded-full', className)}
         onClick={() => {
           setOpen(true);
+
           opened();
         }}
       >
@@ -42,12 +43,15 @@ function InstallFirstButton({ children, className }: { children: string; classNa
 export function NotificationsInvitation() {
   const { availability, subscribed, pending, toggle } = usePushSubscription();
   const [dismissed, setDismissed] = useState(readDismissed);
+
   const invite =
     availability === 'install-first' || (availability === 'available' && subscribed === false);
+
   if (!invite || dismissed) return null;
 
   function dismiss() {
     setDismissed(true);
+
     writeStorage(DISMISSED_KEY, '1');
   }
 
@@ -86,7 +90,9 @@ export function NotificationsInvitation() {
 /** In the site header: subscribe this device, stop, or learn why it cannot. Hidden where push cannot work. */
 export function NotificationsBell() {
   const { availability, subscribed, pending, toggle } = usePushSubscription();
+
   if (availability === null || availability === 'unsupported') return null;
+
   const Icon = subscribed ? BellRing : availability === 'blocked' ? BellOff : Bell;
 
   return (

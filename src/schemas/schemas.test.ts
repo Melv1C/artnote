@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { ArtistFormSchema } from './artist';
-import { ArtworkFormSchema, PublicArtworkSchema, toArtworkForm } from './artwork';
-import { MAX_IMAGES_PER_NOTICE } from './image';
-import { PlaceFormSchema } from './place';
+import { ArtistFormSchema } from './artist/form';
+import { PublicArtworkSchema } from './artwork/artwork';
+import { ArtworkFormSchema, toArtworkForm } from './artwork/form';
+import { MAX_IMAGES_PER_NOTICE } from './image/limits';
+import { PlaceFormSchema } from './place/form';
 import { PushSubscriptionSchema } from './push-subscription';
-import { UserProfileFormSchema } from './user';
+import { UserProfileFormSchema } from './user/profile-form';
 
 const audit = {
   createdAt: new Date(),
@@ -62,6 +63,7 @@ describe('PublicArtworkSchema', () => {
 
   it('keeps only public fields, at every level', () => {
     const notice = PublicArtworkSchema.parse(row);
+
     expect(notice.writer).toEqual({ id: 'u1', name: 'Ada', image: null });
     expect(notice).not.toHaveProperty('writerId');
     expect(notice).not.toHaveProperty('viewCount');
@@ -85,6 +87,7 @@ describe('ArtworkFormSchema', () => {
     placeId: null,
     artistIds: [],
   };
+
   const attachment = { imageId: 'img1', sortOrder: 0, isMain: true, legend: null, source: null };
 
   it('drops the image details the editor sends along with each attachment', () => {
@@ -92,6 +95,7 @@ describe('ArtworkFormSchema', () => {
       ...form,
       images: [{ ...attachment, image: { id: 'img1', url: 'https://evil.example/x.png' } }],
     });
+
     expect(parsed.images).toEqual([attachment]);
   });
 
@@ -102,8 +106,10 @@ describe('ArtworkFormSchema', () => {
         imageId: `img${sortOrder}`,
         sortOrder,
       }));
+
     const parse = (count: number) =>
       ArtworkFormSchema.safeParse({ ...form, images: images(count) }).success;
+
     expect(parse(MAX_IMAGES_PER_NOTICE)).toBe(true);
     expect(parse(MAX_IMAGES_PER_NOTICE + 1)).toBe(false);
   });
@@ -111,12 +117,14 @@ describe('ArtworkFormSchema', () => {
   it('rejects an artist or an image given twice', () => {
     const parse = (values: object) =>
       ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
+
     expect(parse({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
     expect(parse({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(false);
   });
 
   it('submits the editor’s chosen artists and place as ids', () => {
     const { placeId: _placeId, artistIds: _artistIds, ...values } = form;
+
     const submitted = toArtworkForm({
       ...values,
       status: 'DRAFT',
@@ -127,9 +135,11 @@ describe('ArtworkFormSchema', () => {
       ],
       place: { id: 'p1', name: 'Cathédrale Saint-Bavon', city: 'Gand', country: 'Belgique' },
     });
+
     expect(submitted).toMatchObject({ artistIds: ['ar1', 'ar2'], placeId: 'p1' });
     expect(submitted).not.toHaveProperty('artists');
     expect(submitted).not.toHaveProperty('place');
+
     expect(
       toArtworkForm({ ...values, status: 'DRAFT', images: [], artists: [], place: null }),
     ).toMatchObject({ artistIds: [], placeId: null });
@@ -139,6 +149,7 @@ describe('ArtworkFormSchema', () => {
 describe('UserProfileFormSchema', () => {
   it('only accepts https links as CV', () => {
     const profile = (cv: string) => UserProfileFormSchema.safeParse({ name: 'Ada', cv }).success;
+
     expect(profile('https://ada.example/cv.pdf')).toBe(true);
     expect(profile('')).toBe(true);
     expect(profile('javascript:alert(1)')).toBe(false);
@@ -148,11 +159,13 @@ describe('UserProfileFormSchema', () => {
 
 describe('PlaceFormSchema', () => {
   const place = { name: 'MSK Gent', type: 'MUSEUM' };
+
   const issues = (input: object) =>
     PlaceFormSchema.safeParse({ ...place, ...input }).error?.issues.map(issue => issue.message);
 
   it('reads a full position from form strings', () => {
     const parsed = PlaceFormSchema.parse({ ...place, latitude: '51.04', longitude: '3.72' });
+
     expect(parsed.latitude).toBe(51.04);
     expect(parsed.longitude).toBe(3.72);
   });
@@ -161,6 +174,7 @@ describe('PlaceFormSchema', () => {
     expect(issues({ latitude: '51.04', longitude: '' })).toEqual([
       'Position manquante : indiquez la longitude',
     ]);
+
     expect(issues({ longitude: '3.72' })).toEqual(['Position manquante : indiquez la latitude']);
   });
 });
@@ -179,7 +193,6 @@ describe('ArtistFormSchema', () => {
 });
 
 describe('PushSubscriptionSchema', () => {
-  // As a browser's PushSubscription.toJSON() gives it
   const subscription = {
     endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
     expirationTime: null,

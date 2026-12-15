@@ -31,6 +31,7 @@ describe('mergeSeenNotices', () => {
   it('keeps the later date and the opened notices it has not passed', () => {
     const browser = { seenAt: MON, opened: { a: TUE, b: WED } };
     const account = { seenAt: TUE, opened: { b: TUE, c: WED } };
+
     expect(mergeSeenNotices(browser, account)).toEqual({ seenAt: TUE, opened: { b: WED, c: WED } });
     expect(mergeSeenNotices(account, browser)).toEqual({ seenAt: TUE, opened: { b: WED, c: WED } });
   });

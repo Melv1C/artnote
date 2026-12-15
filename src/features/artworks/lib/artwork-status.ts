@@ -1,4 +1,4 @@
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
+import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
 
 interface StatusVocabulary {
   /** One notice in this status ("une notice publiée": feminine) */
@@ -46,7 +46,7 @@ export function nextPublishedAt(
   status: ArtworkStatus,
   previous: Date | null,
   now: Date = new Date(),
-): Date | null {
+) {
   return status === ArtworkStatusSchema.enum.PUBLISHED ? (previous ?? now) : null;
 }
 

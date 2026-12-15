@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
-// Below Tailwind's `md` breakpoint (48rem unless styles.css sets --breakpoint-md), as `max-md:`
 const MOBILE_QUERY = '(width < 48rem)';
 
 function subscribe(onChange: () => void) {
   const mql = window.matchMedia(MOBILE_QUERY);
+
   mql.addEventListener('change', onChange);
+
   return () => mql.removeEventListener('change', onChange);
 }
 

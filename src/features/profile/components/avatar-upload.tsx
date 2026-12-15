@@ -1,4 +1,4 @@
-import { IMAGE_FORMATS } from '@/schemas/image';
+import { IMAGE_FORMATS } from '@/schemas/image/limits';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
 import { useAuth } from '@/features/auth/hooks/use-auth';
@@ -15,21 +15,28 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
 
     const formData = new FormData();
+
     formData.append('file', file);
 
     setIsUploading(true);
+
     await runMutation(
       async () => {
         const { url } = await uploadAvatar({ data: formData });
+
         setPreview(url);
+
         await refetch();
       },
       { success: 'Avatar mis à jour', failure: 'Erreur lors du téléchargement' },
     );
+
     setIsUploading(false);
+
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 

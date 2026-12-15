@@ -11,13 +11,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
 import { confirmationSent } from './sign-up-form';
-import { signIn } from '@/lib/auth-client';
+import { signIn } from '@/lib/auth/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { SignInSchema, type SignInInput } from '@/schemas/user';
+import { SignInSchema, type SignInInput } from '@/schemas/user/sign-in';
 
 export function SignInForm({
   onSuccess,
@@ -36,23 +36,28 @@ export function SignInForm({
 
   const onSubmit = async (data: SignInInput) => {
     setIsLoading(true);
+
     setError(null);
 
     try {
       const result = await signIn.email(data);
+
       if (result.error) {
-        // Better Auth refuses an unconfirmed account only after the password check, and sends a new link
         setError(
           result.error.code === 'EMAIL_NOT_VERIFIED'
             ? confirmationSent(data.email)
             : 'Email ou mot de passe incorrect',
         );
+
         return;
       }
+
       toast.success('Connexion réussie !');
+
       onSuccess();
     } catch (err) {
       console.error('Sign in error:', err);
+
       setError('Une erreur est survenue lors de la connexion');
     } finally {
       setIsLoading(false);

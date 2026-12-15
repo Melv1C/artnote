@@ -13,29 +13,29 @@ export interface PaintingDetail {
   text: string;
 }
 
-// Sums such as 0.7 + 0.3 may pass 1 by a rounding error
 const EPSILON = 1e-9;
 
 /** Reads `data-detail-region="x,y,w,h"`; null unless it is a rectangle inside the image. */
-export function parseDetailRegion(value: string | null | undefined): DetailRegion | null {
+export function parseDetailRegion(value: string | null | undefined) {
   const numbers = value?.split(',').map(part => (part.trim() ? Number(part) : NaN)) ?? [];
+
   if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
+
   const [x, y, w, h] = numbers;
+
   if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 + EPSILON || y + h > 1 + EPSILON) return null;
+
   return { x, y, w, h };
 }
 
-// A region keeps 4 decimals: a tenth of a pixel on a 1000-pixel image is plenty
 const STEPS = 10_000;
 
 /** The rectangle a writer drew from `start` to `end`, in fractions of the image, kept inside it. */
-export function drawnRegion(
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-): DetailRegion {
+export function drawnRegion(start: { x: number; y: number }, end: { x: number; y: number }) {
   const step = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * STEPS);
   const [left, right] = [step(start.x), step(end.x)].sort((a, b) => a - b);
   const [top, bottom] = [step(start.y), step(end.y)].sort((a, b) => a - b);
+
   return {
     x: left / STEPS,
     y: top / STEPS,
@@ -54,7 +54,6 @@ interface Box {
   height: number;
 }
 
-// `value` brought between `min` and `max`, or left as it is when no value can be
 const clamp = (value: number, min: number, max: number) =>
   min > max ? value : Math.min(Math.max(value, min), max);
 
@@ -74,7 +73,7 @@ export function fitDetail(
   const width = region.w * image.width;
   const height = region.h * image.height;
   const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
-  // The offset on one axis, from where the image and the detail start and their sizes
+
   const offset = (
     start: number,
     size: number,
@@ -86,12 +85,14 @@ export function fitDetail(
   ) => {
     const centred = freeStart + (freeSize - detailSize * scale) / 2 - detailStart * scale;
     const covering = clamp(centred, frameSize - (start + size) * scale, -start * scale);
+
     return clamp(
       covering,
       freeStart - detailStart * scale,
       freeStart + freeSize - (detailStart + detailSize) * scale,
     );
   };
+
   return {
     scale,
     x: offset(

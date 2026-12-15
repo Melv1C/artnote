@@ -1,21 +1,15 @@
-import type { ArtworkEditorValues } from '@/schemas/artwork';
-import type { Image } from '@/schemas/image';
-
-/** The storage folder of notice images: uploads write to it, the nightly cleanup deletes from it. */
-export const ARTWORK_IMAGE_FOLDER = 'artworks/';
+import type { ArtworkEditorValues } from '@/schemas/artwork/form';
+import type { Image } from '@/schemas/image/image';
 
 /** An image attachment as the notice editor holds it. */
 export type EditorAttachment = ArtworkEditorValues['images'][number];
 
-/**
- * The attachments with `sortOrder` following their position and exactly one main image when
- * there is any: the first one marked main, else the first one.
- */
-function normalize(attachments: EditorAttachment[]): EditorAttachment[] {
+function normalize(attachments: EditorAttachment[]) {
   const mainIndex = Math.max(
     0,
     attachments.findIndex(attachment => attachment.isMain),
   );
+
   return attachments.map((attachment, index) => ({
     ...attachment,
     sortOrder: index,
@@ -39,8 +33,11 @@ export const attachImages = (attachments: EditorAttachment[], images: Image[]) =
 
 export function moveAttachment(attachments: EditorAttachment[], from: number, to: number) {
   const moved = attachments[from];
+
   if (!moved) return attachments;
+
   const rest = attachments.toSpliced(from, 1);
+
   return normalize(rest.toSpliced(to, 0, moved));
 }
 

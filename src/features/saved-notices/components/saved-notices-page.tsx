@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArtworkGrid, ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { runMutation } from '@/lib/run-mutation';
-import type { PublicArtwork } from '@/schemas/artwork';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Bookmark, BookmarkX } from 'lucide-react';
@@ -47,10 +47,12 @@ export function SavedNoticesPage() {
 
 function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
   const queryClient = useQueryClient();
+
   const remove = () =>
     runMutation(
       async () => {
         await unsaveArtwork({ data: artwork.id });
+
         await queryClient.invalidateQueries({ queryKey: savedArtworkKeys.all });
       },
       { failure: 'La notice n’a pas pu être retirée de vos notices enregistrées' },

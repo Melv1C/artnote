@@ -1,5 +1,5 @@
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { PushEndpointSchema, PushSubscriptionSchema } from '@/schemas/push-subscription';
 import { createServerFn } from '@tanstack/react-start';
 

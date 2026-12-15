@@ -7,11 +7,12 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatAgo, formatCount, formatLongDate, plural } from '@/lib/format';
+import { formatAgo, formatCount, formatLongDate } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
 import { runMutation } from '@/lib/run-mutation';
 import { cn } from '@/lib/utils';
-import type { Artwork } from '@/schemas/artwork';
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
+import type { Artwork } from '@/schemas/artwork/artwork';
+import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { Copy, Eye, Pencil } from 'lucide-react';
 import { useTransition } from 'react';
@@ -24,10 +25,6 @@ import { cartelLine, mainImage } from '../../lib/artwork-display';
 import { ARTWORK_STATUS } from '../../lib/artwork-status';
 import { StatusBadge, StatusDot } from './status-badge';
 
-/**
- * The list's columns once it is 56rem wide, shared by its header and its rows. Container queries
- * on the list (`@container` in ArtworkListAdmin), since the sidebar takes part of the screen.
- */
 const COLUMNS =
   '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_9rem_4rem_4.5rem] @5xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_9rem_4rem_10.5rem]';
 
@@ -69,6 +66,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
       await runMutation(
         async () => {
           await changeArtworkStatus({ data: { artworkId: id, status: next } });
+
           await router.invalidate();
         },
         { success: ARTWORK_STATUS[next].done, failure: 'Le statut n’a pas pu être changé' },
@@ -81,6 +79,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
       await runMutation(
         async () => {
           const copyId = await duplicateArtwork({ data: id });
+
           await navigate({
             to: '/dashboard/artworks/$artworkId/edit',
             params: { artworkId: copyId },
@@ -121,18 +120,15 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
         <p className="truncate text-sm text-muted-foreground">
           {cartelLine(artwork, ['artist', 'year']) || 'Sans artiste ni date'}
         </p>
-        {/* A narrow list has no status, date or views columns */}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @4xl:hidden">
           <StatusBadge status={status} />
           <time
             dateTime={updatedAt.toISOString()}
             title={formatLongDate(updatedAt)}
-            // The browser hydrates a moment after the server rendered: "il y a" may have moved on
             suppressHydrationWarning
           >
             Modifiée {formatAgo(updatedAt)}
           </time>
-          {/* A draft has no views; a phone keeps the status and the date */}
           {status !== ArtworkStatusSchema.enum.DRAFT && (
             <span className="hidden @lg:inline">· {plural(viewCount, 'vue')}</span>
           )}
@@ -188,7 +184,6 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
           <TooltipContent>Aperçu</TooltipContent>
         </Tooltip>
         <RowMenu disabled={isPending}>
-          {/* Kept at every width: the menu is portaled, out of reach of the list's container */}
           <EditMenuItem
             link={<Link to="/dashboard/artworks/$artworkId/edit" params={{ artworkId: id }} />}
           />
@@ -214,6 +209,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
             confirmLabel="Supprimer la notice"
             onDelete={async () => {
               await deleteArtwork({ data: id });
+
               await router.invalidate();
             }}
             messages={{

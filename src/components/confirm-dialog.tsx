@@ -12,9 +12,7 @@ import { createContext, use, useCallback, useRef, useState } from 'react';
 interface ConfirmOptions {
   title: string;
   description: string;
-  /** The button that goes ahead, named after the action: "Supprimer", not "OK" */
   confirmLabel: string;
-  /** For an action that cannot be undone */
   destructive?: boolean;
 }
 
@@ -33,8 +31,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
   const confirm = useCallback<Confirm>(next => {
     resolver.current?.(false);
+
     setOptions(next);
+
     setOpen(true);
+
     return new Promise(resolve => {
       resolver.current = resolve;
     });
@@ -42,7 +43,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
   const settle = (value: boolean) => {
     resolver.current?.(value);
+
     resolver.current = null;
+
     setOpen(false);
   };
 
@@ -63,8 +66,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 <DialogDescription>{options.description}</DialogDescription>
               </DialogHeader>
               <DialogFooter className="gap-2">
-                {/* A destructive action never has focus first: Enter must not delete */}
                 <Button
+                  // WARNING: a destructive action never has focus first: Enter must not delete
                   variant="outline"
                   onClick={() => settle(false)}
                   autoFocus={options.destructive}
@@ -87,8 +90,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useConfirm(): Confirm {
+export function useConfirm() {
   const confirm = use(ConfirmContext);
+
   if (!confirm) throw new Error('useConfirm must be used within a ConfirmProvider');
+
   return confirm;
 }

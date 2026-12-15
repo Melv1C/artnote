@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
 import { Resend } from 'resend';
-import { env } from './env';
+import { env } from './env/env';
 
 const FROM = 'ArtNote <noreply@artnote.melvyn.be>';
 
@@ -20,8 +20,10 @@ interface LinkEmail {
 export async function sendLinkEmail({ to, subject, intro, action, url, outro }: LinkEmail) {
   if (!resend) {
     console.info(`« ${subject} » for ${to}: ${url}`);
+
     return;
   }
+
   const { error } = await resend.emails.send({
     from: FROM,
     to,
@@ -39,5 +41,6 @@ ${outro}`,
 <p><a href="${url.replaceAll('&', '&amp;')}">${action}</a></p>
 <p>${outro}</p>`,
   });
+
   if (error) throw new Error(`Resend refused « ${subject} »: ${error.message}`);
 }

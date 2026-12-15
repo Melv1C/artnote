@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import type { PublicArtwork } from '@/schemas/artwork';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import type { ReactNode } from 'react';
 import { ArtworkCard } from './artwork-card';
 

@@ -9,12 +9,12 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { requestPasswordReset } from '@/lib/auth-client';
+import { requestPasswordReset } from '@/lib/auth/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/user';
+import { ForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/user/password-reset';
 
 /** Ask for a reset link. The answer is the same whether or not an account exists. */
 export function ForgotPasswordForm() {
@@ -29,6 +29,7 @@ export function ForgotPasswordForm() {
 
   const onSubmit = async ({ email }: ForgotPasswordInput) => {
     setIsLoading(true);
+
     setError(null);
 
     try {
@@ -36,14 +37,19 @@ export function ForgotPasswordForm() {
         email,
         redirectTo: '/reinitialiser-mot-de-passe',
       });
+
       if (result.error) {
         console.error('Password reset request error:', result.error);
+
         setError('Une erreur est survenue lors de l’envoi du lien');
+
         return;
       }
+
       setSent(true);
     } catch (err) {
       console.error('Password reset request error:', err);
+
       setError('Une erreur est survenue lors de l’envoi du lien');
     } finally {
       setIsLoading(false);

@@ -4,7 +4,7 @@ import { NoticeTextViewer } from './notice-text-viewer';
 import { UserAvatar } from '@/components/user-avatar';
 import { WebLinkSchema } from '@/schemas/common';
 import { cn } from '@/lib/utils';
-import type { PublicArtworkDetail } from '@/schemas/artwork';
+import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
 import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -40,6 +40,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     artists,
     terms,
   } = artwork;
+
   const images = galleryOrder(artwork.images);
   const artist = artistNames(artists);
 
@@ -47,7 +48,9 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     open: false,
     index: 0,
   });
+
   const openViewer = (index: number) => setViewer({ open: true, index });
+
   const openDetail = (detail: PaintingDetail) =>
     setViewer({
       open: true,
@@ -74,7 +77,6 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
         </GalleryColumn>
 
         <div className="pt-8 lg:pt-2">
-          {/* The cartel: what a museum label says about the work */}
           <header className="space-y-3">
             {artist && <p className="text-base font-semibold">{artist}</p>}
             <h1 className="work-title text-[2.1rem] leading-[1.1] tracking-tight sm:text-5xl">
@@ -91,7 +93,6 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
           )}
 
           <div className="mt-5 flex flex-wrap gap-2">
-            {/* One image is opened by tapping it; several deserve saying so */}
             {images.length > 1 && (
               <Button variant="outline" className="rounded-full" onClick={() => openViewer(0)}>
                 <Images />
@@ -211,10 +212,10 @@ function isWebLink(url: string | null): url is string {
   return WebLinkSchema.safeParse(url).success;
 }
 
-/** Back to where the reader came from, or to the list. An installed app has no back button. */
 function BackLink() {
   const router = useRouter();
   const canGoBack = useCanGoBack();
+
   const className =
     'inline-flex h-11 items-center gap-1.5 rounded-full pr-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
@@ -235,10 +236,6 @@ function BackLink() {
   );
 }
 
-/**
- * The column of the gallery: sticky beside the text on wide screens. On a phone, once the reader
- * has scrolled past it, a button opens the images full screen without losing their place.
- */
 function GalleryColumn({
   children,
   onReopen,
@@ -251,11 +248,15 @@ function GalleryColumn({
 
   useEffect(() => {
     const element = ref.current;
+
     if (!element) return;
+
     const observer = new IntersectionObserver(([entry]) => setOutOfView(!entry.isIntersecting), {
       threshold: 0,
     });
+
     observer.observe(element);
+
     return () => observer.disconnect();
   }, []);
 

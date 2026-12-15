@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { applyAddressResult, NominatimPlaceSchema, toAddressResults } from './address-search';
-// Recorded from Nominatim's search API (format=jsonv2, addressdetails=1, accept-language=fr)
 import sample from './nominatim-sample.json';
 
 describe('toAddressResults', () => {
@@ -20,7 +19,6 @@ describe('toAddressResults', () => {
           'Basilique Saint-Martin, Klinkaert, Nederhem, Stroppen, Hal, Hal-Vilvorde, Brabant flamand, Flandre, 1500, Belgique',
         latitude: 50.7367614,
         longitude: 4.2374004,
-        // No house number: the road alone; no city: the town
         address: 'Klinkaert',
         city: 'Hal',
         country: 'Belgique',
@@ -31,6 +29,7 @@ describe('toAddressResults', () => {
   it('takes the city from the first of city, town, village or municipality', () => {
     const result = (address: Record<string, string>) =>
       toAddressResults([{ lat: '50', lon: '4', display_name: 'X', address }])[0]?.city;
+
     expect(result({ village: 'Damme', municipality: 'Bruges' })).toBe('Damme');
     expect(result({ municipality: 'Bruges' })).toBe('Bruges');
     expect(result({ town: 'Hal', village: 'Essenbeek' })).toBe('Hal');
@@ -56,6 +55,7 @@ describe('toAddressResults', () => {
       lon: '4',
       display_name: `Lieu ${i}`,
     }));
+
     expect(toAddressResults(many).map(result => result.label)).toEqual([
       'Lieu 0',
       'Lieu 1',
@@ -75,6 +75,7 @@ describe('applyAddressResult', () => {
     city: 'Gand',
     country: 'Belgique',
   };
+
   const empty = { latitude: '', longitude: '', address: '', city: '', country: '' };
 
   it('sets the position and fills the empty address fields', () => {

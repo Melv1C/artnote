@@ -4,7 +4,8 @@ import { Label } from '@/components/ui/label';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import { useValidatedForm } from '@/components/validated-form';
 import { runMutation } from '@/lib/run-mutation';
-import { ArtistFormSchema, type Artist } from '@/schemas/artist';
+import { type Artist } from '@/schemas/artist/artist';
+import { ArtistFormSchema } from '@/schemas/artist/form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -21,6 +22,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [biography, setBiography] = useState(() => biographyHtml(artist?.biography ?? null));
+
   const { onSubmit, isPending, field, fieldError } = useValidatedForm(
     ArtistFormSchema,
     async data => {
@@ -29,6 +31,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           await (artist
             ? updateArtist({ data: { ...data, id: artist.id } })
             : createArtist({ data }));
+
           await queryClient.invalidateQueries({ queryKey: artistKeys.all });
         },
         {
@@ -36,6 +39,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           failure: 'L’artiste n’a pas pu être enregistré.',
         },
       );
+
       if (saved) await navigate({ to: '/dashboard/artists' });
     },
   );
@@ -85,7 +89,6 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           features={editorPresets.biography}
           placeholder="Décrivez la vie et l’œuvre de l’artiste…"
         />
-        {/* The form reads its values from its fields: the editor's HTML goes through this one */}
         <input type="hidden" name="biography" value={biography} />
         {fieldError('biography')}
       </div>

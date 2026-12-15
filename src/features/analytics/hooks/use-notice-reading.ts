@@ -8,7 +8,6 @@ import { trackEvent } from './track-event';
  * browser already shows the next page.
  */
 export function useNoticeReading(noticeId: string, title: string) {
-  // A reading is keyed on the notice only; the title is read when it starts
   const readTitle = useEffectEvent(() => title);
 
   useEffect(() => {
@@ -16,23 +15,30 @@ export function useNoticeReading(noticeId: string, title: string) {
     const url = new URL(window.location.pathname, window.location.origin).href;
     const startedAt = Date.now();
     let ended = false;
+
     const finish = () => {
       if (ended) return;
+
       ended = true;
+
       const event = noticeReadingEvent({
         noticeId,
         title: noticeTitle,
         durationMs: Date.now() - startedAt,
       });
+
       trackEvent({ ...event, url });
     };
+
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') finish();
     };
 
     document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
+
       finish();
     };
   }, [noticeId]);

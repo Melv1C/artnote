@@ -1,10 +1,8 @@
 import { PageHeader } from '@/components/layout/page-header';
 import { QuickActions } from '@/features/admin-dashboard/components/quick-actions';
 import { StatsOverview } from '@/features/admin-dashboard/components/stats-overview';
-import {
-  fetchMyArtworks,
-  fetchPublishedArtworkCount,
-} from '@/features/artworks/actions/artwork-queries';
+import { fetchPublishedArtworkCount } from '@/features/artworks/actions/artwork-queries';
+import { fetchMyArtworks } from '@/features/artworks/actions/my-artwork-queries';
 import {
   RecentNotices,
   RecentNoticesSkeleton,
@@ -14,8 +12,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
 
 export const Route = createFileRoute('/dashboard/')({
-  // Not awaited: each card streams in behind its own skeleton. Audience figures live in Umami,
-  // not here.
   loader: () => ({
     userStats: fetchUserStats(),
     publishedCount: fetchPublishedArtworkCount(),

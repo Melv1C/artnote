@@ -1,4 +1,4 @@
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { PlacesTable } from '@/features/places/components/places-table';

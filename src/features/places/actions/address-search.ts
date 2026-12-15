@@ -1,11 +1,11 @@
-import { requirePermission } from '@/lib/auth-functions';
+import { requirePermission } from '@/lib/auth/functions';
 import { z } from '@/lib/zod';
-import { AddressResultSchema, AddressSearchSchema } from '@/schemas/place';
+import { AddressResultSchema, AddressSearchSchema } from '@/schemas/place/address-search';
 import { createServerFn } from '@tanstack/react-start';
 import { MAX_ADDRESS_RESULTS, NominatimPlaceSchema, toAddressResults } from '../lib/address-search';
 
 const NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search';
-// Nominatim's usage policy asks for an identifying User-Agent; no email is sent
+// WARNING: Nominatim's usage policy asks for an identifying User-Agent
 const USER_AGENT = 'ArtNote (https://artnote.melvyn.be)';
 const TIMEOUT_MS = 5000;
 
@@ -19,6 +19,7 @@ export const searchAddress = createServerFn({ method: 'GET' })
   .validator(AddressSearchSchema)
   .handler(async ({ data: { query } }) => {
     const url = new URL(NOMINATIM_SEARCH_URL);
+
     url.search = new URLSearchParams({
       q: query,
       format: 'jsonv2',
@@ -31,7 +32,10 @@ export const searchAddress = createServerFn({ method: 'GET' })
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+
     if (!response.ok) throw new Error(`Nominatim answered ${response.status}`);
+
     const places = NominatimPlaceSchema.array().parse(await response.json());
+
     return z.array(AddressResultSchema).parse(toAddressResults(places));
   });

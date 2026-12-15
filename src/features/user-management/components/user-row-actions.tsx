@@ -9,14 +9,14 @@ import {
   DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
 import { runMutation } from '@/lib/run-mutation';
-import { UserRoleSchema, type UserRole } from '@/schemas/common';
+import { UserRoleSchema, type UserRole } from '@/schemas/enums';
+import { type User } from '@/schemas/user/user';
 import {
   IMPERSONATION_SECONDS,
   SUSPENSION_SECONDS,
   USER_HAS_CONTENT_ERROR,
-  type User,
-} from '@/schemas/user';
-import { formatDuration } from '@/lib/format';
+} from '@/schemas/user/admin-inputs';
+import { formatDuration } from '@/lib/text/format';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { Ban, ShieldCheck, UserCheck } from 'lucide-react';
@@ -42,17 +42,20 @@ export function UserRowActions({ user }: { user: User }) {
   const change = (mutate: () => Promise<unknown>, messages: { success: string; failure: string }) =>
     runMutation(async () => {
       await mutate();
+
       await refresh();
     }, messages);
 
   const handleCopyId = async () => {
     try {
       await navigator.clipboard.writeText(user.id);
+
       toast.success('ID utilisateur copié dans le presse-papiers', {
         description: `ID: ${user.id}`,
       });
     } catch (error) {
       console.error('Copying user id failed:', error);
+
       toast.error('Impossible de copier l’ID');
     }
   };
@@ -67,7 +70,9 @@ export function UserRowActions({ user }: { user: User }) {
     const reason = prompt(
       `Suspension de ${formatDuration(SUSPENSION_SECONDS * 1000)}. Raison (optionnel) :`,
     );
+
     if (reason === null) return;
+
     await change(() => banUser({ data: { userId: user.id, banReason: reason || undefined } }), {
       success: 'Utilisateur suspendu',
       failure: 'L’utilisateur n’a pas pu être suspendu.',
@@ -86,10 +91,13 @@ export function UserRowActions({ user }: { user: User }) {
       description: `Vous verrez le site comme cette personne, pendant ${formatDuration(IMPERSONATION_SECONDS * 1000)} au plus.`,
       confirmLabel: 'Continuer',
     });
+
     if (!confirmed) return;
+
     await runMutation(
       async () => {
         await impersonateUser({ data: user.id });
+
         window.location.reload();
       },
       { failure: 'La connexion en tant que cet utilisateur a échoué.' },
@@ -141,6 +149,7 @@ export function UserRowActions({ user }: { user: User }) {
         confirmLabel="Supprimer le compte"
         onDelete={async () => {
           await deleteUser({ data: user.id });
+
           await refresh();
         }}
         messages={{

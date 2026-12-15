@@ -5,15 +5,8 @@ import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
 import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
 import { NotFound } from '@/components/layout/not-found';
 import { QueryProvider } from '@/lib/query-provider';
-import {
-  DEFAULT_OG_IMAGE,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TITLE,
-  getSiteUrl,
-  ogImageMeta,
-  pageMeta,
-} from '@/lib/seo';
+import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import {
   HeadContent,
@@ -33,17 +26,16 @@ export type RootLoaderData = Awaited<ReturnType<typeof loadRoot>>;
 
 async function loadRoot() {
   const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);
+
   return { siteUrl, umamiWebsiteId };
 }
 
 export const Route = createRootRoute({
-  // Resolved once during SSR and reused on the client
   loader: loadRoot,
   staleTime: Infinity,
   head: ({ loaderData: { siteUrl, umamiWebsiteId } = { siteUrl: '', umamiWebsiteId: null } }) => ({
     meta: [
       { charSet: 'utf-8' },
-      // viewport-fit=cover lets the layout reach under a notch; padding uses the safe-area insets
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { name: 'theme-color', media: '(prefers-color-scheme: light)', content: THEME_COLORS.light },
       { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: THEME_COLORS.dark },
@@ -72,9 +64,6 @@ export const Route = createRootRoute({
         href: '/feed.xml',
       },
     ],
-    // Umami, only where its website id is set. Served and sending through /stats/ on
-    // our own domain (Nitro route rules in vite.config.ts). Page views are sent by
-    // useUmamiPageViews, so routes declared `measured: false` can be left out.
     scripts: umamiWebsiteId
       ? [
           {
@@ -95,16 +84,17 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: PropsWithChildren) {
   useUmamiPageViews();
-  // Tells end-to-end tests the page is hydrated: a click or a keystroke before it is lost
+
   useEffect(() => {
     document.documentElement.dataset.hydrated = '';
   }, []);
-  // next-themes' inline script needs the Content-Security-Policy nonce (src/start.ts)
+
   const nonce = useRouter().options.ssr?.nonce;
-  // A page not found anywhere matches only this root, so it gets the reader's shell
+
   const hasOwnLayout = useMatches({
     select: matches => matches.some(match => match.staticData.hasOwnLayout),
   });
+
   return (
     <html suppressHydrationWarning lang="fr" className="h-full">
       <head>
@@ -123,7 +113,6 @@ function RootDocument({ children }: PropsWithChildren) {
               {hasOwnLayout ? children : <MainLayout>{children}</MainLayout>}
             </ConfirmProvider>
             <Toaster
-              // On a phone, toasts sit above the tab bar
               mobileOffset={{
                 bottom: 'calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem)',
               }}

@@ -1,15 +1,16 @@
 import type { Prisma } from '@/generated/prisma/client';
-import { dashboardAccessMiddleware } from '@/lib/auth-functions';
-import { pageWindow, paginate } from '@/lib/pagination';
-import { prisma } from '@/lib/prisma';
-import { idsContainingWords } from '@/lib/text-search';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { pageWindow, paginate } from '@/lib/db/pagination';
+import { prisma } from '@/lib/db/prisma';
+import { idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
-import { TermFiltersSchema, TermSchema, TermWithUsageSchema } from '@/schemas/term';
+import { TermSchema, TermWithUsageSchema } from '@/schemas/term/term';
+import { TermFiltersSchema } from '@/schemas/term/filters';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
-// Every writer's notices, drafts included; only the count leaves the server
 const usage = { _count: { select: { artworks: true } } } as const;
+
 const withUsage = <T extends { _count: { artworks: number } }>({ _count, ...term }: T) => ({
   ...term,
   usageCount: _count.artworks,
@@ -20,6 +21,7 @@ export const fetchTerms = createServerFn({ method: 'GET' })
   .validator(TermFiltersSchema)
   .handler(async ({ data: filters }) => {
     const ids = await idsContainingWords('term', ['label', 'definition'], filters.search);
+
     const where: Prisma.TermWhereInput = ids ? { id: { in: ids } } : {};
 
     const [totalCount, terms] = await Promise.all([
@@ -43,6 +45,8 @@ export const fetchTerm = createServerFn({ method: 'GET' })
   .validator(IdSchema)
   .handler(async ({ data: termId }) => {
     const term = await prisma.term.findUnique({ where: { id: termId } });
+
     if (!term) throw notFound();
+
     return TermSchema.parse(term);
   });

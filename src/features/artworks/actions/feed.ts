@@ -1,12 +1,12 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { publishedWhere } from '../lib/artwork-status';
 import { feedXml } from '../lib/feed';
-import { artistOrder } from './artwork-queries';
+import { artistOrder } from './artwork-query-shapes';
 
 /** The `/feed.xml` body, listing the 20 most recently published notices. */
-export async function buildFeed(): Promise<string> {
+export async function buildFeed() {
   const notices = await prisma.artwork.findMany({
     where: publishedWhere,
     orderBy: { publishedAt: 'desc' },
@@ -26,7 +26,7 @@ export async function buildFeed(): Promise<string> {
       },
     },
   });
-  // publishedWhere guarantees a publication date
+
   return feedXml(
     env.BASE_URL,
     notices.map(notice => ({ ...notice, publishedAt: notice.publishedAt! })),

@@ -3,15 +3,17 @@ import {
   VIEW_DEDUPLICATION_WINDOW_MS,
   VIEW_RECORD_RETENTION_MS,
 } from '@/features/artworks/lib/view-count';
-import { formatDuration } from '@/lib/format';
-import { pageMeta, pageTitle } from '@/lib/seo';
+import { formatDuration } from '@/lib/text/format';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { Link, createFileRoute } from '@tanstack/react-router';
 
-/** "moins de 30 secondes, de 30 secondes à 2 minutes, … ou plus de 5 minutes" */
 const readingTimeBrackets = new Intl.ListFormat('fr', { type: 'disjunction' }).format(
   READING_TIME_BRACKETS.map(({ belowMs }, index) => {
     if (index === 0) return `moins de ${formatDuration(belowMs)}`;
+
     const fromMs = READING_TIME_BRACKETS[index - 1].belowMs;
+
     return belowMs === Infinity
       ? `plus de ${formatDuration(fromMs)}`
       : `de ${formatDuration(fromMs)} à ${formatDuration(belowMs)}`;

@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatCount } from '@/lib/format';
+import { formatCount } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
 import type { LucideIcon } from 'lucide-react';
 import { Suspense, use, type ReactNode } from 'react';
@@ -32,6 +32,7 @@ function StatFigure<T>({
   subtitle,
 }: Pick<StatCardProps<T>, 'data' | 'value' | 'subtitle'>) {
   const resolved = use(data);
+
   return (
     <>
       <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">

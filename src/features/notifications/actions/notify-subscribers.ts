@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { sendNotification, WebPushError } from 'web-push';
 import { isGoneSubscription, noticeNotification } from '../lib/notice-notification';
 
@@ -9,9 +9,11 @@ import { isGoneSubscription, noticeNotification } from '../lib/notice-notificati
  * subscriptions their push service reports gone; logs every other failure and never throws, so a
  * publication never fails on it. Does nothing where push is off.
  */
-export async function notifySubscribers(artworkId: string): Promise<void> {
+export async function notifySubscribers(artworkId: string) {
   const { push } = env;
+
   if (!push) return;
+
   try {
     const notice = await prisma.artwork.findUniqueOrThrow({
       where: { id: artworkId },
@@ -28,8 +30,11 @@ export async function notifySubscribers(artworkId: string): Promise<void> {
         },
       },
     });
+
     const payload = JSON.stringify(noticeNotification(notice));
+
     const subscriptions = await prisma.pushSubscription.findMany();
+
     await Promise.all(
       subscriptions.map(async ({ endpoint, p256dh, auth }) => {
         try {

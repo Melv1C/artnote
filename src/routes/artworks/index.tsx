@@ -5,14 +5,14 @@ import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/
 import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
 import { NotificationsInvitation } from '@/features/notifications/components/notifications';
 import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
-import { pageMeta, pageTitle } from '@/lib/seo';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
 
 export const Route = createFileRoute('/artworks/')({
   validateSearch: ArtworksSearchSchema,
   loaderDeps: ({ search }) => toArtworkFilters(search),
-  // Not awaited: the list streams in behind its Suspense skeleton
   loader: ({ deps }) => ({ results: fetchFilteredArtworks({ data: deps }) }),
   head: () => ({
     meta: pageMeta(
@@ -26,7 +26,6 @@ export const Route = createFileRoute('/artworks/')({
 function ArtworksPage() {
   const { results } = Route.useLoaderData();
   const { search, place, page = 1 } = Route.useLoaderDeps();
-  // A page past the last one is empty too, and offers the way back to the whole list
   const isFiltered = Boolean(search || place || page > 1);
   const shownWith = useOpenNoticesList();
 

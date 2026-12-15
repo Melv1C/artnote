@@ -21,20 +21,21 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
   const [index, setIndex] = useState(0);
   const current = images[index];
 
-  // On a reload, the browser may scroll the rail back before the page hydrates, with no scroll event
   useEffect(() => {
     const rail = railRef.current;
+
     if (rail?.clientWidth) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
   }, []);
 
   const goTo = (next: number) => {
     const rail = railRef.current;
+
     if (!rail) return;
+
     rail.scrollTo({ left: next * rail.clientWidth, behavior: 'smooth' });
   };
 
   if (images.length === 0) {
-    // No height from the page: an empty wall keeps its 4:3 shape within the column
     return (
       <Painting
         image={undefined}
@@ -52,6 +53,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
           className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
           onScroll={event => {
             const rail = event.currentTarget;
+
             setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
           }}
         >
@@ -113,7 +115,6 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
           )}
           {current?.legend && <RichTextViewer content={current.legend} className="reading-sm" />}
           {current?.source && (
-            // One flowing line: the label, then the citation, wrapping as text does
             <div className="text-xs [&_div]:inline [&_p]:inline">
               <span className="font-medium text-foreground/80">Source : </span>
               <RichTextViewer content={current.source} className="text-xs" />
@@ -135,6 +136,7 @@ function GalleryArrow({
   onClick: () => void;
 }) {
   const Icon = side === 'left' ? ChevronLeft : ChevronRight;
+
   return (
     <button
       type="button"

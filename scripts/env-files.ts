@@ -1,4 +1,4 @@
-// No imports from node_modules: preflight.ts reads ENV_FILES before `vp install`.
+// WARNING: no imports from node_modules: preflight.ts reads this before `vp install`
 import { existsSync } from 'node:fs';
 
 /** The files the tools read configuration from, as the app does: `.env.local` wins over `.env`. */

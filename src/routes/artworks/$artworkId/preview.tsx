@@ -5,13 +5,12 @@ import { fetchArtworkPreview } from '@/features/artworks/actions/artwork-queries
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
-import { ArtworkStatusSchema } from '@/schemas/common';
+import { ArtworkStatusSchema } from '@/schemas/enums';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { EyeOff, Pencil } from 'lucide-react';
 
 export const Route = createFileRoute('/artworks/$artworkId/preview')({
   loader: ({ params }) => fetchArtworkPreview({ data: params.artworkId }),
-  // Admin work, not reading
   staticData: { measured: false },
   component: ArtworkPreviewPage,
   errorComponent: UnauthorizedOrError,
@@ -22,12 +21,10 @@ function ArtworkPreviewPage() {
   const artwork = Route.useLoaderData();
   const isPublished = artwork.status === ArtworkStatusSchema.enum.PUBLISHED;
   const { user } = useAuth();
-  // Only the writer can edit a notice; other admins only preview it
   const isOwn = user?.id === artwork.writer.id;
 
   return (
     <>
-      {/* Says, before anything else, that readers may not see this page */}
       <div className="border-b border-warning/40 bg-[color-mix(in_oklab,var(--warning)_16%,var(--background))]">
         <div className="page-width flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
           <p className="flex items-center gap-2 text-sm">

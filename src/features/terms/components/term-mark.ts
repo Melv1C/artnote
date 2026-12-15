@@ -7,7 +7,6 @@ export const termMarkClass =
 /** Words of a notice linked to a glossary term. */
 export const TermMark = Mark.create({
   name: 'term',
-  // Typing after a term does not extend it
   inclusive: false,
   addAttributes: () => ({
     termId: {

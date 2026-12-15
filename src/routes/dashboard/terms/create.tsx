@@ -1,6 +1,6 @@
 import { FormPage } from '@/components/layout/form-page';
 import { TermForm } from '@/features/terms/components/term-form';
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/terms/create')({

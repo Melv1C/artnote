@@ -1,8 +1,8 @@
-import { requirePermission } from '@/lib/auth-functions';
-import { prisma } from '@/lib/prisma';
-import { orNotFound } from '@/lib/prisma-errors';
+import { requirePermission } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
+import { orNotFound } from '@/lib/db/errors';
 import { emptyToNull, IdSchema } from '@/schemas/common';
-import { PlaceFormSchema, UpdatePlaceSchema, type PlaceForm } from '@/schemas/place';
+import { PlaceFormSchema, UpdatePlaceSchema, type PlaceForm } from '@/schemas/place/form';
 import { createServerFn } from '@tanstack/react-start';
 
 const requirePlaceManager = requirePermission({ place: ['manage'] });

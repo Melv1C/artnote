@@ -37,6 +37,7 @@ describe('feedXml', () => {
     expect(xml).toContain(
       `<link>${SITE}/artworks/n1/paysage-avec-la-chute-d-icare?utm_source=rss</link>`,
     );
+
     expect(xml).toContain('<guid isPermaLink="false">n1</guid>');
     expect(xml).toContain('<pubDate>Wed, 04 Mar 2026 10:00:00 GMT</pubDate>');
   });
@@ -44,6 +45,7 @@ describe('feedXml', () => {
   it('describes a notice with its text, names its artists and attaches its main image', () => {
     expect(xml).toContain('<description>Au premier plan, un laboureur.</description>');
     expect(xml).toContain('<category>Pieter Bruegel</category>');
+
     expect(xml).toContain(
       '<enclosure url="https://files.example/icare.jpg" length="2048" type="image/jpeg"/>',
     );
@@ -69,6 +71,7 @@ describe('feedXml', () => {
           images: [{ isMain: true, image: { url: 'https://x/a.jpg', size, mimeType } }],
         },
       ]);
+
     expect(image(null, 'image/jpeg')).toContain('length="0" type="image/jpeg"');
     expect(image(10, null)).not.toContain('<enclosure');
     expect(feedXml(SITE, [{ ...icarus, images: [] }])).not.toContain('<enclosure');
@@ -76,6 +79,7 @@ describe('feedXml', () => {
 
   it('is an empty channel without notices', () => {
     const empty = feedXml(SITE, []);
+
     expect(empty).not.toContain('<item>');
     expect(empty).not.toContain('<lastBuildDate>');
   });

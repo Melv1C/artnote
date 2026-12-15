@@ -30,6 +30,7 @@ const artworks = [
 ];
 
 const titles = (list: { title: string }[]) => list.map(a => a.title);
+
 const filter = (changes: Partial<typeof DEFAULT_ADMIN_ARTWORK_FILTER>) => ({
   ...DEFAULT_ADMIN_ARTWORK_FILTER,
   ...changes,
@@ -57,8 +58,10 @@ describe('filterAdminArtworks', () => {
 
   it('ignores accents both ways', () => {
     const accented = [artwork('Le Dénombrement de Bethléem'), artwork('Eglise de village')];
+
     const search = (text: string) =>
       titles(filterAdminArtworks(accented, filter({ search: text })));
+
     expect(search('denombrement')).toEqual(['Le Dénombrement de Bethléem']);
     expect(search('ÉGLISE')).toEqual(['Eglise de village']);
   });
@@ -75,6 +78,7 @@ describe('filterAdminArtworks', () => {
       artwork('Le jour même', { createdAt: new Date(2026, 0, 10, 23, 30) }),
       artwork('Le lendemain', { createdAt: new Date(2026, 0, 11, 0, 30) }),
     ];
+
     expect(
       titles(
         filterAdminArtworks(
@@ -87,6 +91,7 @@ describe('filterAdminArtworks', () => {
 
   it('counts the whole start day in the writer’s time zone', () => {
     const justAfterMidnight = { ...artworks[0], createdAt: new Date(2026, 0, 10, 0, 30) };
+
     expect(
       filterAdminArtworks([justAfterMidnight], filter({ createdAfter: '2026-01-10' })),
     ).toHaveLength(1);
@@ -97,9 +102,11 @@ describe('filterAdminArtworks', () => {
       artwork('Récente, peu lue', { updatedAt: new Date('2026-03-01'), viewCount: 1 }),
       artwork('Ancienne, très lue', { updatedAt: new Date('2026-01-01'), viewCount: 50 }),
     ];
+
     expect(titles(filterAdminArtworks(viewed, filter({ sortBy: 'viewCount' })))[0]).toBe(
       'Ancienne, très lue',
     );
+
     expect(
       titles(filterAdminArtworks(artworks, filter({ sortBy: 'title', sortOrder: 'asc' }))),
     ).toEqual(["L'Intrigue", 'La Mort de Marat']);

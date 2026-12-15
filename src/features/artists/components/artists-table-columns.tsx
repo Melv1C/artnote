@@ -2,8 +2,9 @@ import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/r
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
 import { artistFullName } from '@/features/artists/lib/artist-name';
-import { formatShortDate, isPlural, plural } from '@/lib/format';
-import type { ArtistWithRelations } from '@/schemas/artist';
+import { formatShortDate } from '@/lib/text/format';
+import { isPlural, plural } from '@/lib/text/plural';
+import type { ArtistWithRelations } from '@/schemas/artist/artist';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { deleteArtist } from '../actions/artist-mutations';
@@ -23,7 +24,6 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
         >
           {artistFullName(row.original)}
         </Link>
-        {/* In a narrow table, the dates and works columns are left out */}
         <p className="text-xs text-muted-foreground @3xl:hidden">
           {(row.original.birthDate || row.original.deathDate) && (
             <span className="@2xl:hidden">
@@ -53,6 +53,7 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
     meta: { className: 'hidden @3xl:table-cell whitespace-normal' },
     cell: ({ row }) => {
       const artworks = row.original.artworks;
+
       return (
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{plural(artworks.length, 'œuvre')}</span>
@@ -90,6 +91,7 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
 
 function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
   const queryClient = useQueryClient();
+
   return (
     <RowMenu>
       <EditMenuItem
@@ -100,6 +102,7 @@ function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
         consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${isPlural(artist.artworks.length) ? 'perdront' : 'perdra'} ce crédit.`}
         onDelete={async () => {
           await deleteArtist({ data: artist.id });
+
           await queryClient.invalidateQueries({ queryKey: artistKeys.all });
         }}
         messages={{ deleted: 'Artiste supprimé', failed: 'L’artiste n’a pas pu être supprimé.' }}

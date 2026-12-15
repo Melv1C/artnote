@@ -5,7 +5,7 @@ type StorageKey =
   | 'artnote:notifications-invitation-dismissed';
 
 /** The stored value, or null when there is none or storage is blocked (private browsing, the server). */
-export function readStorage(key: StorageKey): string | null {
+export function readStorage(key: StorageKey) {
   try {
     return localStorage.getItem(key);
   } catch {
@@ -17,7 +17,5 @@ export function readStorage(key: StorageKey): string | null {
 export function writeStorage(key: StorageKey, value: string) {
   try {
     localStorage.setItem(key, value);
-  } catch {
-    // Blocked storage: nothing to keep it in
-  }
+  } catch {}
 }

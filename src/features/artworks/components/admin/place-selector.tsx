@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { placeLocality } from '@/features/places/lib/place-display';
 import { useDebounce } from '@/hooks/use-debounce';
 import { cn } from '@/lib/utils';
-import type { ArtworkEditorValues } from '@/schemas/artwork';
+import type { ArtworkEditorValues } from '@/schemas/artwork/form';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { useState } from 'react';
 import { usePlaceOptions } from '@/features/places/hooks/use-places';
@@ -23,7 +23,6 @@ interface PlaceSelectorProps {
   onChange: (place: SelectedPlace) => void;
 }
 
-/** "Musée Fin-de-Siècle, Bruxelles, Belgique". */
 const placeLabel = (place: NonNullable<SelectedPlace>) =>
   [place.name, placeLocality(place)].filter(Boolean).join(', ');
 
@@ -37,6 +36,7 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
 
   const handleSelect = (place: NonNullable<SelectedPlace>) => {
     onChange(selectedPlace?.id === place.id ? null : place);
+
     setOpen(false);
   };
 

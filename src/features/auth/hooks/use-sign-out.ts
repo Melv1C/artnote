@@ -1,4 +1,4 @@
-import { signOut } from '@/lib/auth-client';
+import { signOut } from '@/lib/auth/client';
 import { runMutation } from '@/lib/run-mutation';
 import { useRouter } from '@tanstack/react-router';
 
@@ -8,10 +8,12 @@ import { useRouter } from '@tanstack/react-router';
  */
 export function useSignOut() {
   const router = useRouter();
+
   return () =>
     runMutation(
       async () => {
         await signOut();
+
         await router.navigate({ to: '/' });
       },
       { success: 'Vous êtes déconnecté', failure: 'La déconnexion a échoué. Réessayez.' },

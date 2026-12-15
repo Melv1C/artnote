@@ -1,11 +1,11 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
-import { formatShortDate } from '@/lib/format';
+import { formatShortDate } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
-import { DASHBOARD_PAGE_SIZE } from '@/lib/pagination';
-import { UserRoleSchema } from '@/schemas/common';
-import type { User } from '@/schemas/user';
+import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
+import { UserRoleSchema } from '@/schemas/enums';
+import type { User } from '@/schemas/user/user';
 import {
   createPaginatedRowModel,
   createSortedRowModel,
@@ -47,7 +47,6 @@ function SortableHeader({ column, label }: { column: Column<Features, User>; lab
   );
 }
 
-// Quiet badges: colour is kept for what needs attention, a suspension
 function RoleBadge({ role, className }: { role: User['role']; className?: string }) {
   return (
     <Badge
@@ -73,8 +72,6 @@ const columns: ColumnDef<Features, User>[] = [
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium">{row.original.name}</span>
-            {/* In a narrow table, the role and status columns are left out: only an
-                administrator and a suspension show */}
             {row.original.role === UserRoleSchema.enum.admin && (
               <RoleBadge role={row.original.role} className="@lg:hidden" />
             )}
@@ -84,7 +81,6 @@ const columns: ColumnDef<Features, User>[] = [
               </Badge>
             )}
           </div>
-          {/* And the email column */}
           <div className="text-xs text-muted-foreground lowercase @4xl:hidden">
             {row.original.email}
           </div>
@@ -121,6 +117,7 @@ const columns: ColumnDef<Features, User>[] = [
     meta: { className: 'hidden @4xl:table-cell' },
     cell: ({ row }) => {
       const status = accountStatus(row.original);
+
       return status === 'active' ? (
         <span className="text-sm">{ACCOUNT_STATUS_LABELS.active}</span>
       ) : (
@@ -130,8 +127,6 @@ const columns: ColumnDef<Features, User>[] = [
   },
   {
     accessorKey: 'createdAt',
-    // Shown from a narrower table than email and status: its header is the one way to sort by
-    // sign-up
     header: ({ column }) => <SortableHeader column={column} label="Date d’inscription" />,
     meta: { className: 'hidden @2xl:table-cell' },
     cell: ({ row }) => formatShortDate(row.original.createdAt),
@@ -147,6 +142,7 @@ const columns: ColumnDef<Features, User>[] = [
 /** The accounts table: sorted by a column header, one 1-based `page` at a time. */
 export function useUsersTable(users: User[], page: number) {
   const [sorting, setSorting] = useState<SortingState>([]);
+
   return useTable({
     features,
     data: users,

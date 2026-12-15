@@ -23,67 +23,76 @@ const SERVER_STATE: InstallState = { platform: null, view: null };
 
 let installEvent: BeforeInstallPromptEvent | null = null;
 let installed = false;
-/** Kept in memory too: without storage, a dismissal lasts until the page reloads */
 let dismissedAt: number | null | undefined;
 let state: InstallState | undefined;
 const listeners = new Set<() => void>();
 
 function readDismissedAt() {
   const value = Number(readStorage(DISMISSED_AT_KEY));
+
   return value > 0 ? value : null;
 }
 
 function writeDismissedAt(value: number) {
   dismissedAt = value;
+
   writeStorage(DISMISSED_AT_KEY, String(value));
 }
 
-function getState(): InstallState {
+function getState() {
   if (!state) {
     const platform = installPlatform({
       userAgent: navigator.userAgent,
       maxTouchPoints: navigator.maxTouchPoints,
       canPrompt: installEvent !== null,
     });
+
     const view = installPromptView({
       platform,
       installed: installed || isStandalone(),
       dismissedAt: (dismissedAt ??= readDismissedAt()),
       now: Date.now(),
     });
+
     state = { platform, view };
   }
+
   return state;
 }
 
 function changed() {
   state = undefined;
+
   for (const listener of listeners) listener();
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+
   return () => listeners.delete(listener);
 }
 
 type InstallPromptEvent = 'install_prompt_opened' | 'install_prompt_dismissed' | 'app_installed';
 
-/** An install prompt event, with the install flow the reader was offered. */
 function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
   if (platform) trackEvent({ name, data: { platform } });
 }
 
-// Listened to as the bundle loads: the browser can fire them before React hydrates the page
+// WARNING: listen as the bundle loads: the browser can fire these before React hydrates
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', event => {
-    // Keep the browser's own banner away: the strip offers the dialog instead
     event.preventDefault();
+
     installEvent = event as BeforeInstallPromptEvent;
+
     changed();
   });
+
   window.addEventListener('appinstalled', () => {
     track('app_installed', 'android');
+
     installed = true;
+
     changed();
   });
 }
@@ -95,18 +104,19 @@ export function useInstallPrompt() {
   return {
     platform,
     view,
-    /** The reader opened the sheet, from the strip, the notifications invitation or the bell */
     opened: () => track('install_prompt_opened', platform),
-    /** Hides the strip for 30 days; the home page shows the card meanwhile */
     dismiss: () => {
       track('install_prompt_dismissed', platform);
+
       writeDismissedAt(Date.now());
+
       changed();
     },
-    /** Opens the browser's install dialog; the event serves once */
     install: () => {
       void installEvent?.prompt();
+
       installEvent = null;
+
       changed();
     },
   };

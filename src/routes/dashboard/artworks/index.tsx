@@ -1,4 +1,4 @@
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -6,13 +6,15 @@ import {
   ArtworkListAdminSkeleton,
 } from '@/features/artworks/components/admin/artwork-list-admin';
 import { ArtworkStats } from '@/features/artworks/components/admin/artwork-stats';
-import { fetchMyArtworks, fetchMyArtworkStats } from '@/features/artworks/actions/artwork-queries';
+import {
+  fetchMyArtworks,
+  fetchMyArtworkStats,
+} from '@/features/artworks/actions/my-artwork-queries';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { Suspense } from 'react';
 
 export const Route = createFileRoute('/dashboard/artworks/')({
-  // Not awaited: stats and list stream in behind their Suspense boundaries
   loader: () => ({
     stats: fetchMyArtworkStats(),
     artworks: fetchMyArtworks(),

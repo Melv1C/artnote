@@ -1,12 +1,9 @@
-// The marks a notice's text carries besides formatting: glossary terms and painting details.
-
 import { TermMark, termMarkClass } from '@/features/terms/components/term-mark';
 import { cn } from '@/lib/utils';
 import { Mark, mergeAttributes } from '@tiptap/react';
 import { parseDetailRegion } from '../lib/painting-detail';
 import './notice-marks.css';
 
-// A magnifier after the words (notice-marks.css) tells it from a term
 const detailMarkClass =
   'painting-detail underline decoration-dashed decoration-primary decoration-1 underline-offset-4';
 
@@ -17,7 +14,6 @@ const detailMarkClass =
 export const PaintingDetailMark = Mark.create({
   name: 'paintingDetail',
   inclusive: false,
-  // Words are a detail or a term, never both
   excludes: `paintingDetail ${TermMark.name}`,
   addAttributes: () => ({
     imageId: {
@@ -39,7 +35,6 @@ export const PaintingDetailMark = Mark.create({
   ],
 });
 
-/** A mark the reader opens: a button, or plain text when what it opens is gone. */
 const openable = (opens: boolean, HTMLAttributes: Record<string, unknown>, markClass: string) =>
   opens
     ? ([

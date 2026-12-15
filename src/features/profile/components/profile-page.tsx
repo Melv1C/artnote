@@ -9,20 +9,20 @@ import { useProfileStats } from '../hooks/use-profile-stats';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 import { updateProfile } from '../actions/profile-mutations';
-import { formatCount, formatShortDate } from '@/lib/format';
+import { formatCount, formatShortDate } from '@/lib/text/format';
 import { runMutation } from '@/lib/run-mutation';
+import { type User } from '@/schemas/user/user';
 import {
   CvLinkSchema,
   UserProfileFormSchema,
-  type User,
   type UserProfileForm,
-} from '@/schemas/user';
+} from '@/schemas/user/profile-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
-const profileValues = (user: User): UserProfileForm => ({
+const profileValues = (user: User) => ({
   name: user.name,
   bio: user.bio ?? '',
   cv: user.cv ?? '',
@@ -37,28 +37,32 @@ export function ProfilePage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<UserProfileForm>({
     resolver: zodResolver(UserProfileFormSchema),
-    // Follows the saved profile: filled once the session loads, and again after each save
     values: user ? profileValues(user) : undefined,
   });
+
+  const bio = useWatch({ control, name: 'bio' });
 
   const onSubmit = async (data: UserProfileForm) => {
     const saved = await runMutation(
       async () => {
         await updateProfile({ data });
+
         await refetch();
       },
       { success: 'Profil mis à jour !', failure: 'Erreur lors de la mise à jour du profil' },
     );
+
     if (saved) setIsEditing(false);
   };
 
   const handleCancel = () => {
     reset();
+
     setIsEditing(false);
   };
 
@@ -222,7 +226,7 @@ export function ProfilePage() {
                         <div>
                           <RichTextEditor
                             label="Biographie"
-                            value={watch('bio') || ''}
+                            value={bio || ''}
                             onChange={value =>
                               setValue('bio', value || '', {
                                 shouldDirty: true,
@@ -269,22 +273,24 @@ export function ProfilePage() {
                         </div>
                       ) : (
                         <div className="py-2 px-3 border rounded-md bg-muted/50">
-                          {/* Checked again before it becomes an href: the row may predate the check */}
-                          {user.cv && CvLinkSchema.safeParse(user.cv).success ? (
-                            <a
-                              href={user.cv}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center text-primary hover:underline"
-                            >
-                              <LinkIcon className="mr-2 h-4 w-4" />
-                              {user.cv}
-                            </a>
-                          ) : (
-                            <span className="text-muted-foreground italic">
-                              Aucun CV/Portfolio renseigné
-                            </span>
-                          )}
+                          {
+                            // WARNING: check again before it becomes an href: the row may predate the check
+                            user.cv && CvLinkSchema.safeParse(user.cv).success ? (
+                              <a
+                                href={user.cv}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center text-primary hover:underline"
+                              >
+                                <LinkIcon className="mr-2 h-4 w-4" />
+                                {user.cv}
+                              </a>
+                            ) : (
+                              <span className="text-muted-foreground italic">
+                                Aucun CV/Portfolio renseigné
+                              </span>
+                            )
+                          }
                         </div>
                       )}
                     </div>

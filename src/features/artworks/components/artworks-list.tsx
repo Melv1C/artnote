@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { plural } from '@/lib/format';
-import type { PageInfo } from '@/lib/pagination';
+import { plural } from '@/lib/text/plural';
+import type { PageInfo } from '@/lib/db/pagination';
 import { Link } from '@tanstack/react-router';
 import { SearchX } from 'lucide-react';
 import { use, useDeferredValue, useMemo } from 'react';
@@ -14,9 +14,6 @@ interface ArtworksListProps {
 }
 
 export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) {
-  // A new search or page keeps the current cards on screen, dimmed, instead of the skeleton
-  // The promise and whether it was filtered are deferred together, so the empty state words
-  // the results on screen, not the search still loading
   const current = useMemo(() => ({ resultsPromise, isFiltered }), [resultsPromise, isFiltered]);
   const deferred = useDeferredValue(current);
   const { artworks, pagination } = use(deferred.resultsPromise);
@@ -25,7 +22,6 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
 
   return (
     <>
-      {/* One live region for every result, so a screen reader hears each new count, zero included */}
       <p className="sr-only" role="status">
         {count}
       </p>
@@ -49,9 +45,9 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
   );
 }
 
-/** Links to the next and previous pages, kept in the URL with the search and sort. */
 function Pager({ page, totalPages, hasMore }: PageInfo) {
   if (totalPages <= 1) return null;
+
   const link = (to: number, label: string) => (
     <Button asChild variant="outline" className="rounded-full">
       <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
@@ -59,6 +55,7 @@ function Pager({ page, totalPages, hasMore }: PageInfo) {
       </Link>
     </Button>
   );
+
   return (
     <nav
       aria-label="Pages des notices"

@@ -9,6 +9,7 @@ describe('search indexing', () => {
 
   it('lets crawlers index production', () => {
     expect(robotsTag(true)).toBeNull();
+
     expect(robotsTxt(true, 'https://artnote.melvyn.be')).toBe(
       'User-agent: *\nAllow: /\n\nSitemap: https://artnote.melvyn.be/sitemap.xml\n',
     );

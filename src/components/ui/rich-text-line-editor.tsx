@@ -1,6 +1,6 @@
 import { Input } from '@/components/ui/input';
 import { richTextLinkClass, useEditorValue } from '@/components/ui/rich-text-editor';
-import { linkHref } from '@/lib/rich-text-links';
+import { linkHref } from '@/lib/text/rich-text-links';
 import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { PluginKey } from '@tiptap/pm/state';

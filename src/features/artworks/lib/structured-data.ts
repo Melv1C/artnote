@@ -1,5 +1,5 @@
 import { artistFullName } from '@/features/artists/lib/artist-name';
-import type { PublicArtwork } from '@/schemas/artwork';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { mainImage } from './artwork-display';
 
 type JsonLdNotice = Pick<PublicArtwork, 'title' | 'creationYear' | 'medium' | 'dimensions'> & {
@@ -16,8 +16,9 @@ type JsonLdNotice = Pick<PublicArtwork, 'title' | 'creationYear' | 'medium' | 'd
  * `<script type="application/ld+json">`. Unknown facts are left out. Schema.org has no "can be seen
  * at", so the place goes in `contentLocation`. `<` is escaped so no text can close the script.
  */
-export function visualArtworkJsonLd(notice: JsonLdNotice, url: string): string {
+export function visualArtworkJsonLd(notice: JsonLdNotice, url: string) {
   const { place } = notice;
+
   const data = {
     '@context': 'https://schema.org',
     '@type': 'VisualArtwork',
@@ -47,5 +48,6 @@ export function visualArtworkJsonLd(notice: JsonLdNotice, url: string): string {
         }
       : undefined,
   };
+
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }

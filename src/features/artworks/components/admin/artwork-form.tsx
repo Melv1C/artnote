@@ -19,35 +19,36 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { runMutation } from '@/lib/run-mutation';
+import { type Artwork } from '@/schemas/artwork/artwork';
 import {
-  type Artwork,
   ArtworkEditorSchema,
   type ArtworkEditorValues,
   toArtworkForm,
-} from '@/schemas/artwork';
-import { ArtworkStatusSchema } from '@/schemas/common';
+} from '@/schemas/artwork/form';
+import { ArtworkStatusSchema } from '@/schemas/enums';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { useRef } from 'react';
-import { useForm, type Control } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { createArtwork, updateArtwork } from '../../actions/artwork-mutations';
 import { ARTWORK_STATUS } from '../../lib/artwork-status';
 import { ArtistSelector } from './artist-selector';
 import { ImageUpload } from './image-upload';
 import { PlaceSelector } from './place-selector';
 
-const editorValues = (artwork?: Artwork): ArtworkEditorValues => ({
-  title: artwork?.title ?? '',
-  creationYear: artwork?.creationYear ?? null,
-  medium: artwork?.medium ?? null,
-  dimensions: artwork?.dimensions ?? null,
-  notice: artwork?.notice ?? null,
-  sources: artwork?.sources ?? null,
-  status: artwork?.status ?? ArtworkStatusSchema.enum.DRAFT,
-  images: artwork?.images ?? [],
-  artists: artwork?.artists.map(credit => credit.artist) ?? [],
-  place: artwork?.place ?? null,
-});
+const editorValues = (artwork?: Artwork) =>
+  ({
+    title: artwork?.title ?? '',
+    creationYear: artwork?.creationYear ?? null,
+    medium: artwork?.medium ?? null,
+    dimensions: artwork?.dimensions ?? null,
+    notice: artwork?.notice ?? null,
+    sources: artwork?.sources ?? null,
+    status: artwork?.status ?? ArtworkStatusSchema.enum.DRAFT,
+    images: artwork?.images ?? [],
+    artists: artwork?.artists.map(credit => credit.artist) ?? [],
+    place: artwork?.place ?? null,
+  }) satisfies ArtworkEditorValues;
 
 /** The notice editor; without `artwork`, it creates a new notice. */
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
@@ -59,23 +60,23 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
     resolver: zodResolver(ArtworkEditorSchema),
     defaultValues: editorValues(artwork),
   });
-  const { isDirty, isSubmitting } = form.formState;
-  const images = form.watch('images');
 
-  // Saved: leaving is expected, the guard below lets it through
+  const { isDirty, isSubmitting } = form.formState;
+  const images = useWatch({ control: form.control, name: 'images' });
+
   const saved = useRef(false);
 
-  // Leaving with unsaved changes, by any route (sidebar, breadcrumb, back, closing the tab),
-  // asks first: there is no autosave
   useBlocker({
     shouldBlockFn: async () => {
       if (saved.current || !form.formState.isDirty) return false;
+
       const leave = await confirm({
         title: 'Quitter sans enregistrer ?',
         description: 'Les modifications apportées à cette notice seront perdues.',
         confirmLabel: 'Quitter sans enregistrer',
         destructive: true,
       });
+
       return !leave;
     },
     enableBeforeUnload: () => !saved.current && form.formState.isDirty,
@@ -83,11 +84,13 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
 
   const handleSubmit = async (values: ArtworkEditorValues) => {
     const data = toArtworkForm(values);
+
     saved.current = await runMutation(
       async () => {
         await (artwork
           ? updateArtwork({ data: { artworkId: artwork.id, data } })
           : createArtwork({ data }));
+
         await router.invalidate();
       },
       {
@@ -95,6 +98,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
         failure: 'La notice n’a pas pu être enregistrée. Réessayez.',
       },
     );
+
     if (saved.current) await navigate({ to: '/dashboard/artworks' });
   };
 
@@ -264,7 +268,6 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
             <Button
               type="button"
               variant="outline"
-              // With unsaved changes, the navigation guard asks first
               onClick={() => void navigate({ to: '/dashboard/artworks' })}
               disabled={isSubmitting}
             >
@@ -280,7 +283,6 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
   );
 }
 
-/** A one-line text the notice may leave out: an empty field means none. */
 function OptionalTextField({
   control,
   name,

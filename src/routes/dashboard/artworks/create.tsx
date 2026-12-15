@@ -1,6 +1,6 @@
 import { PageHeader } from '@/components/layout/page-header';
 import { ArtworkForm } from '@/features/artworks/components/admin/artwork-form';
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/artworks/create')({

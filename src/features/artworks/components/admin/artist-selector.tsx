@@ -11,9 +11,9 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useDebounce } from '@/hooks/use-debounce';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/plural';
 import { cn } from '@/lib/utils';
-import type { ArtworkEditorValues } from '@/schemas/artwork';
+import type { ArtworkEditorValues } from '@/schemas/artwork/form';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
 import { useState } from 'react';
 import { useArtistOptions } from '@/features/artists/hooks/use-artists';
@@ -35,6 +35,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
 
   const isSelected = (artistId: string) => selectedArtists.some(a => a.id === artistId);
   const remove = (artistId: string) => onChange(selectedArtists.filter(a => a.id !== artistId));
+
   const toggle = (artist: SelectedArtist) =>
     isSelected(artist.id) ? remove(artist.id) : onChange([...selectedArtists, artist]);
 

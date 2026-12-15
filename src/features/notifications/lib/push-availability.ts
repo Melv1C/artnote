@@ -1,5 +1,3 @@
-// Whether a reader can subscribe this device to notifications.
-
 import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 
 export type PushAvailability = 'available' | 'install-first' | 'blocked' | 'unsupported';
@@ -17,9 +15,10 @@ export function pushAvailability({
   /** The browser has a service worker, the Push API and notifications */
   supported: boolean;
   permission: NotificationPermission;
-}): PushAvailability {
-  // iOS delivers Web Push only to an app on the home screen
-  if (platform === 'ios' && !installed) return 'install-first';
-  if (!supported) return 'unsupported';
-  return permission === 'denied' ? 'blocked' : 'available';
+}) {
+  if (platform === 'ios' && !installed) return 'install-first' as const;
+
+  if (!supported) return 'unsupported' as const;
+
+  return permission === 'denied' ? ('blocked' as const) : ('available' as const);
 }

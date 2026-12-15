@@ -1,4 +1,4 @@
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { TermsTable } from '@/features/terms/components/terms-table';

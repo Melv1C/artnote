@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/plural';
 import { cn } from '@/lib/utils';
 import {
   IMAGE_FORMAT_NAMES,
@@ -9,13 +9,13 @@ import {
   MAX_IMAGE_BYTES,
   MAX_IMAGE_MEGABYTES,
   MAX_IMAGES_PER_NOTICE,
-} from '@/schemas/image';
+} from '@/schemas/image/limits';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
-import { uploadArtworkImage } from '../../actions/artwork-mutations';
+import { uploadArtworkImage } from '../../actions/artwork-image-mutations';
 import {
   attachImages,
   detachImage,
@@ -38,33 +38,42 @@ interface ImageUploadProps {
 export function ImageUpload({ images, onChange }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
 
-  // Each file uploads on its own: the images that made it are attached even when another fails
   const handleFileUpload = async (files: File[]) => {
     if (images.length + files.length > MAX_IMAGES_PER_NOTICE) {
       toast.error(`Maximum ${MAX_IMAGES_PER_NOTICE} images autorisées`);
+
       return;
     }
 
     setIsUploading(true);
+
     const results = await Promise.allSettled(
       files.map(file => {
         const formData = new FormData();
+
         formData.append('file', file);
+
         return uploadArtworkImage({ data: formData });
       }),
     );
+
     setIsUploading(false);
 
     const uploaded = results.flatMap(result =>
       result.status === 'fulfilled' ? [result.value] : [],
     );
+
     const failed = results.flatMap(result => (result.status === 'rejected' ? [result.reason] : []));
+
     if (uploaded.length > 0) {
       onChange(attachImages(images, uploaded));
+
       toast.success(plural(uploaded.length, 'image téléchargée', 'images téléchargées'));
     }
+
     if (failed.length > 0) {
       console.error('Image upload failed:', failed);
+
       toast.error(`Erreur lors du téléchargement de ${plural(failed.length, 'image')}`);
     }
   };
@@ -78,6 +87,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
+
     onChange(moveAttachment(images, result.source.index, result.destination.index));
   };
 
@@ -174,7 +184,6 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                             </Button>
                           </div>
 
-                          {/* Legend and source, at full width: a legend is often long */}
                           <div className="space-y-1.5">
                             <p className="text-xs font-medium" aria-hidden>
                               Légende

@@ -5,6 +5,7 @@ import { useHasNewNotices, useIsNewNotice } from '../hooks/use-new-notices';
 /** A dot on the "Notices" section while a notice is new to the reader; its parent is `relative`. */
 export function NewNoticesDot({ className }: { className?: string }) {
   if (!useHasNewNotices()) return null;
+
   return (
     <>
       <span
@@ -18,5 +19,6 @@ export function NewNoticesDot({ className }: { className?: string }) {
 
 export function NewNoticeTag({ notice }: { notice: { id: string; publishedAt: Date | null } }) {
   if (!useIsNewNotice(notice)) return null;
+
   return <Badge>Nouveau</Badge>;
 }

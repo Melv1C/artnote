@@ -3,7 +3,7 @@ import { TablePager, TableView } from '@/components/data-table/table-view';
 import { useTableFilters } from '@/components/data-table/use-table-filters';
 import { useMemo } from 'react';
 import { useUsers } from '../hooks/use-users';
-import { DEFAULT_USER_FILTER, filterUsers } from '../lib/user-accounts';
+import { DEFAULT_USER_FILTER, filterUsers } from '../lib/user-filter';
 import { UserFilters } from './user-filters';
 import { useUsersTable } from './users-table';
 
@@ -13,8 +13,10 @@ import { useUsersTable } from './users-table';
  */
 export function UsersList() {
   const { data, isLoading, isError } = useUsers();
+
   const { page, setPage, filters, debounced, setFilter, reset } =
     useTableFilters(DEFAULT_USER_FILTER);
+
   const users = useMemo(() => filterUsers(data?.users ?? [], debounced), [data, debounced]);
   const table = useUsersTable(users, page);
 
@@ -42,7 +44,6 @@ export function UsersList() {
         page={page}
         pageCount={table.getPageCount()}
         totalCount={users.length}
-        // Filtered, or past the accounts fetchUsers loads: say how many there are in all
         outOf={data && { count: data.total, noun: 'compte' }}
         onPageChange={setPage}
       />

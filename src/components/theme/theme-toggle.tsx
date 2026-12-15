@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 
 const noSubscription = () => () => {};
 
-/** False on the server and during hydration, when the stored theme is not known yet. */
 function useIsHydrated() {
   return useSyncExternalStore(
     noSubscription,

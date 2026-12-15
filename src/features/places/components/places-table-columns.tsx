@@ -1,8 +1,9 @@
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
-import { formatShortDate, isPlural, plural } from '@/lib/format';
-import type { PlaceWithRelations } from '@/schemas/place';
+import { formatShortDate } from '@/lib/text/format';
+import { isPlural, plural } from '@/lib/text/plural';
+import type { PlaceWithRelations } from '@/schemas/place/place';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { deletePlace } from '../actions/place-mutations';
@@ -24,7 +25,6 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
         >
           {row.original.name}
         </Link>
-        {/* In a narrow table, the type, city, country and works columns are left out */}
         <p className="text-xs text-muted-foreground @3xl:hidden">
           {[
             PLACE_TYPE_LABELS[row.original.type],
@@ -49,7 +49,6 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
     meta: { className: 'hidden @3xl:table-cell' },
     cell: ({ row }) => (
       <>
-        {/* With the country, until its column shows */}
         <span className="@4xl:hidden">{placeLocality(row.original) || '—'}</span>
         <span className="hidden @4xl:inline">{row.original.city || '—'}</span>
       </>
@@ -87,6 +86,7 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
 
 function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
   const queryClient = useQueryClient();
+
   return (
     <RowMenu>
       <EditMenuItem
@@ -97,6 +97,7 @@ function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
         consequence={`Ce lieu conserve ${plural(place.noticeCount, 'notice')}, qui ${isPlural(place.noticeCount) ? 'n’auront' : 'n’aura'} plus de lieu.`}
         onDelete={async () => {
           await deletePlace({ data: place.id });
+
           await queryClient.invalidateQueries({ queryKey: placeKeys.all });
         }}
         messages={{ deleted: 'Lieu supprimé', failed: 'Le lieu n’a pas pu être supprimé.' }}

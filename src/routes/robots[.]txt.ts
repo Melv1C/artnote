@@ -1,4 +1,4 @@
-import { env } from '@/lib/env';
+import { env } from '@/lib/env/env';
 import { robotsTxt } from '@/lib/search-indexing';
 import { createFileRoute } from '@tanstack/react-router';
 

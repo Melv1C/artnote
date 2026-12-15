@@ -6,19 +6,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useDebounce } from '@/hooks/use-debounce';
+import { type ArtworksSearch } from '../lib/artwork-search';
 import {
   ArtworkSortSchema,
   DEFAULT_ARTWORK_SORT,
   SortOrderSchema,
   type ArtworkSort,
-  type ArtworksSearch,
   type SortOrder,
-} from '../lib/artwork-search';
+} from '../lib/artwork-sort';
 import { ArrowDownUp, MapPin, Search, X } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Each sort in both directions, in the order the menu lists them. */
 const SORT_LABELS: Record<ArtworkSort, Record<SortOrder, string>> = {
   title: { asc: 'Titre, de A à Z', desc: 'Titre, de Z à A' },
   artist: { asc: 'Artiste, de A à Z', desc: 'Artiste, de Z à A' },
@@ -31,6 +30,7 @@ const sortValue = ({ sort, order }: { sort: ArtworkSort; order: SortOrder }) => 
 const SORT_OPTIONS = ArtworkSortSchema.options.flatMap(sort =>
   Object.entries(SORT_LABELS[sort]).map(([order, label]) => {
     const option = { sort, order: SortOrderSchema.parse(order) };
+
     return { ...option, value: sortValue(option), label };
   }),
 );
@@ -42,14 +42,14 @@ export function ArtworksFilter() {
   const urlSearch = searchParams.search?.toString() ?? '';
 
   const [search, setSearch] = useState(urlSearch);
+
   const sortBy = sortValue({
     sort: searchParams.sort ?? DEFAULT_ARTWORK_SORT.sort,
     order: searchParams.order ?? DEFAULT_ARTWORK_SORT.order,
   });
+
   const debouncedSearch = useDebounce(search);
   const inputRef = useRef<HTMLInputElement>(null);
-  // The value this field last wrote to the URL: any other URL value came from elsewhere (a link,
-  // back and forward), and the field follows it
   const pushed = useRef(urlSearch);
 
   const updateURL = useCallback(
@@ -58,7 +58,6 @@ export function ArtworksFilter() {
         to: '/artworks',
         replace: true,
         resetScroll: false,
-        // A new search or sort starts again from the first page
         search: prev => ({ ...prev, ...changes, page: undefined }),
       });
     },
@@ -67,13 +66,16 @@ export function ArtworksFilter() {
 
   useEffect(() => {
     if (debouncedSearch === pushed.current) return;
+
     pushed.current = debouncedSearch;
+
     updateURL({ search: debouncedSearch || undefined });
   }, [debouncedSearch, updateURL]);
 
   useEffect(() => {
     if (urlSearch !== pushed.current) {
       pushed.current = urlSearch;
+
       setSearch(urlSearch);
     }
   }, [urlSearch]);
@@ -88,7 +90,7 @@ export function ArtworksFilter() {
           className="relative flex-1"
           onSubmit={event => {
             event.preventDefault();
-            // Close the phone keyboard; the list already follows the typing
+
             inputRef.current?.blur();
           }}
         >
@@ -115,6 +117,7 @@ export function ArtworksFilter() {
               type="button"
               onClick={() => {
                 setSearch('');
+
                 inputRef.current?.focus();
               }}
               className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -129,6 +132,7 @@ export function ArtworksFilter() {
           value={sortBy}
           onValueChange={value => {
             const option = SORT_OPTIONS.find(candidate => candidate.value === value);
+
             if (option) updateURL({ sort: option.sort, order: option.order });
           }}
         >
@@ -151,7 +155,6 @@ export function ArtworksFilter() {
         </Select>
       </div>
 
-      {/* From the map's "Voir les N notices": the list is narrowed to a place, and says so */}
       {place && (
         <button
           type="button"

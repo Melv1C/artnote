@@ -6,7 +6,8 @@ import { useMarkNoticeOpened } from '@/features/new-notices/hooks/use-new-notice
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
-import { DEFAULT_OG_IMAGE, ogImageMeta, pageMeta, pageTitle } from '@/lib/seo';
+import { ogImageMeta, pageMeta } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, pageTitle } from '@/lib/site';
 import { noticeSummary } from '@/features/artworks/lib/notice-description';
 import { noticeParams, noticePath } from '@/features/artworks/lib/notice-slug';
 import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
@@ -16,11 +17,13 @@ import type { RootLoaderData } from '../../__root';
 export const Route = createFileRoute('/artworks/$artworkId/$slug')({
   loader: async ({ params }) => {
     const artwork = await fetchPublishedArtwork({ data: params.artworkId });
+
     const current = noticeParams(artwork);
-    // An outdated slug, after a title change, leads to the current URL
+
     if (params.slug !== current.slug) {
       throw redirect({ to: '/artworks/$artworkId/$slug', params: current, statusCode: 301 });
     }
+
     return artwork;
   },
   head: ({ loaderData: artwork, matches }) => {
@@ -62,8 +65,11 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
 
 function ArtworkPage() {
   const artwork = Route.useLoaderData();
+
   useNoticeReading(artwork.id, artwork.title);
+
   useRecordNoticeView(artwork.id);
+
   useMarkNoticeOpened(artwork);
 
   return (

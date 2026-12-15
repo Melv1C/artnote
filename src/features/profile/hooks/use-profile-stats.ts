@@ -1,4 +1,4 @@
-import { fetchMyArtworkStats } from '@/features/artworks/actions/artwork-queries';
+import { fetchMyArtworkStats } from '@/features/artworks/actions/my-artwork-queries';
 import { useQuery } from '@tanstack/react-query';
 
 /** The signed-in admin's notice figures: published notices and their total views. */

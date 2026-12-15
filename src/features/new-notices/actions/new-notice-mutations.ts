@@ -1,5 +1,5 @@
-import { requireAuth } from '@/lib/auth-functions';
-import { prisma } from '@/lib/prisma';
+import { requireAuth } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
 import { SeenNoticesSchema } from '@/schemas/new-notices';
 import { createServerFn } from '@tanstack/react-start';
 import { mergeSeenNotices } from '../lib/new-notices';
@@ -13,6 +13,7 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
   .validator(SeenNoticesSchema)
   .handler(async ({ data, context: { user } }) => {
     const now = Date.now();
+
     const account = await prisma.user.findUniqueOrThrow({
       where: { id: user.id },
       select: {
@@ -20,6 +21,7 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
         noticeOpenings: { select: { artworkId: true, openedAt: true } },
       },
     });
+
     const merged = mergeSeenNotices(
       {
         seenAt: account.noticesSeenAt?.getTime() ?? now,
@@ -27,7 +29,6 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
           account.noticeOpenings.map(({ artworkId, openedAt }) => [artworkId, openedAt.getTime()]),
         ),
       },
-      // The browser's clock may run ahead
       {
         seenAt: Math.min(data.seenAt, now),
         opened: Object.fromEntries(
@@ -35,11 +36,12 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
         ),
       },
     );
-    // Drop notices deleted since they were opened
+
     const notices = await prisma.artwork.findMany({
       where: { id: { in: Object.keys(merged.opened) } },
       select: { id: true },
     });
+
     const opened = Object.fromEntries(notices.map(({ id }) => [id, merged.opened[id]]));
 
     await prisma.$transaction([
@@ -57,5 +59,6 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
         skipDuplicates: true,
       }),
     ]);
+
     return SeenNoticesSchema.parse({ seenAt: merged.seenAt, opened });
   });

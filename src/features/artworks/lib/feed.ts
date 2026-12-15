@@ -1,4 +1,4 @@
-import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo';
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import { artistNames, mainImage } from './artwork-display';
 import { noticeSummary } from './notice-description';
@@ -22,11 +22,13 @@ const XML_ENTITIES: Record<string, string> = {
   '>': '&gt;',
   '"': '&quot;',
 };
+
 const escapeXml = (text: string) => text.replace(/[&<>"]/g, char => XML_ENTITIES[char]!);
 const tag = (name: string, text: string) => `<${name}>${escapeXml(text)}</${name}>`;
 
-function itemXml(siteUrl: string, notice: FeedNotice): string {
+function itemXml(siteUrl: string, notice: FeedNotice) {
   const image = mainImage(notice.images)?.image;
+
   return [
     '<item>',
     tag('title', notice.title),
@@ -45,7 +47,7 @@ function itemXml(siteUrl: string, notice: FeedNotice): string {
 }
 
 /** The `/feed.xml` body: an RSS 2.0 channel of the given notices, newest first. */
-export function feedXml(siteUrl: string, notices: FeedNotice[]): string {
+export function feedXml(siteUrl: string, notices: FeedNotice[]) {
   const channel = [
     tag('title', SITE_NAME),
     tag('link', new URL('/', siteUrl).toString()),
@@ -54,5 +56,6 @@ export function feedXml(siteUrl: string, notices: FeedNotice[]): string {
     ...(notices[0] ? [tag('lastBuildDate', notices[0].publishedAt.toUTCString())] : []),
     ...notices.map(notice => itemXml(siteUrl, notice)),
   ];
+
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n${channel.join('\n')}\n</channel>\n</rss>\n`;
 }

@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import type { AddressResult } from '@/schemas/place';
+import type { AddressResult } from '@/schemas/place/address-search';
 import { formatCoordinate } from './place-position';
 
 /** The most results an address search shows. */
@@ -20,10 +20,11 @@ type NominatimPlace = z.infer<typeof NominatimPlaceSchema>;
  * street (road and house number, Belgian style), the city (first of city, town, village or
  * municipality) and the country, each left out when Nominatim does not give it.
  */
-export function toAddressResults(places: NominatimPlace[]): AddressResult[] {
+export function toAddressResults(places: NominatimPlace[]) {
   return places.slice(0, MAX_ADDRESS_RESULTS).map(({ lat, lon, display_name, address = {} }) => {
     const street = address.road && [address.road, address.house_number].filter(Boolean).join(' ');
     const city = address.city ?? address.town ?? address.village ?? address.municipality;
+
     return {
       label: display_name,
       latitude: Number(lat),
@@ -52,7 +53,7 @@ const fillIfEmpty = (current: string, found: string | undefined) =>
  * address, city and country are filled only where empty, so a search never overwrites the
  * writer's own wording.
  */
-export function applyAddressResult(fields: AddressFields, result: AddressResult): AddressFields {
+export function applyAddressResult(fields: AddressFields, result: AddressResult) {
   return {
     latitude: formatCoordinate(result.latitude),
     longitude: formatCoordinate(result.longitude),

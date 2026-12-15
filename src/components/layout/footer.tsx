@@ -8,9 +8,9 @@ const FOOTER_LINKS = [
   { label: 'Confidentialité', to: '/confidentialite' } as const,
 ];
 
-export function Footer({ className }: { className?: string }) {
-  const currentYear = new Date().getFullYear();
+const currentYear = () => new Date().getFullYear();
 
+export function Footer({ className }: { className?: string }) {
   return (
     <footer className={cn('mt-16 border-t border-border/60', className)}>
       <div className="page-width flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between">
@@ -43,7 +43,7 @@ export function Footer({ className }: { className?: string }) {
           </ul>
         </nav>
       </div>
-      <div className="page-width pb-8 text-xs text-muted-foreground">© {currentYear} ArtNote</div>
+      <div className="page-width pb-8 text-xs text-muted-foreground">© {currentYear()} ArtNote</div>
     </footer>
   );
 }

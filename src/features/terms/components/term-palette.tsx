@@ -9,7 +9,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { useDebounce } from '@/hooks/use-debounce';
-import { MAX_PAGE_SIZE } from '@/lib/pagination';
+import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { type Editor, useEditorState } from '@tiptap/react';
 import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -24,6 +24,7 @@ import { TermMark } from './term-mark';
  */
 export function TermButton({ editor }: { editor: Editor }) {
   const [search, setSearch] = useState<string | null>(null);
+
   const { active, onDetail, empty } = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -41,15 +42,21 @@ export function TermButton({ editor }: { editor: Editor }) {
 
   const openPalette = () => {
     const { from, to } = editor.state.selection;
+
     setSearch(editor.state.doc.textBetween(from, to, ' ').trim());
   };
+
   const close = () => setSearch(null);
+
   const link = (termId: string) => {
     close();
+
     editor.chain().focus().extendMarkRange(TermMark.name).setMark(TermMark.name, { termId }).run();
   };
+
   const unlink = () => {
     close();
+
     editor.chain().focus().extendMarkRange(TermMark.name).unsetMark(TermMark.name).run();
   };
 
@@ -100,13 +107,15 @@ function TermPalette({
   const [search, setSearch] = useState(initialSearch);
   const [creating, setCreating] = useState(false);
   const query = useDebounce(search.trim());
+
   const { data, isPlaceholderData } = useTerms({
     search: query || undefined,
     limit: MAX_PAGE_SIZE,
   });
+
   const terms = data?.terms ?? [];
   const label = search.trim();
-  // Offered once the results for this very label are in, so a match is never missed
+
   const canCreate =
     label &&
     query === label &&
@@ -116,7 +125,7 @@ function TermPalette({
 
   if (creating) {
     return (
-      // The palette sits inside the notice form: its submit must not save the notice
+      // WARNING: the palette sits inside the notice form: its submit must not save the notice
       <div className="p-4" onSubmit={event => event.stopPropagation()}>
         <TermForm
           defaultLabel={label}

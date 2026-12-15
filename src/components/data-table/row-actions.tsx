@@ -71,6 +71,7 @@ export function DeleteMenuItem({
       confirmLabel,
       destructive: true,
     });
+
     if (confirmed) {
       await runMutation(onDelete, { success: messages.deleted, failure: messages.failed });
     }

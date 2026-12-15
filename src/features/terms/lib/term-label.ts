@@ -1,4 +1,4 @@
-import { foldText } from '@/lib/fold-text';
+import { foldText } from '@/lib/text/fold';
 
 /** The French error a term gets when another term has its label. */
 export const DUPLICATE_TERM_LABEL = 'Un terme porte déjà ce libellé.';
