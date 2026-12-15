@@ -15,9 +15,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { Image } from '@/schemas/image';
-import { type Editor, useEditorState } from '@tiptap/react';
+import { TermMark } from '@/features/terms/components/term-mark';
+import { PaintingDetailMark } from '../notice-marks';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { type Editor, Extension, useEditorState } from '@tiptap/react';
 import { Pencil, Trash2, ZoomIn } from 'lucide-react';
-import { type PointerEvent, useState } from 'react';
+import { type PointerEvent, useEffect, useState } from 'react';
 import {
   type DetailRegion,
   drawnRegion,
@@ -25,7 +29,41 @@ import {
   parseDetailRegion,
 } from '../../lib/painting-detail';
 
-type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
+export type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
+
+// The notice's current images, which the button sends in a transaction's meta
+const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
+
+/** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
+export const BrokenDetails = Extension.create({
+  name: 'brokenDetails',
+  addProseMirrorPlugins: () => [
+    new Plugin<ReadonlySet<string>>({
+      key: detailImagesKey,
+      state: {
+        init: () => new Set(),
+        apply: (tr, imageIds) => tr.getMeta(detailImagesKey) ?? imageIds,
+      },
+      props: {
+        decorations: state => {
+          const imageIds = detailImagesKey.getState(state);
+          const broken: Decoration[] = [];
+          state.doc.descendants((node, pos) => {
+            const mark = node.marks.find(({ type }) => type.name === PaintingDetailMark.name);
+            if (mark && !imageIds?.has(mark.attrs.imageId as string))
+              broken.push(
+                Decoration.inline(pos, pos + node.nodeSize, {
+                  class: 'text-destructive line-through',
+                  title: 'Image retirée de la notice : modifiez ou retirez ce détail',
+                }),
+              );
+          });
+          return DecorationSet.create(state.doc, broken);
+        },
+      },
+    }),
+  ],
+});
 
 /**
  * The notice editor's "Détail" button: it marks the selected words as a detail, a rectangle the
@@ -39,17 +77,21 @@ export function PaintingDetailButton({
   images: readonly DetailImage[];
 }) {
   const [open, setOpen] = useState(false);
+  const imageIds = images.map(({ id }) => id).join();
+  useEffect(() => {
+    editor.view.dispatch(editor.state.tr.setMeta(detailImagesKey, new Set(imageIds.split(','))));
+  }, [editor, imageIds]);
   const { active, overlaps, empty } = useEditorState({
     editor,
     selector: ({ editor }) => {
       const { from, to, empty } = editor.state.selection;
       const { term, paintingDetail } = editor.schema.marks;
-      const active = editor.isActive('paintingDetail');
+      const active = editor.isActive(PaintingDetailMark.name);
       return {
         active,
         // A selection that only partly covers a term or a detail counts: a detail would split it
         overlaps:
-          editor.isActive('term') ||
+          editor.isActive(TermMark.name) ||
           editor.state.doc.rangeHasMark(from, to, term) ||
           (!active && editor.state.doc.rangeHasMark(from, to, paintingDetail)),
         empty,
@@ -57,7 +99,7 @@ export function PaintingDetailButton({
     },
   });
   const current = active
-    ? (editor.getAttributes('paintingDetail') as { imageId: string; region: string })
+    ? (editor.getAttributes(PaintingDetailMark.name) as { imageId: string; region: string })
     : undefined;
 
   const save = (imageId: string, region: DetailRegion) => {
@@ -65,12 +107,17 @@ export function PaintingDetailButton({
     editor
       .chain()
       .focus()
-      .extendMarkRange('paintingDetail')
-      .setMark('paintingDetail', { imageId, region: formatDetailRegion(region) })
+      .extendMarkRange(PaintingDetailMark.name)
+      .setMark(PaintingDetailMark.name, { imageId, region: formatDetailRegion(region) })
       .run();
   };
   const remove = () =>
-    editor.chain().focus().extendMarkRange('paintingDetail').unsetMark('paintingDetail').run();
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange(PaintingDetailMark.name)
+      .unsetMark(PaintingDetailMark.name)
+      .run();
 
   const button = (
     <Button

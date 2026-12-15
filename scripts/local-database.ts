@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createPrismaClient } from '../src/lib/prisma-client';
 import { assertLocalDatabase } from './assert-local-db';
-import { databaseName } from './worktree-env';
+import { databaseName, withDatabase } from './worktree-env';
 
 /**
  * Create the database PRISMA_DATABASE_URL names if it does not exist, dropping it first with
@@ -13,9 +13,7 @@ export async function prepareLocalDatabase({ drop }: { drop: boolean }) {
   const name = databaseName(url);
 
   // DROP and CREATE DATABASE run from the server's maintenance database, outside a transaction
-  const maintenance = new URL(url);
-  maintenance.pathname = '/postgres';
-  const prisma = createPrismaClient(maintenance.toString());
+  const prisma = createPrismaClient(withDatabase(url, 'postgres'));
   try {
     if (drop) {
       await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);

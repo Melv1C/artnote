@@ -10,7 +10,7 @@ export const placeKeys = {
   list: (filters: PlaceFilters) => [...placeKeys.all, 'list', filters] as const,
 };
 
-export function usePlaces(filters: PlaceFilters = {}) {
+export function usePlaces(filters: PlaceFilters) {
   return useQuery({
     queryKey: placeKeys.list(filters),
     queryFn: () => fetchPlaces({ data: filters }),

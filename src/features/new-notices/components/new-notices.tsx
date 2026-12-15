@@ -16,7 +16,6 @@ export function NewNoticesDot({ className }: { className?: string }) {
   );
 }
 
-/** « Nouveau » on a notice new to the reader. */
 export function NewNoticeTag({ notice }: { notice: { id: string; publishedAt: Date | null } }) {
   if (!useIsNewNotice(notice)) return null;
   return <Badge>Nouveau</Badge>;

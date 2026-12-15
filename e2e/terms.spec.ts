@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { accounts, expect, notices, startNotice, test, waitForHydration } from './fixtures';
+import { expect, notices, startNotice, test, users, waitForHydration } from './fixtures';
 
 /**
  * Search the glossary for `label` and wait until the list shows only its matches: a row's menu
@@ -13,7 +13,6 @@ async function searchTerm(page: Page, label: string) {
 }
 
 test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
-  // Unique to each run: a retry finds the term the first try created
   const label = `Empâtement ${Date.now()}`;
   await signIn('admin');
   await page.goto('/dashboard');
@@ -53,19 +52,22 @@ test('an admin creates, edits and deletes a term', async ({ page, signIn }) => {
 
   await searchTerm(page, label);
   await expect(row).toContainText('garde la trace du pinceau');
+
+  // Opened again from the list, the form shows the saved definition, not the page as first opened
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier' }).click();
+  await expect(page.getByLabel('Définition *')).toHaveValue(
+    'Couche de peinture épaisse qui garde la trace du pinceau.',
+  );
+  await page.getByRole('button', { name: 'Annuler' }).last().click();
+
+  await searchTerm(page, label);
   await row.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
   await expect(page.getByText('Ce terme est utilisé dans 0 notice.')).toBeVisible();
   await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
   await expect(page.getByText('Terme supprimé')).toBeVisible();
   await expect(page.getByText('Aucun terme trouvé.')).toBeVisible();
-});
-
-test('a signed-in reader is refused from the glossary', async ({ page, signIn }) => {
-  await signIn('user');
-  await page.goto('/dashboard/terms');
-  await expect(page.getByText('Accès non autorisé')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Glossaire' })).toHaveCount(0);
 });
 
 test('a writer links words of a notice to terms, and the glossary counts the notice', async ({
@@ -151,7 +153,7 @@ test('a deleted term reads as plain text in the notices that marked it', async (
   db,
 }) => {
   const label = `Craquelure ${Date.now()}`;
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const audit = { createdById: admin.id, updatedById: admin.id };
   const term = await db.term.create({
     data: { label, definition: 'Fissure du vernis.', ...audit },

@@ -10,7 +10,16 @@ export {
   seedNotices as notices,
   seedPlaces as places,
   seedImages as images,
+  seedLambDetail as lambDetail,
+  seedTerms as terms,
+  seedUsers as users,
 } from '../prisma/seed-data';
+
+/** A 3×2 PNG to upload. */
+export const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 export const accounts = {
   admin: seedUsers.admin.email,

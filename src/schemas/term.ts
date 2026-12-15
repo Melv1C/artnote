@@ -1,15 +1,7 @@
 import { z } from '@/lib/zod';
-import { IdSchema, PaginationSchema, SearchTextSchema } from './common';
+import { IdSchema, SearchPageSchema } from './common';
 
-/** A glossary term as readers see it, in a notice's popover. */
-export const PublicTermSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  definition: z.string(),
-});
-
-/** A glossary term with the number of notices that use it (dashboard). */
-export const TermWithUsageSchema = z.object({
+export const TermSchema = z.object({
   id: z.string(),
   label: z.string(),
   definition: z.string(),
@@ -17,13 +9,18 @@ export const TermWithUsageSchema = z.object({
   updatedAt: z.date(),
   createdById: z.string(),
   updatedById: z.string(),
+});
+
+/** A glossary term as readers see it, in a notice's popover. */
+export const PublicTermSchema = TermSchema.pick({ id: true, label: true, definition: true });
+
+/** A glossary term with the number of notices that use it (dashboard). */
+export const TermWithUsageSchema = TermSchema.extend({
   /** Notices of every writer, drafts included, that use the term */
   usageCount: z.number(),
 });
 
-export const TermFiltersSchema = PaginationSchema.extend({
-  search: SearchTextSchema.optional(),
-});
+export const TermFiltersSchema = SearchPageSchema;
 
 /** What the term form submits: a label and a plain text definition for non-specialists. */
 export const TermFormSchema = z.object({
@@ -37,6 +34,7 @@ export const TermFormSchema = z.object({
 
 export const UpdateTermSchema = TermFormSchema.extend({ id: IdSchema });
 
+export type Term = z.infer<typeof TermSchema>;
 export type PublicTerm = z.infer<typeof PublicTermSchema>;
 export type TermWithUsage = z.infer<typeof TermWithUsageSchema>;
 export type TermFilters = z.input<typeof TermFiltersSchema>;

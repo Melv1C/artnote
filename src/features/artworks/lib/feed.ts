@@ -2,7 +2,7 @@ import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo';
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import { artistNames, mainImage } from './artwork-display';
 import { noticeSummary } from './notice-description';
-import { noticeParams } from './notice-slug';
+import { noticePath } from './notice-slug';
 
 type FeedNotice = {
   id: string;
@@ -26,12 +26,11 @@ const escapeXml = (text: string) => text.replace(/[&<>"]/g, char => XML_ENTITIES
 const tag = (name: string, text: string) => `<${name}>${escapeXml(text)}</${name}>`;
 
 function itemXml(siteUrl: string, notice: FeedNotice): string {
-  const { artworkId, slug } = noticeParams(notice);
   const image = mainImage(notice.images)?.image;
   return [
     '<item>',
     tag('title', notice.title),
-    tag('link', new URL(`/artworks/${artworkId}/${slug}?utm_source=rss`, siteUrl).toString()),
+    tag('link', new URL(`${noticePath(notice)}?utm_source=rss`, siteUrl).toString()),
     `<guid isPermaLink="false">${escapeXml(notice.id)}</guid>`,
     tag('pubDate', notice.publishedAt.toUTCString()),
     tag('description', noticeSummary(notice.title, notice.notice, artistNames(notice.artists))),

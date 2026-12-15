@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { DISMISS_FOR_MS, installPlatform, installPromptView } from './install-prompt';
+import { installPlatform, installPromptView } from './install-prompt';
+
+const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -38,8 +40,8 @@ describe('installPromptView', () => {
 
   it('shows the card for 30 days after a dismissal, then the strip again', () => {
     expect(view(now - 1)).toBe('card');
-    expect(view(now - DISMISS_FOR_MS + 1)).toBe('card');
-    expect(view(now - DISMISS_FOR_MS)).toBe('strip');
+    expect(view(now - THIRTY_DAYS + 1)).toBe('card');
+    expect(view(now - THIRTY_DAYS)).toBe('strip');
   });
 
   it('shows nothing once installed, or where the browser cannot install', () => {

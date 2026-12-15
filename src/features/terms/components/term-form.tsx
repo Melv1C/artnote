@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useValidatedForm } from '@/components/validated-form';
 import { runMutation } from '@/lib/run-mutation';
-import { TermFormSchema, type TermWithUsage } from '@/schemas/term';
+import { type Term, TermFormSchema } from '@/schemas/term';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { createTerm, updateTerm } from '../actions/term-mutations';
@@ -13,7 +13,7 @@ import { DUPLICATE_TERM_LABEL } from '../lib/term-label';
 
 interface TermFormProps {
   /** The term to edit; omit to create one. */
-  term?: TermWithUsage;
+  term?: Term;
   /** The label a new term starts with */
   defaultLabel?: string;
   /** What follows a save (with the term's id) or a cancel; the glossary list by default */
@@ -57,7 +57,7 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
         <Input
           defaultValue={term?.label ?? defaultLabel}
           required
-          maxLength={80}
+          maxLength={TermFormSchema.shape.label.maxLength ?? undefined}
           {...field('label')}
         />
         {fieldError('label')}
@@ -68,7 +68,7 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
         <Textarea
           defaultValue={term?.definition}
           required
-          maxLength={500}
+          maxLength={TermFormSchema.shape.definition.maxLength ?? undefined}
           rows={5}
           placeholder="Expliquez le terme à un lecteur qui n’est pas spécialiste…"
           {...field('definition')}

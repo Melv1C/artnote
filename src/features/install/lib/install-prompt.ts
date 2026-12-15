@@ -6,7 +6,7 @@ export type InstallPlatform = 'android' | 'ios';
 export type InstallPromptView = 'strip' | 'card';
 
 /** How long a dismissed strip stays away; meanwhile the home page shows the card. */
-export const DISMISS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
+const DISMISS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** The install flow this browser allows, or null when it allows none ArtNote can explain. */
 export function installPlatform({

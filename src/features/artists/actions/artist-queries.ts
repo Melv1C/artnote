@@ -3,18 +3,14 @@ import { dashboardAccessMiddleware } from '@/lib/auth-functions';
 import { pageWindow, paginate } from '@/lib/pagination';
 import { prisma } from '@/lib/prisma';
 import { idsContainingWords } from '@/lib/text-search';
-import { ArtistFiltersSchema, ArtistWithRelationsSchema } from '@/schemas/artist';
+import { ArtistFiltersSchema, ArtistSchema, ArtistWithRelationsSchema } from '@/schemas/artist';
 import { IdSchema } from '@/schemas/common';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
+// Every writer's notices, drafts included: the dashboard shows only their titles
 const artistInclude = {
-  artworks: {
-    select: {
-      id: true,
-      artwork: { select: { id: true, title: true, status: true } },
-    },
-  },
+  artworks: { select: { artwork: { select: { title: true } } } },
 } satisfies Prisma.ArtistInclude;
 
 export const fetchArtists = createServerFn({ method: 'GET' })
@@ -48,10 +44,7 @@ export const fetchArtist = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
   .validator(IdSchema)
   .handler(async ({ data: artistId }) => {
-    const artist = await prisma.artist.findUnique({
-      where: { id: artistId },
-      include: artistInclude,
-    });
+    const artist = await prisma.artist.findUnique({ where: { id: artistId } });
     if (!artist) throw notFound();
-    return ArtistWithRelationsSchema.parse(artist);
+    return ArtistSchema.parse(artist);
   });

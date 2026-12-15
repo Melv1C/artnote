@@ -8,7 +8,7 @@ export const termKeys = {
   list: (filters: TermFilters) => [...termKeys.all, 'list', filters] as const,
 };
 
-export function useTerms(filters: TermFilters = {}) {
+export function useTerms(filters: TermFilters) {
   return useQuery({
     queryKey: termKeys.list(filters),
     queryFn: () => fetchTerms({ data: filters }),

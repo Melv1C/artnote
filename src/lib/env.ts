@@ -6,5 +6,3 @@ import { parseEnv } from './env-schema';
  * `BETTER_AUTH_SECRET` in production. Import `env` instead of reading `process.env`.
  */
 export const env = parseEnv(process.env);
-
-export const isProduction = env.NODE_ENV === 'production';

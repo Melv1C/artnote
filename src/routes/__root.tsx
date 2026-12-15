@@ -64,7 +64,6 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/icon.png', type: 'image/png' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-      // Ready for a PWA: installable metadata, no service worker yet
       { rel: 'manifest', href: '/manifest.webmanifest' },
       {
         rel: 'alternate',

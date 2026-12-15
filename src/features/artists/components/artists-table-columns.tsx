@@ -2,7 +2,7 @@ import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/r
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
 import { artistFullName } from '@/features/artists/lib/artist-name';
-import { formatShortDate, plural } from '@/lib/format';
+import { formatShortDate, isPlural, plural } from '@/lib/format';
 import type { ArtistWithRelations } from '@/schemas/artist';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -58,8 +58,8 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
           <span className="text-sm font-medium">{plural(artworks.length, 'œuvre')}</span>
           {artworks.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {artworks.slice(0, 3).map(artwork => (
-                <Badge key={artwork.id} variant="outline" className="text-xs">
+              {artworks.slice(0, 3).map((artwork, index) => (
+                <Badge key={index} variant="outline" className="text-xs">
                   {artwork.artwork.title}
                 </Badge>
               ))}
@@ -97,7 +97,7 @@ function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
       />
       <DeleteMenuItem
         title={`Supprimer ${artistFullName(artist)} ?`}
-        consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${artist.artworks.length >= 2 ? 'perdront' : 'perdra'} ce crédit.`}
+        consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${isPlural(artist.artworks.length) ? 'perdront' : 'perdra'} ce crédit.`}
         onDelete={async () => {
           await deleteArtist({ data: artist.id });
           await queryClient.invalidateQueries({ queryKey: artistKeys.all });

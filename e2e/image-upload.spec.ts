@@ -1,11 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
-
-// A 3×2 PNG
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { expect, PIXEL, test } from './fixtures';
 
 async function chooseNoticeImage(
   page: Page,

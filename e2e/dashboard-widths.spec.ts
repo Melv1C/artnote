@@ -19,7 +19,6 @@ const LISTS = [
   { path: '/dashboard/users', name: 'Lecteur ArtNote', search: 'Rechercher par nom' },
 ];
 
-/** The element's width in CSS pixels. */
 async function widthOf(locator: Locator) {
   return (await locator.boundingBox())?.width ?? 0;
 }

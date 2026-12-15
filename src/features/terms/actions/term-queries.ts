@@ -4,7 +4,7 @@ import { pageWindow, paginate } from '@/lib/pagination';
 import { prisma } from '@/lib/prisma';
 import { idsContainingWords } from '@/lib/text-search';
 import { IdSchema } from '@/schemas/common';
-import { TermFiltersSchema, TermWithUsageSchema } from '@/schemas/term';
+import { TermFiltersSchema, TermSchema, TermWithUsageSchema } from '@/schemas/term';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
@@ -42,7 +42,7 @@ export const fetchTerm = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
   .validator(IdSchema)
   .handler(async ({ data: termId }) => {
-    const term = await prisma.term.findUnique({ where: { id: termId }, include: usage });
+    const term = await prisma.term.findUnique({ where: { id: termId } });
     if (!term) throw notFound();
-    return TermWithUsageSchema.parse(withUsage(term));
+    return TermSchema.parse(term);
   });

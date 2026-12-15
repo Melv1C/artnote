@@ -1,4 +1,4 @@
-import { noticeParams } from './notice-slug';
+import { noticePath } from './notice-slug';
 
 // Every public page; the dashboard, previews and profile stay out.
 const PUBLIC_PAGES = ['/', '/artworks', '/carte', '/about', '/confidentialite'];
@@ -10,10 +10,10 @@ export function sitemapXml(siteUrl: string, notices: SitemapNotice[]): string {
   const url = (path: string) => new URL(path, siteUrl).toString();
   const urls = [
     ...PUBLIC_PAGES.map(path => `<url><loc>${url(path)}</loc></url>`),
-    ...notices.map(notice => {
-      const { artworkId, slug } = noticeParams(notice);
-      return `<url><loc>${url(`/artworks/${artworkId}/${slug}`)}</loc><lastmod>${notice.updatedAt.toISOString()}</lastmod></url>`;
-    }),
+    ...notices.map(
+      notice =>
+        `<url><loc>${url(noticePath(notice))}</loc><lastmod>${notice.updatedAt.toISOString()}</lastmod></url>`,
+    ),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }

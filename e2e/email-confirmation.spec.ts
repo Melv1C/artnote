@@ -1,6 +1,6 @@
 import { createEmailVerificationToken } from 'better-auth/api';
 import { E2E_SERVER_ENV } from '../scripts/e2e-env';
-import { PASSWORD, accounts, expect, test } from './fixtures';
+import { expect, PASSWORD, test, users } from './fixtures';
 
 const SENT = (email: string) =>
   `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
@@ -48,14 +48,14 @@ test('a new reader confirms their address before signing in', async ({ page, db 
   expect((await db.user.findUniqueOrThrow({ where: { email } })).emailVerified).toBe(true);
 });
 
-test('a wrong or expired confirmation link tells the reader to sign in', async ({ page, db }) => {
+test('a wrong or expired confirmation link tells the reader to sign in', async ({ page }) => {
   const expired = 'Ce lien n’est plus valable. Connectez-vous pour en recevoir un nouveau.';
   await page.goto(
     `/api/auth/verify-email?token=un-mauvais-jeton&callbackURL=${encodeURIComponent('/?confirmation=email')}`,
   );
   await expect(page.getByText(expired)).toBeVisible();
 
-  const user = await db.user.findUniqueOrThrow({ where: { email: accounts.user } });
+  const user = users.user;
   await page.goto(await confirmationLink(E2E_SERVER_ENV.BETTER_AUTH_SECRET, user, -60));
   await expect(page.getByText(expired)).toBeVisible();
 });

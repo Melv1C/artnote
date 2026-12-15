@@ -21,7 +21,6 @@ export async function recordView({
   artworkId: string;
   clientIp: string | null;
 }): Promise<void> {
-  // Without a client IP a view cannot be deduplicated: do not count it
   if (!clientIp) return;
   try {
     const ipHash = hashIp(clientIp);
@@ -39,7 +38,6 @@ export async function recordView({
     if (recentView) return;
 
     await prisma.$transaction(async tx => {
-      // Only published notices count; an unknown or unpublished id is ignored
       const artwork = await tx.artwork.findFirst({
         where: { id: artworkId, ...publishedWhere },
         select: { updatedAt: true },
@@ -63,9 +61,9 @@ export async function recordView({
 }
 
 /** Delete the deduplication records that can no longer affect a count. Run by the nightly cron. */
-export async function pruneViewRecords(now: Date = new Date()): Promise<number> {
+export async function pruneViewRecords(): Promise<number> {
   const { count } = await prisma.viewRecord.deleteMany({
-    where: { createdAt: { lt: viewRecordsExpireBefore(now) } },
+    where: { createdAt: { lt: viewRecordsExpireBefore(new Date()) } },
   });
   return count;
 }

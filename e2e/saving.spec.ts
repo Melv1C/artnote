@@ -1,4 +1,4 @@
-import { accounts, expect, notices, test } from './fixtures';
+import { expect, notices, test, users } from './fixtures';
 
 const noticeUrl = `/artworks/${notices.icarus.id}`;
 
@@ -57,10 +57,8 @@ test('a saved notice that leaves publication is hidden from the list until publi
   db,
 }) => {
   const title = 'Notice enregistrée puis archivée';
-  const [admin, reader] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { email: accounts.admin } }),
-    db.user.findUniqueOrThrow({ where: { email: newReader.email } }),
-  ]);
+  const admin = users.admin;
+  const reader = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
   const artwork = await db.artwork.create({
     data: { title, status: 'PUBLISHED', publishedAt: new Date(), writerId: admin.id },
   });

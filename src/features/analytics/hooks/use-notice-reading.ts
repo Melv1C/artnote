@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from 'react';
 import { noticeReadingEvent } from '../lib/umami';
-import { withUmami } from './use-umami-page-views';
+import { trackEvent } from './track-event';
 
 /**
  * Sends one Umami `notice_read` when the reader leaves the notice's page or hides the tab, whichever
@@ -24,7 +24,7 @@ export function useNoticeReading(noticeId: string, title: string) {
         title: noticeTitle,
         durationMs: Date.now() - startedAt,
       });
-      withUmami(umami => umami.track(props => ({ ...props, ...event, url })));
+      trackEvent({ ...event, url });
     };
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') finish();

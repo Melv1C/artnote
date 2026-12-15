@@ -1,11 +1,5 @@
 import { E2E_SERVER_ENV } from '../scripts/e2e-env';
-import { accounts, expect, test } from './fixtures';
-
-// A 3×2 PNG
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { expect, PIXEL, test, users } from './fixtures';
 
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 
@@ -28,7 +22,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   // An unused upload within the grace period
   const recent = await db.image.create({ data: { url: 'https://example.com/recent.png' } });
   // An old image a notice uses
-  const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+  const admin = users.admin;
   const used = await db.image.create({
     data: { url: 'https://example.com/used.png', createdAt: TWO_DAYS_AGO },
   });

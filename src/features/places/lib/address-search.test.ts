@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { applyAddressResult, toAddressResults } from './address-search';
+import { applyAddressResult, NominatimPlaceSchema, toAddressResults } from './address-search';
 // Recorded from Nominatim's search API (format=jsonv2, addressdetails=1, accept-language=fr)
 import sample from './nominatim-sample.json';
 
 describe('toAddressResults', () => {
   it('reads the label, position and address of each result', () => {
-    expect(toAddressResults(sample)).toEqual([
+    expect(toAddressResults(NominatimPlaceSchema.array().parse(sample))).toEqual([
       {
         label:
           'Musée des Beaux-Arts de Gand, 1, Fernand Scribedreef, Strop, Muinkparkwijk, Gand, Flandre-Orientale, Flandre, 9000, Belgique',

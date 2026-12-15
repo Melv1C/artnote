@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 /**
  * Share this page: the phone's share sheet where there is one, else the link is copied.
  */
-export function ShareButton({ title, text }: { title: string; text?: string }) {
+export function ShareButton({ title, text }: { title: string; text: string }) {
   const share = async () => {
     const url = window.location.href;
     if (navigator.share) {

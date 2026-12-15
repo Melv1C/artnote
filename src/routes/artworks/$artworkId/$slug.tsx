@@ -8,7 +8,7 @@ import { SaveNoticeButton } from '@/features/saved-notices/components/save-notic
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
 import { DEFAULT_OG_IMAGE, ogImageMeta, pageMeta, pageTitle } from '@/lib/seo';
 import { noticeSummary } from '@/features/artworks/lib/notice-description';
-import { noticeParams } from '@/features/artworks/lib/notice-slug';
+import { noticeParams, noticePath } from '@/features/artworks/lib/notice-slug';
 import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import type { RootLoaderData } from '../../__root';
@@ -30,7 +30,7 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
 
     const { siteUrl } = (matches[0]?.loaderData ?? { siteUrl: '' }) as RootLoaderData;
     const artists = artistNames(artwork.artists);
-    const url = new URL(`/artworks/${artwork.id}/${noticeParams(artwork).slug}`, siteUrl);
+    const url = new URL(noticePath(artwork), siteUrl);
     const image = mainImage(artwork.images)?.image;
 
     return {

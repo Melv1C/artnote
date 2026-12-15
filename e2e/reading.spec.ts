@@ -1,4 +1,5 @@
-import { accounts, artists, expect, notices, places, test } from './fixtures';
+import { E2E_SERVER_ENV } from '../scripts/e2e-env';
+import { artists, expect, notices, places, test, users } from './fixtures';
 
 test.describe('a reader', () => {
   test('finds the published notices, not the drafts', async ({ page }) => {
@@ -24,7 +25,7 @@ test.describe('a reader', () => {
 
   test('describes the painting to search engines, escaping its text', async ({ page, db }) => {
     const title = `Icare ${Date.now()} </script><script>alert(1)</script>`;
-    const admin = await db.user.findUniqueOrThrow({ where: { email: accounts.admin } });
+    const admin = users.admin;
     // Its own notice, without a place: the map counts the notices of the seed places
     const artwork = await db.artwork.create({
       data: {
@@ -73,7 +74,7 @@ test.describe('a reader', () => {
   test("counts a view without changing the notice's modified date", async ({ page, db }) => {
     const where = { id: notices.icarus.id };
     const before = await db.artwork.findUniqueOrThrow({ where });
-    await page.setExtraHTTPHeaders({ 'x-real-ip': '203.0.113.7' });
+    await page.setExtraHTTPHeaders({ [E2E_SERVER_ENV.CLIENT_IP_HEADER]: '203.0.113.7' });
     try {
       await page.goto(`/artworks/${notices.icarus.id}`);
       await expect

@@ -11,7 +11,7 @@ import { createContext, use, useCallback, useRef, useState } from 'react';
 
 interface ConfirmOptions {
   title: string;
-  description?: string;
+  description: string;
   /** The button that goes ahead, named after the action: "Supprimer", not "OK" */
   confirmLabel: string;
   /** For an action that cannot be undone */
@@ -60,9 +60,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             <>
               <DialogHeader>
                 <DialogTitle className="text-xl">{options.title}</DialogTitle>
-                {options.description && (
-                  <DialogDescription>{options.description}</DialogDescription>
-                )}
+                <DialogDescription>{options.description}</DialogDescription>
               </DialogHeader>
               <DialogFooter className="gap-2">
                 {/* A destructive action never has focus first: Enter must not delete */}

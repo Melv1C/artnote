@@ -41,7 +41,7 @@ test('an admin cannot delete an account that wrote a notice, and the account sti
 }) => {
   const { id: writerId } = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
   const notice = await db.artwork.create({
-    data: { title: 'Notice d’un compte à supprimer', status: 'draft', writerId },
+    data: { title: 'Notice d’un compte à supprimer', status: 'DRAFT', writerId },
   });
 
   await signIn('admin');

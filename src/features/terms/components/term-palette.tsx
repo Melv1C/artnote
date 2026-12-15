@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { useTerms } from '../hooks/use-terms';
 import { sameTermLabel } from '../lib/term-label';
 import { TermForm } from './term-form';
+import { TermMark } from './term-mark';
 
 /**
  * The notice editor's "Terme" button: it links the selected words to a glossary term, or relinks
@@ -26,7 +27,7 @@ export function TermButton({ editor }: { editor: Editor }) {
   const { active, onDetail, empty } = useEditorState({
     editor,
     selector: ({ editor }) => ({
-      active: editor.isActive('term'),
+      active: editor.isActive(TermMark.name),
       onDetail:
         editor.isActive('paintingDetail') ||
         editor.state.doc.rangeHasMark(
@@ -45,11 +46,11 @@ export function TermButton({ editor }: { editor: Editor }) {
   const close = () => setSearch(null);
   const link = (termId: string) => {
     close();
-    editor.chain().focus().extendMarkRange('term').setMark('term', { termId }).run();
+    editor.chain().focus().extendMarkRange(TermMark.name).setMark(TermMark.name, { termId }).run();
   };
   const unlink = () => {
     close();
-    editor.chain().focus().extendMarkRange('term').unsetMark('term').run();
+    editor.chain().focus().extendMarkRange(TermMark.name).unsetMark(TermMark.name).run();
   };
 
   return (
@@ -74,7 +75,9 @@ export function TermButton({ editor }: { editor: Editor }) {
       >
         <TermPalette
           initialSearch={search ?? ''}
-          currentTermId={active ? (editor.getAttributes('term').termId as string) : undefined}
+          currentTermId={
+            active ? (editor.getAttributes(TermMark.name).termId as string) : undefined
+          }
           onLink={link}
           onUnlink={unlink}
         />

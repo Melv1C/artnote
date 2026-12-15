@@ -11,14 +11,9 @@ export function StatusDot({ status, className }: { status: ArtworkStatus; classN
   );
 }
 
-export function StatusBadge({ status, className }: { status: ArtworkStatus; className?: string }) {
+export function StatusBadge({ status }: { status: ArtworkStatus }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
-        className,
-      )}
-    >
+    <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
       <StatusDot status={status} />
       {ARTWORK_STATUS[status].label}
     </span>

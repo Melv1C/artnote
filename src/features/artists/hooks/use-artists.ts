@@ -10,7 +10,7 @@ export const artistKeys = {
   list: (filters: ArtistFilters) => [...artistKeys.all, 'list', filters] as const,
 };
 
-export function useArtists(filters: ArtistFilters = {}) {
+export function useArtists(filters: ArtistFilters) {
   return useQuery({
     queryKey: artistKeys.list(filters),
     queryFn: () => fetchArtists({ data: filters }),
