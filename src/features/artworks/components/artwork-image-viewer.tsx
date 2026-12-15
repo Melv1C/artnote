@@ -10,13 +10,15 @@ import {
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { ArtworkImage } from '@/schemas/artwork-image';
 import { fitDetail, type PaintingDetail } from '../lib/painting-detail';
-import { Minus, Plus, RotateCcw, X } from 'lucide-react';
+import { viewerLayout } from './viewer-layout';
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   type ReactZoomPanPinchContentRef,
   TransformComponent,
   TransformWrapper,
 } from 'react-zoom-pan-pinch';
+import { ZoomControls } from './zoom-controls';
 
 interface ArtworkImageViewerProps {
   title: string;
@@ -32,8 +34,6 @@ const MAX_SCALE = 6;
 
 const maxScaleOf = (image: HTMLImageElement) =>
   Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);
-
-const GAP = 8;
 
 /**
  * Full-screen viewer: the paintings on black, pinch or double-tap to zoom, swipe between images.
@@ -81,35 +81,14 @@ export function ArtworkImageViewer({
 
     if (!detail || i !== startIndex || !zoomer || !screen) return;
 
-    const frame = screen.getBoundingClientRect();
-    const k = frame.width / screen.offsetWidth;
+    const layout = viewerLayout(screen, image, {
+      previous: previous.current,
+      next: next.current,
+      topBar: topBar.current,
+      captionBox: captionBox.current,
+    });
 
-    const local = (element: Element) => {
-      const rect = element.getBoundingClientRect();
-
-      return {
-        left: (rect.left - frame.left) / k,
-        top: (rect.top - frame.top) / k,
-        right: (rect.right - frame.left) / k,
-        bottom: (rect.bottom - frame.top) / k,
-        width: rect.width / k,
-        height: rect.height / k,
-      };
-    };
-
-    const size = { width: screen.offsetWidth, height: screen.offsetHeight };
-    const left = previous.current ? local(previous.current).right + GAP : 0;
-    const right = next.current ? local(next.current).left - GAP : size.width;
-    const top = (topBar.current ? local(topBar.current).bottom : 0) + GAP;
-    const bottom = (captionBox.current ? local(captionBox.current).top : size.height) - GAP;
-
-    const fit = fitDetail(
-      detail.region,
-      local(image),
-      { left, top, width: right - left, height: bottom - top },
-      size,
-      maxScale,
-    );
+    const fit = fitDetail(detail.region, { ...layout, maxScale });
 
     detailScale.current = fit.scale;
 
@@ -258,34 +237,11 @@ export function ArtworkImageViewer({
                         />
                       </TransformComponent>
 
-                      <div className="pb-safe absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent pt-10">
-                        <div className="mb-4 flex gap-1 rounded-full bg-white/10 p-1 backdrop-blur-md">
-                          <ZoomButton
-                            label="Dézoomer"
-                            onClick={() => {
-                              void zoomOut();
-                            }}
-                          >
-                            <Minus className="size-5" />
-                          </ZoomButton>
-                          <ZoomButton
-                            label="Ajuster à l’écran"
-                            onClick={() => {
-                              void resetTransform();
-                            }}
-                          >
-                            <RotateCcw className="size-5" />
-                          </ZoomButton>
-                          <ZoomButton
-                            label="Zoomer"
-                            onClick={() => {
-                              void zoomIn();
-                            }}
-                          >
-                            <Plus className="size-5" />
-                          </ZoomButton>
-                        </div>
-                      </div>
+                      <ZoomControls
+                        zoomIn={zoomIn}
+                        zoomOut={zoomOut}
+                        resetTransform={resetTransform}
+                      />
                     </div>
                   )}
                 </TransformWrapper>
@@ -327,32 +283,5 @@ export function ArtworkImageViewer({
         </Carousel>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ZoomButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      type="button"
-      onClick={event => {
-        event.stopPropagation();
-
-        onClick();
-      }}
-      className="size-11 rounded-full text-white hover:bg-white/20 hover:text-white md:size-11"
-      aria-label={label}
-    >
-      {children}
-    </Button>
   );
 }

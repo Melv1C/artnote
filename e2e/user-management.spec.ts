@@ -113,3 +113,36 @@ test('an admin deletes a reader’s account, and their avatar file goes with it'
 
   expect((await page.request.get(avatar)).status()).toBe(404);
 });
+
+test('an admin suspends a reader with the reason they give', async ({
+  page,
+  signIn,
+  newReader,
+  db,
+}) => {
+  await signIn('admin');
+
+  await page.goto('/dashboard/users');
+
+  const row = page.getByRole('row').filter({ hasText: newReader.email });
+
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+
+  await page.getByRole('menuitem', { name: 'Suspendre l’utilisateur' }).click();
+
+  const dialog = page.getByRole('dialog', { name: /^Suspendre / });
+
+  await dialog.getByLabel('Raison (optionnel)').fill('Messages abusifs');
+
+  await dialog.getByRole('button', { name: 'Suspendre' }).click();
+
+  await expect(page.getByText('Utilisateur suspendu')).toBeVisible();
+
+  await expect(dialog).toBeHidden();
+
+  const banned = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
+
+  expect(banned.banned).toBe(true);
+
+  expect(banned.banReason).toBe('Messages abusifs');
+});

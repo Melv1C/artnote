@@ -213,7 +213,7 @@ test('a deleted term reads as plain text in the notices that marked it', async (
   db,
 }) => {
   const label = `Craquelure ${Date.now()}`;
-  const admin = users.admin;
+  const { admin } = users;
   const audit = { createdById: admin.id, updatedById: admin.id };
 
   const term = await db.term.create({

@@ -160,14 +160,14 @@ export function ArtworksFilter() {
         <button
           type="button"
           aria-label={`Retirer le filtre Lieu : ${place}`}
-          onClick={() =>
+          onClick={() => {
             void navigate({
               to: '/artworks',
               replace: true,
               resetScroll: false,
               search: ({ place: _removed, page: _page, ...rest }) => rest,
-            })
-          }
+            });
+          }}
           className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-input bg-card py-1.5 pr-2 pl-3 text-sm shadow-xs transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <MapPin className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

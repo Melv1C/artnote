@@ -70,7 +70,7 @@ test('a saved notice that leaves publication is hidden from the list until publi
   db,
 }) => {
   const title = 'Notice enregistrée puis archivée';
-  const admin = users.admin;
+  const { admin } = users;
 
   const reader = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
 

@@ -47,18 +47,18 @@ export function PaintingDetailButton({
 
   const { active, overlaps, empty } = useEditorState({
     editor,
-    selector: ({ editor }) => {
-      const { from, to, empty } = editor.state.selection;
-      const { term, paintingDetail } = editor.schema.marks;
-      const active = editor.isActive(PaintingDetailMark.name);
+    selector: ({ editor: current }) => {
+      const { from, to, empty: isEmpty } = current.state.selection;
+      const { term, paintingDetail } = current.schema.marks;
+      const onDetail = current.isActive(PaintingDetailMark.name);
 
       return {
-        active,
+        active: onDetail,
         overlaps:
-          editor.isActive(TermMark.name) ||
-          editor.state.doc.rangeHasMark(from, to, term) ||
-          (!active && editor.state.doc.rangeHasMark(from, to, paintingDetail)),
-        empty,
+          current.isActive(TermMark.name) ||
+          current.state.doc.rangeHasMark(from, to, term) ||
+          (!onDetail && current.state.doc.rangeHasMark(from, to, paintingDetail)),
+        empty: isEmpty,
       };
     },
   });

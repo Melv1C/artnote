@@ -89,6 +89,8 @@ export function PlaceForm({ place }: PlaceFormProps) {
     },
   );
 
+  const placeLabel = place ? 'Modifier' : 'Créer';
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -221,7 +223,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Enregistrement…' : place ? 'Modifier' : 'Créer'}
+          {isPending ? 'Enregistrement…' : placeLabel}
         </Button>
       </div>
     </form>

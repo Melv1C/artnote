@@ -65,6 +65,9 @@ export const OXLINT_OFF: Rules = {
 export const OXLINT_SETTINGS: Rules = {
   'eslint/max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
   'eslint/no-void': ['error', { allowAsStatement: true }],
+  'eslint/no-use-before-define': ['error', { functions: false }],
+  'eslint/no-underscore-dangle': ['error', { allow: ['_count'] }],
+  'eslint/class-methods-use-this': ['error', { exceptMethods: ['componentDidCatch'] }],
   'react/jsx-handler-names': ['error', { eventHandlerPrefix: 'handle|on' }],
   'react/jsx-no-useless-fragment': ['error', { allowExpressions: true }],
   'typescript/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
@@ -97,5 +100,6 @@ export const TEST_RELAXED: Rules = {
   'eslint/max-lines-per-function': 'off',
   'node/no-sync': 'off',
   ...UNTYPED,
+  'eslint/no-script-url': 'off',
   ...severity('typescript', 'off', ['no-non-null-assertion', 'no-unsafe-type-assertion']),
 };

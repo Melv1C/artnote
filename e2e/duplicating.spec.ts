@@ -6,7 +6,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
   db,
 }) => {
   const original = notices.icarus;
-  const admin = users.admin;
+  const { admin } = users;
 
   const image = await db.image.create({ data: { url: 'https://example.com/icare.png' } });
 

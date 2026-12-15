@@ -14,7 +14,7 @@ export function useIsArtworkSaved(userId: string | undefined, artworkId: string)
   return useQuery({
     queryKey: savedArtworkKeys.isSaved(userId, artworkId),
     queryFn: async () => fetchIsArtworkSaved({ data: artworkId }),
-    enabled: !!userId,
+    enabled: Boolean(userId),
   });
 }
 
@@ -23,6 +23,6 @@ export function useSavedArtworks(userId: string | undefined) {
   return useQuery({
     queryKey: savedArtworkKeys.list(userId),
     queryFn: async () => fetchSavedArtworks(),
-    enabled: !!userId,
+    enabled: Boolean(userId),
   });
 }

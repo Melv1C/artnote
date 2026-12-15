@@ -43,4 +43,4 @@ export const DASHBOARD_PERMISSIONS = { artwork: ['manage'] } satisfies Permissio
 
 /** Whether `user` is signed in and may use the dashboard. */
 export const canViewDashboard = (user: { role: UserRole } | null) =>
-  !!user && hasRolePermission(user.role, DASHBOARD_PERMISSIONS);
+  user !== null && hasRolePermission(user.role, DASHBOARD_PERMISSIONS);

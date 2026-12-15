@@ -27,16 +27,16 @@ export function TermButton({ editor }: { editor: Editor }) {
 
   const { active, onDetail, empty } = useEditorState({
     editor,
-    selector: ({ editor }) => ({
-      active: editor.isActive(TermMark.name),
+    selector: ({ editor: current }) => ({
+      active: current.isActive(TermMark.name),
       onDetail:
-        editor.isActive('paintingDetail') ||
-        editor.state.doc.rangeHasMark(
-          editor.state.selection.from,
-          editor.state.selection.to,
-          editor.schema.marks.paintingDetail,
+        current.isActive('paintingDetail') ||
+        current.state.doc.rangeHasMark(
+          current.state.selection.from,
+          current.state.selection.to,
+          current.schema.marks.paintingDetail,
         ),
-      empty: editor.state.selection.empty,
+      empty: current.state.selection.empty,
     }),
   });
 

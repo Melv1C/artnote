@@ -72,7 +72,13 @@ export function NotificationsInvitation() {
       {availability === 'install-first' ? (
         <InstallFirstButton>Comment faire ?</InstallFirstButton>
       ) : (
-        <Button className="rounded-full" disabled={pending} onClick={() => void toggle()}>
+        <Button
+          className="rounded-full"
+          disabled={pending}
+          onClick={() => {
+            void toggle();
+          }}
+        >
           <Bell /> Me prévenir
         </Button>
       )}
@@ -94,7 +100,8 @@ export function NotificationsBell() {
 
   if (availability === null || availability === 'unsupported') return null;
 
-  const Icon = subscribed === true ? BellRing : availability === 'blocked' ? BellOff : Bell;
+  const idleIcon = availability === 'blocked' ? BellOff : Bell;
+  const Icon = subscribed === true ? BellRing : idleIcon;
 
   return (
     <Popover>
@@ -136,7 +143,9 @@ export function NotificationsBell() {
               variant={subscribed ? 'outline' : 'default'}
               className="w-full rounded-full"
               disabled={pending}
-              onClick={() => void toggle()}
+              onClick={() => {
+                void toggle();
+              }}
             >
               {subscribed ? 'Ne plus me prévenir' : 'Me prévenir'}
             </Button>

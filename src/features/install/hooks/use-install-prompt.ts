@@ -25,8 +25,8 @@ const SERVER_STATE: InstallState = { platform: null, view: null };
 
 let installEvent: BeforeInstallPromptEvent | null = null;
 let installed = false;
-let dismissedAt: number | null | undefined;
-let state: InstallState | undefined;
+let dismissedAt: number | null = null;
+let state: InstallState | null = null;
 const listeners = new Set<() => void>();
 
 function readDismissedAt() {
@@ -52,7 +52,7 @@ function getState() {
     const view = installPromptView({
       platform,
       installed: installed || isStandalone(),
-      dismissedAt: (dismissedAt ??= readDismissedAt()),
+      dismissedAt: dismissedAt ?? readDismissedAt(),
       now: Date.now(),
     });
 
@@ -63,7 +63,7 @@ function getState() {
 }
 
 function changed() {
-  state = undefined;
+  state = null;
 
   for (const listener of listeners) listener();
 }

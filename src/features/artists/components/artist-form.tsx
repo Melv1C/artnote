@@ -46,6 +46,8 @@ export function ArtistForm({ artist }: ArtistFormProps) {
     },
   );
 
+  const artistLabel = artist ? 'Modifier' : 'Créer';
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -106,7 +108,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Enregistrement…' : artist ? 'Modifier' : 'Créer'}
+          {isPending ? 'Enregistrement…' : artistLabel}
         </Button>
       </div>
     </form>

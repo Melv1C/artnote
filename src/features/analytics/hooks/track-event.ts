@@ -28,6 +28,7 @@ export function trackEvent(payload: UmamiPayload) {
   if (window.umami || document.readyState === 'complete') {
     run();
 
+    // oxlint-disable-next-line eslint/no-empty-function
     return () => {};
   }
 

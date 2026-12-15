@@ -37,7 +37,7 @@ declare module '@tanstack/react-table' {
 function columnClass<TFeatures extends TableFeatures, TRow extends RowData>(
   column: Column<TFeatures, TRow>,
 ) {
-  const meta = column.columnDef.meta;
+  const { meta } = column.columnDef;
 
   return meta && 'className' in meta && typeof meta.className === 'string'
     ? meta.className
@@ -101,7 +101,7 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
           ))}
         </TableHeader>
         <TableBody>
-          {isLoading ? (
+          {isLoading &&
             skeletonKeys(5).map(key => (
               <TableRow key={key} className="hover:bg-transparent">
                 {columns.map(column => (
@@ -110,8 +110,8 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
                   </TableCell>
                 ))}
               </TableRow>
-            ))
-          ) : table.getRowModel().rows.length ? (
+            ))}
+          {!isLoading &&
             table.getRowModel().rows.map(row => (
               <TableRow key={row.id}>
                 {row.getAllCells().map(cell => (
@@ -120,8 +120,8 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
                   </TableCell>
                 ))}
               </TableRow>
-            ))
-          ) : (
+            ))}
+          {!isLoading && table.getRowModel().rows.length === 0 && (
             <TableRow>
               <TableCell
                 colSpan={columns.length}
@@ -166,7 +166,7 @@ export function TablePager({
   return (
     <div className="flex items-center justify-end gap-2">
       <div className="flex-1 text-sm text-muted-foreground tabular-nums">
-        {totalCount > 0 ? (paged ? `Page ${page} sur ${pageCount} · ${count}` : count) : null}
+        {totalCount > 0 && (paged ? `Page ${page} sur ${pageCount} · ${count}` : count)}
       </div>
       {paged && (
         <div className="flex gap-2">

@@ -11,15 +11,12 @@ import {
 import { runMutation } from '@/lib/run-mutation';
 import { UserRoleSchema, type UserRole } from '@/schemas/enums';
 import type { User } from '@/schemas/user/user';
-import {
-  IMPERSONATION_SECONDS,
-  SUSPENSION_SECONDS,
-  USER_HAS_CONTENT_ERROR,
-} from '@/schemas/user/admin-inputs';
+import { IMPERSONATION_SECONDS, USER_HAS_CONTENT_ERROR } from '@/schemas/user/admin-inputs';
 import { formatDuration } from '@/lib/text/format';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { Ban, ShieldCheck, UserCheck } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import {
   banUser,
@@ -29,12 +26,14 @@ import {
   updateUserRole,
 } from '../actions/user-mutations';
 import { userKeys } from '../hooks/use-users';
+import { BanDialog } from './ban-dialog';
 import { accountStatus, USER_ROLE_LABELS } from '../lib/user-accounts';
 
 export function UserRowActions({ user }: { user: User }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const confirm = useConfirm();
+  const [banning, setBanning] = useState(false);
 
   const refresh = async () =>
     Promise.all([queryClient.invalidateQueries({ queryKey: userKeys.all }), router.invalidate()]);
@@ -69,21 +68,11 @@ export function UserRowActions({ user }: { user: User }) {
       failure: 'Le rôle n’a pas pu être modifié.',
     });
 
-  const handleBanUser = async () => {
-    const reason = prompt(
-      `Suspension de ${formatDuration(SUSPENSION_SECONDS * 1000)}. Raison (optionnel) :`,
-    );
-
-    if (reason === null) return;
-
-    await change(
-      async () => banUser({ data: { userId: user.id, banReason: reason || undefined } }),
-      {
-        success: 'Utilisateur suspendu',
-        failure: 'L’utilisateur n’a pas pu être suspendu.',
-      },
-    );
-  };
+  const handleBanUser = async (banReason: string | undefined) =>
+    change(async () => banUser({ data: { userId: user.id, banReason } }), {
+      success: 'Utilisateur suspendu',
+      failure: 'L’utilisateur n’a pas pu être suspendu.',
+    });
 
   const handleUnbanUser = async () =>
     change(async () => unbanUser({ data: { userId: user.id } }), {
@@ -111,81 +100,85 @@ export function UserRowActions({ user }: { user: User }) {
   };
 
   return (
-    <RowMenu>
-      <DropdownMenuItem
-        onClick={() => {
-          void handleCopyId();
-        }}
-      >
-        Copier l’ID utilisateur
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>Modifier le rôle</DropdownMenuSubTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuSubContent>
-            {UserRoleSchema.options.map(role => (
-              <DropdownMenuItem
-                key={role}
-                onClick={() => {
-                  void handleEditRole(role);
-                }}
-                disabled={user.role === role}
-              >
-                {USER_ROLE_LABELS[role]}
-                {user.role === role && ' (actuel)'}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuPortal>
-      </DropdownMenuSub>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem
-        onClick={() => {
-          void handleImpersonateUser();
-        }}
-      >
-        <UserCheck />
-        Se faire passer pour
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      {accountStatus(user) === 'suspended' ? (
+    <>
+      <RowMenu>
         <DropdownMenuItem
           onClick={() => {
-            void handleUnbanUser();
+            void handleCopyId();
           }}
         >
-          <ShieldCheck />
-          Lever la suspension
+          Copier l’ID utilisateur
         </DropdownMenuItem>
-      ) : (
+        <DropdownMenuSeparator />
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>Modifier le rôle</DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              {UserRoleSchema.options.map(role => (
+                <DropdownMenuItem
+                  key={role}
+                  onClick={() => {
+                    void handleEditRole(role);
+                  }}
+                  disabled={user.role === role}
+                >
+                  {USER_ROLE_LABELS[role]}
+                  {user.role === role && ' (actuel)'}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => {
-            void handleBanUser();
+            void handleImpersonateUser();
           }}
         >
-          <Ban />
-          Suspendre l’utilisateur
+          <UserCheck />
+          Se faire passer pour
         </DropdownMenuItem>
-      )}
-      <DropdownMenuSeparator />
-      <DeleteMenuItem
-        title={`Supprimer le compte de ${user.name} ?`}
-        consequence="Le compte et ses sessions sont supprimés."
-        confirmLabel="Supprimer le compte"
-        onDelete={async () => {
-          await deleteUser({ data: user.id });
+        <DropdownMenuSeparator />
+        {accountStatus(user) === 'suspended' ? (
+          <DropdownMenuItem
+            onClick={() => {
+              void handleUnbanUser();
+            }}
+          >
+            <ShieldCheck />
+            Lever la suspension
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onClick={() => setBanning(true)}>
+            <Ban />
+            Suspendre l’utilisateur
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DeleteMenuItem
+          title={`Supprimer le compte de ${user.name} ?`}
+          consequence="Le compte et ses sessions sont supprimés."
+          confirmLabel="Supprimer le compte"
+          onDelete={async () => {
+            await deleteUser({ data: user.id });
 
-          await refresh();
-        }}
-        messages={{
-          deleted: 'Utilisateur supprimé',
-          failed: error =>
-            error instanceof Error && error.message === USER_HAS_CONTENT_ERROR
-              ? USER_HAS_CONTENT_ERROR
-              : 'L’utilisateur n’a pas pu être supprimé.',
-        }}
+            await refresh();
+          }}
+          messages={{
+            deleted: 'Utilisateur supprimé',
+            failed: error =>
+              error instanceof Error && error.message === USER_HAS_CONTENT_ERROR
+                ? USER_HAS_CONTENT_ERROR
+                : 'L’utilisateur n’a pas pu être supprimé.',
+          }}
+        />
+      </RowMenu>
+      <BanDialog
+        userName={user.name}
+        open={banning}
+        onOpenChange={setBanning}
+        onBan={handleBanUser}
       />
-    </RowMenu>
+    </>
   );
 }

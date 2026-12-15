@@ -1,5 +1,5 @@
-const LINK = /<a\b([^>]*)>([^<]*)<\/a>/g;
-const HREF = /\bhref="([^"]*)"/;
+const LINK = /<a\b(?<attributes>[^>]*)>(?<text>[^<]*)<\/a>/g;
+const HREF = /\bhref="(?<href>[^"]*)"/;
 const ADDRESS = /^\s*https?:\/\//i;
 
 /**
@@ -9,7 +9,7 @@ const ADDRESS = /^\s*https?:\/\//i;
  */
 export function shortenAddressLinks(html: string) {
   return html.replace(LINK, (link, attributes: string, text: string) => {
-    const href = HREF.exec(attributes)?.[1];
+    const href = HREF.exec(attributes)?.groups?.href;
 
     if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) return link;
 
@@ -19,7 +19,7 @@ export function shortenAddressLinks(html: string) {
   });
 }
 
-const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
+const SCHEME = /^(?<scheme>[a-z][a-z0-9+.-]*):/i;
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 
 /**
@@ -32,7 +32,7 @@ export function linkHref(typed: string) {
 
   if (!address) return null;
 
-  const scheme = SCHEME.exec(address)?.[1];
+  const scheme = SCHEME.exec(address)?.groups?.scheme;
 
   if (!scheme) return `https://${address}`;
 

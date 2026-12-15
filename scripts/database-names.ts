@@ -17,7 +17,9 @@ export const e2eDatabaseName = (name: string, worker = 0) =>
   );
 
 /** One worker's copy of worker 0's end-to-end database `e2eName`. */
-export const workerDatabaseName = (e2eName: string, worker: number) => `${e2eName}${worker || ''}`;
+export function workerDatabaseName(e2eName: string, worker: number) {
+  return `${e2eName}${worker || ''}`;
+}
 
 /** Only an end-to-end database is throwaway. */
 export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/.test(name);

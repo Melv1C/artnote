@@ -38,7 +38,7 @@ const envSchema = z
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),
     VAPID_SUBJECT: z
       .string()
-      .regex(/^(mailto|https):/)
+      .regex(/^(?:mailto|https):/)
       .optional(),
     RESEND_API_KEY: z.string().min(1).optional(),
   })
@@ -54,7 +54,7 @@ const envSchema = z
     const storageKeys = STORAGE_KEYS.filter(key => env[key] !== undefined);
 
     if (storageKeys.length > 0 && storageKeys.length < STORAGE_KEYS.length) {
-      for (const key of STORAGE_KEYS.filter(key => env[key] === undefined)) {
+      for (const key of STORAGE_KEYS.filter(name => env[name] === undefined)) {
         ctx.addIssue({ code: 'custom', path: [key], message: 'set all S3_* variables, or none' });
       }
     }
@@ -62,7 +62,7 @@ const envSchema = z
     const vapidKeys = VAPID_KEYS.filter(key => env[key] !== undefined);
 
     if (vapidKeys.length > 0 && vapidKeys.length < VAPID_KEYS.length) {
-      for (const key of VAPID_KEYS.filter(key => env[key] === undefined)) {
+      for (const key of VAPID_KEYS.filter(name => env[name] === undefined)) {
         ctx.addIssue({
           code: 'custom',
           path: [key],

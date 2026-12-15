@@ -49,7 +49,7 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
     header: 'Œuvres',
     meta: { className: 'hidden @3xl:table-cell whitespace-normal' },
     cell: ({ row }) => {
-      const artworks = row.original.artworks;
+      const { artworks } = row.original;
 
       return (
         <div className="flex flex-col gap-1">

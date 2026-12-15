@@ -141,7 +141,7 @@ test('an admin reads a long notice title in full, with its date, on every width 
 
     const cutOnHome = await recent
       .locator('.work-title')
-      .evaluateAll(titles => titles.filter(title => title.scrollWidth > title.clientWidth).length);
+      .evaluateAll(titles => titles.filter(cut => cut.scrollWidth > cut.clientWidth).length);
 
     expect(cutOnHome, 'titles cut on the dashboard home').toBe(0);
   } finally {

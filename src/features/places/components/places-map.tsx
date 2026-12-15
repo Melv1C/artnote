@@ -37,6 +37,7 @@ export default function PlacesMap({
   initialPlaceId,
 }: PlacesMapProps & { initialPlaceId?: string }) {
   const bounds = placesBounds(places);
+  const fittedView = bounds ? { bounds, fitBoundsOptions: MAP_FIT } : BELGIUM_VIEW;
   const initialPlace = places.find(place => place.id === initialPlaceId);
   const isMobile = useIsMobile();
   const [selectedId, setSelectedId] = useState<string | null>(initialPlace?.id ?? null);
@@ -71,9 +72,7 @@ export default function PlacesMap({
         className="h-full"
         {...(initialPlace
           ? { center: [initialPlace.longitude, initialPlace.latitude], zoom: MAP_FIT.maxZoom }
-          : bounds
-            ? { bounds, fitBoundsOptions: MAP_FIT }
-            : BELGIUM_VIEW)}
+          : fittedView)}
       >
         <MapControls />
         <PlaceMarkers places={places} selected={selected} onSelect={setSelectedId} />
@@ -194,7 +193,9 @@ function PlaceMarkers({
           <button
             type="button"
             aria-label={`${plural(marker.noticeCount, 'notice')} dans ce groupe de lieux, zoomer`}
-            onClick={() => void zoomIntoGroup(marker)}
+            onClick={() => {
+              void zoomIntoGroup(marker);
+            }}
             className="flex size-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-md ring-4 ring-primary/30 transition-transform hover:scale-110 focus-visible:ring-ring focus-visible:outline-none"
           >
             {marker.noticeCount}

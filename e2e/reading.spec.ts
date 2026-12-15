@@ -32,7 +32,7 @@ test.describe('a reader', () => {
 
   test('describes the painting to search engines, escaping its text', async ({ page, db }) => {
     const title = `Icare ${Date.now()} </script><script>alert(1)</script>`;
-    const admin = users.admin;
+    const { admin } = users;
 
     const artwork = await db.artwork.create({
       data: {
@@ -51,8 +51,8 @@ test.describe('a reader', () => {
       const html = await (await page.request.get(`/artworks/${artwork.id}`)).text();
 
       const scripts = [
-        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs),
-      ].map(match => JSON.parse(match[1]));
+        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(?<json>.*?)<\/script>/gs),
+      ].map(match => JSON.parse(match.groups?.json ?? ''));
 
       expect(scripts).toHaveLength(1);
 

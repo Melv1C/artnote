@@ -27,9 +27,17 @@ export function buildWorktreeEnv(
   return content;
 }
 
-const line = (key: string, value: string) => `${key}="${value}"`;
-const linePattern = (key: string) => new RegExp(`^${key}=.*$`, 'm');
-const hasLine = (content: string, key: string) => linePattern(key).test(content);
+function line(key: string, value: string) {
+  return `${key}="${value}"`;
+}
+
+function linePattern(key: string) {
+  return new RegExp(`^${key}=.*$`, 'm');
+}
+
+function hasLine(content: string, key: string) {
+  return linePattern(key).test(content);
+}
 
 function setLine(content: string, key: string, value: string) {
   return hasLine(content, key)

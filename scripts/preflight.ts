@@ -26,7 +26,7 @@ export function missingSetup(command: Command, state: SetupState) {
 }
 
 if (import.meta.main) {
-  const command = process.argv[2];
+  const command = process.argv.at(2);
 
   if (command !== 'dev' && command !== 'check') {
     throw new Error('Usage: vpx scripts/preflight.ts <dev|check>');

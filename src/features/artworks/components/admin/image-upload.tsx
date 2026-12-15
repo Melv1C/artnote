@@ -132,10 +132,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                     draggableId={attachment.imageId}
                     index={index}
                   >
-                    {(provided, snapshot) => (
+                    {(draggable, snapshot) => (
                       <Card
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
+                        ref={draggable.innerRef}
+                        {...draggable.draggableProps}
                         className={cn(
                           snapshot.isDragging && 'shadow-lg',
                           attachment.isMain && 'ring-2 ring-primary',
@@ -143,7 +143,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                       >
                         <CardContent className="space-y-3 p-4">
                           <div className="flex items-center gap-4">
-                            <div {...provided.dragHandleProps} className="cursor-grab">
+                            <div {...draggable.dragHandleProps} className="cursor-grab">
                               <GripVertical className="h-5 w-5 text-muted-foreground" />
                             </div>
 
@@ -197,7 +197,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                               value={attachment.legend}
                               onChange={value =>
                                 onChange(
-                                  editAttachment(images, attachment.imageId, 'legend', value),
+                                  editAttachment(images, attachment.imageId, {
+                                    field: 'legend',
+                                    text: value,
+                                  }),
                                 )
                               }
                               placeholder="Ajouter une légende (optionnel)"
@@ -212,7 +215,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                               value={attachment.source}
                               onChange={value =>
                                 onChange(
-                                  editAttachment(images, attachment.imageId, 'source', value),
+                                  editAttachment(images, attachment.imageId, {
+                                    field: 'source',
+                                    text: value,
+                                  }),
                                 )
                               }
                               placeholder="Ajouter une source (optionnel)"

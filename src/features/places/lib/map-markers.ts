@@ -30,31 +30,31 @@ export function mapMarkers(features: SourceFeature[]) {
   const markers = new Map<string, MapMarker>();
 
   for (const { geometry, properties } of features) {
-    if (geometry.type !== 'Point' || !properties) continue;
+    if (geometry.type === 'Point' && properties) {
+      const [longitude, latitude] = geometry.coordinates;
+      const noticeCount = Number(properties.noticeCount);
 
-    const [longitude, latitude] = geometry.coordinates;
-    const noticeCount = Number(properties.noticeCount);
+      const marker: MapMarker =
+        properties.cluster === true
+          ? {
+              key: `cluster-${String(properties.cluster_id)}`,
+              kind: 'cluster',
+              clusterId: Number(properties.cluster_id),
+              noticeCount,
+              longitude,
+              latitude,
+            }
+          : {
+              key: `place-${String(properties.placeId)}`,
+              kind: 'place',
+              placeId: String(properties.placeId),
+              noticeCount,
+              longitude,
+              latitude,
+            };
 
-    const marker: MapMarker =
-      properties.cluster === true
-        ? {
-            key: `cluster-${String(properties.cluster_id)}`,
-            kind: 'cluster',
-            clusterId: Number(properties.cluster_id),
-            noticeCount,
-            longitude,
-            latitude,
-          }
-        : {
-            key: `place-${String(properties.placeId)}`,
-            kind: 'place',
-            placeId: String(properties.placeId),
-            noticeCount,
-            longitude,
-            latitude,
-          };
-
-    if (!markers.has(marker.key)) markers.set(marker.key, marker);
+      if (!markers.has(marker.key)) markers.set(marker.key, marker);
+    }
   }
 
   return [...markers.values()];

@@ -50,7 +50,7 @@ export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
         onClick={() => {
           void toggle();
         }}
-        disabled={isLoading || (!!user && isPending) || isSaving}
+        disabled={isLoading || (Boolean(user) && isPending) || isSaving}
       >
         {isSaved ? <BookmarkCheck /> : <Bookmark />}
         {isSaved ? 'Enregistrée' : 'Enregistrer'}

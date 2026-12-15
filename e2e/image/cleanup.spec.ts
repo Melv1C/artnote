@@ -28,7 +28,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   const recent = await db.image.create({ data: { url: 'https://example.com/recent.png' } });
 
-  const admin = users.admin;
+  const { admin } = users;
 
   const used = await db.image.create({
     data: { url: 'https://example.com/used.png', createdAt: TWO_DAYS_AGO },

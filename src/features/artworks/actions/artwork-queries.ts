@@ -43,7 +43,7 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
     const [totalCount, found] = await Promise.all([
       prisma.artwork.count({ where }),
       filters.sort === 'artist'
-        ? findPageByArtist(where, orderBy, filters.order, window)
+        ? findPageByArtist({ where, orderBy }, filters.order, window)
         : prisma.artwork.findMany({ where, include: publicArtworkInclude, orderBy, ...window }),
     ]);
 
@@ -54,8 +54,10 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
   });
 
 async function findPageByArtist(
-  where: Prisma.ArtworkWhereInput,
-  orderBy: Prisma.ArtworkOrderByWithRelationInput[],
+  {
+    where,
+    orderBy,
+  }: { where: Prisma.ArtworkWhereInput; orderBy: Prisma.ArtworkOrderByWithRelationInput[] },
   order: SortOrder,
   { skip, take }: ReturnType<typeof pageWindow>,
 ) {

@@ -93,7 +93,7 @@ test('a writer sets an image legend in italics and links its source, and readers
 });
 
 test('after a reload, the gallery shows the legend of the image in view', async ({ page, db }) => {
-  const admin = users.admin;
+  const { admin } = users;
 
   const second = await db.image.create({ data: { url: images.lamb.url, alt: 'Le retable fermé' } });
 

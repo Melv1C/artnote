@@ -56,6 +56,7 @@ export const lint = {
     },
     { files: ['*.config.ts'], rules: { 'import/no-default-export': 'off' } },
     { files: ['scripts/**'], rules: { 'node/no-sync': 'off', 'prisma/no-unsafe': 'off' } },
+    { files: ['e2e/**', 'prisma/**', 'scripts/**'], rules: { 'eslint/no-await-in-loop': 'off' } },
     {
       files: ['e2e/**'],
       rules: {

@@ -57,6 +57,11 @@ interface Box {
   height: number;
 }
 
+const AXES = {
+  x: { start: 'left', size: 'width', span: 'w' },
+  y: { start: 'top', size: 'height', span: 'h' },
+} as const;
+
 const clamp = (value: number, min: number, max: number) =>
   min > max ? value : Math.min(Math.max(value, min), max);
 
@@ -68,53 +73,35 @@ const clamp = (value: number, min: number, max: number) =>
  */
 export function fitDetail(
   region: DetailRegion,
-  image: Box,
-  free: Box,
-  frame: { width: number; height: number },
-  maxScale: number,
+  {
+    image,
+    free,
+    frame,
+    maxScale,
+  }: { image: Box; free: Box; frame: { width: number; height: number }; maxScale: number },
 ) {
   const width = region.w * image.width;
   const height = region.h * image.height;
   const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
 
-  const offset = (
-    start: number,
-    size: number,
-    detailStart: number,
-    detailSize: number,
-    freeStart: number,
-    freeSize: number,
-    frameSize: number,
-  ) => {
-    const centred = freeStart + (freeSize - detailSize * scale) / 2 - detailStart * scale;
-    const covering = clamp(centred, frameSize - (start + size) * scale, -start * scale);
+  const offset = (axis: keyof typeof AXES) => {
+    const { start, size, span } = AXES[axis];
+    const detailStart = image[start] + region[axis] * image[size];
+    const detailSize = region[span] * image[size];
+    const centred = free[start] + (free[size] - detailSize * scale) / 2 - detailStart * scale;
+
+    const covering = clamp(
+      centred,
+      frame[size] - (image[start] + image[size]) * scale,
+      -image[start] * scale,
+    );
 
     return clamp(
       covering,
-      freeStart - detailStart * scale,
-      freeStart + freeSize - (detailStart + detailSize) * scale,
+      free[start] - detailStart * scale,
+      free[start] + free[size] - (detailStart + detailSize) * scale,
     );
   };
 
-  return {
-    scale,
-    x: offset(
-      image.left,
-      image.width,
-      image.left + region.x * image.width,
-      width,
-      free.left,
-      free.width,
-      frame.width,
-    ),
-    y: offset(
-      image.top,
-      image.height,
-      image.top + region.y * image.height,
-      height,
-      free.top,
-      free.height,
-      frame.height,
-    ),
-  };
+  return { scale, x: offset('x'), y: offset('y') };
 }

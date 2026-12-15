@@ -35,7 +35,9 @@ self.addEventListener('notificationclick', event => {
           await open.navigate(url);
 
           return;
-        } catch {}
+        } catch (error) {
+          console.warn('Focusing the open window failed:', error);
+        }
       }
 
       await self.clients.openWindow(url);

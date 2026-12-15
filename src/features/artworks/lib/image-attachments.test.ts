@@ -73,10 +73,13 @@ describe('image attachments', () => {
   });
 
   it('sets a legend or a source, an empty text clearing it', () => {
-    const legended = editAttachment(three, 'b', 'legend', '<em>Icare</em>');
+    const legended = editAttachment(three, 'b', { field: 'legend', text: '<em>Icare</em>' });
 
     expect(legended[1]?.legend).toBe('<em>Icare</em>');
-    expect(editAttachment(legended, 'b', 'legend', '')[1]?.legend).toBeNull();
-    expect(editAttachment(three, 'b', 'source', 'KIK-IRPA')[1]?.source).toBe('KIK-IRPA');
+    expect(editAttachment(legended, 'b', { field: 'legend', text: '' })[1]?.legend).toBeNull();
+
+    expect(editAttachment(three, 'b', { field: 'source', text: 'KIK-IRPA' })[1]?.source).toBe(
+      'KIK-IRPA',
+    );
   });
 });

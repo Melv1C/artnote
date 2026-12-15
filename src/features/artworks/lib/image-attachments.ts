@@ -54,8 +54,7 @@ export const setMainImage = (attachments: EditorAttachment[], imageId: string) =
 export const editAttachment = (
   attachments: EditorAttachment[],
   imageId: string,
-  field: 'legend' | 'source',
-  text: string | null,
+  { field, text }: { field: 'legend' | 'source'; text: string | null },
 ) =>
   attachments.map(attachment =>
     attachment.imageId === imageId ? { ...attachment, [field]: text || null } : attachment,

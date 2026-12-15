@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, resolve as resolvePath } from 'node:path';
 import { assertLocalDatabase } from './assert-local-db';
 import { loadEnvFiles } from './env-files';
 import { buildWorktreeEnv } from './worktree-env';
@@ -43,11 +43,11 @@ async function isPortFree(port: number) {
 
 async function pickDevPort(slug: string) {
   const offset = Array.from(slug, char => char.charCodeAt(0)).reduce(
-    (hash, code) => (hash * 31 + code) >>> 0,
+    (hash, code) => (hash * 31 + code) % 2 ** 32,
     0,
   );
 
-  for (let i = 0; i < DEV_PORT_RANGE; i++) {
+  for (let i = 0; i < DEV_PORT_RANGE; i += 1) {
     const port = FIRST_DEV_PORT + ((offset + i) % DEV_PORT_RANGE);
 
     if (await isPortFree(port)) return port;
@@ -59,9 +59,10 @@ async function pickDevPort(slug: string) {
 }
 
 function readMainEnv() {
-  const main = /^worktree (.+)$/m.exec(read('git', 'worktree', 'list', '--porcelain'))?.[1];
+  const main = /^worktree (?<path>.+)$/m.exec(read('git', 'worktree', 'list', '--porcelain'))
+    ?.groups?.path;
 
-  if (!main || resolve(main) === resolve('.')) return null;
+  if (!main || resolvePath(main) === resolvePath('.')) return null;
 
   const file = join(main, ENV_FILE);
 

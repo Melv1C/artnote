@@ -67,6 +67,10 @@ async function seedCatalogue(adminId: string) {
     });
   }
 
+  await seedArtworks(adminId);
+}
+
+async function seedArtworks(adminId: string) {
   for (const { artistId, ...artwork } of Object.values(seedNotices)) {
     await prisma.artwork.upsert({
       where: { id: artwork.id },

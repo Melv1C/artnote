@@ -4,13 +4,13 @@ import { createServer } from 'node:net';
 import { expect, startNotice, test } from './fixtures';
 
 async function stubPushManager(page: Page, endpoint: string) {
-  return page.addInitScript(endpoint => {
+  return page.addInitScript(stubEndpoint => {
     let current: PushSubscription | null = null;
 
     const subscription = {
-      endpoint,
+      endpoint: stubEndpoint,
       toJSON: () => ({
-        endpoint,
+        endpoint: stubEndpoint,
         expirationTime: null,
         keys: { p256dh: `B${'a'.repeat(86)}`, auth: 'b'.repeat(22) },
       }),

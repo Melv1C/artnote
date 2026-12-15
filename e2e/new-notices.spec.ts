@@ -20,7 +20,7 @@ test('a reader sees the notices published since their last visit, until they ope
 
   await expect(noticesLink(page, false)).toBeVisible();
 
-  const admin = users.admin;
+  const { admin } = users;
   const stamp = Date.now();
   const titles = [`Notice nouvelle A ${stamp}`, `Notice nouvelle B ${stamp}`];
   const created = [];
@@ -96,7 +96,7 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
 
   await page.goto('/');
 
-  const admin = users.admin;
+  const { admin } = users;
 
   const notice = await db.artwork.create({
     data: {
@@ -141,7 +141,7 @@ test('a reader moves to the second page of the list, where new notices are still
 }) => {
   await page.goto('/');
 
-  const admin = users.admin;
+  const { admin } = users;
   const stamp = Date.now();
   const title = (n: number) => `Notice paginée ${stamp} ${String(n).padStart(2, '0')}`;
 

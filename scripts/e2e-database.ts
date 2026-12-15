@@ -21,7 +21,7 @@ await prepareLocalDatabase({ drop: true });
 const prisma = createPrismaClient(withDatabase(url, 'postgres'));
 
 try {
-  for (let worker = 1; worker < E2E_WORKERS; worker++) {
+  for (let worker = 1; worker < E2E_WORKERS; worker += 1) {
     const copy = workerDatabaseName(name, worker);
 
     await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${copy}" WITH (FORCE)`);

@@ -38,6 +38,12 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
+const SWITCH_LABELS: Record<Mode, string> = {
+  signin: 'Créer un compte',
+  signup: 'Se connecter',
+  forgot: 'Retour à la connexion',
+};
+
 const headings: Record<Mode, { title: string; description: string }> = {
   signin: { title: 'Se connecter', description: 'Retrouvez votre compte ArtNote.' },
   signup: { title: 'Créer un compte', description: 'Un compte gratuit, en quelques secondes.' },
@@ -78,11 +84,7 @@ function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
           onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
           className="h-auto p-0 text-sm font-semibold"
         >
-          {mode === 'signin'
-            ? 'Créer un compte'
-            : mode === 'signup'
-              ? 'Se connecter'
-              : 'Retour à la connexion'}
+          {SWITCH_LABELS[mode]}
         </Button>
       </p>
     </>

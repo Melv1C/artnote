@@ -1,6 +1,16 @@
 const MAX_LENGTH = 160;
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' };
 
+function decodeEntity(entity: string) {
+  const body = entity.slice(1, -1);
+
+  if (/^#x/i.test(body)) return String.fromCodePoint(parseInt(body.slice(2), 16));
+
+  if (body.startsWith('#')) return String.fromCodePoint(Number(body.slice(1)));
+
+  return ENTITIES[body] ?? entity;
+}
+
 /**
  * A notice's text for search results and link previews: its paragraphs and lists without markup,
  * cut at the last whole word that fits in 160 characters. Headings, footnote numbers and the
@@ -12,16 +22,7 @@ export function noticeDescription(html: string | null) {
     .replace(/<h[1-6][\s\S]*?<\/h[1-6]>|<sup id="fnref:[\s\S]*?<\/sup>/g, '')
     .replace(/<\/(?:p|li)>|<br\s*\/?>/g, ' ')
     .replace(/<[^>]*>/g, '')
-    .replace(
-      /&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi,
-      (entity: string, dec?: string, hex?: string, name?: string) => {
-        if (dec !== undefined) return String.fromCodePoint(Number(dec));
-
-        if (hex !== undefined) return String.fromCodePoint(parseInt(hex, 16));
-
-        return ENTITIES[name ?? ''] ?? entity;
-      },
-    )
+    .replace(/&(?:#\d+|#x[\da-f]+|\w+);/gi, decodeEntity)
     .replace(/\s+/g, ' ')
     .trim();
 

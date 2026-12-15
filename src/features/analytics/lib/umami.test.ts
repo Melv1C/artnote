@@ -5,8 +5,7 @@ describe('measuredPagePath', () => {
   const page = (
     path: string,
     resolvedPath: string | undefined,
-    measured?: boolean,
-    searchStr = '',
+    { measured, searchStr = '' }: { measured?: boolean; searchStr?: string } = {},
   ) => ({
     location: { pathname: path, searchStr },
     resolvedLocation: resolvedPath === undefined ? undefined : { pathname: resolvedPath },
@@ -19,7 +18,7 @@ describe('measuredPagePath', () => {
 
   it('keeps the utm parameters, and only them', () => {
     expect(
-      measuredPagePath(page('/artworks/a', '/artworks/a', undefined, '?utm_source=push&q=x')),
+      measuredPagePath(page('/artworks/a', '/artworks/a', { searchStr: '?utm_source=push&q=x' })),
     ).toBe('/artworks/a?utm_source=push');
   });
 
@@ -30,7 +29,7 @@ describe('measuredPagePath', () => {
   });
 
   it('leaves out a page one of whose routes is not measured', () => {
-    expect(measuredPagePath(page('/dashboard', '/dashboard', false))).toBeUndefined();
+    expect(measuredPagePath(page('/dashboard', '/dashboard', { measured: false }))).toBeUndefined();
   });
 });
 

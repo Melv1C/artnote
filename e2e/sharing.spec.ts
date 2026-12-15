@@ -4,7 +4,7 @@ test('a shared notice carries its title, description and image, without the defa
   browser,
   db,
 }) => {
-  const admin = users.admin;
+  const { admin } = users;
 
   const image = await db.image.create({
     data: { url: 'https://example.com/sans-taille.jpg', alt: 'Une image sans taille' },

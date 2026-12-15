@@ -26,7 +26,7 @@ function Unauthorized() {
         actions={
           <>
             {!user && <Button onClick={() => setSigningIn(true)}>Se connecter</Button>}
-            <HomeButton primary={!!user} />
+            <HomeButton primary={Boolean(user)} />
           </>
         }
       >

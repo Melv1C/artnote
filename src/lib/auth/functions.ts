@@ -43,4 +43,5 @@ export const dashboardAccessMiddleware = requirePermission(DASHBOARD_PERMISSIONS
 
 export const setUnauthorizedStatus = createIsomorphicFn()
   .server(() => setResponseStatus(401))
+  // oxlint-disable-next-line eslint/no-empty-function
   .client(() => {});

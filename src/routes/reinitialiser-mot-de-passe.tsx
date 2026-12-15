@@ -14,9 +14,11 @@ export const Route = createFileRoute('/reinitialiser-mot-de-passe')({
   head: () => ({
     meta: pageMeta(pageTitle('Nouveau mot de passe'), 'Choisissez un nouveau mot de passe.'),
   }),
-  component: function ResetPasswordRoute() {
-    const { token, error } = Route.useSearch();
-
-    return <ResetPasswordPage token={error ? undefined : token} />;
-  },
+  component: ResetPasswordRoute,
 });
+
+function ResetPasswordRoute() {
+  const { token, error } = Route.useSearch();
+
+  return <ResetPasswordPage token={error ? undefined : token} />;
+}

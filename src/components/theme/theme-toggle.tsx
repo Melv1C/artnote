@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+// oxlint-disable-next-line eslint/no-empty-function
 const noSubscription = () => () => {};
 
 function useIsHydrated() {
@@ -23,11 +24,8 @@ export function ModeToggle() {
   const isHydrated = useIsHydrated();
   const isDark = resolvedTheme === 'dark';
 
-  const label = !isHydrated
-    ? 'Changer de thème'
-    : isDark
-      ? 'Passer au thème clair'
-      : 'Passer au thème sombre';
+  const nextTheme = isDark ? 'clair' : 'sombre';
+  const label = isHydrated ? `Passer au thème ${nextTheme}` : 'Changer de thème';
 
   return (
     <Button

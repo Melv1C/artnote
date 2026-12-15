@@ -4,12 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RichTextEditor, RichTextViewer } from '@/components/ui/rich-text-editor';
-import { AvatarUpload } from './avatar-upload';
-import { useProfileStats } from '../hooks/use-profile-stats';
+import { ProfileSummary } from './profile-summary';
 import { useAuth } from '@/features/auth/hooks/use-auth';
-import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 import { updateProfile } from '../actions/profile-mutations';
-import { formatCount, formatShortDate } from '@/lib/text/format';
 import { runMutation } from '@/lib/run-mutation';
 import type { User } from '@/schemas/user/user';
 import {
@@ -31,7 +28,6 @@ const profileValues = (user: User) => ({
 export function ProfilePage() {
   const { user, isLoading: isAuthLoading, refetch, canViewDashboard } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const stats = useProfileStats({ enabled: canViewDashboard });
 
   const {
     register,
@@ -106,63 +102,7 @@ export function ProfilePage() {
               : 'flex items-center justify-center min-h-[60vh]'
           }
         >
-          <div
-            className={
-              canViewDashboard
-                ? 'lg:col-span-1'
-                : 'flex items-center justify-center min-h-[60vh] w-full'
-            }
-          >
-            <Card className="w-full max-w-sm">
-              <CardHeader>
-                <CardTitle>Photo de profil</CardTitle>
-                <CardDescription>Votre photo apparaîtra sur vos notices publiées</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <AvatarUpload user={user} />
-
-                <div className="mt-6 space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Rôle</span>
-                    <span className="text-sm font-medium">{USER_ROLE_LABELS[user.role]}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Membre depuis</span>
-                    <span className="text-sm">{formatShortDate(user.createdAt)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Email vérifié</span>
-                    <span className="text-sm">{user.emailVerified ? 'Oui' : 'Non'}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {canViewDashboard && (
-              <Card className="mt-6">
-                <CardHeader>
-                  <CardTitle>Mes statistiques</CardTitle>
-                  <CardDescription>Aperçu de votre activité sur la plateforme</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-primary">
-                        {stats.data ? formatCount(stats.data.published) : '—'}
-                      </div>
-                      <p className="text-sm text-muted-foreground">Notices publiées</p>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-primary">
-                        {stats.data ? formatCount(stats.data.views) : '—'}
-                      </div>
-                      <p className="text-sm text-muted-foreground">Vues totales</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          <ProfileSummary user={user} showStats={canViewDashboard} />
 
           {canViewDashboard && (
             <div className="lg:col-span-2">
@@ -180,12 +120,7 @@ export function ProfilePage() {
                           Ces informations seront visibles sur votre profil public
                         </CardDescription>
                       </div>
-                      {!isEditing ? (
-                        <Button type="button" onClick={() => setIsEditing(true)}>
-                          <UserIcon className="mr-2 h-4 w-4" />
-                          Modifier le profil
-                        </Button>
-                      ) : (
+                      {isEditing ? (
                         <div className="flex space-x-2">
                           <Button type="button" variant="outline" onClick={handleCancel}>
                             Annuler
@@ -195,6 +130,11 @@ export function ProfilePage() {
                             {isSubmitting ? 'Enregistrement…' : 'Enregistrer'}
                           </Button>
                         </div>
+                      ) : (
+                        <Button type="button" onClick={() => setIsEditing(true)}>
+                          <UserIcon className="mr-2 h-4 w-4" />
+                          Modifier le profil
+                        </Button>
                       )}
                     </div>
                   </CardHeader>

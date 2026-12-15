@@ -23,7 +23,13 @@ interface TermFormProps {
 
 export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
   const navigate = useNavigate();
-  const done = onDone ?? (() => void navigate({ to: '/dashboard/terms' }));
+
+  const done =
+    onDone ??
+    (() => {
+      void navigate({ to: '/dashboard/terms' });
+    });
+
   const queryClient = useQueryClient();
 
   const { onSubmit, isPending, field, fieldError } = useValidatedForm(
@@ -57,6 +63,8 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
     },
   );
 
+  const termLabel = term ? 'Modifier' : 'Créer';
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <div className="space-y-2">
@@ -88,7 +96,7 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Enregistrement…' : term ? 'Modifier' : 'Créer'}
+          {isPending ? 'Enregistrement…' : termLabel}
         </Button>
       </div>
     </form>

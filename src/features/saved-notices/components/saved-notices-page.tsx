@@ -34,11 +34,9 @@ export function SavedNoticesPage() {
           Les notices que vous avez gardées pour les retrouver.
         </p>
       </header>
-      {!artworks ? (
-        <ArtworkGridSkeleton />
-      ) : artworks.length === 0 ? (
-        <EmptySavedNotices />
-      ) : (
+      {!artworks && <ArtworkGridSkeleton />}
+      {artworks?.length === 0 && <EmptySavedNotices />}
+      {artworks && artworks.length > 0 && (
         <ArtworkGrid
           artworks={artworks}
           renderAction={artwork => <RemoveButton artwork={artwork} />}

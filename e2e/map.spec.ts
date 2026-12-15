@@ -15,7 +15,7 @@ const seedGroup = (page: Page) => page.getByRole('button', { name: /^3 notices d
 async function zoomOutUntil(page: Page, group: Locator) {
   const zoomOut = page.getByRole('button', { name: 'Dézoomer' });
 
-  for (let click = 0; click < MAP_FIT.maxZoom; click++) {
+  for (let click = 0; click < MAP_FIT.maxZoom; click += 1) {
     await zoomOut.click();
 
     const shown = await group.waitFor({ timeout: 1_000 }).then(

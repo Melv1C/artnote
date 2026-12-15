@@ -40,12 +40,12 @@ interface ServerFn {
 const files = sourceFiles(SRC).map(file => ({ file, source: readFileSync(file, 'utf8') }));
 
 const serverFunctions: ServerFn[] = files.flatMap(({ file, source }) =>
-  [...source.matchAll(/(?:export )?const (\w+) = createServerFn\(/g)].map(match => {
+  [...source.matchAll(/(?:export )?const (?<name>\w+) = createServerFn\(/g)].map(match => {
     const handlerAt = source.indexOf('.handler(', match.index);
     const builder = source.slice(match.index, handlerAt);
     const handlerParams = source.slice(handlerAt, source.indexOf('=>', handlerAt));
 
-    return { name: match[1] ?? '', file: relative(SRC, file), builder, handlerParams };
+    return { name: match.groups?.name ?? '', file: relative(SRC, file), builder, handlerParams };
   }),
 );
 
@@ -62,7 +62,7 @@ describe('server functions', () => {
   it.each(serverFunctions.filter(fn => !PUBLIC_SERVER_FUNCTIONS.has(fn.name)))(
     '$name ($file) has a guard middleware',
     ({ builder, file }) => {
-      const first = /\.middleware\(\[\s*([\w(]+)/.exec(builder)?.[1] ?? '';
+      const first = /\.middleware\(\[\s*(?<guard>[\w(]+)/.exec(builder)?.groups?.guard ?? '';
       const source = files.find(entry => relative(SRC, entry.file) === file)?.source ?? '';
       const isAlias = source.includes(`const ${first} = requirePermission(`);
 
@@ -73,7 +73,7 @@ describe('server functions', () => {
   it.each(serverFunctions)(
     '$name ($file) reads input only by destructuring',
     ({ handlerParams }) => {
-      expect(handlerParams).toMatch(/^\.handler\(\s*(async\s*)?\(\s*(\{|\))/);
+      expect(handlerParams).toMatch(/^\.handler\(\s*(?:async\s*)?\(\s*(?:\{|\))/);
     },
   );
 
