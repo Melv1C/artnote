@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { AddressResult } from '@/schemas/place';
+import type { AddressResult } from '@/schemas/place/address-search';
 import { Loader2, MapPin, Search } from 'lucide-react';
 import { useState, useTransition, type KeyboardEvent } from 'react';
 import { searchAddress } from '../actions/address-search';

@@ -7,7 +7,7 @@ import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
 import { InstallCard } from '@/features/install/components/install-prompt';
 import { Painting } from '@/components/painting';
 import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
-import type { PublicArtwork } from '@/schemas/artwork';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { z } from '@/lib/zod';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';

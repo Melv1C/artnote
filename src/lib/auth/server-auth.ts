@@ -1,6 +1,7 @@
 import '@tanstack/react-start/server-only';
-import { UserRoleSchema } from '@/schemas/common';
-import { IMPERSONATION_SECONDS, MIN_PASSWORD_LENGTH, SUSPENSION_SECONDS } from '@/schemas/user';
+import { UserRoleSchema } from '@/schemas/enums';
+import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
+import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin } from 'better-auth/plugins';

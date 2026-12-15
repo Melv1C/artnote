@@ -5,7 +5,7 @@ import { fetchArtworkPreview } from '@/features/artworks/actions/artwork-queries
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
-import { ArtworkStatusSchema } from '@/schemas/common';
+import { ArtworkStatusSchema } from '@/schemas/enums';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { EyeOff, Pencil } from 'lucide-react';
 

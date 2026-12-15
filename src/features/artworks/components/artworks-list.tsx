@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { plural } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
 import type { PageInfo } from '@/lib/db/pagination';
 import { Link } from '@tanstack/react-router';
 import { SearchX } from 'lucide-react';

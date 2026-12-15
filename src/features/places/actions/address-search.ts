@@ -1,6 +1,6 @@
 import { requirePermission } from '@/lib/auth/functions';
 import { z } from '@/lib/zod';
-import { AddressResultSchema, AddressSearchSchema } from '@/schemas/place';
+import { AddressResultSchema, AddressSearchSchema } from '@/schemas/place/address-search';
 import { createServerFn } from '@tanstack/react-start';
 import { MAX_ADDRESS_RESULTS, NominatimPlaceSchema, toAddressResults } from '../lib/address-search';
 

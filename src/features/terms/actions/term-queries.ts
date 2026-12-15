@@ -4,7 +4,8 @@ import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
 import { idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
-import { TermFiltersSchema, TermSchema, TermWithUsageSchema } from '@/schemas/term';
+import { TermSchema, TermWithUsageSchema } from '@/schemas/term/term';
+import { TermFiltersSchema } from '@/schemas/term/filters';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 

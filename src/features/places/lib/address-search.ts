@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import type { AddressResult } from '@/schemas/place';
+import type { AddressResult } from '@/schemas/place/address-search';
 import { formatCoordinate } from './place-position';
 
 /** The most results an address search shows. */

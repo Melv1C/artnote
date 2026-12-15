@@ -4,17 +4,15 @@ import { termIdsIn } from '@/features/terms/lib/term-ids';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { env } from '@/lib/env/env';
-import { readImageUpload, uploadPublicImage } from '@/lib/image/upload';
 import { prisma } from '@/lib/db/prisma';
-import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork';
-import { type ArtworkStatus, ArtworkStatusSchema, emptyToNull, IdSchema } from '@/schemas/common';
-import { ImageSchema } from '@/schemas/image';
+import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork/form';
+import { emptyToNull, IdSchema } from '@/schemas/common';
+import { type ArtworkStatus, ArtworkStatusSchema } from '@/schemas/enums';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
 import { z } from '@/lib/zod';
 import { nextPublishedAt, ownedBy } from '../lib/artwork-status';
-import { ARTWORK_IMAGE_FOLDER } from '../lib/image-attachments';
 import { clientIpFrom } from '../lib/view-count';
 import { recordView } from './view-count';
 
@@ -179,27 +177,6 @@ export const changeArtworkStatus = createServerFn({ method: 'POST' })
     const { publishedAt, notify } = publication(status, existing.publishedAt);
     await prisma.artwork.update({ where: { id: artworkId }, data: { status, publishedAt } });
     notify(artworkId);
-  });
-
-const ImageUploadSchema = z.instanceof(FormData);
-
-/** Upload an image to the object storage and record it. Attach it to a notice through `updateArtwork`. */
-export const uploadArtworkImage = createServerFn({ method: 'POST' })
-  .middleware([dashboardAccessMiddleware])
-  .validator(ImageUploadSchema)
-  .handler(async ({ data: formData }) => {
-    const file = await readImageUpload(formData);
-    const upload = await uploadPublicImage(ARTWORK_IMAGE_FOLDER, file);
-    const image = await prisma.image.create({
-      data: {
-        url: upload.url,
-        size: file.size,
-        mimeType: file.mimeType,
-        width: file.width,
-        height: file.height,
-      },
-    });
-    return ImageSchema.parse(image);
   });
 
 /**

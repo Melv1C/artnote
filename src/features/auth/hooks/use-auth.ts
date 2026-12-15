@@ -1,6 +1,6 @@
 import { useSession } from '@/lib/auth/client';
 import { canViewDashboard } from '@/lib/auth/permissions';
-import { parseSessionUser } from '@/schemas/user';
+import { parseSessionUser } from '@/schemas/user/user';
 import { useMemo } from 'react';
 
 /** The signed-in user in the browser. UI only: server functions check the session again. */

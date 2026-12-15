@@ -11,12 +11,12 @@ import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 import { updateProfile } from '../actions/profile-mutations';
 import { formatCount, formatShortDate } from '@/lib/text/format';
 import { runMutation } from '@/lib/run-mutation';
+import { type User } from '@/schemas/user/user';
 import {
   CvLinkSchema,
   UserProfileFormSchema,
-  type User,
   type UserProfileForm,
-} from '@/schemas/user';
+} from '@/schemas/user/profile-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';

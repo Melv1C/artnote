@@ -1,4 +1,4 @@
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
+import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
 
 interface StatusVocabulary {
   /** One notice in this status ("une notice publiée": feminine) */

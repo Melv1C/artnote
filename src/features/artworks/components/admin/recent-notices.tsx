@@ -5,7 +5,7 @@ import { formatAgo } from '@/lib/text/format';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { use } from 'react';
-import type { fetchMyArtworks } from '../../actions/artwork-queries';
+import type { fetchMyArtworks } from '../../actions/my-artwork-queries';
 import { mainImage } from '../../lib/artwork-display';
 import { StatusBadge } from './status-badge';
 

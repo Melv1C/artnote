@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { ArtistFormSchema } from './artist';
-import { ArtworkFormSchema, PublicArtworkSchema, toArtworkForm } from './artwork';
-import { MAX_IMAGES_PER_NOTICE } from './image';
-import { PlaceFormSchema } from './place';
+import { ArtistFormSchema } from './artist/form';
+import { PublicArtworkSchema } from './artwork/artwork';
+import { ArtworkFormSchema, toArtworkForm } from './artwork/form';
+import { MAX_IMAGES_PER_NOTICE } from './image/limits';
+import { PlaceFormSchema } from './place/form';
 import { PushSubscriptionSchema } from './push-subscription';
-import { UserProfileFormSchema } from './user';
+import { UserProfileFormSchema } from './user/profile-form';
 
 const audit = {
   createdAt: new Date(),

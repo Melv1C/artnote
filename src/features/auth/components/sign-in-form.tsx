@@ -17,7 +17,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { SignInSchema, type SignInInput } from '@/schemas/user';
+import { SignInSchema, type SignInInput } from '@/schemas/user/sign-in';
 
 export function SignInForm({
   onSuccess,

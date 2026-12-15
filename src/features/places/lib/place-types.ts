@@ -1,4 +1,4 @@
-import type { PlaceType } from '@/schemas/common';
+import type { PlaceType } from '@/schemas/enums';
 
 export const PLACE_TYPE_LABELS: Record<PlaceType, string> = {
   MUSEUM: 'Musée',

@@ -6,7 +6,12 @@ import { createPrismaClient } from '../src/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
 import { E2E_WORKERS } from './e2e-env';
 import { prepareLocalDatabase } from './local-database';
-import { databaseName, isE2eDatabaseName, withDatabase, workerDatabaseName } from './worktree-env';
+import {
+  databaseName,
+  isE2eDatabaseName,
+  withDatabase,
+  workerDatabaseName,
+} from './database-names';
 
 const url = assertLocalDatabase(process.env.PRISMA_DATABASE_URL);
 const name = databaseName(url);

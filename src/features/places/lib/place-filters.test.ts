@@ -1,5 +1,6 @@
 import type { Prisma } from '@/generated/prisma/client';
-import { PlaceFiltersSchema, type Place } from '@/schemas/place';
+import { type Place } from '@/schemas/place/place';
+import { PlaceFiltersSchema } from '@/schemas/place/filters';
 import { describe, expect, it } from 'vite-plus/test';
 import { buildPlaceWhere } from './place-filters';
 

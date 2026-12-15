@@ -1,5 +1,6 @@
 import { ResetPasswordPage } from '@/features/auth/components/reset-password-page';
-import { pageMeta, pageTitle } from '@/lib/seo';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { z } from '@/lib/zod';
 import { createFileRoute } from '@tanstack/react-router';
 

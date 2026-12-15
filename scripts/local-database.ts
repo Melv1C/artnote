@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createPrismaClient } from '../src/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
-import { databaseName, withDatabase } from './worktree-env';
+import { databaseName, withDatabase } from './database-names';
 
 /**
  * Create the database PRISMA_DATABASE_URL names if it does not exist, dropping it first with

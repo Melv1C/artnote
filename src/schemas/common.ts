@@ -1,15 +1,6 @@
 import { DASHBOARD_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { z } from '@/lib/zod';
 
-// Allowed values of the plain-string columns `User.role`, `Artwork.status` and `Place.type`
-export const UserRoleSchema = z.enum(['admin', 'user']);
-export const ArtworkStatusSchema = z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']);
-export const PlaceTypeSchema = z.enum(['MUSEUM', 'CHURCH', 'PUBLIC_SPACE', 'OTHER']);
-
-export type UserRole = z.infer<typeof UserRoleSchema>;
-export type ArtworkStatus = z.infer<typeof ArtworkStatusSchema>;
-export type PlaceType = z.infer<typeof PlaceTypeSchema>;
-
 /** A record id (cuid for app tables, Better Auth's id for users) as received from a client. */
 export const IdSchema = z.string().trim().min(1).max(64);
 

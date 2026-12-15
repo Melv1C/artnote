@@ -1,6 +1,7 @@
 import { MapSlot } from '@/features/places/components/map-slot';
 import { fetchMapPlaces } from '@/features/places/actions/place-queries';
-import { pageMeta, pageTitle } from '@/lib/seo';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { IdSchema } from '@/schemas/common';
 import { z } from '@/lib/zod';
 import { createFileRoute } from '@tanstack/react-router';

@@ -4,7 +4,7 @@ import { NoticeTextViewer } from './notice-text-viewer';
 import { UserAvatar } from '@/components/user-avatar';
 import { WebLinkSchema } from '@/schemas/common';
 import { cn } from '@/lib/utils';
-import type { PublicArtworkDetail } from '@/schemas/artwork';
+import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
 import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-import { COORDINATE_LIMITS } from '@/schemas/place';
+import { COORDINATE_LIMITS } from '@/schemas/place/form';
 
 /** A place's position, as the place form schema accepts it. */
 export interface PlacePosition {

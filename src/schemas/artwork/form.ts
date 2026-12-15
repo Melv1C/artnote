@@ -1,55 +1,11 @@
 import { z } from '@/lib/zod';
-import { ArtistSchema, PublicArtistSchema } from './artist';
-import { ArtworkImageInputSchema, ArtworkImageSchema } from './artwork-image';
-import { ImageSchema, MAX_IMAGES_PER_NOTICE } from './image';
-import { ArtworkStatusSchema, IdSchema } from './common';
-import { PlaceSchema, PublicPlaceSchema } from './place';
-import { PublicTermSchema } from './term';
-import { AuthorSchema } from './user';
-
-/** A notice as read from the database, with its place, artists and images. */
-export const ArtworkSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  creationYear: z.string().nullable(),
-  medium: z.string().nullable(),
-  dimensions: z.string().nullable(),
-  notice: z.string().nullable(),
-  sources: z.string().nullable(),
-  status: ArtworkStatusSchema,
-  publishedAt: z.date().nullable(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-  writerId: z.string(),
-  placeId: z.string().nullable(),
-  place: PlaceSchema.nullable(),
-  viewCount: z.number().int().min(0),
-  lastViewedAt: z.date().nullable(),
-  images: ArtworkImageSchema.array(),
-  artists: z.object({ artist: ArtistSchema }).array(),
-});
-
-/**
- * A notice as public pages read it: its writer's public profile, and no internal columns
- * (writer id, view counters, audit ids of its place and artists). Parsing drops them.
- */
-export const PublicArtworkSchema = ArtworkSchema.omit({
-  writerId: true,
-  viewCount: true,
-  lastViewedAt: true,
-}).extend({
-  place: PublicPlaceSchema.nullable(),
-  artists: z.object({ artist: PublicArtistSchema }).array(),
-  writer: AuthorSchema,
-});
-
-/** A notice for its page or its preview: with the glossary terms it marks, for their popovers. */
-export const PublicArtworkDetailSchema = PublicArtworkSchema.extend({
-  terms: z
-    .object({ term: PublicTermSchema })
-    .transform(({ term }) => term)
-    .array(),
-});
+import { ArtistSchema } from '../artist/artist';
+import { ArtworkImageInputSchema } from '../artwork-image';
+import { ImageSchema } from '../image/image';
+import { MAX_IMAGES_PER_NOTICE } from '../image/limits';
+import { IdSchema } from '../common';
+import { ArtworkStatusSchema } from '../enums';
+import { PlaceSchema } from '../place/place';
 
 const optionalText = (max: number) => z.string().max(max).nullable();
 const isUnique = (ids: string[]) => new Set(ids).size === ids.length;
@@ -77,9 +33,6 @@ export const ArtworkFormSchema = z.object({
   artistIds: IdSchema.array().max(50).refine(isUnique, 'Un artiste est ajouté deux fois'),
 });
 
-export type Artwork = z.infer<typeof ArtworkSchema>;
-export type PublicArtwork = z.infer<typeof PublicArtworkSchema>;
-export type PublicArtworkDetail = z.infer<typeof PublicArtworkDetailSchema>;
 export type ArtworkForm = z.infer<typeof ArtworkFormSchema>;
 
 /**

@@ -19,13 +19,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { runMutation } from '@/lib/run-mutation';
+import { type Artwork } from '@/schemas/artwork/artwork';
 import {
-  type Artwork,
   ArtworkEditorSchema,
   type ArtworkEditorValues,
   toArtworkForm,
-} from '@/schemas/artwork';
-import { ArtworkStatusSchema } from '@/schemas/common';
+} from '@/schemas/artwork/form';
+import { ArtworkStatusSchema } from '@/schemas/enums';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { useRef } from 'react';

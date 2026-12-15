@@ -10,7 +10,7 @@ import {
   IMAGE_FORMATS,
   MAX_IMAGE_BYTES,
   MAX_IMAGE_MEGABYTES,
-} from '@/schemas/image';
+} from '@/schemas/image/limits';
 
 const ImageUploadSchema = z.object({
   file: z

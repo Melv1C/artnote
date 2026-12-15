@@ -1,4 +1,4 @@
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -6,7 +6,10 @@ import {
   ArtworkListAdminSkeleton,
 } from '@/features/artworks/components/admin/artwork-list-admin';
 import { ArtworkStats } from '@/features/artworks/components/admin/artwork-stats';
-import { fetchMyArtworks, fetchMyArtworkStats } from '@/features/artworks/actions/artwork-queries';
+import {
+  fetchMyArtworks,
+  fetchMyArtworkStats,
+} from '@/features/artworks/actions/my-artwork-queries';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { Suspense } from 'react';

@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
 import { IdSchema } from './common';
-import { ImageSchema } from './image';
+import { ImageSchema } from './image/image';
 
 const ImageAttachmentFields = {
   sortOrder: z.number().int().min(0).max(1000),

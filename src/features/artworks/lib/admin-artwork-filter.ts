@@ -1,12 +1,12 @@
 import { matchesWords } from '@/lib/text/search-words';
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
-import type { SortOrder } from './artwork-search';
-import { ARTWORK_STATUS } from './artwork-status';
+import { type ArtworkStatus } from '@/schemas/enums';
+import type { SortOrder } from './artwork-sort';
+import { ArtworkStatusView, inStatusView } from './artwork-status-views';
 
 /** The sorts of the dashboard notices list, in the order the menu offers them. */
 export const ADMIN_ARTWORK_SORTS = ['updatedAt', 'createdAt', 'title', 'viewCount'] as const;
 
-export type AdminArtworkSort = (typeof ADMIN_ARTWORK_SORTS)[number];
+type AdminArtworkSort = (typeof ADMIN_ARTWORK_SORTS)[number];
 
 /** What each sort is called, and what each of its directions puts first. */
 export const ADMIN_ARTWORK_SORT_LABELS: Record<
@@ -30,23 +30,6 @@ export const ADMIN_ARTWORK_SORT_LABELS: Record<
     asc: 'Les moins vues d’abord',
   },
 };
-
-type StatusView = { id: 'current' | ArtworkStatus; label: string; statuses: ArtworkStatus[] };
-
-/**
- * The status tabs above the list: what the writer is working on (the default, archives set aside
- * until asked for), then each status.
- */
-export const ARTWORK_STATUS_VIEWS: StatusView[] = [
-  { id: 'current', label: 'En cours', statuses: ['DRAFT', 'PUBLISHED'] },
-  ...ArtworkStatusSchema.options.map(status => ({
-    id: status,
-    label: ARTWORK_STATUS[status].plural,
-    statuses: [status],
-  })),
-];
-
-export type ArtworkStatusView = StatusView['id'];
 
 /** Filters of the dashboard notices list, applied in the browser. */
 export type AdminArtworkFilter = {
@@ -77,11 +60,6 @@ type FilterableArtwork = {
   updatedAt: Date;
   viewCount: number;
 };
-
-/** Whether a notice shows under a status tab. */
-export function inStatusView(view: ArtworkStatusView, status: ArtworkStatus): boolean {
-  return Boolean(ARTWORK_STATUS_VIEWS.find(({ id }) => id === view)?.statuses.includes(status));
-}
 
 // A date-only string parses as UTC midnight; with a time it parses in the writer's own time zone
 const startOfDay = (isoDate: string) => new Date(`${isoDate}T00:00:00`);

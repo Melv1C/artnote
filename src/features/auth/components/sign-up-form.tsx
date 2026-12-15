@@ -15,7 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { SignUpSchema, type SignUpInput } from '@/schemas/user';
+import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
 
 /** What the dialog shows once a confirmation link went to `email`: on sign-up, or on a refused sign-in. */
 export const confirmationSent = (email: string) =>

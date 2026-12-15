@@ -6,14 +6,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useDebounce } from '@/hooks/use-debounce';
+import { type ArtworksSearch } from '../lib/artwork-search';
 import {
   ArtworkSortSchema,
   DEFAULT_ARTWORK_SORT,
   SortOrderSchema,
   type ArtworkSort,
-  type ArtworksSearch,
   type SortOrder,
-} from '../lib/artwork-search';
+} from '../lib/artwork-sort';
 import { ArrowDownUp, MapPin, Search, X } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';

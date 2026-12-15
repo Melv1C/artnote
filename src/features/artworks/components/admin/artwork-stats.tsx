@@ -1,6 +1,6 @@
 import { StatCard } from '@/components/stat-card';
 import { Eye, FileText, NotebookPen, PencilLine } from 'lucide-react';
-import type { fetchMyArtworkStats } from '../../actions/artwork-queries';
+import type { fetchMyArtworkStats } from '../../actions/my-artwork-queries';
 import { ARTWORK_STATUS } from '../../lib/artwork-status';
 
 export function ArtworkStats({ stats }: { stats: ReturnType<typeof fetchMyArtworkStats> }) {

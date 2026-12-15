@@ -1,4 +1,4 @@
-import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo';
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import { artistNames, mainImage } from './artwork-display';
 import { noticeSummary } from './notice-description';

@@ -5,7 +5,8 @@ import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/
 import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
 import { NotificationsInvitation } from '@/features/notifications/components/notifications';
 import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
-import { pageMeta, pageTitle } from '@/lib/seo';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
 

@@ -1,7 +1,7 @@
 import { requirePermission } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { orNotFound } from '@/lib/db/errors';
-import { ArtistFormSchema, UpdateArtistSchema, type ArtistForm } from '@/schemas/artist';
+import { ArtistFormSchema, UpdateArtistSchema, type ArtistForm } from '@/schemas/artist/form';
 import { emptyToNull, IdSchema } from '@/schemas/common';
 import { createServerFn } from '@tanstack/react-start';
 

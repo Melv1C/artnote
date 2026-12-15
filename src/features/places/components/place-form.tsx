@@ -9,13 +9,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { PlaceTypeSchema } from '@/schemas/common';
-import {
-  COORDINATE_LIMITS,
-  PlaceFormSchema,
-  type AddressResult,
-  type Place,
-} from '@/schemas/place';
+import { PlaceTypeSchema } from '@/schemas/enums';
+import { type Place } from '@/schemas/place/place';
+import { type AddressResult } from '@/schemas/place/address-search';
+import { COORDINATE_LIMITS, PlaceFormSchema } from '@/schemas/place/form';
 import { useValidatedForm } from '@/components/validated-form';
 import { runMutation } from '@/lib/run-mutation';
 import { useQueryClient } from '@tanstack/react-query';

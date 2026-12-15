@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import {
-  ArtworkFiltersSchema,
-  ArtworksSearchSchema,
-  buildArtworkOrderBy,
-  buildArtworkWhere,
-  sortByFirstArtist,
-  toArtworkFilters,
-} from './artwork-search';
+import { ArtworkFiltersSchema, ArtworksSearchSchema, toArtworkFilters } from './artwork-search';
+import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from './artwork-query';
 
 const filters = (input: Parameters<typeof ArtworkFiltersSchema.parse>[0]) =>
   ArtworkFiltersSchema.parse(input);

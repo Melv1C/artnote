@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/user';
+import { ForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/user/password-reset';
 
 /** Ask for a reset link. The answer is the same whether or not an account exists. */
 export function ForgotPasswordForm() {

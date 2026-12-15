@@ -1,8 +1,9 @@
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
-import { formatShortDate, isPlural, plural } from '@/lib/text/format';
-import type { PlaceWithRelations } from '@/schemas/place';
+import { formatShortDate } from '@/lib/text/format';
+import { isPlural, plural } from '@/lib/text/plural';
+import type { PlaceWithRelations } from '@/schemas/place/place';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { deletePlace } from '../actions/place-mutations';

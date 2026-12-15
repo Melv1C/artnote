@@ -1,4 +1,4 @@
-import { IMAGE_FORMATS } from '@/schemas/image';
+import { IMAGE_FORMATS } from '@/schemas/image/limits';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
 import { useAuth } from '@/features/auth/hooks/use-auth';

@@ -1,6 +1,6 @@
 import type { Prisma } from '@/generated/prisma/client';
 import type { z } from '@/lib/zod';
-import type { PlaceFiltersSchema } from '@/schemas/place';
+import type { PlaceFiltersSchema } from '@/schemas/place/filters';
 
 /**
  * Prisma `where` for the dashboard place table's filters. The text filters (search, city, country)

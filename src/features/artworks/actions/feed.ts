@@ -3,7 +3,7 @@ import { env } from '@/lib/env/env';
 import { prisma } from '@/lib/db/prisma';
 import { publishedWhere } from '../lib/artwork-status';
 import { feedXml } from '../lib/feed';
-import { artistOrder } from './artwork-queries';
+import { artistOrder } from './artwork-query-shapes';
 
 /** The `/feed.xml` body, listing the 20 most recently published notices. */
 export async function buildFeed(): Promise<string> {

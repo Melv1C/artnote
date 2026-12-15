@@ -9,7 +9,7 @@ import {
   SetUserRoleSchema,
   USER_HAS_CONTENT_ERROR,
   UserIdSchema,
-} from '@/schemas/user';
+} from '@/schemas/user/admin-inputs';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 

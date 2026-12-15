@@ -1,8 +1,8 @@
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import { plural } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
 import { Painting } from '@/components/painting';
 import { cn } from '@/lib/utils';
-import type { MapPlace } from '@/schemas/place';
+import type { MapPlace } from '@/schemas/place/map-place';
 import { Link } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import { useId, type Ref } from 'react';

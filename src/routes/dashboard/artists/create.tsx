@@ -1,6 +1,6 @@
 import { FormPage } from '@/components/layout/form-page';
 import { ArtistForm } from '@/features/artists/components/artist-form';
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/artists/create')({

@@ -4,12 +4,9 @@ import { prisma } from '@/lib/db/prisma';
 import { idsContaining, idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
-import {
-  MapPlaceSchema,
-  PlaceFiltersSchema,
-  PlaceSchema,
-  PlaceWithRelationsSchema,
-} from '@/schemas/place';
+import { PlaceSchema, PlaceWithRelationsSchema } from '@/schemas/place/place';
+import { PlaceFiltersSchema } from '@/schemas/place/filters';
+import { MapPlaceSchema } from '@/schemas/place/map-place';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { buildPlaceWhere } from '../lib/place-filters';

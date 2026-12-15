@@ -1,4 +1,4 @@
-import type { ArtistFilters } from '@/schemas/artist';
+import type { ArtistFilters } from '@/schemas/artist/filters';
 import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchArtists } from '../actions/artist-queries';

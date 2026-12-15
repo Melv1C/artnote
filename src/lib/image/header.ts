@@ -1,5 +1,5 @@
 import { imageSize } from 'image-size';
-import { IMAGE_FORMATS } from '@/schemas/image';
+import { IMAGE_FORMATS } from '@/schemas/image/limits';
 
 /**
  * An image's format (MIME type) and its width and height in pixels, read from its bytes, not from

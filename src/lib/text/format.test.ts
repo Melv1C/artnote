@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { formatDuration, plural } from './format';
+import { formatDuration } from './format';
+import { plural } from './plural';
 
 describe('formatDuration', () => {
   it('counts in the largest whole unit', () => {

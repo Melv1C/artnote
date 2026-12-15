@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import {
-  accountStatus,
-  countActiveUserFilters,
-  DEFAULT_USER_FILTER,
-  filterUsers,
-} from './user-accounts';
+import { accountStatus } from './user-accounts';
+import { countActiveUserFilters, DEFAULT_USER_FILTER, filterUsers } from './user-filter';
 
 const now = new Date('2026-11-25T12:00:00Z');
 const account = (overrides: Partial<Parameters<typeof accountStatus>[0]> = {}) => ({

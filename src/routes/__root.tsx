@@ -5,15 +5,8 @@ import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
 import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
 import { NotFound } from '@/components/layout/not-found';
 import { QueryProvider } from '@/lib/query-provider';
-import {
-  DEFAULT_OG_IMAGE,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TITLE,
-  getSiteUrl,
-  ogImageMeta,
-  pageMeta,
-} from '@/lib/seo';
+import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import {
   HeadContent,

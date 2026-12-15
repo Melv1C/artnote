@@ -1,4 +1,4 @@
-import type { TermFilters } from '@/schemas/term';
+import type { TermFilters } from '@/schemas/term/filters';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchTerms } from '../actions/term-queries';
 

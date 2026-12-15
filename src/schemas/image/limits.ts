@@ -1,21 +1,7 @@
-import { z } from '@/lib/zod';
-
-export const ImageSchema = z.object({
-  id: z.string(),
-  url: z.url(),
-  alt: z.string().nullable(),
-  caption: z.string().nullable(),
-  width: z.number().positive().nullable(),
-  height: z.number().positive().nullable(),
-  size: z.number().positive().nullable(),
-  mimeType: z.string().nullable(),
-});
-
-export type Image = z.infer<typeof ImageSchema>;
-
 // Upload limits, read by the server that checks an upload and by the editor that offers it
 
 export const MAX_IMAGE_MEGABYTES = 10;
+
 export const MAX_IMAGE_BYTES = MAX_IMAGE_MEGABYTES * 1024 * 1024;
 
 /** The images one notice may carry. */

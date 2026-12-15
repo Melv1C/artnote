@@ -1,4 +1,5 @@
-import { pageMeta, pageTitle } from '@/lib/seo';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Mail } from 'lucide-react';
 

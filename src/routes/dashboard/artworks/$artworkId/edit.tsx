@@ -1,8 +1,8 @@
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { ArtworkForm } from '@/features/artworks/components/admin/artwork-form';
-import { fetchMyArtworkForEdit } from '@/features/artworks/actions/artwork-queries';
+import { fetchMyArtworkForEdit } from '@/features/artworks/actions/my-artwork-queries';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { Eye } from 'lucide-react';
 

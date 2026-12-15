@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { Image } from '@/schemas/image';
+import type { Image } from '@/schemas/image/image';
 import { TermMark } from '@/features/terms/components/term-mark';
 import { PaintingDetailMark } from '../notice-marks';
 import { Plugin, PluginKey } from '@tiptap/pm/state';

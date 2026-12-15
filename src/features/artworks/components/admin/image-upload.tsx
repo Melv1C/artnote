@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
-import { plural } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
 import { cn } from '@/lib/utils';
 import {
   IMAGE_FORMAT_NAMES,
@@ -9,13 +9,13 @@ import {
   MAX_IMAGE_BYTES,
   MAX_IMAGE_MEGABYTES,
   MAX_IMAGES_PER_NOTICE,
-} from '@/schemas/image';
+} from '@/schemas/image/limits';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
-import { uploadArtworkImage } from '../../actions/artwork-mutations';
+import { uploadArtworkImage } from '../../actions/artwork-image-mutations';
 import {
   attachImages,
   detachImage,

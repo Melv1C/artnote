@@ -5,14 +5,13 @@ import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
 import { FileText, PlusIcon } from 'lucide-react';
 import { use, useMemo, useState } from 'react';
-import type { fetchMyArtworks } from '../../actions/artwork-queries';
+import type { fetchMyArtworks } from '../../actions/my-artwork-queries';
 import {
-  ARTWORK_STATUS_VIEWS,
   countActiveFilters,
   DEFAULT_ADMIN_ARTWORK_FILTER,
   filterAdminArtworks,
-  inStatusView,
 } from '../../lib/admin-artwork-filter';
+import { ARTWORK_STATUS_VIEWS, inStatusView } from '../../lib/artwork-status-views';
 import { ArtworkFilters } from './artwork-filters';
 import { ArtworkRowAdmin, ArtworkTableHeader } from './artwork-row-admin';
 

@@ -1,19 +1,18 @@
 import { test as base, expect, type APIResponse, type Page } from '@playwright/test';
-import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data';
+import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data/users';
 import type { E2eEnv } from '../scripts/e2e-env';
 import { createPrismaClient } from '../src/lib/db/client';
 
 // The seed, in the run's own database. Every seed notice is written by admin; `empire` is a draft.
+export { seedArtists as artists } from '../prisma/seed-data/artists';
 export {
-  SEED_PASSWORD as PASSWORD,
-  seedArtists as artists,
   seedNotices as notices,
-  seedPlaces as places,
   seedImages as images,
   seedLambDetail as lambDetail,
-  seedTerms as terms,
-  seedUsers as users,
-} from '../prisma/seed-data';
+} from '../prisma/seed-data/notices';
+export { seedPlaces as places } from '../prisma/seed-data/places';
+export { seedTerms as terms } from '../prisma/seed-data/terms';
+export { SEED_PASSWORD as PASSWORD, seedUsers as users } from '../prisma/seed-data/users';
 
 /** A 3×2 PNG to upload. */
 export const PIXEL = Buffer.from(

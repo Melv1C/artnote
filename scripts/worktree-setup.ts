@@ -9,7 +9,8 @@ import { createServer } from 'node:net';
 import { basename, join, resolve } from 'node:path';
 import { assertLocalDatabase } from './assert-local-db';
 import { loadEnvFiles } from './env-files';
-import { buildWorktreeEnv, databaseName, withDatabase, worktreeDatabaseName } from './worktree-env';
+import { buildWorktreeEnv } from './worktree-env';
+import { databaseName, withDatabase, worktreeDatabaseName } from './database-names';
 
 const ENV_FILE = '.env';
 const FIRST_DEV_PORT = 3100;

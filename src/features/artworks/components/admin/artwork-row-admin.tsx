@@ -7,11 +7,12 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatAgo, formatCount, formatLongDate, plural } from '@/lib/text/format';
+import { formatAgo, formatCount, formatLongDate } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
 import { runMutation } from '@/lib/run-mutation';
 import { cn } from '@/lib/utils';
-import type { Artwork } from '@/schemas/artwork';
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
+import type { Artwork } from '@/schemas/artwork/artwork';
+import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { Copy, Eye, Pencil } from 'lucide-react';
 import { useTransition } from 'react';

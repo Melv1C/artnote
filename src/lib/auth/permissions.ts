@@ -1,4 +1,4 @@
-import type { UserRole } from '@/schemas/common';
+import type { UserRole } from '@/schemas/enums';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
 

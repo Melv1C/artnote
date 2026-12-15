@@ -1,4 +1,4 @@
-import { pageTitle } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 import { DashboardBreadcrumbs } from '@/components/layout/dashboard/breadcrumbs';
 import { DashboardSidebar } from '@/components/layout/dashboard/sidebar';
 import { UnauthorizedOrError } from '@/components/layout/unauthorized';

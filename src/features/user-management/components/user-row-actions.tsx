@@ -9,13 +9,13 @@ import {
   DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
 import { runMutation } from '@/lib/run-mutation';
-import { UserRoleSchema, type UserRole } from '@/schemas/common';
+import { UserRoleSchema, type UserRole } from '@/schemas/enums';
+import { type User } from '@/schemas/user/user';
 import {
   IMPERSONATION_SECONDS,
   SUSPENSION_SECONDS,
   USER_HAS_CONTENT_ERROR,
-  type User,
-} from '@/schemas/user';
+} from '@/schemas/user/admin-inputs';
 import { formatDuration } from '@/lib/text/format';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';

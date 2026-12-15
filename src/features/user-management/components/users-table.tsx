@@ -4,8 +4,8 @@ import { UserAvatar } from '@/components/user-avatar';
 import { formatShortDate } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
 import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
-import { UserRoleSchema } from '@/schemas/common';
-import type { User } from '@/schemas/user';
+import { UserRoleSchema } from '@/schemas/enums';
+import type { User } from '@/schemas/user/user';
 import {
   createPaginatedRowModel,
   createSortedRowModel,

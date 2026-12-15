@@ -72,7 +72,7 @@ export default defineConfig(({ mode }) => {
         'vite-plus/prefer-vite-plus-imports': 'error',
         'vitest/valid-expect': ['error', { maxArgs: 2 }],
         'landmines/declared-test-inputs': 'error',
-        'landmines/max-exports-per-module': 'off',
+        'landmines/max-exports-per-module': 'error',
         'landmines/max-file-lines': 'error',
         'landmines/max-files-per-directory': 'error',
         'landmines/no-prefix-cluster': 'error',
