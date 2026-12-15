@@ -20,7 +20,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 const profileValues = (user: User) => ({
   name: user.name,
@@ -37,7 +37,7 @@ export function ProfilePage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<UserProfileForm>({
@@ -45,6 +45,7 @@ export function ProfilePage() {
     // Follows the saved profile: filled once the session loads, and again after each save
     values: user ? profileValues(user) : undefined,
   });
+  const bio = useWatch({ control, name: 'bio' });
 
   const onSubmit = async (data: UserProfileForm) => {
     const saved = await runMutation(
@@ -222,7 +223,7 @@ export function ProfilePage() {
                         <div>
                           <RichTextEditor
                             label="Biographie"
-                            value={watch('bio') || ''}
+                            value={bio || ''}
                             onChange={value =>
                               setValue('bio', value || '', {
                                 shouldDirty: true,

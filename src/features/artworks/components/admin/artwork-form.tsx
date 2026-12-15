@@ -29,7 +29,7 @@ import { ArtworkStatusSchema } from '@/schemas/enums';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { useRef } from 'react';
-import { useForm, type Control } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { createArtwork, updateArtwork } from '../../actions/artwork-mutations';
 import { ARTWORK_STATUS } from '../../lib/artwork-status';
 import { ArtistSelector } from './artist-selector';
@@ -61,7 +61,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
     defaultValues: editorValues(artwork),
   });
   const { isDirty, isSubmitting } = form.formState;
-  const images = form.watch('images');
+  const images = useWatch({ control: form.control, name: 'images' });
 
   // Saved: leaving is expected, the guard below lets it through
   const saved = useRef(false);

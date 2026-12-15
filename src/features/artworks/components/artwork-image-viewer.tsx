@@ -67,11 +67,17 @@ export function ArtworkImageViewer({
   // While the caption shows, a drag and the arrow keys still move to another image
   const panning = zoomed && !caption;
 
-  useEffect(() => {
+  // Opening, or opening on another image, starts from that image with its caption
+  const [shown, setShown] = useState({ open, startIndex });
+  if (shown.open !== open || shown.startIndex !== startIndex) {
+    setShown({ open, startIndex });
     if (open) setIndex(startIndex);
-    else detailScale.current = 0;
     setCaptionClosed(false);
-  }, [open, startIndex]);
+  }
+
+  useEffect(() => {
+    if (!open) detailScale.current = 0;
+  }, [open]);
 
   // Once the detail's image has its size on screen, zoom so its rectangle fits, centred
   const fitToDetail = (i: number, image: HTMLImageElement, maxScale: number) => {
