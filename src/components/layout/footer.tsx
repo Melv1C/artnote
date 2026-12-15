@@ -8,7 +8,7 @@ const FOOTER_LINKS = [
   { label: 'Confidentialité', to: '/confidentialite' } as const,
 ];
 
-const CURRENT_YEAR = new Date().getFullYear();
+const currentYear = () => new Date().getFullYear();
 
 export function Footer({ className }: { className?: string }) {
   return (
@@ -43,7 +43,7 @@ export function Footer({ className }: { className?: string }) {
           </ul>
         </nav>
       </div>
-      <div className="page-width pb-8 text-xs text-muted-foreground">© {CURRENT_YEAR} ArtNote</div>
+      <div className="page-width pb-8 text-xs text-muted-foreground">© {currentYear()} ArtNote</div>
     </footer>
   );
 }
