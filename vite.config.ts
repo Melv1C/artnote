@@ -82,7 +82,6 @@ export default defineConfig(({ mode }) => {
         'landmines/no-comments': 'off',
         'landmines/no-scripts-directory': 'off',
         'landmines/package-scripts': 'off',
-        'landmines/colocated-tests': 'off',
         'react/incompatible-library': 'off',
         'react/set-state-in-effect': 'off',
         'react/purity': 'off',
