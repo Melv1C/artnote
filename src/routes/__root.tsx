@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { ConfirmProvider } from '@/components/confirm-dialog';
 import { MainLayout } from '@/components/layout/main-layout';
 import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
 import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
 import { NotFound } from '@/components/layout/not-found';
-import { QueryProvider } from '@/lib/query-provider';
 import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,8 @@ import {
 import { ThemeProvider } from 'next-themes';
 import { type PropsWithChildren, useEffect } from 'react';
 import { Toaster } from '@/components/ui/sonner';
-import { THEME_COLORS, ThemeColor } from '@/components/theme/theme-color';
+import { ThemeColor } from '@/components/theme/theme-color';
+import { THEME_COLORS } from '@/components/theme/colors';
 import appCss from '../styles.css?url';
 
 /** What the root loads once for every page; child routes' `head` read it from `matches[0]`. */
@@ -108,17 +109,16 @@ function RootDocument({ children }: PropsWithChildren) {
           disableTransitionOnChange
           nonce={nonce}
         >
-          <QueryProvider>
-            <ConfirmProvider>
-              {hasOwnLayout ? children : <MainLayout>{children}</MainLayout>}
-            </ConfirmProvider>
-            <Toaster
-              mobileOffset={{
-                bottom: 'calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem)',
-              }}
-            />
-            <ThemeColor />
-          </QueryProvider>
+          <ConfirmProvider>
+            {hasOwnLayout ? children : <MainLayout>{children}</MainLayout>}
+          </ConfirmProvider>
+          <Toaster
+            mobileOffset={{
+              bottom: 'calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem)',
+            }}
+          />
+          <ThemeColor />
+          <ReactQueryDevtools initialIsOpen={false} />
         </ThemeProvider>
         <Scripts />
       </body>

@@ -64,6 +64,7 @@ export const OXLINT_OFF: Rules = {
 export const OXLINT_SETTINGS: Rules = {
   'eslint/max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
   'eslint/no-void': ['error', { allowAsStatement: true }],
+  'react/jsx-handler-names': ['error', { eventHandlerPrefix: 'handle|on' }],
   'import/no-unassigned-import': [
     'error',
     { allow: ['**/*.css', '@tanstack/react-start/server-only'] },

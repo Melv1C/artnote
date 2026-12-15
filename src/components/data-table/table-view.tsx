@@ -1,3 +1,4 @@
+import { skeletonKeys } from '@/lib/skeleton-keys';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -98,8 +99,8 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            Array.from({ length: 5 }).map((_, index) => (
-              <TableRow key={index} className="hover:bg-transparent">
+            skeletonKeys(5).map(key => (
+              <TableRow key={key} className="hover:bg-transparent">
                 {columns.map(column => (
                   <TableCell key={column.id} className={cn('h-14 px-4', columnClass(column))}>
                     <Skeleton className="h-4 w-3/4" />

@@ -39,7 +39,10 @@ export function SavedNoticesPage() {
       ) : artworks.length === 0 ? (
         <EmptySavedNotices />
       ) : (
-        <ArtworkGrid artworks={artworks} action={artwork => <RemoveButton artwork={artwork} />} />
+        <ArtworkGrid
+          artworks={artworks}
+          renderAction={artwork => <RemoveButton artwork={artwork} />}
+        />
       )}
     </div>
   );

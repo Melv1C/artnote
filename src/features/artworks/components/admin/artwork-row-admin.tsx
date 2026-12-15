@@ -1,3 +1,4 @@
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import { Painting } from '@/components/painting';
 import { Button } from '@/components/ui/button';
@@ -185,7 +186,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
         </Tooltip>
         <RowMenu disabled={isPending}>
           <EditMenuItem
-            link={<Link to="/dashboard/artworks/$artworkId/edit" params={{ artworkId: id }} />}
+            link={{ to: '/dashboard/artworks/$artworkId/edit', params: { artworkId: id } }}
           />
           <DropdownMenuItem onClick={handleDuplicate}>
             <Copy />

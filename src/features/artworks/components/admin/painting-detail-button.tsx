@@ -14,12 +14,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { Image } from '@/schemas/image/image';
 import { TermMark } from '@/features/terms/components/term-mark';
 import { PaintingDetailMark } from '../notice-marks';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { type Editor, Extension, useEditorState } from '@tiptap/react';
+import { type Editor, useEditorState } from '@tiptap/react';
 import { Pencil, Trash2, ZoomIn } from 'lucide-react';
 import { type PointerEvent, useEffect, useState } from 'react';
 import {
@@ -28,44 +25,7 @@ import {
   formatDetailRegion,
   parseDetailRegion,
 } from '../../lib/painting-detail';
-
-export type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
-
-const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
-
-/** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
-export const BrokenDetails = Extension.create({
-  name: 'brokenDetails',
-  addProseMirrorPlugins: () => [
-    new Plugin<ReadonlySet<string>>({
-      key: detailImagesKey,
-      state: {
-        init: () => new Set(),
-        apply: (tr, imageIds) => tr.getMeta(detailImagesKey) ?? imageIds,
-      },
-      props: {
-        decorations: state => {
-          const imageIds = detailImagesKey.getState(state);
-          const broken: Decoration[] = [];
-
-          state.doc.descendants((node, pos) => {
-            const mark = node.marks.find(({ type }) => type.name === PaintingDetailMark.name);
-
-            if (mark && !imageIds?.has(mark.attrs.imageId as string))
-              broken.push(
-                Decoration.inline(pos, pos + node.nodeSize, {
-                  class: 'text-destructive line-through',
-                  title: 'Image retirée de la notice : modifiez ou retirez ce détail',
-                }),
-              );
-          });
-
-          return DecorationSet.create(state.doc, broken);
-        },
-      },
-    }),
-  ],
-});
+import { type DetailImage, detailImagesKey } from './broken-details';
 
 /**
  * The notice editor's "Détail" button: it marks the selected words as a detail, a rectangle the

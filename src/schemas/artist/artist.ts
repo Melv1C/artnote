@@ -18,7 +18,7 @@ export const PublicArtistSchema = ArtistSchema.omit({ createdById: true, updated
 
 /** An artist with the titles of the notices that credit it, every writer's (dashboard). */
 export const ArtistWithRelationsSchema = ArtistSchema.extend({
-  artworks: z.array(z.object({ artwork: z.object({ title: z.string() }) })),
+  artworks: z.array(z.object({ artwork: z.object({ id: z.string(), title: z.string() }) })),
 });
 
 export type Artist = z.infer<typeof ArtistSchema>;

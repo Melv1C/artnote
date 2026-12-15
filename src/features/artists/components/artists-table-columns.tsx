@@ -1,14 +1,11 @@
-import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import { formatShortDate } from '@/lib/text/format';
-import { isPlural, plural } from '@/lib/text/plural';
+import { plural } from '@/lib/text/plural';
 import type { ArtistWithRelations } from '@/schemas/artist/artist';
-import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { deleteArtist } from '../actions/artist-mutations';
-import { artistKeys } from '../hooks/use-artists';
+import { ArtistRowActions } from './artist-row-actions';
 
 export const columns: PagedColumnDef<ArtistWithRelations>[] = [
   {
@@ -59,8 +56,8 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
           <span className="text-sm font-medium">{plural(artworks.length, 'œuvre')}</span>
           {artworks.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {artworks.slice(0, 3).map((artwork, index) => (
-                <Badge key={index} variant="outline" className="text-xs">
+              {artworks.slice(0, 3).map(artwork => (
+                <Badge key={artwork.artwork.id} variant="outline" className="text-xs">
                   {artwork.artwork.title}
                 </Badge>
               ))}
@@ -88,25 +85,3 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
     cell: ({ row }) => <ArtistRowActions artist={row.original} />,
   },
 ];
-
-function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
-  const queryClient = useQueryClient();
-
-  return (
-    <RowMenu>
-      <EditMenuItem
-        link={<Link to="/dashboard/artists/$artistId" params={{ artistId: artist.id }} />}
-      />
-      <DeleteMenuItem
-        title={`Supprimer ${artistFullName(artist)} ?`}
-        consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${isPlural(artist.artworks.length) ? 'perdront' : 'perdra'} ce crédit.`}
-        onDelete={async () => {
-          await deleteArtist({ data: artist.id });
-
-          await queryClient.invalidateQueries({ queryKey: artistKeys.all });
-        }}
-        messages={{ deleted: 'Artiste supprimé', failed: 'L’artiste n’a pas pu être supprimé.' }}
-      />
-    </RowMenu>
-  );
-}

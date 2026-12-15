@@ -1,8 +1,6 @@
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
 import { formatShortDate } from '@/lib/text/format';
-import { cn } from '@/lib/utils';
 import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
 import { UserRoleSchema } from '@/schemas/enums';
 import type { User } from '@/schemas/user/user';
@@ -14,14 +12,14 @@ import {
   sortFns,
   tableFeatures,
   useTable,
-  type Column,
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
 import { useState } from 'react';
-import { ACCOUNT_STATUS_LABELS, accountStatus, USER_ROLE_LABELS } from '../lib/user-accounts';
+import { ACCOUNT_STATUS_LABELS, accountStatus } from '../lib/user-accounts';
 import { UserRowActions } from './user-row-actions';
+import { SortableHeader } from './sortable-header';
+import { RoleBadge } from './role-badge';
 
 const features = tableFeatures({
   rowPaginationFeature,
@@ -31,35 +29,7 @@ const features = tableFeatures({
   sortFns,
 });
 
-type Features = typeof features;
-
-function SortableHeader({ column, label }: { column: Column<Features, User>; label: string }) {
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-3 h-8 text-xs font-medium text-muted-foreground"
-      onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-    >
-      {label}
-      <ArrowUpDown className="size-3.5" />
-    </Button>
-  );
-}
-
-function RoleBadge({ role, className }: { role: User['role']; className?: string }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        role === UserRoleSchema.enum.admin && 'border-primary/30 text-primary',
-        className,
-      )}
-    >
-      {USER_ROLE_LABELS[role]}
-    </Badge>
-  );
-}
+export type Features = typeof features;
 
 const columns: ColumnDef<Features, User>[] = [
   {

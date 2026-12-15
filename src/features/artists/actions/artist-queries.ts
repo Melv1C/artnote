@@ -10,7 +10,7 @@ import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
 const artistInclude = {
-  artworks: { select: { artwork: { select: { title: true } } } },
+  artworks: { select: { artwork: { select: { id: true, title: true } } } },
 } satisfies Prisma.ArtistInclude;
 
 export const fetchArtists = createServerFn({ method: 'GET' })

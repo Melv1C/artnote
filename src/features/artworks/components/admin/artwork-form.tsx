@@ -1,4 +1,4 @@
-import { useConfirm } from '@/components/confirm-dialog';
+import { useConfirm } from '@/components/use-confirm';
 import { Button } from '@/components/ui/button';
 import {
   Form,

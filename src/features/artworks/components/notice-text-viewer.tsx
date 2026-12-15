@@ -69,6 +69,7 @@ export function NoticeTextViewer({
 
   return (
     <div
+      role="presentation"
       onClick={event => activate(event.target)}
       onKeyDown={event => {
         if ((event.key === 'Enter' || event.key === ' ') && activate(event.target))

@@ -63,16 +63,14 @@ function ResetPasswordForm({
   onInvalidToken: () => void;
   onSuccess: () => void;
 }) {
-  const [isLoading, setIsLoading] = useState(false);
-
   const form = useForm<ResetPasswordInput>({
     resolver: zodResolver(ResetPasswordSchema),
     defaultValues: { password: '', confirmPassword: '' },
   });
 
-  const onSubmit = async ({ password }: ResetPasswordInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async ({ password }: ResetPasswordInput) => {
     try {
       const result = await resetPassword({ newPassword: password, token });
 
@@ -93,8 +91,6 @@ function ResetPasswordForm({
       console.error('Password reset error:', err);
 
       toast.error('Une erreur est survenue lors du changement de mot de passe');
-    } finally {
-      setIsLoading(false);
     }
   };
 

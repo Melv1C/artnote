@@ -1,4 +1,4 @@
-import { useConfirm } from '@/components/confirm-dialog';
+import { useConfirm } from '@/components/use-confirm';
 import { DeleteMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import {
   DropdownMenuItem,

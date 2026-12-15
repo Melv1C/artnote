@@ -1,3 +1,4 @@
+import { skeletonKeys } from '@/lib/skeleton-keys';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -51,9 +52,8 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 @4xl:flex-row @4xl:items-center @4xl:justify-between">
-        <div
+        <fieldset
           className="inline-flex w-fit flex-wrap rounded-lg bg-muted p-1"
-          role="group"
           aria-label="Statut des notices"
         >
           {ARTWORK_STATUS_VIEWS.map(view => {
@@ -76,7 +76,7 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
               </button>
             );
           })}
-        </div>
+        </fieldset>
         <ArtworkFilters filters={filters} onChange={setFilters} />
       </div>
 
@@ -92,12 +92,14 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
         />
       ) : (
         <div
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="table"
           aria-label="Mes notices"
           aria-rowcount={shown.length + 1}
           className="@container overflow-hidden rounded-xl border bg-card shadow-xs"
         >
           <ArtworkTableHeader />
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
           <div role="rowgroup" className="divide-y">
             {shown.map(artwork => (
               <ArtworkRowAdmin key={artwork.id} artwork={artwork} />
@@ -140,8 +142,8 @@ export function ArtworkListAdminSkeleton() {
     <div className="space-y-4" aria-busy="true" aria-label="Chargement des notices">
       <Skeleton className="h-10 w-80" />
       <div className="divide-y rounded-xl border bg-card">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="flex items-center gap-4 px-4 py-3">
+        {skeletonKeys(4).map(key => (
+          <div key={key} className="flex items-center gap-4 px-4 py-3">
             <Skeleton className="size-14 rounded-lg" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-5 w-1/3" />

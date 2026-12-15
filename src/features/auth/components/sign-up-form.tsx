@@ -16,13 +16,9 @@ import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
-
-/** What the dialog shows once a confirmation link went to `email`: on sign-up, or on a refused sign-in. */
-export const confirmationSent = (email: string) =>
-  `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
+import { confirmationSent } from '../lib/confirmation';
 
 export function SignUpForm() {
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -31,9 +27,9 @@ export function SignUpForm() {
     defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
-  const onSubmit = async (data: SignUpInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async (data: SignUpInput) => {
     setError(null);
 
     try {
@@ -55,8 +51,6 @@ export function SignUpForm() {
       console.error('Sign up error:', err);
 
       setError('Une erreur est survenue lors de la création du compte');
-    } finally {
-      setIsLoading(false);
     }
   };
 

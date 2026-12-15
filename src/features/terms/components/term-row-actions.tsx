@@ -1,0 +1,26 @@
+import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
+import { plural } from '@/lib/text/plural';
+import type { TermWithUsage } from '@/schemas/term/term';
+import { useQueryClient } from '@tanstack/react-query';
+import { deleteTerm } from '../actions/term-mutations';
+import { termKeys } from '../hooks/use-terms';
+
+export function TermRowActions({ term }: { term: TermWithUsage }) {
+  const queryClient = useQueryClient();
+
+  return (
+    <RowMenu>
+      <EditMenuItem link={{ to: '/dashboard/terms/$termId', params: { termId: term.id } }} />
+      <DeleteMenuItem
+        title={`Supprimer « ${term.label} » ?`}
+        consequence={`Ce terme est utilisé dans ${plural(term.usageCount, 'notice')}.`}
+        onDelete={async () => {
+          await deleteTerm({ data: term.id });
+
+          await queryClient.invalidateQueries({ queryKey: termKeys.all });
+        }}
+        messages={{ deleted: 'Terme supprimé', failed: 'Le terme n’a pas pu être supprimé.' }}
+      />
+    </RowMenu>
+  );
+}

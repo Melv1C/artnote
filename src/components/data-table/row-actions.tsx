@@ -1,4 +1,4 @@
-import { useConfirm } from '@/components/confirm-dialog';
+import { useConfirm } from '@/components/use-confirm';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -8,7 +8,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { runMutation } from '@/lib/run-mutation';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { cloneElement, type ReactElement, type ReactNode } from 'react';
+import { Link, type LinkOptions } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 
 /** A dashboard row's menu of actions, behind a "…" button. */
 export function RowMenu({ children, disabled }: { children: ReactNode; disabled?: boolean }) {
@@ -27,18 +28,14 @@ export function RowMenu({ children, disabled }: { children: ReactNode; disabled?
   );
 }
 
-/** A menu item that opens the row's edit page, given as a `<Link>` with no text. */
-export function EditMenuItem({ link }: { link: ReactElement }) {
+/** A menu item that opens the row's edit page. */
+export function EditMenuItem({ link }: { link: LinkOptions }) {
   return (
     <DropdownMenuItem asChild>
-      {cloneElement(
-        link,
-        {},
-        <>
-          <Pencil />
-          Modifier
-        </>,
-      )}
+      <Link {...link}>
+        <Pencil />
+        Modifier
+      </Link>
     </DropdownMenuItem>
   );
 }

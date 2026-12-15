@@ -1,5 +1,5 @@
 import { ChevronsUpDown, Globe, LogOut, UserRound } from 'lucide-react';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 import {
@@ -31,13 +31,14 @@ import type { User } from '@/schemas/user/user';
 import { DASHBOARD_HOME, DASHBOARD_NAV } from './navigation';
 
 export function DashboardSidebar({ user }: { user: User }) {
-  const pathname = useLocation({ select: location => location.pathname });
+  const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const signOut = useSignOut();
 
-  useEffect(() => {
-    setOpenMobile(false);
-  }, [pathname, setOpenMobile]);
+  useEffect(
+    () => router.subscribe('onResolved', () => setOpenMobile(false)),
+    [router, setOpenMobile],
+  );
 
   return (
     <Sidebar variant="inset" collapsible="icon">

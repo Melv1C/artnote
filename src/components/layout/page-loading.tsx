@@ -2,6 +2,7 @@
 export function PageLoading() {
   return (
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="progressbar"
       aria-label="Chargement de la page"
       className="fixed inset-x-0 top-0 z-[60] h-0.5 overflow-hidden bg-primary/15"

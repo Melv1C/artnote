@@ -22,16 +22,19 @@ type NominatimPlace = z.infer<typeof NominatimPlaceSchema>;
  */
 export function toAddressResults(places: NominatimPlace[]) {
   return places.slice(0, MAX_ADDRESS_RESULTS).map(({ lat, lon, display_name, address = {} }) => {
-    const street = address.road && [address.road, address.house_number].filter(Boolean).join(' ');
+    const street = address.road
+      ? [address.road, address.house_number].filter(Boolean).join(' ')
+      : undefined;
+
     const city = address.city ?? address.town ?? address.village ?? address.municipality;
 
     return {
       label: display_name,
       latitude: Number(lat),
       longitude: Number(lon),
-      ...(street && { address: street }),
-      ...(city && { city }),
-      ...(address.country && { country: address.country }),
+      address: street,
+      city,
+      country: address.country,
     };
   });
 }

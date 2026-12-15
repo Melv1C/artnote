@@ -36,7 +36,7 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
 
     return {
       places: PlaceWithRelationsSchema.array().parse(
-        places.map(({ _count, ...place }) => ({ ...place, noticeCount: _count.artworks })),
+        places.map(place => Object.assign(place, { noticeCount: place._count.artworks })),
       ),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };
@@ -81,13 +81,13 @@ export const fetchMapPlaces = createServerFn({ method: 'GET' }).handler(async ()
   });
 
   return MapPlaceSchema.array().parse(
-    places.map(({ _count, artworks, ...place }) => ({
-      ...place,
-      noticeCount: _count.artworks,
-      notices: artworks.map(({ images, ...notice }) => ({
-        ...notice,
-        image: images[0]?.image ?? null,
-      })),
-    })),
+    places.map(place =>
+      Object.assign(place, {
+        noticeCount: place._count.artworks,
+        notices: place.artworks.map(notice =>
+          Object.assign(notice, { image: notice.images[0]?.image ?? null }),
+        ),
+      }),
+    ),
   );
 });

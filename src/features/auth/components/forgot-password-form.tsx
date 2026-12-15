@@ -18,7 +18,6 @@ import { ForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/user/p
 
 /** Ask for a reset link. The answer is the same whether or not an account exists. */
 export function ForgotPasswordForm() {
-  const [isLoading, setIsLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,9 +26,9 @@ export function ForgotPasswordForm() {
     defaultValues: { email: '' },
   });
 
-  const onSubmit = async ({ email }: ForgotPasswordInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async ({ email }: ForgotPasswordInput) => {
     setError(null);
 
     try {
@@ -51,8 +50,6 @@ export function ForgotPasswordForm() {
       console.error('Password reset request error:', err);
 
       setError('Une erreur est survenue lors de l’envoi du lien');
-    } finally {
-      setIsLoading(false);
     }
   };
 

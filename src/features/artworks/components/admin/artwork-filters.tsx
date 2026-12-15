@@ -60,10 +60,10 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
           <DropdownMenuSeparator />
 
           <div className="space-y-2 p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-medium">
               <SortAsc className="h-3 w-3" />
               Trier par
-            </label>
+            </p>
             <div className="grid grid-cols-1 gap-2">
               <Select
                 value={filters.sortBy}
@@ -102,10 +102,10 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
           <DropdownMenuSeparator />
 
           <div className="space-y-2 p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-medium">
               <Calendar className="h-3 w-3" />
               Période de création
-            </label>
+            </p>
             <div className="grid grid-cols-2 gap-2">
               <Input
                 type="date"

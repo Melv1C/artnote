@@ -22,9 +22,7 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
 
   return (
     <>
-      <p className="sr-only" role="status">
-        {count}
-      </p>
+      <output className="sr-only">{count}</output>
       <div
         aria-busy={isUpdating}
         className={isUpdating ? 'opacity-60 transition-opacity' : 'transition-opacity'}

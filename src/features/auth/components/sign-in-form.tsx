@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
-import { confirmationSent } from './sign-up-form';
+import { confirmationSent } from '../lib/confirmation';
 import { signIn } from '@/lib/auth/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2 } from 'lucide-react';
@@ -26,7 +26,6 @@ export function SignInForm({
   onSuccess: () => void;
   onForgotPassword: () => void;
 }) {
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<SignInInput>({
@@ -34,9 +33,9 @@ export function SignInForm({
     defaultValues: { email: '', password: '' },
   });
 
-  const onSubmit = async (data: SignInInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async (data: SignInInput) => {
     setError(null);
 
     try {
@@ -59,8 +58,6 @@ export function SignInForm({
       console.error('Sign in error:', err);
 
       setError('Une erreur est survenue lors de la connexion');
-    } finally {
-      setIsLoading(false);
     }
   };
 

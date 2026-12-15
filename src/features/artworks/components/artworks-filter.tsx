@@ -31,7 +31,7 @@ const SORT_OPTIONS = ArtworkSortSchema.options.flatMap(sort =>
   Object.entries(SORT_LABELS[sort]).map(([order, label]) => {
     const option = { sort, order: SortOrderSchema.parse(order) };
 
-    return { ...option, value: sortValue(option), label };
+    return Object.assign(option, { value: sortValue(option), label });
   }),
 );
 
@@ -85,48 +85,49 @@ export function ArtworksFilter() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 sm:gap-3">
-        <form
-          role="search"
-          className="relative flex-1"
-          onSubmit={event => {
-            event.preventDefault();
+        <search className="flex-1">
+          <form
+            className="relative"
+            onSubmit={event => {
+              event.preventDefault();
 
-            inputRef.current?.blur();
-          }}
-        >
-          <label htmlFor="notice-search" className="sr-only">
-            Rechercher une notice
-          </label>
-          <Search
-            className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            ref={inputRef}
-            id="notice-search"
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            placeholder="Œuvre, artiste, musée…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="h-12 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base shadow-xs transition-[box-shadow,border-color] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch('');
+              inputRef.current?.blur();
+            }}
+          >
+            <label htmlFor="notice-search" className="sr-only">
+              Rechercher une notice
+            </label>
+            <Search
+              className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              ref={inputRef}
+              id="notice-search"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder="Œuvre, artiste, musée…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="h-12 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base shadow-xs transition-[box-shadow,border-color] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
 
-                inputRef.current?.focus();
-              }}
-              className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              aria-label="Effacer la recherche"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </form>
+                  inputRef.current?.focus();
+                }}
+                className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                aria-label="Effacer la recherche"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </form>
+        </search>
 
         <Select
           value={sortBy}

@@ -1,15 +1,12 @@
-import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
 import { formatShortDate } from '@/lib/text/format';
-import { isPlural, plural } from '@/lib/text/plural';
+import { plural } from '@/lib/text/plural';
 import type { PlaceWithRelations } from '@/schemas/place/place';
-import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { deletePlace } from '../actions/place-mutations';
-import { placeKeys } from '../hooks/use-places';
 import { placeLocality } from '../lib/place-display';
 import { PLACE_TYPE_LABELS } from '../lib/place-types';
+import { PlaceRowActions } from './place-row-actions';
 
 export const columns: PagedColumnDef<PlaceWithRelations>[] = [
   {
@@ -83,25 +80,3 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
     cell: ({ row }) => <PlaceRowActions place={row.original} />,
   },
 ];
-
-function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
-  const queryClient = useQueryClient();
-
-  return (
-    <RowMenu>
-      <EditMenuItem
-        link={<Link to="/dashboard/places/$placeId" params={{ placeId: place.id }} />}
-      />
-      <DeleteMenuItem
-        title={`Supprimer ${place.name} ?`}
-        consequence={`Ce lieu conserve ${plural(place.noticeCount, 'notice')}, qui ${isPlural(place.noticeCount) ? 'n’auront' : 'n’aura'} plus de lieu.`}
-        onDelete={async () => {
-          await deletePlace({ data: place.id });
-
-          await queryClient.invalidateQueries({ queryKey: placeKeys.all });
-        }}
-        messages={{ deleted: 'Lieu supprimé', failed: 'Le lieu n’a pas pu être supprimé.' }}
-      />
-    </RowMenu>
-  );
-}

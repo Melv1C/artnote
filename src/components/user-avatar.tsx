@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 /** A person's picture, or their initials without one. */
 export function UserAvatar({
   user,
-  src = user.image,
+  src,
   className,
 }: {
   user: { name: string; image?: string | null };
@@ -15,7 +15,7 @@ export function UserAvatar({
 }) {
   return (
     <Avatar className={cn('size-8', className)}>
-      <AvatarImage src={src || undefined} alt="" />
+      <AvatarImage src={(src ?? user.image) || undefined} alt="" />
       <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
         {initials(user.name)}
       </AvatarFallback>

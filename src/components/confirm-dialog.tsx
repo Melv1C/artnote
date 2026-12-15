@@ -7,18 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { createContext, use, useCallback, useRef, useState } from 'react';
-
-interface ConfirmOptions {
-  title: string;
-  description: string;
-  confirmLabel: string;
-  destructive?: boolean;
-}
-
-type Confirm = (options: ConfirmOptions) => Promise<boolean>;
-
-const ConfirmContext = createContext<Confirm | null>(null);
+import { type Confirm, type ConfirmOptions, ConfirmContext } from '@/components/use-confirm';
+import { useCallback, useRef, useState } from 'react';
 
 /**
  * In-page confirmation, in place of the browser's `confirm()`: styled, French, keyboard and screen
@@ -70,6 +60,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                   // WARNING: a destructive action never has focus first: Enter must not delete
                   variant="outline"
                   onClick={() => settle(false)}
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus
                   autoFocus={options.destructive}
                 >
                   Annuler
@@ -77,6 +68,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 <Button
                   variant={options.destructive ? 'destructive' : 'default'}
                   onClick={() => settle(true)}
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus
                   autoFocus={!options.destructive}
                 >
                   {options.confirmLabel}
@@ -88,12 +80,4 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       </Dialog>
     </ConfirmContext>
   );
-}
-
-export function useConfirm() {
-  const confirm = use(ConfirmContext);
-
-  if (!confirm) throw new Error('useConfirm must be used within a ConfirmProvider');
-
-  return confirm;
 }

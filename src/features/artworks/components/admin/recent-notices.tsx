@@ -1,3 +1,4 @@
+import { skeletonKeys } from '@/lib/skeleton-keys';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Painting } from '@/components/painting';
@@ -71,8 +72,8 @@ export function RecentNoticesSkeleton() {
   return (
     <div className="rounded-xl border bg-card p-5" aria-busy="true">
       <Skeleton className="mb-4 h-5 w-40" />
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 py-3">
+      {skeletonKeys(3).map(key => (
+        <div key={key} className="flex items-center gap-4 py-3">
           <Skeleton className="size-11 rounded-md" />
           <Skeleton className="h-4 flex-1" />
         </div>

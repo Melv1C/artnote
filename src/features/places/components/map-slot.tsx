@@ -42,7 +42,11 @@ class MapErrorBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
   { failed: boolean }
 > {
-  state = { failed: false };
+  constructor(props: { children: ReactNode; fallback: ReactNode }) {
+    super(props);
+
+    this.state = { failed: false };
+  }
 
   static getDerivedStateFromError() {
     return { failed: true };
