@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, PIXEL, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /** Pick a role for an account from its row's action menu in /dashboard/users. */
@@ -54,4 +54,32 @@ test('an admin cannot delete an account that wrote a notice, and the account sti
 
   await signIn(newReader);
   await db.artwork.delete({ where: { id: notice.id } });
+});
+
+test('an admin deletes a reader’s account, and their avatar file goes with it', async ({
+  page,
+  signIn,
+  newReader,
+  db,
+}) => {
+  await signIn(newReader);
+  await page.goto('/profile');
+  const fileChooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Changer' }).click();
+  await (await fileChooser).setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+  const avatarUrl = async () =>
+    (await db.user.findUniqueOrThrow({ where: { email: newReader.email } })).image ?? '';
+  await expect.poll(avatarUrl).not.toBe('');
+  const avatar = await avatarUrl();
+  expect((await page.request.get(avatar)).ok()).toBe(true);
+
+  await signIn('admin');
+  await page.goto('/dashboard/users');
+  const row = page.getByRole('row').filter({ hasText: newReader.email });
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+  await page.getByRole('button', { name: 'Supprimer le compte' }).click();
+  await expect(page.getByText('Utilisateur supprimé')).toBeVisible();
+
+  expect((await page.request.get(avatar)).status()).toBe(404);
 });

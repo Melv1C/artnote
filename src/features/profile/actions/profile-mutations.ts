@@ -18,13 +18,15 @@ export const updateProfile = createServerFn({ method: 'POST' })
     ),
   );
 
+// The user id in the key: a reader can set `image` through Better Auth, so only keys with
+// their own prefix are deleted
+export const avatarPrefix = (userId: string) => `avatars/${userId}-`;
+
 export const uploadAvatar = createServerFn({ method: 'POST' })
   .middleware([requireAuth])
   .validator(z.instanceof(FormData))
   .handler(async ({ data: formData, context: { user } }) => {
-    // The user id in the key: a reader can set `image` through Better Auth, so only keys with
-    // their own prefix are deleted
-    const prefix = `avatars/${user.id}-`;
+    const prefix = avatarPrefix(user.id);
     const upload = await uploadPublicImage(prefix, await readImageUpload(formData));
     const previous = await prisma.user.findUniqueOrThrow({
       where: { id: user.id },
