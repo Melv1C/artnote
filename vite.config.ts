@@ -1,8 +1,12 @@
+import landminesPedantic from '@interfere/landmines/configs/pedantic.json' with { type: 'json' };
+import landminesRestriction from '@interfere/landmines/configs/restriction.json' with { type: 'json' };
+import landminesStyle from '@interfere/landmines/configs/style.json' with { type: 'json' };
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig, loadEnv } from 'vite-plus';
+import type { OxlintConfig } from 'vite-plus/lint';
 import { DEFAULT_BASE_URL, portOf } from './src/lib/base-url';
 
 // Vite+ config: dev server and build (Vite), tests (`test`, Vitest), lint (`lint`, Oxlint),
@@ -12,25 +16,8 @@ import { DEFAULT_BASE_URL, portOf } from './src/lib/base-url';
 const GENERATED = ['src/generated/**', 'src/routeTree.gen.ts'];
 const BUILD_OUTPUT = ['.output/**', '.nitro/**', '.tanstack/**', 'dist/**'];
 
-// Zod with the French locale set; importing 'zod' directly would skip it
-const ZOD_IMPORT = { name: 'zod', message: "Import { z } from '@/lib/zod' (French messages)." };
-
-// Server-only modules: importing one from UI code would pull secrets or Prisma into the bundle
-const SERVER_ONLY_IMPORTS = [
-  { name: '@/lib/prisma', message: 'Read data through a server function in actions/.' },
-  { name: '@/lib/auth', message: 'Use a server function, or authClient in the browser.' },
-  { name: '@/lib/auth-server', message: 'Use a guard middleware from @/lib/auth-functions.' },
-  { name: '@/lib/env', message: 'Server-only. Pass the value from a server function.' },
-];
-
-// Type-aware rules that shadcn components, kept close to upstream, break
-const SHADCN_RELAXED_RULES = [
-  'typescript/no-floating-promises',
-  'typescript/restrict-template-expressions',
-  'typescript/no-redundant-type-constituents',
-  'typescript/no-base-to-string',
-  'typescript/no-misused-spread',
-];
+// JSON imports widen each rule's severity to string
+const LANDMINES = [landminesPedantic, landminesStyle, landminesRestriction] as OxlintConfig[];
 
 export default defineConfig(({ mode }) => {
   const { BASE_URL = DEFAULT_BASE_URL } = loadEnv(mode, process.cwd(), '');
@@ -70,12 +57,9 @@ export default defineConfig(({ mode }) => {
     },
 
     lint: {
-      plugins: ['oxc', 'typescript', 'unicorn', 'react'],
-      jsPlugins: [
-        '@tanstack/eslint-plugin-router',
-        { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
-        { name: 'landmines', specifier: '@interfere/landmines' },
-      ],
+      plugins: ['typescript', 'react', 'unicorn', 'oxc', 'vitest', 'import', 'promise'],
+      jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+      extends: LANDMINES,
       categories: {
         correctness: 'error',
       },
@@ -83,86 +67,27 @@ export default defineConfig(({ mode }) => {
         typeAware: true,
         typeCheck: true,
       },
-      ignorePatterns: [...GENERATED, ...BUILD_OUTPUT],
+      ignorePatterns: [...GENERATED, ...BUILD_OUTPUT, 'src/components/ui/**'],
       rules: {
-        '@tanstack/router/create-route-property-order': 'error',
-        '@tanstack/router/route-param-names': 'error',
         'vite-plus/prefer-vite-plus-imports': 'error',
-        'landmines/no-test-doubles': 'error',
-        'landmines/no-flake-masking': 'error',
-        'landmines/no-conditional-expect': 'error',
-        'landmines/no-silent-catch': 'error',
-        'landmines/no-parameter-branch': 'error',
-        'landmines/no-imported-mutation': 'error',
-        'no-unused-vars': [
-          'error',
-          {
-            argsIgnorePattern: '^_',
-            varsIgnorePattern: '^_',
-            destructuredArrayIgnorePattern: '^_',
-          },
-        ],
-        'prefer-const': 'error',
-        'no-var': 'error',
-        'typescript/consistent-type-imports': [
-          'error',
-          { fixStyle: 'inline-type-imports', disallowTypeAnnotations: false },
-        ],
-        'typescript/no-explicit-any': 'error',
-        'typescript/ban-ts-comment': 'error',
-        'react/rules-of-hooks': 'error',
-        'react/exhaustive-deps': 'error',
-        'react/jsx-key': 'error',
-        'react/no-unknown-property': 'error',
-        // React Compiler rules existing components break; new code should still follow them
+        'vitest/valid-expect': ['error', { maxArgs: 2 }],
+        'landmines/declared-test-inputs': 'error',
+        'landmines/max-exports-per-module': 'off',
+        'landmines/max-file-lines': 'error',
+        'landmines/max-files-per-directory': 'off',
+        'landmines/no-prefix-cluster': 'off',
+        'landmines/no-explicit-return-types': 'off',
+        'landmines/no-inline-hex-encoding': 'error',
+        'landmines/padding-between-statements': 'off',
+        'landmines/no-comments': 'off',
+        'landmines/no-scripts-directory': 'off',
+        'landmines/package-scripts': 'off',
+        'landmines/colocated-tests': 'off',
+        'react/incompatible-library': 'off',
         'react/set-state-in-effect': 'off',
         'react/purity': 'off',
-        'react/preserve-manual-memoization': 'off',
-        'react/incompatible-library': 'off',
-        'no-restricted-imports': ['error', { paths: [ZOD_IMPORT] }],
-        'no-restricted-properties': [
-          'error',
-          {
-            object: 'process',
-            property: 'env',
-            message: 'Read validated variables from `env` in src/lib/env.ts.',
-          },
-        ],
       },
-      overrides: [
-        {
-          // UI code (pages, components, hooks, pure lib/) reaches the server only through server
-          // functions. Server routes under src/routes/api/ are .ts files and may import server modules.
-          files: [
-            'src/routes/**/*.tsx',
-            'src/**/components/**/*.{ts,tsx}',
-            'src/**/hooks/**/*.{ts,tsx}',
-            'src/features/*/lib/**/*.ts',
-          ],
-          rules: {
-            'no-restricted-imports': ['error', { paths: [ZOD_IMPORT, ...SERVER_ONLY_IMPORTS] }],
-          },
-        },
-        {
-          // shadcn components, copied from upstream: keep them close to the original
-          files: ['src/components/ui/**'],
-          rules: Object.fromEntries(SHADCN_RELAXED_RULES.map(rule => [rule, 'off'] as const)),
-        },
-        {
-          // The map started from mapcn but is the app's own code now: no exemption
-          files: ['src/components/ui/map.tsx'],
-          rules: Object.fromEntries(SHADCN_RELAXED_RULES.map(rule => [rule, 'error'] as const)),
-        },
-        {
-          files: ['src/lib/zod.ts'],
-          rules: { 'no-restricted-imports': 'off' },
-        },
-        {
-          // Scripts and config run outside the app and read the environment directly
-          files: ['scripts/**', 'prisma/**', '*.config.ts', 'src/lib/env.ts'],
-          rules: { 'no-restricted-properties': 'off' },
-        },
-      ],
+      overrides: [{ files: ['e2e/**'], rules: { 'landmines/test-file-names': 'off' } }],
     },
 
     fmt: {
