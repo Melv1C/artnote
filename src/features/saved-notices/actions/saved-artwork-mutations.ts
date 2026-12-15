@@ -14,7 +14,9 @@ export const saveArtwork = createServerFn({ method: 'POST' })
       where: { id: artworkId, ...publishedWhere },
       select: { id: true },
     });
+
     if (!artwork) throw notFound();
+
     await prisma.savedArtwork.createMany({
       data: [{ userId: user.id, artworkId }],
       skipDuplicates: true,

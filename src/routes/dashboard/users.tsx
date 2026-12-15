@@ -13,6 +13,7 @@ export const Route = createFileRoute('/dashboard/users')({
 
 function AdminUsersPage() {
   const { stats } = Route.useLoaderData();
+
   return (
     <div className="space-y-8">
       <PageHeader

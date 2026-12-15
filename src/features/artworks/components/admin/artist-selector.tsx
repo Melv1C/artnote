@@ -35,6 +35,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
 
   const isSelected = (artistId: string) => selectedArtists.some(a => a.id === artistId);
   const remove = (artistId: string) => onChange(selectedArtists.filter(a => a.id !== artistId));
+
   const toggle = (artist: SelectedArtist) =>
     isSelected(artist.id) ? remove(artist.id) : onChange([...selectedArtists, artist]);
 

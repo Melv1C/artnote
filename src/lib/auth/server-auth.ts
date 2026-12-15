@@ -51,7 +51,9 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       const link = new URL(url);
+
       link.searchParams.set('callbackURL', '/?confirmation=email');
+
       void sendLinkEmail({
         to: user.email,
         subject: 'Confirmez votre adresse e-mail ArtNote',

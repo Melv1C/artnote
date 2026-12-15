@@ -30,6 +30,7 @@ const sortValue = ({ sort, order }: { sort: ArtworkSort; order: SortOrder }) => 
 const SORT_OPTIONS = ArtworkSortSchema.options.flatMap(sort =>
   Object.entries(SORT_LABELS[sort]).map(([order, label]) => {
     const option = { sort, order: SortOrderSchema.parse(order) };
+
     return { ...option, value: sortValue(option), label };
   }),
 );
@@ -41,10 +42,12 @@ export function ArtworksFilter() {
   const urlSearch = searchParams.search?.toString() ?? '';
 
   const [search, setSearch] = useState(urlSearch);
+
   const sortBy = sortValue({
     sort: searchParams.sort ?? DEFAULT_ARTWORK_SORT.sort,
     order: searchParams.order ?? DEFAULT_ARTWORK_SORT.order,
   });
+
   const debouncedSearch = useDebounce(search);
   const inputRef = useRef<HTMLInputElement>(null);
   const pushed = useRef(urlSearch);
@@ -63,13 +66,16 @@ export function ArtworksFilter() {
 
   useEffect(() => {
     if (debouncedSearch === pushed.current) return;
+
     pushed.current = debouncedSearch;
+
     updateURL({ search: debouncedSearch || undefined });
   }, [debouncedSearch, updateURL]);
 
   useEffect(() => {
     if (urlSearch !== pushed.current) {
       pushed.current = urlSearch;
+
       setSearch(urlSearch);
     }
   }, [urlSearch]);
@@ -84,6 +90,7 @@ export function ArtworksFilter() {
           className="relative flex-1"
           onSubmit={event => {
             event.preventDefault();
+
             inputRef.current?.blur();
           }}
         >
@@ -110,6 +117,7 @@ export function ArtworksFilter() {
               type="button"
               onClick={() => {
                 setSearch('');
+
                 inputRef.current?.focus();
               }}
               className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -124,6 +132,7 @@ export function ArtworksFilter() {
           value={sortBy}
           onValueChange={value => {
             const option = SORT_OPTIONS.find(candidate => candidate.value === value);
+
             if (option) updateURL({ sort: option.sort, order: option.order });
           }}
         >

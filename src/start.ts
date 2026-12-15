@@ -14,13 +14,18 @@ const SECURITY_HEADERS = {
 // WARNING: the Content-Security-Policy only reports its violations until staging shows none (#294)
 const responseHeadersMiddleware = createMiddleware().server(({ next }) => {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) setResponseHeader(name, value);
+
   const tag = robotsTag(env.ALLOW_INDEXING);
+
   if (tag) setResponseHeader('X-Robots-Tag', tag);
+
   const nonce = crypto.randomUUID();
+
   setResponseHeader(
     'Content-Security-Policy-Report-Only',
     contentSecurityPolicy(nonce, env.storage?.publicUrl ?? null),
   );
+
   return next({ context: { nonce } });
 });
 

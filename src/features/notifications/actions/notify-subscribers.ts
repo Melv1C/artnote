@@ -11,7 +11,9 @@ import { isGoneSubscription, noticeNotification } from '../lib/notice-notificati
  */
 export async function notifySubscribers(artworkId: string) {
   const { push } = env;
+
   if (!push) return;
+
   try {
     const notice = await prisma.artwork.findUniqueOrThrow({
       where: { id: artworkId },
@@ -28,8 +30,11 @@ export async function notifySubscribers(artworkId: string) {
         },
       },
     });
+
     const payload = JSON.stringify(noticeNotification(notice));
+
     const subscriptions = await prisma.pushSubscription.findMany();
+
     await Promise.all(
       subscriptions.map(async ({ endpoint, p256dh, auth }) => {
         try {

@@ -26,5 +26,6 @@ const DURATION_UNITS = [
 /** "30 secondes", "2 minutes", "24 heures": a duration in the largest unit that counts it whole. */
 export function formatDuration(ms: number) {
   const unit = DURATION_UNITS.find(({ ms: size }) => ms >= size && ms % size === 0);
+
   return unit ? plural(ms / unit.ms, unit.name) : plural(ms / 1000, 'seconde');
 }

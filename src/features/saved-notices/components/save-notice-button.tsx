@@ -19,12 +19,16 @@ export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
   const toggle = async () => {
     if (!user) {
       setIsAuthDialogOpen(true);
+
       return;
     }
+
     setIsSaving(true);
+
     await runMutation(
       async () => {
         await (isSaved ? unsaveArtwork : saveArtwork)({ data: artworkId });
+
         await queryClient.invalidateQueries({ queryKey: savedArtworkKeys.all });
       },
       {
@@ -33,6 +37,7 @@ export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
           : 'La notice n’a pas pu être enregistrée',
       },
     );
+
     setIsSaving(false);
   };
 

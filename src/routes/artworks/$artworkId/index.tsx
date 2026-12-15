@@ -7,6 +7,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 export const Route = createFileRoute('/artworks/$artworkId/')({
   loader: async ({ params }) => {
     const artwork = await fetchPublishedArtwork({ data: params.artworkId });
+
     throw redirect({
       to: '/artworks/$artworkId/$slug',
       params: noticeParams(artwork),

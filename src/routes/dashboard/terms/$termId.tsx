@@ -12,6 +12,7 @@ export const Route = createFileRoute('/dashboard/terms/$termId')({
 
 function EditTermPage() {
   const term = Route.useLoaderData();
+
   return (
     <FormPage title={term.label} description="Modifier le terme">
       <TermForm term={term} />

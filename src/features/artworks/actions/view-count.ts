@@ -21,6 +21,7 @@ export async function recordView({
   clientIp: string | null;
 }) {
   if (!clientIp) return;
+
   try {
     const ipHash = hashIp(clientIp);
 
@@ -32,6 +33,7 @@ export async function recordView({
       },
       select: { id: true },
     });
+
     if (recentView) return;
 
     await prisma.$transaction(async tx => {
@@ -39,7 +41,9 @@ export async function recordView({
         where: { id: artworkId, ...publishedWhere },
         select: { updatedAt: true },
       });
+
       if (!artwork) return;
+
       // WARNING: a view is not an edit: keep the modified date that `@updatedAt` would move
       const { count } = await tx.artwork.updateMany({
         where: { id: artworkId, updatedAt: artwork.updatedAt },
@@ -49,6 +53,7 @@ export async function recordView({
           updatedAt: artwork.updatedAt,
         },
       });
+
       if (count) await tx.viewRecord.create({ data: { artworkId, ipAddress: ipHash } });
     });
   } catch (error) {
@@ -61,5 +66,6 @@ export async function pruneViewRecords() {
   const { count } = await prisma.viewRecord.deleteMany({
     where: { createdAt: { lt: viewRecordsExpireBefore(new Date()) } },
   });
+
   return count;
 }

@@ -36,22 +36,28 @@ export function SignInForm({
 
   const onSubmit = async (data: SignInInput) => {
     setIsLoading(true);
+
     setError(null);
 
     try {
       const result = await signIn.email(data);
+
       if (result.error) {
         setError(
           result.error.code === 'EMAIL_NOT_VERIFIED'
             ? confirmationSent(data.email)
             : 'Email ou mot de passe incorrect',
         );
+
         return;
       }
+
       toast.success('Connexion réussie !');
+
       onSuccess();
     } catch (err) {
       console.error('Sign in error:', err);
+
       setError('Une erreur est survenue lors de la connexion');
     } finally {
       setIsLoading(false);

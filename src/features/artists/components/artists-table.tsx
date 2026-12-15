@@ -6,6 +6,7 @@ import { columns } from './artists-table-columns';
 
 export function ArtistsTable() {
   const { page, setPage, filters, debounced, setFilter } = useTableFilters({ search: '' });
+
   const { data, isLoading, isError } = useArtists({
     page,
     search: debounced.search || undefined,

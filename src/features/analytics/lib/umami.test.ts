@@ -58,6 +58,7 @@ describe('noticeReadingEvent', () => {
 
   it('cuts long titles', () => {
     const { data } = noticeReadingEvent({ noticeId: 'n1', title: 'x'.repeat(300), durationMs: 0 });
+
     expect(data.title).toHaveLength(100);
   });
 });

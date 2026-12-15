@@ -13,8 +13,10 @@ import { useUsersTable } from './users-table';
  */
 export function UsersList() {
   const { data, isLoading, isError } = useUsers();
+
   const { page, setPage, filters, debounced, setFilter, reset } =
     useTableFilters(DEFAULT_USER_FILTER);
+
   const users = useMemo(() => filterUsers(data?.users ?? [], debounced), [data, debounced]);
   const table = useUsersTable(users, page);
 

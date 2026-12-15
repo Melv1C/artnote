@@ -24,6 +24,7 @@ export const updateUserRole = createServerFn({ method: 'POST' })
   .validator(SetUserRoleSchema)
   .handler(async ({ data: { userId, role }, context: { user } }) => {
     assertNotSelf(user.id, userId);
+
     await auth.api.setRole({ body: { userId, role }, headers: getRequestHeaders() });
   });
 
@@ -42,14 +43,18 @@ export const deleteUser = createServerFn({ method: 'POST' })
   .validator(IdSchema)
   .handler(async ({ data: userId, context: { user } }) => {
     assertNotSelf(user.id, userId);
+
     const target = await prisma.user.findUnique({
       where: { id: userId },
       select: { image: true, _count: { select: CONTENT_RELATIONS } },
     });
+
     if (target && Object.values(target._count).some(count => count > 0)) {
       throw new Error(USER_HAS_CONTENT_ERROR);
     }
+
     await auth.api.removeUser({ body: { userId }, headers: getRequestHeaders() });
+
     await deletePublicImage(avatarPrefix(userId), target?.image ?? null);
   });
 
@@ -58,6 +63,7 @@ export const banUser = createServerFn({ method: 'POST' })
   .validator(BanUserSchema)
   .handler(async ({ data: { userId, banReason }, context: { user } }) => {
     assertNotSelf(user.id, userId);
+
     await auth.api.banUser({
       body: { userId, banReason },
       headers: getRequestHeaders(),
@@ -76,5 +82,6 @@ export const impersonateUser = createServerFn({ method: 'POST' })
   .validator(IdSchema)
   .handler(async ({ data: userId, context: { user } }) => {
     assertNotSelf(user.id, userId);
+
     await auth.api.impersonateUser({ body: { userId }, headers: getRequestHeaders() });
   });

@@ -36,6 +36,7 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
 
   const handleSelect = (place: NonNullable<SelectedPlace>) => {
     onChange(selectedPlace?.id === place.id ? null : place);
+
     setOpen(false);
   };
 

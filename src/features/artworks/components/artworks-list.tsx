@@ -47,6 +47,7 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
 
 function Pager({ page, totalPages, hasMore }: PageInfo) {
   if (totalPages <= 1) return null;
+
   const link = (to: number, label: string) => (
     <Button asChild variant="outline" className="rounded-full">
       <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
@@ -54,6 +55,7 @@ function Pager({ page, totalPages, hasMore }: PageInfo) {
       </Link>
     </Button>
   );
+
   return (
     <nav
       aria-label="Pages des notices"

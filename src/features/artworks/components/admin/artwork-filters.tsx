@@ -69,6 +69,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
                 value={filters.sortBy}
                 onValueChange={value => {
                   const sortBy = ADMIN_ARTWORK_SORTS.find(sort => sort === value);
+
                   if (sortBy) set({ sortBy });
                 }}
               >

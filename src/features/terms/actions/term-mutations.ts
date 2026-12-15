@@ -11,10 +11,12 @@ const requireTermManager = requirePermission({ term: ['manage'] });
 
 async function assertLabelFree(label: string, termId?: string) {
   const ids = (await idsContaining('term', ['label'], label)) ?? [];
+
   const candidates = await prisma.term.findMany({
     where: { id: { in: ids.filter(id => id !== termId) } },
     select: { label: true },
   });
+
   if (candidates.some(term => sameTermLabel(term.label, label))) {
     throw new Error(DUPLICATE_TERM_LABEL);
   }
@@ -25,9 +27,11 @@ export const createTerm = createServerFn({ method: 'POST' })
   .validator(TermFormSchema)
   .handler(async ({ data, context: { user } }) => {
     await assertLabelFree(data.label);
+
     const term = await prisma.term.create({
       data: { ...data, createdById: user.id, updatedById: user.id },
     });
+
     return term.id;
   });
 
@@ -36,6 +40,7 @@ export const updateTerm = createServerFn({ method: 'POST' })
   .validator(UpdateTermSchema)
   .handler(async ({ data: { id, ...form }, context: { user } }) => {
     await assertLabelFree(form.label, id);
+
     await orNotFound(
       prisma.term.update({ where: { id }, data: { ...form, updatedById: user.id } }),
     );

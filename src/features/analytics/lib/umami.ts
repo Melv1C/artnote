@@ -13,11 +13,15 @@ interface PageState {
  */
 export function measuredPagePath({ location, resolvedLocation, matches }: PageState) {
   if (resolvedLocation?.pathname !== location.pathname) return undefined;
+
   if (matches.some(match => match.staticData.measured === false)) return undefined;
+
   const utm = [...new URLSearchParams(location.searchStr)].filter(([key]) =>
     key.startsWith('utm_'),
   );
+
   const query = new URLSearchParams(utm).toString();
+
   return query ? `${location.pathname}?${query}` : location.pathname;
 }
 
@@ -36,6 +40,7 @@ export function readingTimeBracket(durationMs: number) {
   const bracket =
     READING_TIME_BRACKETS.find(({ belowMs }) => durationMs < belowMs) ??
     READING_TIME_BRACKETS[READING_TIME_BRACKETS.length - 1];
+
   return bracket.name;
 }
 

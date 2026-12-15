@@ -8,6 +8,7 @@ export function noticeSlug(title: string) {
   const slug = foldText(title)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
   return slug || 'notice';
 }
 

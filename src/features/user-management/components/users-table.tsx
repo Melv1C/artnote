@@ -117,6 +117,7 @@ const columns: ColumnDef<Features, User>[] = [
     meta: { className: 'hidden @4xl:table-cell' },
     cell: ({ row }) => {
       const status = accountStatus(row.original);
+
       return status === 'active' ? (
         <span className="text-sm">{ACCOUNT_STATUS_LABELS.active}</span>
       ) : (
@@ -141,6 +142,7 @@ const columns: ColumnDef<Features, User>[] = [
 /** The accounts table: sorted by a column header, one 1-based `page` at a time. */
 export function useUsersTable(users: User[], page: number) {
   const [sorting, setSorting] = useState<SortingState>([]);
+
   return useTable({
     features,
     data: users,

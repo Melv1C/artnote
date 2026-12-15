@@ -12,14 +12,18 @@ const prisma = createPrismaClient(assertLocalDatabase(process.env.PRISMA_DATABAS
 
 async function seedAccounts() {
   const password = await hashPassword(SEED_PASSWORD);
+
   const now = new Date();
+
   for (const user of Object.values(seedUsers)) {
     const { id: _id, email: _email, ...fields } = user;
+
     await prisma.user.upsert({
       where: { email: user.email },
       update: { banned: false, banReason: null, banExpires: null, ...fields },
       create: { ...user, emailVerified: true, createdAt: now, updatedAt: now },
     });
+
     await prisma.account.upsert({
       where: { id: `${user.id}-credential` },
       update: { password },
@@ -69,11 +73,13 @@ async function seedCatalogue(adminId: string) {
       update: artwork,
       create: { ...artwork, writerId: adminId },
     });
+
     await prisma.artworkArtist.upsert({
       where: { artworkId_artistId: { artworkId: artwork.id, artistId } },
       update: {},
       create: { artworkId: artwork.id, artistId },
     });
+
     for (const termId of termIdsIn(artwork.notice)) {
       await prisma.artworkTerm.upsert({
         where: { artworkId_termId: { artworkId: artwork.id, termId } },
@@ -85,6 +91,7 @@ async function seedCatalogue(adminId: string) {
 
   for (const { artworkId, source, ...image } of Object.values(seedImages)) {
     await prisma.image.upsert({ where: { id: image.id }, update: image, create: image });
+
     await prisma.artworkImage.upsert({
       where: { artworkId_imageId: { artworkId, imageId: image.id } },
       update: { source },
@@ -95,8 +102,11 @@ async function seedCatalogue(adminId: string) {
 
 async function main() {
   await seedAccounts();
+
   await seedCatalogue(seedUsers.admin.id);
+
   console.log('Seeded local database. Sign in with:');
+
   for (const user of Object.values(seedUsers))
     console.log(
       `  ${user.role.padEnd(5)}  ${user.email} / ${SEED_PASSWORD}${'banned' in user ? ' (banned)' : ''}`,

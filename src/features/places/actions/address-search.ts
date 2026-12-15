@@ -19,6 +19,7 @@ export const searchAddress = createServerFn({ method: 'GET' })
   .validator(AddressSearchSchema)
   .handler(async ({ data: { query } }) => {
     const url = new URL(NOMINATIM_SEARCH_URL);
+
     url.search = new URLSearchParams({
       q: query,
       format: 'jsonv2',
@@ -31,7 +32,10 @@ export const searchAddress = createServerFn({ method: 'GET' })
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+
     if (!response.ok) throw new Error(`Nominatim answered ${response.status}`);
+
     const places = NominatimPlaceSchema.array().parse(await response.json());
+
     return z.array(AddressResultSchema).parse(toAddressResults(places));
   });

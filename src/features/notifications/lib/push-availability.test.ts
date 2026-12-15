@@ -30,6 +30,7 @@ describe('pushAvailability', () => {
 
   it('says notifications are blocked when the reader denied them', () => {
     expect(pushAvailability({ ...BROWSER, permission: 'denied' })).toBe('blocked');
+
     expect(
       pushAvailability({ ...BROWSER, platform: 'ios', installed: true, permission: 'denied' }),
     ).toBe('blocked');

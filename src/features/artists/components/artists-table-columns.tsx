@@ -53,6 +53,7 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
     meta: { className: 'hidden @3xl:table-cell whitespace-normal' },
     cell: ({ row }) => {
       const artworks = row.original.artworks;
+
       return (
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{plural(artworks.length, 'œuvre')}</span>
@@ -90,6 +91,7 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
 
 function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
   const queryClient = useQueryClient();
+
   return (
     <RowMenu>
       <EditMenuItem
@@ -100,6 +102,7 @@ function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
         consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${isPlural(artist.artworks.length) ? 'perdront' : 'perdra'} ce crédit.`}
         onDelete={async () => {
           await deleteArtist({ data: artist.id });
+
           await queryClient.invalidateQueries({ queryKey: artistKeys.all });
         }}
         messages={{ deleted: 'Artiste supprimé', failed: 'L’artiste n’a pas pu être supprimé.' }}

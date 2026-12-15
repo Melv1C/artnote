@@ -12,10 +12,13 @@ export function useTableFilters<T extends object>(initial: T) {
 
   const setFilter = <K extends keyof T>(key: K, value: T[K]) => {
     setFilters(current => ({ ...current, [key]: value }));
+
     setPage(1);
   };
+
   const reset = () => {
     setFilters(initial);
+
     setPage(1);
   };
 

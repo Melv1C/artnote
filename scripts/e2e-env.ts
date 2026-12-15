@@ -25,6 +25,7 @@ export const E2E_WORKERS = 4;
 export function e2eEnv(env: { BASE_URL?: string; PRISMA_DATABASE_URL?: string }, worker = 0) {
   const url = assertLocalDatabase(env.PRISMA_DATABASE_URL);
   const base = new URL(env.BASE_URL ?? DEFAULT_BASE_URL);
+
   base.port = String(10_000 + E2E_WORKERS * (portOf(base.href) % 1000) + worker);
 
   return {

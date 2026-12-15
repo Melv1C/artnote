@@ -29,11 +29,13 @@ const listeners = new Set<() => void>();
 
 function readDismissedAt() {
   const value = Number(readStorage(DISMISSED_AT_KEY));
+
   return value > 0 ? value : null;
 }
 
 function writeDismissedAt(value: number) {
   dismissedAt = value;
+
   writeStorage(DISMISSED_AT_KEY, String(value));
 }
 
@@ -44,24 +46,29 @@ function getState() {
       maxTouchPoints: navigator.maxTouchPoints,
       canPrompt: installEvent !== null,
     });
+
     const view = installPromptView({
       platform,
       installed: installed || isStandalone(),
       dismissedAt: (dismissedAt ??= readDismissedAt()),
       now: Date.now(),
     });
+
     state = { platform, view };
   }
+
   return state;
 }
 
 function changed() {
   state = undefined;
+
   for (const listener of listeners) listener();
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+
   return () => listeners.delete(listener);
 }
 
@@ -75,12 +82,17 @@ function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
+
     installEvent = event as BeforeInstallPromptEvent;
+
     changed();
   });
+
   window.addEventListener('appinstalled', () => {
     track('app_installed', 'android');
+
     installed = true;
+
     changed();
   });
 }
@@ -95,12 +107,16 @@ export function useInstallPrompt() {
     opened: () => track('install_prompt_opened', platform),
     dismiss: () => {
       track('install_prompt_dismissed', platform);
+
       writeDismissedAt(Date.now());
+
       changed();
     },
     install: () => {
       void installEvent?.prompt();
+
       installEvent = null;
+
       changed();
     },
   };

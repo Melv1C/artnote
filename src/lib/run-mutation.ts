@@ -12,12 +12,17 @@ export async function runMutation(
 ) {
   try {
     await mutate();
+
     if (success) toast.success(success);
+
     return true;
   } catch (error) {
     const message = typeof failure === 'string' ? failure : failure(error);
+
     console.error(message, error);
+
     toast.error(message);
+
     return false;
   }
 }

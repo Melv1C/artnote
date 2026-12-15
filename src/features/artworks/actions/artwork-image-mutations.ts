@@ -14,7 +14,9 @@ export const uploadArtworkImage = createServerFn({ method: 'POST' })
   .validator(ImageUploadSchema)
   .handler(async ({ data: formData }) => {
     const file = await readImageUpload(formData);
+
     const upload = await uploadPublicImage(ARTWORK_IMAGE_FOLDER, file);
+
     const image = await prisma.image.create({
       data: {
         url: upload.url,
@@ -24,5 +26,6 @@ export const uploadArtworkImage = createServerFn({ method: 'POST' })
         height: file.height,
       },
     });
+
     return ImageSchema.parse(image);
   });

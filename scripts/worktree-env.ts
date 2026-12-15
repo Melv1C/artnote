@@ -12,14 +12,18 @@ export function buildWorktreeEnv(
 ) {
   let content = example;
   const added: string[] = [];
+
   for (const [key, value] of Object.entries(parse(mainEnv ?? ''))) {
     if (hasLine(content, key)) content = setLine(content, key, value);
     else added.push(line(key, value));
   }
+
   if (added.length > 0) {
     content = `${content.trimEnd()}\n\n# From the main checkout's .env\n${added.join('\n')}\n`;
   }
+
   for (const [key, value] of Object.entries(worktreeValues)) content = setLine(content, key, value);
+
   return content;
 }
 

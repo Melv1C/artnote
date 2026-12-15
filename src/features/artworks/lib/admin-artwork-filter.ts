@@ -76,6 +76,7 @@ const sortKey = (artwork: FilterableArtwork, sortBy: AdminArtworkSort) => {
       return artwork.viewCount;
     default: {
       const exhaustive: never = sortBy;
+
       return exhaustive;
     }
   }
@@ -99,6 +100,7 @@ export function filterAdminArtworks<T extends FilterableArtwork>(
     .filter(artwork => !before || artwork.createdAt <= before)
     .toSorted((a, b) => {
       const [ka, kb] = [sortKey(a, filter.sortBy), sortKey(b, filter.sortBy)];
+
       return ka < kb ? -direction : ka > kb ? direction : 0;
     });
 }
@@ -109,6 +111,7 @@ export function filterAdminArtworks<T extends FilterableArtwork>(
  */
 export function countActiveFilters(filter: AdminArtworkFilter) {
   const defaults = DEFAULT_ADMIN_ARTWORK_FILTER;
+
   return [
     filter.sortBy !== defaults.sortBy,
     filter.sortOrder !== defaults.sortOrder,

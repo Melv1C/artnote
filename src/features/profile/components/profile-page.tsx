@@ -44,21 +44,25 @@ export function ProfilePage() {
     resolver: zodResolver(UserProfileFormSchema),
     values: user ? profileValues(user) : undefined,
   });
+
   const bio = useWatch({ control, name: 'bio' });
 
   const onSubmit = async (data: UserProfileForm) => {
     const saved = await runMutation(
       async () => {
         await updateProfile({ data });
+
         await refetch();
       },
       { success: 'Profil mis à jour !', failure: 'Erreur lors de la mise à jour du profil' },
     );
+
     if (saved) setIsEditing(false);
   };
 
   const handleCancel = () => {
     reset();
+
     setIsEditing(false);
   };
 

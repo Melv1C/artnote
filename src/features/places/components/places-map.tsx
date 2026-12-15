@@ -45,15 +45,19 @@ export default function PlacesMap({
 
   const close = useCallback(() => {
     setSelectedId(null);
+
     if (selectedId) markerButton(selectedId)?.focus();
   }, [selectedId]);
 
   useEffect(() => {
     if (!selectedId) return;
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) close();
     };
+
     document.addEventListener('keydown', onKeyDown);
+
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [selectedId, close]);
 
@@ -123,6 +127,7 @@ function PlaceMarkers({
       clusterRadius: 60,
       clusterProperties: NOTICE_COUNT_CLUSTER_PROPERTIES,
     });
+
     map.addLayer({
       id: sourceId,
       type: 'circle',
@@ -131,22 +136,32 @@ function PlaceMarkers({
     });
 
     let shownKey = '';
+
     const update = () => {
       if (!map.isSourceLoaded(sourceId)) return;
+
       const next = mapMarkers(map.querySourceFeatures(sourceId));
       const key = next.map(marker => `${marker.key}@${marker.longitude},${marker.latitude}`).join();
+
       if (key === shownKey) return;
+
       shownKey = key;
+
       setMarkers(next);
     };
+
     map.on('render', update);
+
     update();
 
     return () => {
       map.off('render', update);
+
       setMarkers([]);
+
       if (map.getStyle()) {
         if (map.getLayer(sourceId)) map.removeLayer(sourceId);
+
         if (map.getSource(sourceId)) map.removeSource(sourceId);
       }
     };
@@ -154,14 +169,19 @@ function PlaceMarkers({
 
   useEffect(() => {
     if (!map || !selected) return;
+
     const view = map.getBounds().toArray() as [[number, number], [number, number]];
+
     if (hiddenInGroup(selected, markers, view)) onSelect(null);
   }, [map, selected, markers, onSelect]);
 
   const zoomIntoGroup = async (marker: Extract<Marker, { kind: 'cluster' }>) => {
     const source = map?.getSource<GeoJSONSource>(sourceId);
+
     if (!map || !source) return;
+
     const zoom = await source.getClusterExpansionZoom(marker.clusterId);
+
     map.easeTo({ center: [marker.longitude, marker.latitude], zoom });
   };
 

@@ -40,6 +40,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     artists,
     terms,
   } = artwork;
+
   const images = galleryOrder(artwork.images);
   const artist = artistNames(artists);
 
@@ -47,7 +48,9 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     open: false,
     index: 0,
   });
+
   const openViewer = (index: number) => setViewer({ open: true, index });
+
   const openDetail = (detail: PaintingDetail) =>
     setViewer({
       open: true,
@@ -212,6 +215,7 @@ function isWebLink(url: string | null): url is string {
 function BackLink() {
   const router = useRouter();
   const canGoBack = useCanGoBack();
+
   const className =
     'inline-flex h-11 items-center gap-1.5 rounded-full pr-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
@@ -244,11 +248,15 @@ function GalleryColumn({
 
   useEffect(() => {
     const element = ref.current;
+
     if (!element) return;
+
     const observer = new IntersectionObserver(([entry]) => setOutOfView(!entry.isIntersecting), {
       threshold: 0,
     });
+
     observer.observe(element);
+
     return () => observer.disconnect();
   }, []);
 

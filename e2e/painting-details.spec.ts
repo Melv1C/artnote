@@ -10,17 +10,25 @@ async function expectDetailInView(
   region: { x: number; y: number; w: number; h: number },
 ) {
   await expect(caption).toBeVisible();
+
   await expect(async () => {
     const box = (await image.boundingBox())!;
+
     const screen = (await viewer.boundingBox())!;
+
     const top = (await viewer.getByRole('button', { name: 'Fermer' }).boundingBox())!;
+
     const bottom = (await caption.boundingBox())!;
+
     const previous = viewer.getByRole('button', { name: 'Image précédente' });
     const next = viewer.getByRole('button', { name: 'Image suivante' });
+
     const left = (await previous.count())
       ? (await previous.boundingBox())!
       : { ...screen, width: 0 };
+
     const right = (await next.count()) ? (await next.boundingBox())!.x : screen.x + screen.width;
+
     expect(box.width).toBeGreaterThan(screen.width);
     expect(box.y + box.height * region.y).toBeGreaterThanOrEqual(top.y + top.height - ROUNDING);
     expect(box.y + box.height * (region.y + region.h)).toBeLessThanOrEqual(bottom.y + ROUNDING);
@@ -31,28 +39,40 @@ async function expectDetailInView(
 
 test('a reader opens the seeded detail and the viewer zooms on it', async ({ page }) => {
   await page.goto(`/artworks/${notices.lamb.id}`);
+
   const detail = page.getByRole('button', { name: 'l’Agneau sur un autel' });
+
   await detail.click();
 
   const viewer = page.getByRole('dialog');
   const caption = viewer.getByText('Détail : l’Agneau sur un autel');
+
   await expect(caption).toBeVisible();
+
   const image = viewer.getByRole('img', { name: 'Le retable de Gand ouvert' });
+
   await expect
     .poll(async () => (await image.boundingBox())?.width ?? 0)
     .toBeGreaterThan(page.viewportSize()!.width * 2);
 
   await viewer.getByRole('button', { name: 'Voir l’œuvre entière' }).click();
+
   await expect(caption).toHaveCount(0);
+
   await expect
     .poll(async () => (await image.boundingBox())?.width ?? Infinity)
     .toBeLessThanOrEqual(page.viewportSize()!.width);
 
   await page.keyboard.press('Escape');
+
   await detail.focus();
+
   await page.keyboard.press('Enter');
+
   await expect(caption).toBeVisible();
+
   await viewer.getByRole('button', { name: 'Dézoomer' }).click();
+
   await expect(caption).toHaveCount(0);
 });
 
@@ -63,8 +83,11 @@ test('a detail survives a save, and one whose image left the notice reads as pla
 }) => {
   const title = `Notice aux détails ${Date.now()}`;
   const admin = users.admin;
+
   const image = await db.image.create({ data: { url: 'https://example.com/retable.png' } });
+
   const kept = `<span data-detail-image="${image.id}" data-detail-region="0.1,0.2,0.3,0.4">le manteau</span>`;
+
   const artwork = await db.artwork.create({
     data: {
       title,
@@ -77,28 +100,41 @@ test('a detail survives a save, and one whose image left the notice reads as pla
       },
     },
   });
+
   try {
     await page.goto(`/artworks/${artwork.id}`);
+
     await expect(page.getByRole('button', { name: 'le manteau' })).toBeVisible();
+
     await expect(page.getByText('Voyez le manteau et la main.')).toBeVisible();
+
     await expect(page.getByRole('button', { name: 'la main' })).toHaveCount(0);
 
     await signIn('admin');
+
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
+
     await page.getByLabel('Titre *', { exact: true }).fill(`${title} révisée`);
+
     await page.getByRole('textbox', { name: 'Notice' }).click();
+
     await page.keyboard.press('ControlOrMeta+End');
+
     await page.keyboard.type(' Fin.');
+
     await page.getByRole('button', { name: 'Mettre à jour' }).click();
+
     await expect(page).toHaveURL(/\/dashboard\/artworks$/);
 
     const saved = await db.artwork.findUniqueOrThrow({ where: { id: artwork.id } });
+
     expect(saved.notice).toContain('Fin.');
     expect(saved.notice).toContain('data-detail-region="0.1,0.2,0.3,0.4"');
     expect(saved.notice).toContain(`data-detail-image="${image.id}"`);
     expect(saved.notice).toContain('data-detail-image="missing-image"');
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
+
     await db.image.delete({ where: { id: image.id } });
   }
 });
@@ -106,6 +142,7 @@ test('a detail survives a save, and one whose image left the notice reads as pla
 test('a writer marks words as a detail, and a reader opens it', async ({ page, signIn, db }) => {
   const title = `Notice au détail ${Date.now()}`;
   const admin = users.admin;
+
   const artwork = await db.artwork.create({
     data: {
       title,
@@ -120,53 +157,83 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
       },
     },
   });
+
   try {
     await signIn('admin');
+
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
+
     const notice = page.getByRole('textbox', { name: 'Notice' });
     const detailButton = page.getByRole('button', { name: 'Détail' });
 
     await expect(detailButton).toHaveCount(1);
+
     await notice.click();
+
     await page.keyboard.press('ControlOrMeta+End');
+
     await expect(detailButton).toBeDisabled();
+
     await page.keyboard.press('ArrowLeft');
+
     for (const _ of 'la main de la Vierge') await page.keyboard.press('Shift+ArrowLeft');
+
     await detailButton.click();
 
     const dialog = page.getByRole('dialog');
+
     await expect(dialog.getByRole('button', { name: 'Image 1' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+
     const save = dialog.getByRole('button', { name: 'Enregistrer le détail' });
+
     await expect(save).toBeDisabled();
+
     const image = dialog.getByRole('img', { name: images.lamb.alt });
+
     await expect.poll(async () => (await image.boundingBox())?.width ?? 0).toBeGreaterThan(0);
+
     const box = (await image.boundingBox())!;
+
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.3);
+
     await page.mouse.down();
+
     await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.6, { steps: 5 });
+
     await page.mouse.up();
+
     await save.click();
+
     await expect(dialog).toBeHidden();
 
     const mark = notice.locator(`span[data-detail-image="${images.lamb.id}"]`);
+
     await expect(mark).toHaveText('la main de la Vierge');
+
     const [x, y, w, h] = (await mark.getAttribute('data-detail-region'))!.split(',').map(Number);
+
     expect(x).toBeCloseTo(0.2, 1);
     expect(y).toBeCloseTo(0.3, 1);
     expect(w).toBeCloseTo(0.2, 1);
     expect(h).toBeCloseTo(0.3, 1);
 
     await page.getByRole('combobox', { name: 'Statut', exact: true }).click();
+
     await page.getByRole('option', { name: 'Publiée', exact: true }).click();
+
     await page.getByRole('button', { name: 'Mettre à jour' }).click();
+
     await expect(page).toHaveURL(/\/dashboard\/artworks$/);
 
     await page.context().clearCookies();
+
     await page.goto(`/artworks/${artwork.id}`);
+
     await page.getByRole('button', { name: 'la main de la Vierge' }).click();
+
     await expect(page.getByRole('dialog').getByText('Détail : la main de la Vierge')).toBeVisible();
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
@@ -175,10 +242,15 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
 
 test('the detail button stays disabled while the notice has no image', async ({ page, signIn }) => {
   await signIn('admin');
+
   await startNotice(page, `Notice sans image ${Date.now()}`);
+
   await page.getByRole('textbox', { name: 'Notice' }).click();
+
   await page.keyboard.type('la main');
+
   await page.keyboard.press('Shift+Home');
+
   await expect(page.getByRole('button', { name: 'Détail' })).toBeDisabled();
 });
 
@@ -188,7 +260,9 @@ test('a writer edits and removes a detail, and details and terms never overlap',
   db,
 }) => {
   const admin = users.admin;
+
   const second = await db.image.create({ data: { url: images.lamb.url } });
+
   const artwork = await db.artwork.create({
     data: {
       title: `Notice aux détails à revoir ${Date.now()}`,
@@ -207,9 +281,12 @@ test('a writer edits and removes a detail, and details and terms never overlap',
       },
     },
   });
+
   try {
     await signIn('admin');
+
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
+
     const notice = page.getByRole('textbox', { name: 'Notice' });
     const detailButton = page.getByRole('button', { name: 'Détail' });
     const termButton = page.getByRole('button', { name: 'Terme' });
@@ -219,66 +296,109 @@ test('a writer edits and removes a detail, and details and terms never overlap',
     ).toHaveText('le manteau');
 
     await notice.getByText('polyptyque').click();
+
     await expect(termButton).toBeEnabled();
+
     await expect(detailButton).toBeDisabled();
+
     await page.keyboard.press('End');
+
     await page.keyboard.press('ArrowLeft');
+
     for (const _ of 'le polyptyque') await page.keyboard.press('Shift+ArrowLeft');
+
     await expect(detailButton).toBeDisabled();
+
     await notice.getByText('la main').click();
+
     await page.keyboard.press('Shift+End');
+
     await expect(termButton).toBeDisabled();
+
     await page.keyboard.press('Home');
+
     for (const _ of 'Voyez la') await page.keyboard.press('Shift+ArrowRight');
+
     await expect(detailButton).toBeDisabled();
+
     await notice.getByText('la main').click();
 
     await expect(termButton).toBeDisabled();
+
     await expect(detailButton).toBeEnabled();
 
     await detailButton.click();
+
     await page.getByRole('menuitem', { name: 'Modifier le détail' }).click();
+
     const dialog = page.getByRole('dialog');
+
     await expect(dialog.getByRole('button', { name: 'Image 2' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+
     const save = dialog.getByRole('button', { name: 'Enregistrer le détail' });
+
     await expect(save).toBeEnabled();
+
     const image = dialog.getByRole('img', { name: 'Image 2 sur 2' });
+
     await expect.poll(async () => (await image.boundingBox())?.width ?? 0).toBeGreaterThan(0);
+
     const box = (await image.boundingBox())!;
+
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+
     await page.mouse.down();
+
     await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.9, { steps: 5 });
+
     await page.mouse.up();
+
     await save.click();
+
     await expect(dialog).toBeHidden();
+
     const mark = notice.locator(`span[data-detail-image="${second.id}"]`);
+
     await expect(mark).toHaveText('la main');
+
     const [x, y, w, h] = (await mark.getAttribute('data-detail-region'))!.split(',').map(Number);
+
     expect(x).toBeCloseTo(0.5, 1);
     expect(y).toBeCloseTo(0.5, 1);
     expect(w).toBeCloseTo(0.2, 1);
     expect(h).toBeCloseTo(0.4, 1);
 
     await notice.getByText('le manteau').click();
+
     await detailButton.click();
+
     await page.getByRole('menuitem', { name: 'Modifier le détail' }).click();
+
     await expect(
       dialog.getByText('L’image de ce détail a été retirée de la notice.'),
     ).toBeVisible();
+
     await dialog.getByRole('button', { name: 'Annuler' }).click();
+
     await expect(dialog).toBeHidden();
 
     await notice.getByText('le manteau').click();
+
     await detailButton.click();
+
     await page.getByRole('menuitem', { name: 'Retirer le détail' }).click();
+
     await expect(notice).toContainText('Voyez la main, le manteau et le polyptyque.');
+
     await expect(notice.locator('span[data-detail-image="missing-image"]')).toHaveCount(0);
+
     await expect(mark).toHaveCount(1);
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
+
     await db.image.delete({ where: { id: second.id } });
   }
 });
@@ -288,8 +408,11 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
   db,
 }) => {
   const admin = users.admin;
+
   const second = await db.image.create({ data: { url: images.lamb.url, alt: 'Le retable fermé' } });
+
   const region = { x: 0.4, y: 0.3, w: 0.2, h: 0.4 };
+
   const artwork = await db.artwork.create({
     data: {
       title: `Notice au grand détail ${Date.now()}`,
@@ -306,8 +429,10 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
       },
     },
   });
+
   try {
     await page.goto(`/artworks/${artwork.id}`);
+
     const passage = page.getByRole('button', { name: 'le panneau central' });
     const viewer = page.getByRole('dialog');
     const caption = viewer.getByText('Détail : le panneau central');
@@ -318,46 +443,68 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
       { width: 390, height: 844 },
     ]) {
       await page.setViewportSize(size);
+
       await passage.click();
+
       await expectDetailInView(viewer, caption, image, region);
 
       await page.keyboard.press('ArrowRight');
+
       await expect(caption).toHaveCount(0);
+
       await expect(viewer.getByText('2 / 2')).toBeVisible();
 
       await page.keyboard.press('Escape');
+
       await expect(viewer).toBeHidden();
+
       await expect(passage).toBeFocused();
     }
 
     await passage.click();
+
     await expect(caption).toBeVisible();
+
     const box = (await viewer.boundingBox())!;
+
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+
     await page.mouse.down();
+
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 10 });
+
     await page.mouse.up();
+
     await expect(caption).toHaveCount(0);
+
     await expect(viewer.getByText('2 / 2')).toBeVisible();
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
+
     await db.image.delete({ where: { id: second.id } });
   }
 });
 
 async function openLambDetailTwice(page: Page, settle = 0) {
   await page.goto(`/artworks/${notices.lamb.id}`);
+
   const passage = page.getByRole('button', { name: 'l’Agneau sur un autel' });
   const viewer = page.getByRole('dialog');
   const caption = viewer.getByText('Détail : l’Agneau sur un autel');
   const image = viewer.getByRole('img', { name: images.lamb.alt });
+
   for (const close of ['Escape', 'Fermer']) {
     await passage.click();
+
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+
     await page.waitForTimeout(settle);
+
     await expectDetailInView(viewer, caption, image, lambDetail);
+
     if (close === 'Escape') await page.keyboard.press('Escape');
     else await viewer.getByRole('button', { name: 'Fermer' }).click();
+
     await expect(viewer).toBeHidden();
   }
 }
@@ -373,6 +520,7 @@ test('a detail lands on it when the image loads before the viewer first measures
 }) => {
   await page.addInitScript(() => {
     const Observer = window.ResizeObserver;
+
     // oxlint-disable-next-line landmines/no-test-doubles -- the only way to order the two events (#267)
     window.ResizeObserver = class extends Observer {
       constructor(callback: ResizeObserverCallback) {
@@ -380,6 +528,7 @@ test('a detail lands on it when the image loads before the viewer first measures
       }
     };
   });
+
   await openLambDetailTwice(page, 1_000);
 });
 
@@ -389,6 +538,7 @@ test('a detail at the edge of the painting keeps the painting over that side of 
 }) => {
   const admin = users.admin;
   const region = { x: 0, y: 0.45, w: 0.1, h: 0.1 };
+
   const artwork = await db.artwork.create({
     data: {
       title: `Notice au détail du bord ${Date.now()}`,
@@ -404,12 +554,17 @@ test('a detail at the edge of the painting keeps the painting over that side of 
       },
     },
   });
+
   try {
     await page.goto(`/artworks/${artwork.id}`);
+
     await page.getByRole('button', { name: 'le volet gauche' }).click();
+
     const viewer = page.getByRole('dialog');
     const image = viewer.getByRole('img', { name: images.lamb.alt });
+
     await expectDetailInView(viewer, viewer.getByText('Détail : le volet gauche'), image, region);
+
     await expect(async () => {
       expect((await image.boundingBox())!.x).toBeLessThanOrEqual(
         (await viewer.boundingBox())!.x + ROUNDING,

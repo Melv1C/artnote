@@ -68,6 +68,7 @@ describe('mapMarkers', () => {
 
   it('keeps one marker for a feature repeated across tiles', () => {
     const brusselsFeature = point([4.3579, 50.8417], { placeId: 'brussels', noticeCount: 2 });
+
     expect(mapMarkers([brusselsFeature, brusselsFeature])).toHaveLength(1);
   });
 
@@ -76,6 +77,7 @@ describe('mapMarkers', () => {
       point([4.3579, 50.8417], { placeId: '7', noticeCount: 2 }),
       point([4.1, 50.9], { cluster: true, cluster_id: 7, point_count: 3, noticeCount: 9 }),
     ]);
+
     expect(markers).toHaveLength(2);
     expect(new Set(markers.map(marker => marker.key)).size).toBe(2);
   });
@@ -86,6 +88,7 @@ describe('hiddenInGroup', () => {
     [2.5, 49.5],
     [6.4, 51.5],
   ];
+
   const placeMarker = (placeId: string) =>
     ({
       key: `place-${placeId}`,
@@ -95,6 +98,7 @@ describe('hiddenInGroup', () => {
       longitude: 0,
       latitude: 0,
     }) satisfies MapMarker;
+
   const group: MapMarker = {
     key: 'cluster-1',
     kind: 'cluster',
@@ -117,6 +121,7 @@ describe('hiddenInGroup', () => {
       [10, 40],
       [12, 42],
     ];
+
     expect(hiddenInGroup(ghent, [group], elsewhere)).toBe(false);
   });
 

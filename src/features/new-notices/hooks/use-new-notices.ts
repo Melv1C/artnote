@@ -30,18 +30,23 @@ function readStored() {
 
 function current() {
   seen ??= readStored() ?? { seenAt: Date.now(), opened: {} };
+
   return seen;
 }
 
 function store(next: SeenNotices) {
   seen = next;
+
   writeStorage(STORAGE_KEY, JSON.stringify(next));
+
   for (const listener of listeners) listener();
 }
 
 function record(change: SeenNotices) {
   store(mergeSeenNotices(current(), change));
+
   if (!accountId) return;
+
   syncSeenNotices({ data: current() })
     .then(account => store(mergeSeenNotices(current(), account)))
     .catch(error => console.error('Syncing the seen notices failed:', error));
@@ -49,6 +54,7 @@ function record(change: SeenNotices) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+
   return () => listeners.delete(listener);
 }
 
@@ -56,8 +62,10 @@ function subscribe(listener: () => void) {
 export function useTrackSeenNotices() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+
   useEffect(() => {
     accountId = userId;
+
     record(current());
   }, [userId]);
 }
@@ -65,8 +73,10 @@ export function useTrackSeenNotices() {
 /** Opening a notice's page: that notice is no longer new. Only new notices are recorded. */
 export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | null }) {
   const publishedAt = notice.publishedAt?.getTime() ?? 0;
+
   useEffect(() => {
     if (publishedAt <= current().seenAt) return;
+
     record({ seenAt: 0, opened: { [notice.id]: Math.max(Date.now(), publishedAt) } });
   }, [notice.id, publishedAt]);
 }
@@ -78,12 +88,17 @@ export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | nu
 export function useOpenNoticesList() {
   const [shownWith, setShownWith] = useState<SeenNotices>();
   const opened = useRef(false);
+
   useEffect(() => {
     if (opened.current) return;
+
     opened.current = true;
+
     setShownWith(current());
+
     record({ seenAt: Date.now(), opened: {} });
   }, []);
+
   return shownWith;
 }
 
@@ -101,16 +116,19 @@ function useSeenNotices() {
 export function useIsNewNotice(notice: { id: string; publishedAt: Date | null }) {
   const shownWith = useContext(ShownSeenNotices);
   const seenNotices = useSeenNotices();
+
   return isNewNotice(notice, shownWith ?? seenNotices);
 }
 
 /** Whether any published notice is new to the reader. */
 export function useHasNewNotices() {
   const seenNotices = useSeenNotices();
+
   const { data } = useQuery({
     queryKey: ['new-notices', 'published-since', seenNotices?.seenAt],
     queryFn: () => fetchNoticesPublishedSince({ data: seenNotices!.seenAt }),
     enabled: !!seenNotices,
   });
+
   return !!data?.some(notice => isNewNotice(notice, seenNotices));
 }

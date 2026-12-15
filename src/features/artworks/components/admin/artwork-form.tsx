@@ -60,6 +60,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
     resolver: zodResolver(ArtworkEditorSchema),
     defaultValues: editorValues(artwork),
   });
+
   const { isDirty, isSubmitting } = form.formState;
   const images = useWatch({ control: form.control, name: 'images' });
 
@@ -68,12 +69,14 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
   useBlocker({
     shouldBlockFn: async () => {
       if (saved.current || !form.formState.isDirty) return false;
+
       const leave = await confirm({
         title: 'Quitter sans enregistrer ?',
         description: 'Les modifications apportées à cette notice seront perdues.',
         confirmLabel: 'Quitter sans enregistrer',
         destructive: true,
       });
+
       return !leave;
     },
     enableBeforeUnload: () => !saved.current && form.formState.isDirty,
@@ -81,11 +84,13 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
 
   const handleSubmit = async (values: ArtworkEditorValues) => {
     const data = toArtworkForm(values);
+
     saved.current = await runMutation(
       async () => {
         await (artwork
           ? updateArtwork({ data: { artworkId: artwork.id, data } })
           : createArtwork({ data }));
+
         await router.invalidate();
       },
       {
@@ -93,6 +98,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
         failure: 'La notice n’a pas pu être enregistrée. Réessayez.',
       },
     );
+
     if (saved.current) await navigate({ to: '/dashboard/artworks' });
   };
 

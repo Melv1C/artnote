@@ -4,13 +4,17 @@ import type { E2eEnv } from '../scripts/e2e-env';
 import { createPrismaClient } from '../src/lib/db/client';
 
 export { seedArtists as artists } from '../prisma/seed-data/artists';
+
 export {
   seedNotices as notices,
   seedImages as images,
   seedLambDetail as lambDetail,
 } from '../prisma/seed-data/notices';
+
 export { seedPlaces as places } from '../prisma/seed-data/places';
+
 export { seedTerms as terms } from '../prisma/seed-data/terms';
+
 export { SEED_PASSWORD as PASSWORD, seedUsers as users } from '../prisma/seed-data/users';
 
 /** A 3×2 PNG to upload. */
@@ -66,17 +70,24 @@ export const test = base.extend<
     context.on('page', page => {
       const goto = page.goto.bind(page);
       const reload = page.reload.bind(page);
+
       page.goto = async (...args) => {
         const response = await goto(...args);
+
         await waitForHydration(page);
+
         return response;
       };
+
       page.reload = async (...args) => {
         const response = await reload(...args);
+
         await waitForHydration(page);
+
         return response;
       };
     });
+
     await provide(context);
   },
 
@@ -86,6 +97,7 @@ export const test = base.extend<
         typeof account === 'string'
           ? { email: accounts[account], password: SEED_PASSWORD }
           : account;
+
       return page.request.post('/api/auth/sign-in/email', {
         data: { email, password },
         // WARNING: Better Auth rejects a cookie-setting request from any origin but BASE_URL
@@ -97,7 +109,9 @@ export const test = base.extend<
   signIn: async ({ attemptSignIn }, provide) => {
     await provide(async account => {
       const response = await attemptSignIn(account);
+
       const name = typeof account === 'string' ? account : account.email;
+
       expect(response.ok(), `sign-in as ${name}`).toBe(true);
     });
   },
@@ -107,12 +121,16 @@ export const test = base.extend<
       email: `reader-${testInfo.testId}-${Date.now()}@example.com`,
       password: SEED_PASSWORD,
     };
+
     const response = await request.post('/api/auth/sign-up/email', {
       data: { ...reader, name: 'Lecteur de test' },
       headers: { origin: baseURL ?? '' },
     });
+
     expect(response.ok(), `sign-up as ${reader.email}`).toBe(true);
+
     await db.user.update({ where: { email: reader.email }, data: { emailVerified: true } });
+
     await provide(reader);
   },
 
@@ -120,7 +138,9 @@ export const test = base.extend<
   db: [
     async ({ server }, provide) => {
       const prisma = createPrismaClient(server.PRISMA_DATABASE_URL);
+
       await provide(prisma);
+
       await prisma.$disconnect();
     },
     { scope: 'worker' },
@@ -130,7 +150,9 @@ export const test = base.extend<
 /** Wait until React has hydrated the page: a click or a keystroke before it is lost. */
 export async function waitForHydration(page: Page) {
   await page.waitForLoadState('networkidle');
+
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+
   await page.waitForFunction(() =>
     [...document.querySelectorAll('[data-slot]')].every(element =>
       Object.keys(element).some(key => key.startsWith('__reactProps$')),
@@ -144,9 +166,12 @@ export async function waitForHydration(page: Page) {
  */
 export async function startNotice(page: Page, title: string, { published = false } = {}) {
   await page.goto('/dashboard/artworks/create');
+
   await page.getByLabel('Titre *', { exact: true }).fill(title);
+
   if (published) {
     await page.getByRole('combobox', { name: 'Statut', exact: true }).click();
+
     await page.getByRole('option', { name: 'Publiée', exact: true }).click();
   }
 }

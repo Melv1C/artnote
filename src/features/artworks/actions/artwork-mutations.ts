@@ -21,7 +21,9 @@ async function findOwnArtwork(artworkId: string, userId: string) {
     where: ownedBy(userId, artworkId),
     select: { id: true, publishedAt: true },
   });
+
   if (!artwork) throw notFound();
+
   return artwork;
 }
 
@@ -51,6 +53,7 @@ const toArtistRows = (artworkId: string, artistIds: string[]) =>
 
 function publication(status: ArtworkStatus, previous: Date | null) {
   const publishedAt = nextPublishedAt(status, previous);
+
   return {
     publishedAt,
     notify: (artworkId: string) => {
@@ -68,7 +71,9 @@ async function syncArtworkTerms(
     where: { id: { in: termIdsIn(notice) } },
     select: { id: true },
   });
+
   await tx.artworkTerm.deleteMany({ where: { artworkId } });
+
   await tx.artworkTerm.createMany({ data: terms.map(({ id }) => ({ artworkId, termId: id })) });
 }
 
@@ -77,15 +82,21 @@ export const createArtwork = createServerFn({ method: 'POST' })
   .validator(ArtworkFormSchema)
   .handler(async ({ data: form, context: { user } }) => {
     const { publishedAt, notify } = publication(form.status, null);
+
     const artworkId = await prisma.$transaction(async tx => {
       const artwork = await tx.artwork.create({
         data: { ...toArtworkFields(form), publishedAt, writerId: user.id },
       });
+
       await tx.artworkImage.createMany({ data: toImageRows(artwork.id, form.images) });
+
       await tx.artworkArtist.createMany({ data: toArtistRows(artwork.id, form.artistIds) });
+
       await syncArtworkTerms(tx, artwork.id, form.notice);
+
       return artwork.id;
     });
+
     notify(artworkId);
   });
 
@@ -94,6 +105,7 @@ export const updateArtwork = createServerFn({ method: 'POST' })
   .validator(z.object({ artworkId: IdSchema, data: ArtworkFormSchema }))
   .handler(async ({ data: { artworkId, data: form }, context: { user } }) => {
     const existing = await findOwnArtwork(artworkId, user.id);
+
     const { publishedAt, notify } = publication(form.status, existing.publishedAt);
 
     await prisma.$transaction(async tx => {
@@ -101,12 +113,18 @@ export const updateArtwork = createServerFn({ method: 'POST' })
         where: { id: artworkId },
         data: { ...toArtworkFields(form), publishedAt },
       });
+
       await tx.artworkImage.deleteMany({ where: { artworkId } });
+
       await tx.artworkImage.createMany({ data: toImageRows(artworkId, form.images) });
+
       await tx.artworkArtist.deleteMany({ where: { artworkId } });
+
       await tx.artworkArtist.createMany({ data: toArtistRows(artworkId, form.artistIds) });
+
       await syncArtworkTerms(tx, artworkId, form.notice);
     });
+
     notify(artworkId);
   });
 
@@ -115,6 +133,7 @@ export const deleteArtwork = createServerFn({ method: 'POST' })
   .validator(IdSchema)
   .handler(async ({ data: artworkId, context: { user } }) => {
     await findOwnArtwork(artworkId, user.id);
+
     await prisma.artwork.delete({ where: { id: artworkId } });
   });
 
@@ -130,6 +149,7 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
       where: ownedBy(user.id, artworkId),
       include: { artists: true, images: true },
     });
+
     if (!original) throw notFound();
 
     return prisma.$transaction(async tx => {
@@ -143,14 +163,18 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
           writerId: user.id,
         },
       });
+
       await tx.artworkImage.createMany({ data: toImageRows(copy.id, original.images) });
+
       await tx.artworkArtist.createMany({
         data: toArtistRows(
           copy.id,
           original.artists.map(({ artistId }) => artistId),
         ),
       });
+
       await syncArtworkTerms(tx, copy.id, copy.notice);
+
       return copy.id;
     });
   });
@@ -160,8 +184,11 @@ export const changeArtworkStatus = createServerFn({ method: 'POST' })
   .validator(z.object({ artworkId: IdSchema, status: ArtworkStatusSchema }))
   .handler(async ({ data: { artworkId, status }, context: { user } }) => {
     const existing = await findOwnArtwork(artworkId, user.id);
+
     const { publishedAt, notify } = publication(status, existing.publishedAt);
+
     await prisma.artwork.update({ where: { id: artworkId }, data: { status, publishedAt } });
+
     notify(artworkId);
   });
 

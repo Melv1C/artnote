@@ -27,13 +27,17 @@ export function PlaceAddressSearch({ onPick }: PlaceAddressSearchProps) {
 
   const search = () => {
     const text = query.trim();
+
     if (text === '' || isSearching) return;
+
     startSearch(async () => {
       try {
         const results = await searchAddress({ data: { query: text } });
+
         setState(results.length > 0 ? { kind: 'results', results } : { kind: 'empty' });
       } catch (error) {
         console.error('Address search failed:', error);
+
         setState({ kind: 'failed' });
       }
     });
@@ -41,12 +45,15 @@ export function PlaceAddressSearch({ onPick }: PlaceAddressSearchProps) {
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') return;
+
     event.preventDefault();
+
     search();
   };
 
   const pick = (result: AddressResult) => {
     onPick(result);
+
     setState({ kind: 'idle' });
   };
 

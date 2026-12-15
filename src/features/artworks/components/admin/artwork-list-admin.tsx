@@ -20,10 +20,12 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
   const artworks = use(props.artworks);
   const [filters, setFilters] = useState(DEFAULT_ADMIN_ARTWORK_FILTER);
   const debouncedSearch = useDebounce(filters.search);
+
   const shown = useMemo(
     () => filterAdminArtworks(artworks, { ...filters, search: debouncedSearch }),
     [artworks, filters, debouncedSearch],
   );
+
   const isFiltered =
     filters.view !== DEFAULT_ADMIN_ARTWORK_FILTER.view ||
     Boolean(filters.search) ||
@@ -57,6 +59,7 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
           {ARTWORK_STATUS_VIEWS.map(view => {
             const active = filters.view === view.id;
             const count = artworks.filter(a => inStatusView(view.id, a.status)).length;
+
             return (
               <button
                 key={view.id}

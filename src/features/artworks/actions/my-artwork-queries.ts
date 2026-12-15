@@ -30,7 +30,9 @@ export const fetchMyArtworkForEdit = createServerFn({ method: 'GET' })
       where: ownedBy(user.id, artworkId),
       include: artworkInclude,
     });
+
     if (!artwork) throw notFound();
+
     return ArtworkSchema.parse(artwork);
   });
 
@@ -42,8 +44,10 @@ export const fetchMyArtworkStats = createServerFn({ method: 'GET' })
       prisma.artwork.groupBy({ by: ['status'], where: ownedBy(user.id), _count: true }),
       prisma.artwork.aggregate({ where: ownedBy(user.id), _sum: { viewCount: true } }),
     ]);
+
     const count = (status: ArtworkStatus) =>
       byStatus.find(group => group.status === status)?._count ?? 0;
+
     return {
       total: byStatus.reduce((sum, group) => sum + group._count, 0),
       published: count('PUBLISHED'),

@@ -9,6 +9,7 @@ export function imageHeader(bytes: Uint8Array) {
   try {
     const { type, width, height } = imageSize(bytes);
     const mimeType = type === 'jpg' ? 'image/jpeg' : `image/${type}`;
+
     return Object.hasOwn(IMAGE_FORMATS, mimeType) ? { mimeType, width, height } : null;
   } catch {
     return null;

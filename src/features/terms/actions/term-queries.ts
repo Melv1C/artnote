@@ -10,6 +10,7 @@ import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
 const usage = { _count: { select: { artworks: true } } } as const;
+
 const withUsage = <T extends { _count: { artworks: number } }>({ _count, ...term }: T) => ({
   ...term,
   usageCount: _count.artworks,
@@ -20,6 +21,7 @@ export const fetchTerms = createServerFn({ method: 'GET' })
   .validator(TermFiltersSchema)
   .handler(async ({ data: filters }) => {
     const ids = await idsContainingWords('term', ['label', 'definition'], filters.search);
+
     const where: Prisma.TermWhereInput = ids ? { id: { in: ids } } : {};
 
     const [totalCount, terms] = await Promise.all([
@@ -43,6 +45,8 @@ export const fetchTerm = createServerFn({ method: 'GET' })
   .validator(IdSchema)
   .handler(async ({ data: termId }) => {
     const term = await prisma.term.findUnique({ where: { id: termId } });
+
     if (!term) throw notFound();
+
     return TermSchema.parse(term);
   });

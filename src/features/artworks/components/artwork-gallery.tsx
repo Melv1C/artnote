@@ -23,12 +23,15 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
 
   useEffect(() => {
     const rail = railRef.current;
+
     if (rail?.clientWidth) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
   }, []);
 
   const goTo = (next: number) => {
     const rail = railRef.current;
+
     if (!rail) return;
+
     rail.scrollTo({ left: next * rail.clientWidth, behavior: 'smooth' });
   };
 
@@ -50,6 +53,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
           className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
           onScroll={event => {
             const rail = event.currentTarget;
+
             setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
           }}
         >
@@ -132,6 +136,7 @@ function GalleryArrow({
   onClick: () => void;
 }) {
   const Icon = side === 'left' ? ChevronLeft : ChevronRight;
+
   return (
     <button
       type="button"

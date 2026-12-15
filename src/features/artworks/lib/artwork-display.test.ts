@@ -7,9 +7,11 @@ describe('artistNames', () => {
   it('joins names the French way', () => {
     expect(artistNames([])).toBe('');
     expect(artistNames([artist('Pieter', 'Bruegel l’Ancien')])).toBe('Pieter Bruegel l’Ancien');
+
     expect(artistNames([artist('Hubert', 'van Eyck'), artist('Jan', 'van Eyck')])).toBe(
       'Hubert van Eyck et Jan van Eyck',
     );
+
     expect(artistNames([artist('A', 'A'), artist('B', 'B'), artist('C', 'C')])).toBe(
       'A A, B B et C C',
     );
@@ -46,11 +48,13 @@ describe('cartelLine', () => {
     expect(cartelLine(artwork, ['place', 'artist', 'year'])).toBe(
       'Pieter Bruegel l’Ancien, vers 1560, Musées royaux des Beaux-Arts',
     );
+
     expect(cartelLine(artwork, ['year', 'place'])).toBe('vers 1560, Musées royaux des Beaux-Arts');
   });
 
   it('leaves out what is unknown, the date included when there is no artist', () => {
     expect(cartelLine({ ...artwork, artists: [] }, ['artist', 'year'])).toBe('vers 1560');
+
     expect(cartelLine({ artists: [], creationYear: null, place: null }, ['artist', 'year'])).toBe(
       '',
     );

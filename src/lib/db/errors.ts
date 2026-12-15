@@ -9,6 +9,7 @@ export async function orNotFound<T>(write: Promise<T>) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       throw notFound();
     }
+
     throw error;
   }
 }

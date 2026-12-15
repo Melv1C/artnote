@@ -31,8 +31,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
   const confirm = useCallback<Confirm>(next => {
     resolver.current?.(false);
+
     setOptions(next);
+
     setOpen(true);
+
     return new Promise(resolve => {
       resolver.current = resolve;
     });
@@ -40,7 +43,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
   const settle = (value: boolean) => {
     resolver.current?.(value);
+
     resolver.current = null;
+
     setOpen(false);
   };
 
@@ -87,6 +92,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
 export function useConfirm() {
   const confirm = use(ConfirmContext);
+
   if (!confirm) throw new Error('useConfirm must be used within a ConfirmProvider');
+
   return confirm;
 }

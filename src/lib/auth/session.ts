@@ -9,5 +9,6 @@ import { auth } from './server-auth';
  */
 export async function getUser() {
   const session = await auth.api.getSession({ headers: getRequestHeaders() });
+
   return parseSessionUser(session?.user);
 }

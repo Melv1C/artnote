@@ -33,6 +33,7 @@ export function SignUpForm() {
 
   const onSubmit = async (data: SignUpInput) => {
     setIsLoading(true);
+
     setError(null);
 
     try {
@@ -45,12 +46,14 @@ export function SignUpForm() {
       // WARNING: an address that already has an account also succeeds, so the answer tells nobody who has one
       if (result.error) {
         setError('Erreur lors de la création du compte');
+
         return;
       }
 
       setSentTo(data.email);
     } catch (err) {
       console.error('Sign up error:', err);
+
       setError('Une erreur est survenue lors de la création du compte');
     } finally {
       setIsLoading(false);

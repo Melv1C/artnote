@@ -17,10 +17,13 @@ import type { RootLoaderData } from '../../__root';
 export const Route = createFileRoute('/artworks/$artworkId/$slug')({
   loader: async ({ params }) => {
     const artwork = await fetchPublishedArtwork({ data: params.artworkId });
+
     const current = noticeParams(artwork);
+
     if (params.slug !== current.slug) {
       throw redirect({ to: '/artworks/$artworkId/$slug', params: current, statusCode: 301 });
     }
+
     return artwork;
   },
   head: ({ loaderData: artwork, matches }) => {
@@ -62,8 +65,11 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
 
 function ArtworkPage() {
   const artwork = Route.useLoaderData();
+
   useNoticeReading(artwork.id, artwork.title);
+
   useRecordNoticeView(artwork.id);
+
   useMarkNoticeOpened(artwork);
 
   return (

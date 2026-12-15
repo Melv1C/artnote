@@ -1,4 +1,5 @@
 type UmamiPayload = Record<string, unknown> & { url?: string };
+
 type Umami = { track: (payload: (props: UmamiPayload) => UmamiPayload) => unknown };
 
 declare global {
@@ -21,10 +22,14 @@ export function trackEvent(payload: UmamiPayload) {
       console.error(error);
     }
   };
+
   if (window.umami || document.readyState === 'complete') {
     run();
+
     return () => {};
   }
+
   window.addEventListener('load', run, { once: true });
+
   return () => window.removeEventListener('load', run);
 }

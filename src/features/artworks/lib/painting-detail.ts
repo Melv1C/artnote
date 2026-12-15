@@ -18,9 +18,13 @@ const EPSILON = 1e-9;
 /** Reads `data-detail-region="x,y,w,h"`; null unless it is a rectangle inside the image. */
 export function parseDetailRegion(value: string | null | undefined) {
   const numbers = value?.split(',').map(part => (part.trim() ? Number(part) : NaN)) ?? [];
+
   if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
+
   const [x, y, w, h] = numbers;
+
   if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 + EPSILON || y + h > 1 + EPSILON) return null;
+
   return { x, y, w, h };
 }
 
@@ -31,6 +35,7 @@ export function drawnRegion(start: { x: number; y: number }, end: { x: number; y
   const step = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * STEPS);
   const [left, right] = [step(start.x), step(end.x)].sort((a, b) => a - b);
   const [top, bottom] = [step(start.y), step(end.y)].sort((a, b) => a - b);
+
   return {
     x: left / STEPS,
     y: top / STEPS,
@@ -68,6 +73,7 @@ export function fitDetail(
   const width = region.w * image.width;
   const height = region.h * image.height;
   const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
+
   const offset = (
     start: number,
     size: number,
@@ -79,12 +85,14 @@ export function fitDetail(
   ) => {
     const centred = freeStart + (freeSize - detailSize * scale) / 2 - detailStart * scale;
     const covering = clamp(centred, frameSize - (start + size) * scale, -start * scale);
+
     return clamp(
       covering,
       freeStart - detailStart * scale,
       freeStart + freeSize - (detailStart + detailSize) * scale,
     );
   };
+
   return {
     scale,
     x: offset(

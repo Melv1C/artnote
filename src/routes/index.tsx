@@ -25,6 +25,7 @@ export const Route = createFileRoute('/')({
 
 function HomePage() {
   const { latest } = Route.useLoaderData();
+
   useEmailConfirmationToast();
 
   return (
@@ -69,12 +70,15 @@ type Latest = ReturnType<typeof fetchLatestPublishedArtworks>;
 
 function Featured({ latest }: { latest: Latest }) {
   const [artwork] = use(latest);
+
   if (!artwork) return null;
+
   return <FeaturedNotice artwork={artwork} />;
 }
 
 function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
   const artistAndDate = cartelLine(artwork, ['artist', 'year']);
+
   return (
     <Link
       to="/artworks/$artworkId/$slug"
@@ -112,11 +116,13 @@ function useEmailConfirmationToast() {
 
   useEffect(() => {
     if (!confirmation) return;
+
     if (error) {
       toast.error('Ce lien n’est plus valable. Connectez-vous pour en recevoir un nouveau.');
     } else {
       toast.success('Adresse email confirmée');
     }
+
     void navigate({ search: {}, replace: true });
   }, [confirmation, error, navigate]);
 }
@@ -135,6 +141,7 @@ function FeaturedSkeleton() {
 
 function Recent({ latest }: { latest: Latest }) {
   const recent = use(latest).slice(1);
+
   if (recent.length === 0) return null;
 
   return (

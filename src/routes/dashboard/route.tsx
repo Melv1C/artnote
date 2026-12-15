@@ -19,6 +19,7 @@ export const Route = createFileRoute('/dashboard')({
 
     if (!user || !canViewDashboard) {
       setUnauthorizedStatus();
+
       throw new Error(UNAUTHORIZED_ERROR);
     }
 

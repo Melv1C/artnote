@@ -42,17 +42,20 @@ export function UserRowActions({ user }: { user: User }) {
   const change = (mutate: () => Promise<unknown>, messages: { success: string; failure: string }) =>
     runMutation(async () => {
       await mutate();
+
       await refresh();
     }, messages);
 
   const handleCopyId = async () => {
     try {
       await navigator.clipboard.writeText(user.id);
+
       toast.success('ID utilisateur copié dans le presse-papiers', {
         description: `ID: ${user.id}`,
       });
     } catch (error) {
       console.error('Copying user id failed:', error);
+
       toast.error('Impossible de copier l’ID');
     }
   };
@@ -67,7 +70,9 @@ export function UserRowActions({ user }: { user: User }) {
     const reason = prompt(
       `Suspension de ${formatDuration(SUSPENSION_SECONDS * 1000)}. Raison (optionnel) :`,
     );
+
     if (reason === null) return;
+
     await change(() => banUser({ data: { userId: user.id, banReason: reason || undefined } }), {
       success: 'Utilisateur suspendu',
       failure: 'L’utilisateur n’a pas pu être suspendu.',
@@ -86,10 +91,13 @@ export function UserRowActions({ user }: { user: User }) {
       description: `Vous verrez le site comme cette personne, pendant ${formatDuration(IMPERSONATION_SECONDS * 1000)} au plus.`,
       confirmLabel: 'Continuer',
     });
+
     if (!confirmed) return;
+
     await runMutation(
       async () => {
         await impersonateUser({ data: user.id });
+
         window.location.reload();
       },
       { failure: 'La connexion en tant que cet utilisateur a échoué.' },
@@ -141,6 +149,7 @@ export function UserRowActions({ user }: { user: User }) {
         confirmLabel="Supprimer le compte"
         onDelete={async () => {
           await deleteUser({ data: user.id });
+
           await refresh();
         }}
         messages={{

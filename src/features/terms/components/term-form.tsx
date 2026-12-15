@@ -25,11 +25,13 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
   const navigate = useNavigate();
   const done = onDone ?? (() => void navigate({ to: '/dashboard/terms' }));
   const queryClient = useQueryClient();
+
   const { onSubmit, isPending, field, fieldError } = useValidatedForm(
     TermFormSchema,
     async data => {
       let duplicate = false;
       let termId = term?.id;
+
       const saved = await runMutation(
         async () => {
           try {
@@ -37,8 +39,10 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
             else termId = await createTerm({ data });
           } catch (error) {
             duplicate = error instanceof Error && error.message === DUPLICATE_TERM_LABEL;
+
             throw error;
           }
+
           await queryClient.invalidateQueries({ queryKey: termKeys.all });
         },
         {
@@ -46,7 +50,9 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
           failure: 'Le terme n’a pas pu être enregistré.',
         },
       );
+
       if (saved) done(termId);
+
       if (duplicate) return { label: [DUPLICATE_TERM_LABEL] };
     },
   );

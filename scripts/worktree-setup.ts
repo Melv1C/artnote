@@ -42,10 +42,13 @@ async function pickDevPort(slug: string) {
     (hash, code) => (hash * 31 + code) >>> 0,
     0,
   );
+
   for (let i = 0; i < DEV_PORT_RANGE; i++) {
     const port = FIRST_DEV_PORT + ((offset + i) % DEV_PORT_RANGE);
+
     if (await isPortFree(port)) return port;
   }
+
   throw new Error(
     `No free port between ${FIRST_DEV_PORT} and ${FIRST_DEV_PORT + DEV_PORT_RANGE - 1}.`,
   );
@@ -53,19 +56,25 @@ async function pickDevPort(slug: string) {
 
 function readMainEnv() {
   const main = read('git', 'worktree', 'list', '--porcelain').match(/^worktree (.+)$/m)?.[1];
+
   if (!main || resolve(main) === resolve('.')) return null;
+
   const file = join(main, ENV_FILE);
+
   return existsSync(file) ? { file, content: readFileSync(file, 'utf8') } : null;
 }
 
 async function writeWorktreeEnv() {
   const slug = worktreeSlug();
   const database = worktreeDatabaseName(slug);
+
   const port = await pickDevPort(slug);
+
   const mainEnv = readMainEnv();
   const fromMain = parse(mainEnv?.content ?? '');
 
   const example = readFileSync('.env.example', 'utf8');
+
   const content = buildWorktreeEnv(example, mainEnv?.content ?? null, {
     BASE_URL: `http://localhost:${port}`,
     PRISMA_DATABASE_URL: withDatabase(parse(example).PRISMA_DATABASE_URL ?? '', database),
@@ -74,26 +83,32 @@ async function writeWorktreeEnv() {
     }),
     ...(!fromMain.CRON_SECRET && { CRON_SECRET: randomBytes(24).toString('base64url') }),
   });
+
   // WARNING: owner-only: the file can hold the staging QA passwords
   writeFileSync(ENV_FILE, content, { mode: 0o600 });
 
   const source = mainEnv ? `.env.example and ${mainEnv.file}` : '.env.example';
+
   console.log(
     `Wrote ${ENV_FILE} from ${source}: database ${database}, app on http://localhost:${port}`,
   );
 }
 
 if (!existsSync(ENV_FILE)) await writeWorktreeEnv();
+
 loadEnvFiles();
 
 databaseName(assertLocalDatabase(process.env.PRISMA_DATABASE_URL));
 
 run('docker', 'compose', 'up', '-d', '--wait', 'db', 'storage');
+
 run('docker', 'compose', 'run', '--rm', 'storage-init');
+
 run('prisma', 'generate');
 
 // WARNING: import only after the Prisma client is generated
 const { prepareLocalDatabase } = await import('./local-database');
+
 await prepareLocalDatabase({ drop: reset });
 
 console.log(`\nReady. Run \`vp run dev\` and open ${process.env.BASE_URL}`);

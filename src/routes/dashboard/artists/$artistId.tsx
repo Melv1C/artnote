@@ -13,6 +13,7 @@ export const Route = createFileRoute('/dashboard/artists/$artistId')({
 
 function EditArtistPage() {
   const artist = Route.useLoaderData();
+
   return (
     <FormPage title={artistFullName(artist)} description="Modifier l’artiste">
       <ArtistForm artist={artist} />

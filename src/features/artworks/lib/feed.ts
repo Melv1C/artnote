@@ -22,11 +22,13 @@ const XML_ENTITIES: Record<string, string> = {
   '>': '&gt;',
   '"': '&quot;',
 };
+
 const escapeXml = (text: string) => text.replace(/[&<>"]/g, char => XML_ENTITIES[char]!);
 const tag = (name: string, text: string) => `<${name}>${escapeXml(text)}</${name}>`;
 
 function itemXml(siteUrl: string, notice: FeedNotice) {
   const image = mainImage(notice.images)?.image;
+
   return [
     '<item>',
     tag('title', notice.title),
@@ -54,5 +56,6 @@ export function feedXml(siteUrl: string, notices: FeedNotice[]) {
     ...(notices[0] ? [tag('lastBuildDate', notices[0].publishedAt.toUTCString())] : []),
     ...notices.map(notice => itemXml(siteUrl, notice)),
   ];
+
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n${channel.join('\n')}\n</channel>\n</rss>\n`;
 }

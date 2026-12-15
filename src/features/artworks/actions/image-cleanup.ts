@@ -14,12 +14,18 @@ export async function deleteUnusedImages() {
     artworks: { none: {} },
     createdAt: { lt: new Date(Date.now() - UNUSED_IMAGE_GRACE_MS) },
   };
+
   const images = await prisma.image.findMany({ where: unused, select: { id: true, url: true } });
+
   let deleted = 0;
+
   for (const image of images) {
     if (!(await deletePublicImage(ARTWORK_IMAGE_FOLDER, image.url))) continue;
+
     const { count } = await prisma.image.deleteMany({ where: { id: image.id, ...unused } });
+
     deleted += count;
   }
+
   return deleted;
 }

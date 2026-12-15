@@ -41,29 +41,39 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
   const handleFileUpload = async (files: File[]) => {
     if (images.length + files.length > MAX_IMAGES_PER_NOTICE) {
       toast.error(`Maximum ${MAX_IMAGES_PER_NOTICE} images autorisées`);
+
       return;
     }
 
     setIsUploading(true);
+
     const results = await Promise.allSettled(
       files.map(file => {
         const formData = new FormData();
+
         formData.append('file', file);
+
         return uploadArtworkImage({ data: formData });
       }),
     );
+
     setIsUploading(false);
 
     const uploaded = results.flatMap(result =>
       result.status === 'fulfilled' ? [result.value] : [],
     );
+
     const failed = results.flatMap(result => (result.status === 'rejected' ? [result.reason] : []));
+
     if (uploaded.length > 0) {
       onChange(attachImages(images, uploaded));
+
       toast.success(plural(uploaded.length, 'image téléchargée', 'images téléchargées'));
     }
+
     if (failed.length > 0) {
       console.error('Image upload failed:', failed);
+
       toast.error(`Erreur lors du téléchargement de ${plural(failed.length, 'image')}`);
     }
   };
@@ -77,6 +87,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
+
     onChange(moveAttachment(images, result.source.index, result.destination.index));
   };
 

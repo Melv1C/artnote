@@ -22,6 +22,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [biography, setBiography] = useState(() => biographyHtml(artist?.biography ?? null));
+
   const { onSubmit, isPending, field, fieldError } = useValidatedForm(
     ArtistFormSchema,
     async data => {
@@ -30,6 +31,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           await (artist
             ? updateArtist({ data: { ...data, id: artist.id } })
             : createArtist({ data }));
+
           await queryClient.invalidateQueries({ queryKey: artistKeys.all });
         },
         {
@@ -37,6 +39,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           failure: 'L’artiste n’a pas pu être enregistré.',
         },
       );
+
       if (saved) await navigate({ to: '/dashboard/artists' });
     },
   );

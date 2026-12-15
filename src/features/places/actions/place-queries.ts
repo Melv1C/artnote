@@ -21,6 +21,7 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
       idsContaining('place', ['city'], filters.city),
       idsContaining('place', ['country'], filters.country),
     ]);
+
     const where = buildPlaceWhere(filters, textIds);
 
     const [totalCount, places] = await Promise.all([
@@ -46,7 +47,9 @@ export const fetchPlace = createServerFn({ method: 'GET' })
   .validator(IdSchema)
   .handler(async ({ data: placeId }) => {
     const place = await prisma.place.findUnique({ where: { id: placeId } });
+
     if (!place) throw notFound();
+
     return PlaceSchema.parse(place);
   });
 

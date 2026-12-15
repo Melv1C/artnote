@@ -8,10 +8,14 @@ const lastRecordedAt = new Map<string, number>();
 export function useRecordNoticeView(artworkId: string) {
   useEffect(() => {
     const now = Date.now();
+
     if (now - (lastRecordedAt.get(artworkId) ?? 0) < VIEW_DEDUPLICATION_WINDOW_MS) return;
+
     lastRecordedAt.set(artworkId, now);
+
     recordNoticeView({ data: artworkId }).catch(error => {
       lastRecordedAt.delete(artworkId);
+
       console.error('Recording notice view failed:', error);
     });
   }, [artworkId]);

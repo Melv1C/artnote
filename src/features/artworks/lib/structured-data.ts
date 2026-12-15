@@ -18,6 +18,7 @@ type JsonLdNotice = Pick<PublicArtwork, 'title' | 'creationYear' | 'medium' | 'd
  */
 export function visualArtworkJsonLd(notice: JsonLdNotice, url: string) {
   const { place } = notice;
+
   const data = {
     '@context': 'https://schema.org',
     '@type': 'VisualArtwork',
@@ -47,5 +48,6 @@ export function visualArtworkJsonLd(notice: JsonLdNotice, url: string) {
         }
       : undefined,
   };
+
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }

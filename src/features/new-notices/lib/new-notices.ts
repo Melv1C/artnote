@@ -12,7 +12,9 @@ export function isNewNotice(
   seen: SeenNotices | null,
 ) {
   if (!seen || !notice.publishedAt) return false;
+
   const publishedAt = notice.publishedAt.getTime();
+
   return publishedAt > seen.seenAt && (seen.opened[notice.id] ?? 0) < publishedAt;
 }
 
@@ -24,8 +26,10 @@ export function isNewNotice(
 export function mergeSeenNotices(a: SeenNotices, b: SeenNotices) {
   const seenAt = Math.max(a.seenAt, b.seenAt);
   const opened: Record<string, number> = {};
+
   for (const [id, at] of [...Object.entries(a.opened), ...Object.entries(b.opened)]) {
     if (at > seenAt && at > (opened[id] ?? 0)) opened[id] = at;
   }
+
   return { seenAt, opened };
 }

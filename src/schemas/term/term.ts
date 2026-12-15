@@ -20,5 +20,7 @@ export const TermWithUsageSchema = TermSchema.extend({
 });
 
 export type Term = z.infer<typeof TermSchema>;
+
 export type PublicTerm = z.infer<typeof PublicTermSchema>;
+
 export type TermWithUsage = z.infer<typeof TermWithUsageSchema>;

@@ -38,6 +38,7 @@ interface PlaceFormProps {
 export function PlaceForm({ place }: PlaceFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
   const [fields, setFields] = useState<AddressFields>({
     latitude: place?.latitude.toString() ?? '',
     longitude: place?.longitude.toString() ?? '',
@@ -45,7 +46,9 @@ export function PlaceForm({ place }: PlaceFormProps) {
     city: place?.city ?? '',
     country: place?.country ?? '',
   });
+
   const position = parsePosition(fields.latitude, fields.longitude);
+
   const setField = (name: keyof AddressFields) => (value: string) =>
     setFields(current => ({ ...current, [name]: value }));
 
@@ -58,8 +61,10 @@ export function PlaceForm({ place }: PlaceFormProps) {
   }, []);
 
   const [focus, setFocus] = useState<PlacePosition | null>(null);
+
   const handleAddressPick = (result: AddressResult) => {
     setFields(current => applyAddressResult(current, result));
+
     setFocus({ latitude: result.latitude, longitude: result.longitude });
   };
 
@@ -69,6 +74,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
       const saved = await runMutation(
         async () => {
           await (place ? updatePlace({ data: { ...data, id: place.id } }) : createPlace({ data }));
+
           await queryClient.invalidateQueries({ queryKey: placeKeys.all });
         },
         {
@@ -76,6 +82,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
           failure: 'Le lieu n’a pas pu être enregistré.',
         },
       );
+
       if (saved) await navigate({ to: '/dashboard/places' });
     },
   );

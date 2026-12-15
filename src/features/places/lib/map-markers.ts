@@ -28,10 +28,13 @@ interface SourceFeature {
  */
 export function mapMarkers(features: SourceFeature[]) {
   const markers = new Map<string, MapMarker>();
+
   for (const { geometry, properties } of features) {
     if (geometry.type !== 'Point' || !properties) continue;
+
     const [longitude, latitude] = geometry.coordinates;
     const noticeCount = Number(properties.noticeCount);
+
     const marker: MapMarker = properties.cluster
       ? {
           key: `cluster-${String(properties.cluster_id)}`,
@@ -49,8 +52,10 @@ export function mapMarkers(features: SourceFeature[]) {
           longitude,
           latitude,
         };
+
     if (!markers.has(marker.key)) markers.set(marker.key, marker);
   }
+
   return [...markers.values()];
 }
 
@@ -68,6 +73,7 @@ export function hiddenInGroup(
     place.longitude <= east &&
     place.latitude >= south &&
     place.latitude <= north;
+
   return (
     inView &&
     markers.length > 0 &&

@@ -17,6 +17,8 @@ export function pushAvailability({
   permission: NotificationPermission;
 }) {
   if (platform === 'ios' && !installed) return 'install-first' as const;
+
   if (!supported) return 'unsupported' as const;
+
   return permission === 'denied' ? ('blocked' as const) : ('available' as const);
 }

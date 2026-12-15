@@ -24,7 +24,9 @@ const SRC = join(import.meta.dirname, '..');
 const sourceFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const path = join(dir, entry.name);
+
     if (entry.isDirectory()) return entry.name === 'generated' ? [] : sourceFiles(path);
+
     return /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.test.ts') ? [path] : [];
   });
 
@@ -37,6 +39,7 @@ const serverFunctions: ServerFn[] = files.flatMap(({ file, source }) =>
     const handlerAt = source.indexOf('.handler(', match.index);
     const builder = source.slice(match.index, handlerAt);
     const handlerParams = source.slice(handlerAt, source.indexOf('=>', handlerAt));
+
     return { name: match[1] ?? '', file: relative(SRC, file), builder, handlerParams };
   }),
 );
@@ -47,6 +50,7 @@ describe('server functions', () => {
       (count, { source }) => count + (source.match(/createServerFn\(/g)?.length ?? 0),
       0,
     );
+
     expect(serverFunctions).toHaveLength(calls);
   });
 
@@ -56,6 +60,7 @@ describe('server functions', () => {
       const first = builder.match(/\.middleware\(\[\s*([\w(]+)/)?.[1] ?? '';
       const source = files.find(entry => relative(SRC, entry.file) === file)?.source ?? '';
       const isAlias = source.includes(`const ${first} = requirePermission(`);
+
       expect(GUARDS.some(guard => first.startsWith(guard)) || isAlias, first).toBe(true);
     },
   );
@@ -77,6 +82,7 @@ describe('server functions', () => {
 
   it('lists only public functions that exist', () => {
     const names = new Set(serverFunctions.map(fn => fn.name));
+
     for (const name of PUBLIC_SERVER_FUNCTIONS) expect(names).toContain(name);
   });
 });

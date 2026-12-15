@@ -10,6 +10,7 @@ describe('pagination', () => {
       totalPages: 3,
       hasMore: true,
     });
+
     expect(paginate(3, 50, 120).hasMore).toBe(false);
     expect(paginate(1, 50, 0)).toMatchObject({ totalPages: 0, hasMore: false });
   });

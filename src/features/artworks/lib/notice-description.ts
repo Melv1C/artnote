@@ -19,8 +19,11 @@ export function noticeDescription(html: string | null) {
     )
     .replace(/\s+/g, ' ')
     .trim();
+
   if (text.length <= MAX_LENGTH) return text || null;
+
   const cut = text.slice(0, MAX_LENGTH);
+
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
 

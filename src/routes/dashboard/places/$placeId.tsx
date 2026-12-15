@@ -12,6 +12,7 @@ export const Route = createFileRoute('/dashboard/places/$placeId')({
 
 function EditPlacePage() {
   const place = Route.useLoaderData();
+
   return (
     <FormPage title={place.name} description="Modifier le lieu">
       <PlaceForm place={place} />

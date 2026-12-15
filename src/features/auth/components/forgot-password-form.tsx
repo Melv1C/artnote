@@ -29,6 +29,7 @@ export function ForgotPasswordForm() {
 
   const onSubmit = async ({ email }: ForgotPasswordInput) => {
     setIsLoading(true);
+
     setError(null);
 
     try {
@@ -36,14 +37,19 @@ export function ForgotPasswordForm() {
         email,
         redirectTo: '/reinitialiser-mot-de-passe',
       });
+
       if (result.error) {
         console.error('Password reset request error:', result.error);
+
         setError('Une erreur est survenue lors de l’envoi du lien');
+
         return;
       }
+
       setSent(true);
     } catch (err) {
       console.error('Password reset request error:', err);
+
       setError('Une erreur est survenue lors de l’envoi du lien');
     } finally {
       setIsLoading(false);

@@ -10,5 +10,6 @@ export async function buildSitemap() {
     where: publishedWhere,
     select: { id: true, title: true, updatedAt: true },
   });
+
   return sitemapXml(env.BASE_URL, notices);
 }

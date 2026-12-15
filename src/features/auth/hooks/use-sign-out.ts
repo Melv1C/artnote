@@ -8,10 +8,12 @@ import { useRouter } from '@tanstack/react-router';
  */
 export function useSignOut() {
   const router = useRouter();
+
   return () =>
     runMutation(
       async () => {
         await signOut();
+
         await router.navigate({ to: '/' });
       },
       { success: 'Vous êtes déconnecté', failure: 'La déconnexion a échoué. Réessayez.' },

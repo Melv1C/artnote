@@ -29,8 +29,10 @@ interface ArtworkImageViewerProps {
 }
 
 const MAX_SCALE = 6;
+
 const maxScaleOf = (image: HTMLImageElement) =>
   Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);
+
 const GAP = 8;
 
 /**
@@ -60,9 +62,12 @@ export function ArtworkImageViewer({
   const panning = zoomed && !caption;
 
   const [shown, setShown] = useState({ open, startIndex });
+
   if (shown.open !== open || shown.startIndex !== startIndex) {
     setShown({ open, startIndex });
+
     if (open) setIndex(startIndex);
+
     setCaptionClosed(false);
   }
 
@@ -73,11 +78,15 @@ export function ArtworkImageViewer({
   const fitToDetail = (i: number, image: HTMLImageElement, maxScale: number) => {
     const zoomer = zoomers.current[i];
     const screen = zoomer?.instance.wrapperComponent;
+
     if (!detail || i !== startIndex || !zoomer || !screen) return;
+
     const frame = screen.getBoundingClientRect();
     const k = frame.width / screen.offsetWidth;
+
     const local = (element: Element) => {
       const rect = element.getBoundingClientRect();
+
       return {
         left: (rect.left - frame.left) / k,
         top: (rect.top - frame.top) / k,
@@ -87,11 +96,13 @@ export function ArtworkImageViewer({
         height: rect.height / k,
       };
     };
+
     const size = { width: screen.offsetWidth, height: screen.offsetHeight };
     const left = previous.current ? local(previous.current).right + GAP : 0;
     const right = next.current ? local(next.current).left - GAP : size.width;
     const top = (topBar.current ? local(topBar.current).bottom : 0) + GAP;
     const bottom = (captionBox.current ? local(captionBox.current).top : size.height) - GAP;
+
     const fit = fitDetail(
       detail.region,
       local(image),
@@ -99,12 +110,15 @@ export function ArtworkImageViewer({
       size,
       maxScale,
     );
+
     detailScale.current = fit.scale;
+
     void zoomer.setTransform(fit.x, fit.y, fit.scale, 0);
   };
 
   const showWholeWork = () => {
     setCaptionClosed(true);
+
     void zoomers.current[index]?.resetTransform();
   };
 
@@ -114,16 +128,23 @@ export function ArtworkImageViewer({
 
   useEffect(() => {
     if (!api) return;
+
     const onSelect = () => {
       const selected = api.selectedScrollSnap();
+
       setIndex(selected);
+
       setZoomed(false);
+
       setCaptionClosed(true);
+
       zoomers.current.forEach((zoomer, i) => {
         if (i !== selected) void zoomer?.resetTransform(0);
       });
     };
+
     api.on('select', onSelect);
+
     return () => {
       api.off('select', onSelect);
     };
@@ -140,11 +161,14 @@ export function ArtworkImageViewer({
         }}
         onCloseAutoFocus={event => {
           event.preventDefault();
+
           opener.current?.focus();
         }}
         onKeyDown={event => {
           if (panning) return;
+
           if (event.key === 'ArrowLeft') api?.scrollPrev();
+
           if (event.key === 'ArrowRight') api?.scrollNext();
         }}
       >
@@ -197,7 +221,9 @@ export function ArtworkImageViewer({
                   panning={{ disabled: !panning }}
                   onTransform={(_, state) => {
                     if (i !== index) return;
+
                     setZoomed(state.scale > 1.01);
+
                     if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01)
                       setCaptionClosed(true);
                   }}
@@ -223,7 +249,9 @@ export function ArtworkImageViewer({
                           decoding="async"
                           onLoad={event => {
                             const maxScale = maxScaleOf(event.currentTarget);
+
                             setMaxScales(scales => ({ ...scales, [i]: maxScale }));
+
                             fitToDetail(i, event.currentTarget, maxScale);
                           }}
                         />
@@ -302,6 +330,7 @@ function ZoomButton({
       type="button"
       onClick={event => {
         event.stopPropagation();
+
         onClick();
       }}
       className="size-11 rounded-full text-white hover:bg-white/20 hover:text-white md:size-11"

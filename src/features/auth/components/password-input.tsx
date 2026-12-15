@@ -5,6 +5,7 @@ import { useState } from 'react';
 /** A password field with a button to show what was typed, which saves retyping on a phone. */
 export function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, 'type'>) {
   const [visible, setVisible] = useState(false);
+
   return (
     <div className="relative">
       <Input {...props} type={visible ? 'text' : 'password'} className="pr-11" />

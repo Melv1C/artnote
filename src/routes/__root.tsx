@@ -26,6 +26,7 @@ export type RootLoaderData = Awaited<ReturnType<typeof loadRoot>>;
 
 async function loadRoot() {
   const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);
+
   return { siteUrl, umamiWebsiteId };
 }
 
@@ -83,13 +84,17 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: PropsWithChildren) {
   useUmamiPageViews();
+
   useEffect(() => {
     document.documentElement.dataset.hydrated = '';
   }, []);
+
   const nonce = useRouter().options.ssr?.nonce;
+
   const hasOwnLayout = useMatches({
     select: matches => matches.some(match => match.staticData.hasOwnLayout),
   });
+
   return (
     <html suppressHydrationWarning lang="fr" className="h-full">
       <head>

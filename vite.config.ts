@@ -70,7 +70,7 @@ export default defineConfig(({ mode }) => {
         'landmines/no-prefix-cluster': 'error',
         'landmines/no-explicit-return-types': 'error',
         'landmines/no-inline-hex-encoding': 'error',
-        'landmines/padding-between-statements': 'off',
+        'landmines/padding-between-statements': 'error',
         'landmines/no-comments': ['error', { allow: ['WARNING'] }],
         'landmines/no-scripts-directory': 'off',
         'landmines/package-scripts': 'off',

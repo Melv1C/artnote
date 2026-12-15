@@ -24,8 +24,11 @@ export const UserSchema = z.object({
  */
 export function parseSessionUser(sessionUser: unknown) {
   if (!sessionUser) return null;
+
   const user = UserSchema.safeParse(sessionUser);
+
   if (!user.success) console.error('Session user does not match UserSchema:', user.error.issues);
+
   return user.data ?? null;
 }
 

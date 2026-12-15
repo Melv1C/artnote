@@ -4,7 +4,9 @@ const MOBILE_QUERY = '(width < 48rem)';
 
 function subscribe(onChange: () => void) {
   const mql = window.matchMedia(MOBILE_QUERY);
+
   mql.addEventListener('change', onChange);
+
   return () => mql.removeEventListener('change', onChange);
 }
 

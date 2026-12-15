@@ -15,6 +15,7 @@ describe('imageKey', () => {
     expect(imageKey('https://lh3.googleusercontent.com/avatars/u1-a.png', publicUrl, prefix)).toBe(
       null,
     );
+
     expect(imageKey(`${publicUrl}-old/avatars/u1-a.png`, publicUrl, prefix)).toBe(null);
   });
 

@@ -25,10 +25,12 @@ export function NoticeTextViewer({
 }) {
   const termIdList = terms.map(({ id }) => id).join();
   const imageIdList = imageIds.join();
+
   const extensions = useMemo(
     () => readerNoticeMarks(new Set(termIdList.split(',')), new Set(imageIdList.split(','))),
     [termIdList, imageIdList],
   );
+
   const [opened, setOpened] = useState<{ term: PublicTerm; element: HTMLElement } | null>(null);
 
   const toggleTerm = (target: EventTarget) => {
@@ -36,9 +38,13 @@ export function NoticeTextViewer({
       target instanceof Element
         ? target.closest<HTMLElement>(`[${TERM_ID_ATTRIBUTE}][role=button]`)
         : null;
+
     const term = terms.find(({ id }) => id === element?.getAttribute(TERM_ID_ATTRIBUTE));
+
     if (!element || !term) return false;
+
     setOpened(current => (current?.element === element ? null : { term, element }));
+
     return true;
   };
 
@@ -47,12 +53,18 @@ export function NoticeTextViewer({
       target instanceof Element
         ? target.closest<HTMLElement>('[data-detail-image][role=button]')
         : null;
+
     const region = parseDetailRegion(element?.dataset.detailRegion);
+
     if (!element?.dataset.detailImage || !region) return false;
+
     element.focus();
+
     onOpenDetail({ imageId: element.dataset.detailImage, region, text: element.textContent ?? '' });
+
     return true;
   };
+
   const activate = (target: EventTarget) => toggleTerm(target) || openDetail(target);
 
   return (

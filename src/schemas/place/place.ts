@@ -27,4 +27,5 @@ export const PlaceWithRelationsSchema = PlaceSchema.extend({
 });
 
 export type Place = z.infer<typeof PlaceSchema>;
+
 export type PlaceWithRelations = z.infer<typeof PlaceWithRelationsSchema>;

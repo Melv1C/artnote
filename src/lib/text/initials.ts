@@ -5,7 +5,10 @@ export function initials(name: string | null | undefined) {
     .split(/[\s-]+/)
     .filter(Boolean)
     .map(word => word[0]);
+
   if (letters.length === 0) return '?';
+
   const picked = letters.length > 2 ? [letters[0], letters[letters.length - 1]] : letters;
+
   return picked.join('').toUpperCase();
 }

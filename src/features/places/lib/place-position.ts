@@ -14,7 +14,9 @@ export const POSITION_ZOOM = 15;
 
 function parseCoordinate(value: string, name: keyof typeof COORDINATE_LIMITS) {
   if (value.trim() === '') return null;
+
   const coordinate = Number(value);
+
   return Number.isFinite(coordinate) && Math.abs(coordinate) <= COORDINATE_LIMITS[name]
     ? coordinate
     : null;
@@ -27,6 +29,7 @@ function parseCoordinate(value: string, name: keyof typeof COORDINATE_LIMITS) {
 export function parsePosition(latitude: string, longitude: string) {
   const lat = parseCoordinate(latitude, 'latitude');
   const lng = parseCoordinate(longitude, 'longitude');
+
   return lat === null || lng === null ? null : { latitude: lat, longitude: lng };
 }
 

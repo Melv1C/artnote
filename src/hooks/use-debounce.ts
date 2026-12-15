@@ -8,6 +8,7 @@ export function useDebounce<T>(value: T) {
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedValue(value), TYPING_PAUSE_MS);
+
     return () => clearTimeout(timeout);
   }, [value]);
 

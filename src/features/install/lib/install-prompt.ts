@@ -17,9 +17,11 @@ export function installPlatform({
   canPrompt: boolean;
 }) {
   if (canPrompt) return 'android';
+
   if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) {
     return 'ios';
   }
+
   return null;
 }
 
@@ -37,5 +39,6 @@ export function installPromptView({
   now: number;
 }) {
   if (!platform || installed) return null;
+
   return dismissedAt !== null && now - dismissedAt < DISMISS_FOR_MS ? 'card' : 'strip';
 }

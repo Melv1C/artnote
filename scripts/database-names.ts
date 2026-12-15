@@ -25,15 +25,19 @@ export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/.test(name);
 /** `url` with its database replaced by `name`: same server, login and options. */
 export function withDatabase(url: string, name: string) {
   const database = new URL(url);
+
   database.pathname = `/${name}`;
+
   return database.toString();
 }
 
 /** The database a URL names. Scripts quote it into SQL, so it must match [a-z0-9_]+. */
 export function databaseName(url: string) {
   const name = decodeURIComponent(new URL(url).pathname.slice(1));
+
   if (!/^[a-z0-9_]+$/.test(name)) {
     throw new Error(`Database name "${name}" must be lowercase letters, digits and underscores.`);
   }
+
   return name;
 }

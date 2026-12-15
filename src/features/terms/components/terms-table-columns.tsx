@@ -44,6 +44,7 @@ export const columns: PagedColumnDef<TermWithUsage>[] = [
 
 function TermRowActions({ term }: { term: TermWithUsage }) {
   const queryClient = useQueryClient();
+
   return (
     <RowMenu>
       <EditMenuItem link={<Link to="/dashboard/terms/$termId" params={{ termId: term.id }} />} />
@@ -52,6 +53,7 @@ function TermRowActions({ term }: { term: TermWithUsage }) {
         consequence={`Ce terme est utilisé dans ${plural(term.usageCount, 'notice')}.`}
         onDelete={async () => {
           await deleteTerm({ data: term.id });
+
           await queryClient.invalidateQueries({ queryKey: termKeys.all });
         }}
         messages={{ deleted: 'Terme supprimé', failed: 'Le terme n’a pas pu être supprimé.' }}

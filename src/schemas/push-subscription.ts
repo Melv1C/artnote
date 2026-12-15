@@ -11,6 +11,7 @@ const PUSH_SERVICE_HOSTS = [
 
 function isPushServiceHost(endpoint: string) {
   const hostname = URL.parse(endpoint)?.hostname ?? '';
+
   return PUSH_SERVICE_HOSTS.some(host => hostname === host || hostname.endsWith(`.${host}`));
 }
 

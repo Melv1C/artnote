@@ -31,18 +31,22 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
           idsMatching('artist', ['firstName', 'lastName'], [word]),
           idsMatching('place', ['name', 'city'], [word]),
         ]);
+
         return { artworks, artists, places };
       }),
     );
+
     const where = buildArtworkWhere(filters, words);
     const orderBy = buildArtworkOrderBy(filters);
     const window = pageWindow(filters.page, NOTICES_PAGE_SIZE);
+
     const [totalCount, found] = await Promise.all([
       prisma.artwork.count({ where }),
       filters.sort === 'artist'
         ? findPageByArtist(where, orderBy, filters.order, window)
         : prisma.artwork.findMany({ where, include: publicArtworkInclude, orderBy, ...window }),
     ]);
+
     return {
       artworks: PublicArtworkSchema.array().parse(found),
       pagination: paginate(filters.page, NOTICES_PAGE_SIZE, totalCount),
@@ -67,14 +71,18 @@ async function findPageByArtist(
       },
     },
   });
+
   const ids = sortByFirstArtist(ranked, order)
     .slice(skip, skip + take)
     .map(({ id }) => id);
+
   const rows = await prisma.artwork.findMany({
     where: { id: { in: ids } },
     include: publicArtworkInclude,
   });
+
   const byId = new Map(rows.map(row => [row.id, row]));
+
   return ids.flatMap(id => byId.get(id) ?? []);
 }
 
@@ -102,7 +110,9 @@ export const fetchPublishedArtwork = createServerFn({ method: 'GET' })
       where: { id: artworkId, ...publishedWhere },
       include: artworkDetailInclude,
     });
+
     if (!artwork) throw notFound();
+
     return PublicArtworkDetailSchema.parse(artwork);
   });
 
@@ -115,7 +125,9 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
       where: { id: artworkId },
       include: artworkDetailInclude,
     });
+
     if (!artwork) throw notFound();
+
     return PublicArtworkDetailSchema.parse(artwork);
   });
 

@@ -69,6 +69,7 @@ function sortOrderBy({ sort, order }: z.output<typeof ArtworkFiltersSchema>) {
       ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
     default: {
       const exhaustive: never = sort;
+
       return exhaustive;
     }
   }
@@ -80,9 +81,12 @@ type WithArtists = { artists: { artist: { firstName: string; lastName: string } 
 export function sortByFirstArtist<T extends WithArtists>(artworks: T[], order: SortOrder) {
   const name = (artwork: T) => {
     const first = artwork.artists[0]?.artist;
+
     return first ? artistFullName(first) : '';
   };
+
   const direction = order === 'desc' ? -1 : 1;
+
   return artworks.toSorted(
     (a, b) => direction * name(a).localeCompare(name(b), 'fr', { sensitivity: 'base' }),
   );

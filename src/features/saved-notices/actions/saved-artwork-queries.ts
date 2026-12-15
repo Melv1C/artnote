@@ -23,5 +23,6 @@ export const fetchSavedArtworks = createServerFn({ method: 'GET' })
       include: { artwork: { include: publicArtworkInclude } },
       orderBy: { createdAt: 'desc' },
     });
+
     return PublicArtworkSchema.array().parse(saved.map(({ artwork }) => artwork));
   });

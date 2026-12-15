@@ -66,6 +66,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
       await runMutation(
         async () => {
           await changeArtworkStatus({ data: { artworkId: id, status: next } });
+
           await router.invalidate();
         },
         { success: ARTWORK_STATUS[next].done, failure: 'Le statut n’a pas pu être changé' },
@@ -78,6 +79,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
       await runMutation(
         async () => {
           const copyId = await duplicateArtwork({ data: id });
+
           await navigate({
             to: '/dashboard/artworks/$artworkId/edit',
             params: { artworkId: copyId },
@@ -207,6 +209,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
             confirmLabel="Supprimer la notice"
             onDelete={async () => {
               await deleteArtwork({ data: id });
+
               await router.invalidate();
             }}
             messages={{

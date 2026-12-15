@@ -13,15 +13,20 @@ export async function prepareLocalDatabase({ drop }: { drop: boolean }) {
   const name = databaseName(url);
 
   const prisma = createPrismaClient(withDatabase(url, 'postgres'));
+
   try {
     if (drop) {
       await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+
       console.log(`Dropped database ${name}`);
     }
+
     const existing = await prisma.$queryRaw<unknown[]>`
       SELECT 1 FROM pg_database WHERE datname = ${name}`;
+
     if (existing.length === 0) {
       await prisma.$executeRawUnsafe(`CREATE DATABASE "${name}"`);
+
       console.log(`Created database ${name}`);
     }
   } finally {
@@ -29,5 +34,6 @@ export async function prepareLocalDatabase({ drop }: { drop: boolean }) {
   }
 
   execFileSync('prisma', ['migrate', 'deploy'], { stdio: 'inherit' });
+
   execFileSync('prisma', ['db', 'seed'], { stdio: 'inherit' });
 }

@@ -51,5 +51,7 @@ export const PublicArtworkDetailSchema = PublicArtworkSchema.extend({
 });
 
 export type Artwork = z.infer<typeof ArtworkSchema>;
+
 export type PublicArtwork = z.infer<typeof PublicArtworkSchema>;
+
 export type PublicArtworkDetail = z.infer<typeof PublicArtworkDetailSchema>;

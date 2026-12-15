@@ -32,6 +32,7 @@ function StatFigure<T>({
   subtitle,
 }: Pick<StatCardProps<T>, 'data' | 'value' | 'subtitle'>) {
   const resolved = use(data);
+
   return (
     <>
       <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">

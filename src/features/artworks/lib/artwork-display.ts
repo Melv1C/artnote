@@ -8,7 +8,9 @@ interface NamedArtist {
 /** "Pieter Bruegel l’Ancien", or "Hubert van Eyck et Jan van Eyck" for two, "A, B et C" for more. */
 export function artistNames(artists: NamedArtist[]) {
   const names = artists.map(({ artist }) => artistFullName(artist));
+
   if (names.length <= 1) return names[0] ?? '';
+
   return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
 }
 
@@ -20,6 +22,7 @@ export function mainImage<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]) {
 /** The notice page's gallery: the main image first, then the others in the writer's order. */
 export function galleryOrder<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]) {
   const main = mainImage(images);
+
   return main ? [main, ...images.filter(image => image !== main)] : images;
 }
 
@@ -41,6 +44,7 @@ export function cartelLine(artwork: CartelSource, facts: CartelFact[]) {
     year: artwork.creationYear,
     place: artwork.place?.name,
   };
+
   return (['artist', 'year', 'place'] as const)
     .filter(fact => facts.includes(fact))
     .map(fact => values[fact])

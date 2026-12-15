@@ -24,6 +24,7 @@ export function toAddressResults(places: NominatimPlace[]) {
   return places.slice(0, MAX_ADDRESS_RESULTS).map(({ lat, lon, display_name, address = {} }) => {
     const street = address.road && [address.road, address.house_number].filter(Boolean).join(' ');
     const city = address.city ?? address.town ?? address.village ?? address.municipality;
+
     return {
       label: display_name,
       latitude: Number(lat),

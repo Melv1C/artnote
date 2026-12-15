@@ -86,6 +86,7 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
 
 function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
   const queryClient = useQueryClient();
+
   return (
     <RowMenu>
       <EditMenuItem
@@ -96,6 +97,7 @@ function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
         consequence={`Ce lieu conserve ${plural(place.noticeCount, 'notice')}, qui ${isPlural(place.noticeCount) ? 'n’auront' : 'n’aura'} plus de lieu.`}
         onDelete={async () => {
           await deletePlace({ data: place.id });
+
           await queryClient.invalidateQueries({ queryKey: placeKeys.all });
         }}
         messages={{ deleted: 'Lieu supprimé', failed: 'Le lieu n’a pas pu être supprimé.' }}

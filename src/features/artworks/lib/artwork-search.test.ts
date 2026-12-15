@@ -13,6 +13,7 @@ describe('public notice search', () => {
       order: 'sideways',
       page: 2,
     });
+
     expect(search).toEqual({ search: 1890, sort: 'year', order: undefined, page: 2 });
     expect(toArtworkFilters(search)).toMatchObject({ search: '1890', sort: 'year', page: 2 });
   });
@@ -27,6 +28,7 @@ describe('public notice search', () => {
     const where = buildArtworkWhere(filters({ search: 'Ensor', place: 'Musée Magritte' }), [
       { artworks: ['a'], artists: [], places: [] },
     ]);
+
     expect(where).toMatchObject({ status: 'PUBLISHED', publishedAt: { not: null } });
   });
 
@@ -35,6 +37,7 @@ describe('public notice search', () => {
       { artworks: [], artists: ['bruegel'], places: [] },
       { artworks: ['icarus'], artists: [], places: [] },
     ]);
+
     expect(where.AND).toEqual([
       {
         OR: [
@@ -55,6 +58,7 @@ describe('public notice search', () => {
 
   it('narrows to one place by its whole name, not every place whose name contains it', () => {
     const where = buildArtworkWhere(filters({ place: 'Musée Magritte' }), []);
+
     expect(where.AND).toContainEqual({
       place: { name: { equals: 'Musée Magritte', mode: 'insensitive' } },
     });
@@ -62,6 +66,7 @@ describe('public notice search', () => {
 
   it('orders by title by default and breaks ties by title, then id, so pages never overlap', () => {
     expect(buildArtworkOrderBy(filters({}))).toEqual([{ title: 'asc' }, { id: 'asc' }]);
+
     expect(buildArtworkOrderBy(filters({ sort: 'year', order: 'desc' }))).toEqual([
       { creationYear: 'desc' },
       { title: 'asc' },
@@ -73,10 +78,12 @@ describe('public notice search', () => {
     const artwork = (firstName: string, lastName: string) => ({
       artists: [{ artist: { firstName, lastName } }],
     });
+
     const sorted = sortByFirstArtist(
       [artwork('Rik', 'Wouters'), artwork('Émile', 'Claus'), artwork('James', 'Ensor')],
       'asc',
     );
+
     expect(sorted.map(a => a.artists[0]?.artist.lastName)).toEqual(['Claus', 'Ensor', 'Wouters']);
   });
 });

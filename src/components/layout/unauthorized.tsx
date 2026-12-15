@@ -39,6 +39,7 @@ function Unauthorized() {
         open={signingIn}
         onOpenChange={open => {
           setSigningIn(open);
+
           if (!open) void router.invalidate();
         }}
       />

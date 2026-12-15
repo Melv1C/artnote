@@ -46,6 +46,7 @@ export async function idsContainingWords<T extends keyof SearchableColumns>(
   text: string | undefined,
 ) {
   const words = searchWords(text);
+
   return words.length ? idsMatching(table, columns, words) : undefined;
 }
 
@@ -60,19 +61,25 @@ export async function idsMatching<T extends keyof SearchableColumns>(
 ) {
   const matches = words.map(word => {
     const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
+
     const inColumns = columns.map(column => {
       const value = Prisma.raw(`"${column}"`);
+
       const searched = htmlColumns.has(column)
         ? entities.reduce(
             (text, [entity, character]) => Prisma.sql`replace(${text}, ${entity}, ${character})`,
             Prisma.sql`regexp_replace(regexp_replace(${value}, ${blockTags}, ' ', 'g'), '<[^>]*>', '', 'g')`,
           )
         : value;
+
       return Prisma.sql`unaccent(${searched}) ILIKE unaccent(${pattern})`;
     });
+
     return Prisma.sql`(${Prisma.join(inColumns, ' OR ')})`;
   });
+
   const rows = await prisma.$queryRaw<{ id: string }[]>`
     SELECT id FROM ${Prisma.raw(`"${table}"`)} WHERE ${Prisma.join(matches, ' AND ')}`;
+
   return rows.map(row => row.id);
 }

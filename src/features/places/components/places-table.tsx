@@ -21,6 +21,7 @@ export function PlacesTable() {
     city: '',
     country: '',
   });
+
   const { data, isLoading, isError } = usePlaces({
     page,
     search: debounced.search || undefined,

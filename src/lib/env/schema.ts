@@ -2,6 +2,7 @@ import { z } from '@/lib/zod';
 import { DEFAULT_BASE_URL } from './base-url';
 
 const DEV_AUTH_SECRET = 'dev-only-better-auth-secret';
+
 const STORAGE_KEYS = [
   'S3_ENDPOINT',
   'S3_BUCKET',
@@ -9,6 +10,7 @@ const STORAGE_KEYS = [
   'S3_SECRET_ACCESS_KEY',
   'S3_PUBLIC_URL',
 ] as const;
+
 const VAPID_KEYS = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'] as const;
 
 const envSchema = z
@@ -48,13 +50,17 @@ const envSchema = z
         message: 'required when NODE_ENV=production',
       });
     }
+
     const storageKeys = STORAGE_KEYS.filter(key => env[key] !== undefined);
+
     if (storageKeys.length > 0 && storageKeys.length < STORAGE_KEYS.length) {
       for (const key of STORAGE_KEYS.filter(key => env[key] === undefined)) {
         ctx.addIssue({ code: 'custom', path: [key], message: 'set all S3_* variables, or none' });
       }
     }
+
     const vapidKeys = VAPID_KEYS.filter(key => env[key] !== undefined);
+
     if (vapidKeys.length > 0 && vapidKeys.length < VAPID_KEYS.length) {
       for (const key of VAPID_KEYS.filter(key => env[key] === undefined)) {
         ctx.addIssue({
@@ -109,9 +115,12 @@ function withProtocol(url: string) {
  */
 export function parseEnv(source: Record<string, string | undefined>) {
   const result = envSchema.safeParse(source);
+
   if (!result.success) {
     const issues = result.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`);
+
     throw new Error(`Invalid environment variables:\n${issues.join('\n')}`);
   }
+
   return result.data;
 }

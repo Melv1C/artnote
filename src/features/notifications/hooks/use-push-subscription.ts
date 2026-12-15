@@ -23,17 +23,22 @@ function permission() {
 
 async function currentSubscription() {
   const registration = await navigator.serviceWorker.getRegistration();
+
   return (await registration?.pushManager.getSubscription()) ?? null;
 }
 
 async function subscribe(publicKey: string) {
   await navigator.serviceWorker.register(SERVICE_WORKER_URL);
+
   const registration = await navigator.serviceWorker.ready;
+
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: publicKey,
   });
+
   const { keys } = subscription.toJSON();
+
   try {
     await subscribeToNotices({
       data: {
@@ -43,14 +48,18 @@ async function subscribe(publicKey: string) {
     });
   } catch (error) {
     await subscription.unsubscribe();
+
     throw error;
   }
 }
 
 async function unsubscribe() {
   const subscription = await currentSubscription();
+
   if (!subscription) return;
+
   await unsubscribeFromNotices({ data: { endpoint: subscription.endpoint } });
+
   await subscription.unsubscribe();
 }
 
@@ -64,12 +73,15 @@ const PUSH_KEY = ['push-device'] as const;
  */
 export function usePushSubscription() {
   const queryClient = useQueryClient();
+
   const { data: publicKey } = useQuery({
     queryKey: ['push-public-key'],
     queryFn: () => getPushPublicKey(),
     staleTime: Infinity,
   });
+
   const { platform } = useInstallPrompt();
+
   const { data: device } = useQuery({
     queryKey: [...PUSH_KEY, platform],
     enabled: Boolean(publicKey),
@@ -81,18 +93,23 @@ export function usePushSubscription() {
         supported: isPushSupported(),
         permission: permission(),
       });
+
       const subscribed =
         availability === 'available' ? (await currentSubscription()) !== null : null;
+
       return { availability, subscribed };
     },
   });
+
   const [pending, setPending] = useState(false);
   const availability: PushAvailability | null = device?.availability ?? null;
   const subscribed = device?.subscribed ?? null;
 
   async function toggle() {
     if (!publicKey || subscribed === null) return;
+
     setPending(true);
+
     const done = subscribed
       ? await runMutation(unsubscribe, {
           success: 'Notifications désactivées sur cet appareil',
@@ -102,8 +119,11 @@ export function usePushSubscription() {
           success: 'Notifications activées sur cet appareil',
           failure: 'Impossible d’activer les notifications',
         });
+
     if (done) trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
+
     await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
+
     setPending(false);
   }
 

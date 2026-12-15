@@ -47,8 +47,10 @@ export const BrokenDetails = Extension.create({
         decorations: state => {
           const imageIds = detailImagesKey.getState(state);
           const broken: Decoration[] = [];
+
           state.doc.descendants((node, pos) => {
             const mark = node.marks.find(({ type }) => type.name === PaintingDetailMark.name);
+
             if (mark && !imageIds?.has(mark.attrs.imageId as string))
               broken.push(
                 Decoration.inline(pos, pos + node.nodeSize, {
@@ -57,6 +59,7 @@ export const BrokenDetails = Extension.create({
                 }),
               );
           });
+
           return DecorationSet.create(state.doc, broken);
         },
       },
@@ -77,15 +80,18 @@ export function PaintingDetailButton({
 }) {
   const [open, setOpen] = useState(false);
   const imageIds = images.map(({ id }) => id).join();
+
   useEffect(() => {
     editor.view.dispatch(editor.state.tr.setMeta(detailImagesKey, new Set(imageIds.split(','))));
   }, [editor, imageIds]);
+
   const { active, overlaps, empty } = useEditorState({
     editor,
     selector: ({ editor }) => {
       const { from, to, empty } = editor.state.selection;
       const { term, paintingDetail } = editor.schema.marks;
       const active = editor.isActive(PaintingDetailMark.name);
+
       return {
         active,
         overlaps:
@@ -96,12 +102,14 @@ export function PaintingDetailButton({
       };
     },
   });
+
   const current = active
     ? (editor.getAttributes(PaintingDetailMark.name) as { imageId: string; region: string })
     : undefined;
 
   const save = (imageId: string, region: DetailRegion) => {
     setOpen(false);
+
     editor
       .chain()
       .focus()
@@ -109,6 +117,7 @@ export function PaintingDetailButton({
       .setMark(PaintingDetailMark.name, { imageId, region: formatDetailRegion(region) })
       .run();
   };
+
   const remove = () =>
     editor
       .chain()
@@ -186,14 +195,17 @@ function DetailDrawing({
   const [imageId, setImageId] = useState(kept?.id ?? images[0].id);
   const [start, setStart] = useState<{ x: number; y: number } | null>(null);
   const [region, setRegion] = useState(kept ? parseDetailRegion(initial?.region) : null);
+
   const imageIndex = Math.max(
     images.findIndex(({ id }) => id === imageId),
     0,
   );
+
   const image = images[imageIndex];
 
   const point = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
+
     return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
   };
 
@@ -214,6 +226,7 @@ function DetailDrawing({
             aria-label={`Image ${index + 1}`}
             onClick={() => {
               setImageId(option.id);
+
               setRegion(null);
             }}
             className={cn(
@@ -229,8 +242,11 @@ function DetailDrawing({
         className="relative mx-auto w-fit cursor-crosshair overflow-hidden touch-none select-none"
         onPointerDown={event => {
           event.preventDefault();
+
           event.currentTarget.setPointerCapture(event.pointerId);
+
           setStart(point(event));
+
           setRegion(null);
         }}
         onPointerMove={event => start && setRegion(drawnRegion(start, point(event)))}

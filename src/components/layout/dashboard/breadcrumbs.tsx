@@ -13,6 +13,7 @@ export function DashboardBreadcrumbs() {
       <ol className="flex items-center gap-1.5 text-sm">
         {trail.map((step, index) => {
           const last = index === trail.length - 1;
+
           return (
             <li
               key={step.href}

@@ -22,4 +22,5 @@ export const ArtistWithRelationsSchema = ArtistSchema.extend({
 });
 
 export type Artist = z.infer<typeof ArtistSchema>;
+
 export type ArtistWithRelations = z.infer<typeof ArtistWithRelationsSchema>;

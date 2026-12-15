@@ -55,6 +55,7 @@ function InstallAction({
   className?: string;
 }) {
   if (platform === 'ios') return <IosSteps className={className} />;
+
   return (
     <Button size="lg" className={cn('w-full rounded-full', className)} onClick={install}>
       <Download /> Installer l’application
@@ -77,6 +78,7 @@ export function InstallSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const { platform, install } = useInstallPrompt();
+
   if (!platform) return null;
 
   return (
@@ -102,6 +104,7 @@ export function InstallSheet({
           platform={platform}
           install={() => {
             onOpenChange(false);
+
             install();
           }}
           className={platform === 'ios' ? 'rounded-2xl bg-muted/60 p-4' : undefined}
@@ -123,6 +126,7 @@ export function InstallSheet({
 export function InstallStrip() {
   const { platform, view, opened, dismiss } = useInstallPrompt();
   const [sheetOpen, setSheetOpen] = useState(false);
+
   if (!platform || view !== 'strip') return null;
 
   return (
@@ -131,6 +135,7 @@ export function InstallStrip() {
         type="button"
         onClick={() => {
           setSheetOpen(true);
+
           opened();
         }}
         className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
@@ -159,6 +164,7 @@ export function InstallStrip() {
 /** On the home page, on phones, while the strip is dismissed: the offer stays within reach. */
 export function InstallCard({ className }: { className?: string }) {
   const { platform, view, install } = useInstallPrompt();
+
   if (!platform || view !== 'card') return null;
 
   return (

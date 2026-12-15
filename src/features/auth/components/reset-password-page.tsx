@@ -44,6 +44,7 @@ export function ResetPasswordPage({ token }: { token: string | undefined }) {
           onInvalidToken={() => setState('invalid')}
           onSuccess={() => {
             setState('done');
+
             setSigningIn(true);
           }}
         />
@@ -71,20 +72,26 @@ function ResetPasswordForm({
 
   const onSubmit = async ({ password }: ResetPasswordInput) => {
     setIsLoading(true);
+
     try {
       const result = await resetPassword({ newPassword: password, token });
+
       if (result.error) {
         if (result.error.code === 'INVALID_TOKEN') {
           onInvalidToken();
         } else {
           console.error('Password reset error:', result.error);
+
           toast.error('Une erreur est survenue lors du changement de mot de passe');
         }
+
         return;
       }
+
       onSuccess();
     } catch (err) {
       console.error('Password reset error:', err);
+
       toast.error('Une erreur est survenue lors du changement de mot de passe');
     } finally {
       setIsLoading(false);

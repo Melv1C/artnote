@@ -34,8 +34,10 @@ export function placesToGeoJSON(places: MapPoint[]) {
 /** The smallest box holding every place, as `[[west, south], [east, north]]`; null without places. */
 export function placesBounds(places: Pick<MapPoint, 'latitude' | 'longitude'>[]) {
   if (places.length === 0) return null;
+
   const longitudes = places.map(place => place.longitude);
   const latitudes = places.map(place => place.latitude);
+
   return [
     [Math.min(...longitudes), Math.min(...latitudes)],
     [Math.max(...longitudes), Math.max(...latitudes)],

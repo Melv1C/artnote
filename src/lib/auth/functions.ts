@@ -12,6 +12,7 @@ export const UNAUTHORIZED_ERROR = 'UNAUTHORIZED';
 
 export const getDashboardAccess = createServerFn({ method: 'GET' }).handler(async () => {
   const user = await getUser();
+
   return { user, canViewDashboard: canViewDashboard(user) };
 });
 
@@ -22,7 +23,9 @@ export const getDashboardAccess = createServerFn({ method: 'GET' }).handler(asyn
  */
 export const requireAuth = createMiddleware({ type: 'function' }).server(async ({ next }) => {
   const user = await getUser();
+
   if (!user) throw new Error(UNAUTHORIZED_ERROR);
+
   return next({ context: { user } });
 });
 
@@ -31,6 +34,7 @@ export const requirePermission = (permissions: PermissionCheck) =>
     .middleware([requireAuth])
     .server(({ next, context }) => {
       if (!hasRolePermission(context.user.role, permissions)) throw new Error(UNAUTHORIZED_ERROR);
+
       return next();
     });
 

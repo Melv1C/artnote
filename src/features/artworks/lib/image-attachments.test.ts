@@ -31,11 +31,13 @@ describe('image attachments', () => {
       { imageId: 'b', sortOrder: 1, isMain: false },
       { imageId: 'c', sortOrder: 2, isMain: false },
     ]);
+
     expect(three[0]).toMatchObject({ legend: null, source: null, image: image('a') });
   });
 
   it('adds new images after the current ones, keeping the main image', () => {
     const withMain = setMainImage(three, 'b');
+
     expect(summary(attachImages(withMain, [image('d')]))).toEqual([
       { imageId: 'a', sortOrder: 0, isMain: false },
       { imageId: 'b', sortOrder: 1, isMain: true },
@@ -54,6 +56,7 @@ describe('image attachments', () => {
 
   it('keeps a single main image when another image is removed', () => {
     const withMain = setMainImage(three, 'c');
+
     expect(summary(detachImage(withMain, 'a'))).toEqual([
       { imageId: 'b', sortOrder: 0, isMain: false },
       { imageId: 'c', sortOrder: 1, isMain: true },
@@ -65,11 +68,13 @@ describe('image attachments', () => {
       { imageId: 'b', sortOrder: 0, isMain: true },
       { imageId: 'c', sortOrder: 1, isMain: false },
     ]);
+
     expect(detachImage(attachImages([], [image('a')]), 'a')).toEqual([]);
   });
 
   it('sets a legend or a source, an empty text clearing it', () => {
     const legended = editAttachment(three, 'b', 'legend', '<em>Icare</em>');
+
     expect(legended[1]?.legend).toBe('<em>Icare</em>');
     expect(editAttachment(legended, 'b', 'legend', '')[1]?.legend).toBeNull();
     expect(editAttachment(three, 'b', 'source', 'KIK-IRPA')[1]?.source).toBe('KIK-IRPA');

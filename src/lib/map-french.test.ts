@@ -28,6 +28,7 @@ describe('withFrenchLabels', () => {
         },
       ]),
     );
+
     expect(result.layers[0]).toMatchObject({
       layout: {
         'text-field': ['coalesce', ['get', 'name:fr'], ['get', 'name']],
@@ -43,11 +44,13 @@ describe('withFrenchLabels', () => {
       source: 'openmaptiles',
       layout: { 'text-field': ['to-string', ['get', 'ref']] },
     };
+
     expect(withFrenchLabels(style([road])).layers[0]).toEqual(road);
   });
 
   it('leaves layers without labels', () => {
     const water: LayerSpecification = { id: 'water', type: 'fill', source: 'openmaptiles' };
+
     expect(withFrenchLabels(style([water])).layers[0]).toEqual(water);
   });
 });

@@ -156,6 +156,7 @@ export function TablePager({
     outOf && outOf.count !== totalCount
       ? `${plural(totalCount, outOf.noun)} sur ${outOf.count}`
       : `${totalCount} au total`;
+
   const paged = pageCount > 1 || page > 1;
 
   return (

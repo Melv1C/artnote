@@ -5,6 +5,7 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
   'base64',
 );
+
 const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -16,6 +17,7 @@ describe('imageHeader', () => {
       width: 3,
       height: 2,
     });
+
     expect(imageHeader(new Uint8Array(GIF))).toEqual({
       mimeType: 'image/gif',
       width: 1,

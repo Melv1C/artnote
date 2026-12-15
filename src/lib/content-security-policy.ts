@@ -4,6 +4,7 @@
  */
 export function contentSecurityPolicy(nonce: string, filesUrl: string | null) {
   const files = filesUrl ? ` ${new URL(filesUrl).origin}` : '';
+
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,

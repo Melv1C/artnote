@@ -26,10 +26,15 @@ export async function readImageUpload(formData: FormData) {
   const result = ImageUploadSchema.safeParse({
     file: formData.get('file'),
   });
+
   if (!result.success) throw new Error(result.error.issues[0]?.message ?? 'Image invalide');
+
   const bytes = new Uint8Array(await result.data.file.arrayBuffer());
+
   const header = imageHeader(bytes);
+
   if (!header) throw new Error(`Formats acceptés : ${IMAGE_FORMAT_NAMES}`);
+
   return { bytes, size: bytes.byteLength, ...header };
 }
 
@@ -52,8 +57,10 @@ const s3 =
  */
 export async function uploadPublicImage(prefix: string, image: ImageUpload) {
   if (!storage || !s3) throw new Error("Le stockage des images n'est pas configuré");
+
   const extension = IMAGE_FORMATS[image.mimeType]?.extensions[0] ?? '.img';
   const key = `${prefix}${randomUUID()}${extension}`;
+
   await s3.send(
     new PutObjectCommand({
       Bucket: storage.bucket,
@@ -63,6 +70,7 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
       CacheControl: 'public, max-age=31536000, immutable',
     }),
   );
+
   return { url: `${storage.publicUrl}/${key}` };
 }
 
@@ -73,12 +81,16 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
  */
 export async function deletePublicImage(prefix: string, url: string | null) {
   const key = storage && imageKey(url, storage.publicUrl, prefix);
+
   if (!key || !s3) return true;
+
   try {
     await s3.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));
+
     return true;
   } catch (error) {
     console.error(`Failed to delete the image ${key}`, error);
+
     return false;
   }
 }

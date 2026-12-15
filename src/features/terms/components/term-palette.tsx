@@ -24,6 +24,7 @@ import { TermMark } from './term-mark';
  */
 export function TermButton({ editor }: { editor: Editor }) {
   const [search, setSearch] = useState<string | null>(null);
+
   const { active, onDetail, empty } = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -41,15 +42,21 @@ export function TermButton({ editor }: { editor: Editor }) {
 
   const openPalette = () => {
     const { from, to } = editor.state.selection;
+
     setSearch(editor.state.doc.textBetween(from, to, ' ').trim());
   };
+
   const close = () => setSearch(null);
+
   const link = (termId: string) => {
     close();
+
     editor.chain().focus().extendMarkRange(TermMark.name).setMark(TermMark.name, { termId }).run();
   };
+
   const unlink = () => {
     close();
+
     editor.chain().focus().extendMarkRange(TermMark.name).unsetMark(TermMark.name).run();
   };
 
@@ -100,12 +107,15 @@ function TermPalette({
   const [search, setSearch] = useState(initialSearch);
   const [creating, setCreating] = useState(false);
   const query = useDebounce(search.trim());
+
   const { data, isPlaceholderData } = useTerms({
     search: query || undefined,
     limit: MAX_PAGE_SIZE,
   });
+
   const terms = data?.terms ?? [];
   const label = search.trim();
+
   const canCreate =
     label &&
     query === label &&

@@ -47,10 +47,12 @@ export function SavedNoticesPage() {
 
 function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
   const queryClient = useQueryClient();
+
   const remove = () =>
     runMutation(
       async () => {
         await unsaveArtwork({ data: artwork.id });
+
         await queryClient.invalidateQueries({ queryKey: savedArtworkKeys.all });
       },
       { failure: 'La notice n’a pas pu être retirée de vos notices enregistrées' },

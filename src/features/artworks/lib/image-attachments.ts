@@ -9,6 +9,7 @@ function normalize(attachments: EditorAttachment[]) {
     0,
     attachments.findIndex(attachment => attachment.isMain),
   );
+
   return attachments.map((attachment, index) => ({
     ...attachment,
     sortOrder: index,
@@ -32,8 +33,11 @@ export const attachImages = (attachments: EditorAttachment[], images: Image[]) =
 
 export function moveAttachment(attachments: EditorAttachment[], from: number, to: number) {
   const moved = attachments[from];
+
   if (!moved) return attachments;
+
   const rest = attachments.toSpliced(from, 1);
+
   return normalize(rest.toSpliced(to, 0, moved));
 }
 

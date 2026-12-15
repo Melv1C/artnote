@@ -15,6 +15,7 @@ export const fetchUsers = createServerFn({ method: 'GET' })
       query: { limit: USER_LIST_LIMIT, offset: 0 },
       headers: getRequestHeaders(),
     });
+
     return { users: UserSchema.array().parse(result.users), total: result.total };
   });
 
@@ -26,9 +27,13 @@ export const fetchUserStats = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
   .handler(async () => {
     const startOfThisWeek = new Date();
+
     startOfThisWeek.setDate(startOfThisWeek.getDate() - startOfThisWeek.getDay());
+
     startOfThisWeek.setHours(0, 0, 0, 0);
+
     const startOfLastWeek = new Date(startOfThisWeek);
+
     startOfLastWeek.setDate(startOfThisWeek.getDate() - 7);
 
     const [total, admins, newThisWeek, newLastWeek] = await Promise.all([
@@ -37,5 +42,6 @@ export const fetchUserStats = createServerFn({ method: 'GET' })
       prisma.user.count({ where: { createdAt: { gte: startOfThisWeek } } }),
       prisma.user.count({ where: { createdAt: { gte: startOfLastWeek, lt: startOfThisWeek } } }),
     ]);
+
     return { total, admins, newThisWeek, newLastWeek };
   });

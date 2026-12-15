@@ -11,8 +11,10 @@ import { trackEvent } from './track-event';
  */
 export function useUmamiPageViews() {
   const path = useRouterState({ select: measuredPagePath });
+
   useEffect(() => {
     if (!path) return;
+
     return trackEvent({ url: new URL(path, window.location.origin).href });
   }, [path]);
 }

@@ -7,6 +7,7 @@ const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;'
  */
 export function biographyHtml(biography: string | null) {
   if (!biography || /^\s*</.test(biography)) return biography ?? '';
+
   return biography
     .split(/\r?\n/)
     .filter(line => line.trim())

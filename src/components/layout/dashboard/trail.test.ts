@@ -11,16 +11,19 @@ describe('dashboardTrail', () => {
 
   it('names the section and the page, not the ids', () => {
     expect(labels('/dashboard/artworks')).toEqual(['Tableau de bord', 'Mes notices']);
+
     expect(labels('/dashboard/artworks/create')).toEqual([
       'Tableau de bord',
       'Mes notices',
       'Nouveau',
     ]);
+
     expect(labels('/dashboard/artworks/abc123/edit')).toEqual([
       'Tableau de bord',
       'Mes notices',
       'Modifier',
     ]);
+
     expect(labels('/dashboard/artists/abc123')).toEqual([
       'Tableau de bord',
       'Artistes',

@@ -67,15 +67,19 @@ function ClickToPlace({ onChange }: Pick<PlacePositionMapProps, 'onChange'>) {
 
   useEffect(() => {
     if (!map) return;
+
     const handleClick = ({ lngLat, originalEvent }: MapMouseEvent) => {
       if (
         originalEvent.target instanceof Element &&
         originalEvent.target.closest('.maplibregl-marker')
       )
         return;
+
       onChange({ latitude: lngLat.lat, longitude: lngLat.lng });
     };
+
     map.on('click', handleClick);
+
     return () => {
       map.off('click', handleClick);
     };
@@ -91,9 +95,12 @@ function FollowPosition({ position }: Pick<PlacePositionMapProps, 'position'>) {
 
   useEffect(() => {
     if (!map || latitude === undefined || longitude === undefined) return;
+
     const { x, y } = map.project([longitude, latitude]);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
+
     if (x >= EDGE && x <= width - EDGE && y >= PIN_HEIGHT + EDGE && y <= height - EDGE) return;
+
     map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), FOLLOW_ZOOM) });
   }, [map, latitude, longitude]);
 
@@ -105,6 +112,7 @@ function FlyToFocus({ focus }: Pick<PlacePositionMapProps, 'focus'>) {
 
   useEffect(() => {
     if (!map || !focus) return;
+
     map.flyTo({ center: [focus.longitude, focus.latitude], zoom: POSITION_ZOOM });
   }, [map, focus]);
 
