@@ -92,7 +92,7 @@ export const test = base.extend<
   },
 
   attemptSignIn: async ({ page, baseURL }, provide) => {
-    await provide(account => {
+    await provide(async account => {
       const { email, password } =
         typeof account === 'string'
           ? { email: accounts[account], password: SEED_PASSWORD }

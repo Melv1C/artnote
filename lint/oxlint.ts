@@ -20,6 +20,7 @@ export const OXLINT_OFF: Rules = {
     'sort-keys',
   ]),
   ...severity('typescript', 'off', [
+    'consistent-return',
     'explicit-function-return-type',
     'explicit-module-boundary-types',
     'no-confusing-void-expression',
@@ -65,6 +66,9 @@ export const OXLINT_SETTINGS: Rules = {
   'eslint/max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
   'eslint/no-void': ['error', { allowAsStatement: true }],
   'react/jsx-handler-names': ['error', { eventHandlerPrefix: 'handle|on' }],
+  'react/jsx-no-useless-fragment': ['error', { allowExpressions: true }],
+  'typescript/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
+  'typescript/strict-boolean-expressions': ['error', { allowNullableString: true }],
   'import/no-unassigned-import': [
     'error',
     { allow: ['**/*.css', '@tanstack/react-start/server-only'] },
@@ -80,16 +84,18 @@ export const OXLINT_SETTINGS: Rules = {
   'vitest/valid-expect': ['error', { maxArgs: 2 }],
 };
 
+export const UNTYPED: Rules = severity('typescript', 'off', [
+  'no-unsafe-argument',
+  'no-unsafe-assignment',
+  'no-unsafe-call',
+  'no-unsafe-member-access',
+  'no-unsafe-return',
+  'strict-boolean-expressions',
+]);
+
 export const TEST_RELAXED: Rules = {
   'eslint/max-lines-per-function': 'off',
   'node/no-sync': 'off',
-  ...severity('typescript', 'off', [
-    'no-non-null-assertion',
-    'no-unsafe-argument',
-    'no-unsafe-assignment',
-    'no-unsafe-call',
-    'no-unsafe-member-access',
-    'no-unsafe-return',
-    'no-unsafe-type-assertion',
-  ]),
+  ...UNTYPED,
+  ...severity('typescript', 'off', ['no-non-null-assertion', 'no-unsafe-type-assertion']),
 };

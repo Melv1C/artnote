@@ -51,7 +51,7 @@ export function SavedNoticesPage() {
 function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
   const queryClient = useQueryClient();
 
-  const remove = () =>
+  const remove = async () =>
     runMutation(
       async () => {
         await unsaveArtwork({ data: artwork.id });
@@ -67,7 +67,9 @@ function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
       size="sm"
       className="mt-2 rounded-full text-muted-foreground"
       aria-label={`Retirer ${artwork.title}`}
-      onClick={remove}
+      onClick={() => {
+        void remove();
+      }}
     >
       <BookmarkX />
       Retirer

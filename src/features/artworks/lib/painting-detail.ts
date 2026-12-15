@@ -16,8 +16,11 @@ export interface PaintingDetail {
 const EPSILON = 1e-9;
 
 /** Reads `data-detail-region="x,y,w,h"`; null unless it is a rectangle inside the image. */
-export function parseDetailRegion(value: string | null | undefined) {
-  const numbers = value?.split(',').map(part => (part.trim() ? Number(part) : NaN)) ?? [];
+export function parseDetailRegion(value: unknown) {
+  const numbers =
+    typeof value === 'string'
+      ? value.split(',').map(part => (part.trim() ? Number(part) : NaN))
+      : [];
 
   if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
 

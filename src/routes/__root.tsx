@@ -22,9 +22,6 @@ import { ThemeColor } from '@/components/theme/theme-color';
 import { THEME_COLORS } from '@/components/theme/colors';
 import appCss from '../styles.css?url';
 
-/** What the root loads once for every page; child routes' `head` read it from `matches[0]`. */
-export type RootLoaderData = Awaited<ReturnType<typeof loadRoot>>;
-
 async function loadRoot() {
   const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);
 
@@ -93,7 +90,7 @@ function RootDocument({ children }: PropsWithChildren) {
   const nonce = useRouter().options.ssr?.nonce;
 
   const hasOwnLayout = useMatches({
-    select: matches => matches.some(match => match.staticData.hasOwnLayout),
+    select: matches => matches.some(match => match.staticData.hasOwnLayout === true),
   });
 
   return (

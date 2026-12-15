@@ -69,7 +69,7 @@ function HomePage() {
 type Latest = ReturnType<typeof fetchLatestPublishedArtworks>;
 
 function Featured({ latest }: { latest: Latest }) {
-  const [artwork] = use(latest);
+  const artwork = use(latest).at(0);
 
   if (!artwork) return null;
 

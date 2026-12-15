@@ -42,21 +42,21 @@ class MapErrorBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
   { failed: boolean }
 > {
-  constructor(props: { children: ReactNode; fallback: ReactNode }) {
+  public constructor(props: { children: ReactNode; fallback: ReactNode }) {
     super(props);
 
     this.state = { failed: false };
   }
 
-  static getDerivedStateFromError() {
+  public static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: unknown) {
+  public componentDidCatch(error: unknown) {
     console.error('Loading the map failed:', error);
   }
 
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+  public render() {
+    return <>{this.state.failed ? this.props.fallback : this.props.children}</>;
   }
 }

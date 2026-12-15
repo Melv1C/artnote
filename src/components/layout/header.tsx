@@ -19,7 +19,7 @@ export function Header() {
 
           <nav aria-label="Navigation principale" className="hidden md:block">
             <ul className="flex items-center gap-1">
-              {SITE_NAV.filter(item => !item.tabBarOnly).map(item => (
+              {SITE_NAV.filter(item => item.tabBarOnly !== true).map(item => (
                 <li key={item.to}>
                   <Link
                     to={item.to}

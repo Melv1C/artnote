@@ -38,8 +38,8 @@ export function Painting({
           alt={decorative || thumbnail ? '' : image.alt || title}
           width={image.width ?? undefined}
           height={image.height ?? undefined}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'auto'}
+          loading={priority === true ? 'eager' : 'lazy'}
+          fetchPriority={priority === true ? 'high' : 'auto'}
           decoding="async"
           className={cn(
             'h-auto max-h-full w-auto max-w-full object-contain',

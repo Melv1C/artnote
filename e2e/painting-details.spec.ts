@@ -496,7 +496,9 @@ async function openLambDetailTwice(page: Page, settle = 0) {
   for (const close of ['Escape', 'Fermer']) {
     await passage.click();
 
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+    await expect
+      .poll(async () => image.evaluate((img: HTMLImageElement) => img.complete))
+      .toBe(true);
 
     await page.waitForTimeout(settle);
 
@@ -523,8 +525,12 @@ test('a detail lands on it when the image loads before the viewer first measures
 
     // oxlint-disable-next-line landmines/no-test-doubles -- the only way to order the two events (#267)
     window.ResizeObserver = class extends Observer {
-      constructor(callback: ResizeObserverCallback) {
-        super((entries, observer) => setTimeout(() => callback(entries, observer), 500));
+      public constructor(callback: ResizeObserverCallback) {
+        super((entries, observer) => {
+          setTimeout(() => {
+            callback(entries, observer);
+          }, 500);
+        });
       }
     };
   });

@@ -1,4 +1,6 @@
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => {
+  event.waitUntil(self.clients.claim());
+});
 
 self.addEventListener('push', event => {
   const { title, body, image, url } = event.data?.json() ?? {};

@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { runMutation } from '@/lib/run-mutation';
-import { type Artwork } from '@/schemas/artwork/artwork';
+import type { Artwork } from '@/schemas/artwork/artwork';
 import {
   ArtworkEditorSchema,
   type ArtworkEditorValues,

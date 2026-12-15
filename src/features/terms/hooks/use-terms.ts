@@ -11,7 +11,7 @@ export const termKeys = {
 export function useTerms(filters: TermFilters) {
   return useQuery({
     queryKey: termKeys.list(filters),
-    queryFn: () => fetchTerms({ data: filters }),
+    queryFn: async () => fetchTerms({ data: filters }),
     staleTime: 30 * 1000,
     placeholderData: keepPreviousData,
   });

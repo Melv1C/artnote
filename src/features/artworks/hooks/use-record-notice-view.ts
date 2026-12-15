@@ -13,7 +13,7 @@ export function useRecordNoticeView(artworkId: string) {
 
     lastRecordedAt.set(artworkId, now);
 
-    recordNoticeView({ data: artworkId }).catch(error => {
+    recordNoticeView({ data: artworkId }).catch((error: unknown) => {
       lastRecordedAt.delete(artworkId);
 
       console.error('Recording notice view failed:', error);

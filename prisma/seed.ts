@@ -113,4 +113,8 @@ async function main() {
     );
 }
 
-await main().finally(() => prisma.$disconnect());
+try {
+  await main();
+} finally {
+  await prisma.$disconnect();
+}

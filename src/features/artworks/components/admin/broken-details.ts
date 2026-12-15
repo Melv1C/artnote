@@ -6,6 +6,8 @@ import { Extension } from '@tiptap/react';
 
 export type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
 
+const isIdSet = (value: unknown): value is ReadonlySet<string> => value instanceof Set;
+
 export const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
 
 /** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
@@ -16,7 +18,11 @@ export const BrokenDetails = Extension.create({
       key: detailImagesKey,
       state: {
         init: () => new Set(),
-        apply: (tr, imageIds) => tr.getMeta(detailImagesKey) ?? imageIds,
+        apply: (tr, imageIds) => {
+          const next: unknown = tr.getMeta(detailImagesKey);
+
+          return isIdSet(next) ? next : imageIds;
+        },
       },
       props: {
         decorations: state => {
@@ -26,7 +32,12 @@ export const BrokenDetails = Extension.create({
           state.doc.descendants((node, pos) => {
             const mark = node.marks.find(({ type }) => type.name === PaintingDetailMark.name);
 
-            if (mark && !imageIds?.has(mark.attrs.imageId as string))
+            if (
+              mark &&
+              !(
+                typeof mark.attrs.imageId === 'string' && imageIds?.has(mark.attrs.imageId) === true
+              )
+            )
               broken.push(
                 Decoration.inline(pos, pos + node.nodeSize, {
                   class: 'text-destructive line-through',

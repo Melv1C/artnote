@@ -13,7 +13,7 @@ export const savedArtworkKeys = {
 export function useIsArtworkSaved(userId: string | undefined, artworkId: string) {
   return useQuery({
     queryKey: savedArtworkKeys.isSaved(userId, artworkId),
-    queryFn: () => fetchIsArtworkSaved({ data: artworkId }),
+    queryFn: async () => fetchIsArtworkSaved({ data: artworkId }),
     enabled: !!userId,
   });
 }
@@ -22,7 +22,7 @@ export function useIsArtworkSaved(userId: string | undefined, artworkId: string)
 export function useSavedArtworks(userId: string | undefined) {
   return useQuery({
     queryKey: savedArtworkKeys.list(userId),
-    queryFn: () => fetchSavedArtworks(),
+    queryFn: async () => fetchSavedArtworks(),
     enabled: !!userId,
   });
 }

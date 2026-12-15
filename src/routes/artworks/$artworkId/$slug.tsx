@@ -12,7 +12,6 @@ import { noticeSummary } from '@/features/artworks/lib/notice-description';
 import { noticeParams, noticePath } from '@/features/artworks/lib/notice-slug';
 import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import type { RootLoaderData } from '../../__root';
 
 export const Route = createFileRoute('/artworks/$artworkId/$slug')({
   loader: async ({ params }) => {
@@ -31,7 +30,16 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
       return { meta: [{ title: pageTitle('Œuvre non trouvée') }] };
     }
 
-    const { siteUrl } = (matches[0]?.loaderData ?? { siteUrl: '' }) as RootLoaderData;
+    const root: unknown = matches[0]?.loaderData;
+
+    const siteUrl =
+      typeof root === 'object' &&
+      root !== null &&
+      'siteUrl' in root &&
+      typeof root.siteUrl === 'string'
+        ? root.siteUrl
+        : '';
+
     const artists = artistNames(artwork.artists);
     const url = new URL(noticePath(artwork), siteUrl);
     const image = mainImage(artwork.images)?.image;

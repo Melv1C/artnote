@@ -61,7 +61,7 @@ for (const { label, viewport, phone } of [
         await expectNoSidewaysScroll(page);
 
         await expect
-          .poll(() => widthOf(page.getByRole('textbox', { name: search })))
+          .poll(async () => widthOf(page.getByRole('textbox', { name: search })))
           .toBeGreaterThanOrEqual(200);
       });
     }

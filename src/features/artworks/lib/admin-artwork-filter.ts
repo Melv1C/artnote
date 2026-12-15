@@ -1,7 +1,7 @@
 import { matchesWords } from '@/lib/text/search-words';
-import { type ArtworkStatus } from '@/schemas/enums';
+import type { ArtworkStatus } from '@/schemas/enums';
 import type { SortOrder } from './artwork-sort';
-import { ArtworkStatusView, inStatusView } from './artwork-status-views';
+import { inStatusView, type ArtworkStatusView } from './artwork-status-views';
 
 /** The sorts of the dashboard notices list, in the order the menu offers them. */
 export const ADMIN_ARTWORK_SORTS = ['updatedAt', 'createdAt', 'title', 'viewCount'] as const;
@@ -32,7 +32,7 @@ export const ADMIN_ARTWORK_SORT_LABELS: Record<
 };
 
 /** Filters of the dashboard notices list, applied in the browser. */
-export type AdminArtworkFilter = {
+export interface AdminArtworkFilter {
   /** Chosen by the status tabs only */
   view: ArtworkStatusView;
   search: string;
@@ -42,7 +42,7 @@ export type AdminArtworkFilter = {
   createdAfter?: string;
   /** `YYYY-MM-DD`, inclusive */
   createdBefore?: string;
-};
+}
 
 export const DEFAULT_ADMIN_ARTWORK_FILTER: AdminArtworkFilter = {
   view: 'current',
@@ -51,7 +51,7 @@ export const DEFAULT_ADMIN_ARTWORK_FILTER: AdminArtworkFilter = {
   sortOrder: 'desc',
 };
 
-type FilterableArtwork = {
+interface FilterableArtwork {
   title: string;
   medium: string | null;
   creationYear: string | null;
@@ -59,7 +59,7 @@ type FilterableArtwork = {
   createdAt: Date;
   updatedAt: Date;
   viewCount: number;
-};
+}
 
 const startOfDay = (isoDate: string) => new Date(`${isoDate}T00:00:00`);
 const endOfDay = (isoDate: string) => new Date(`${isoDate}T23:59:59.999`);

@@ -27,7 +27,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
 
           event.preventDefault();
 
-          (event.currentTarget as HTMLElement).focus();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
         }}
       >
         <AuthDialogBody onSuccess={() => onOpenChange(false)} />

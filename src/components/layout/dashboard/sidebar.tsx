@@ -131,7 +131,12 @@ export function DashboardSidebar({ user }: { user: User }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={signOut}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => {
+                    void signOut();
+                  }}
+                >
                   <LogOut />
                   Se déconnecter
                 </DropdownMenuItem>

@@ -14,7 +14,7 @@ import {
 
 const ImageUploadSchema = z.object({
   file: z
-    .instanceof(File, { message: 'Aucun fichier fourni' })
+    .instanceof(File, { error: 'Aucun fichier fourni' })
     .refine(file => file.size > 0, { message: 'Le fichier est vide' })
     .refine(file => file.size <= MAX_IMAGE_BYTES, {
       message: `Le fichier est trop volumineux (max ${MAX_IMAGE_MEGABYTES} Mo)`,

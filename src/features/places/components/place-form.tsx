@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { PlaceTypeSchema } from '@/schemas/enums';
-import { type Place } from '@/schemas/place/place';
-import { type AddressResult } from '@/schemas/place/address-search';
+import type { Place } from '@/schemas/place/place';
+import type { AddressResult } from '@/schemas/place/address-search';
 import { COORDINATE_LIMITS, PlaceFormSchema } from '@/schemas/place/form';
 import { useValidatedForm } from '@/components/validated-form';
 import { runMutation } from '@/lib/run-mutation';
@@ -26,7 +26,7 @@ import { applyAddressResult, type AddressFields } from '../lib/address-search';
 import { formatCoordinate, parsePosition, type PlacePosition } from '../lib/place-position';
 import { PLACE_TYPE_LABELS } from '../lib/place-types';
 
-const PlacePositionMap = lazy(() => import('./place-position-map'));
+const PlacePositionMap = lazy(async () => import('./place-position-map'));
 
 const POSITION_MAP_BOX = 'h-72 rounded-md border sm:h-80';
 
@@ -84,6 +84,8 @@ export function PlaceForm({ place }: PlaceFormProps) {
       );
 
       if (saved) await navigate({ to: '/dashboard/places' });
+
+      return {};
     },
   );
 
@@ -212,7 +214,9 @@ export function PlaceForm({ place }: PlaceFormProps) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => navigate({ to: '/dashboard/places' })}
+          onClick={() => {
+            void navigate({ to: '/dashboard/places' });
+          }}
         >
           Annuler
         </Button>

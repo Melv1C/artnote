@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 export function useProfileStats({ enabled }: { enabled: boolean }) {
   return useQuery({
     queryKey: ['profile', 'stats'],
-    queryFn: () => fetchMyArtworkStats(),
+    queryFn: async () => fetchMyArtworkStats(),
     enabled,
     staleTime: 60 * 1000,
   });

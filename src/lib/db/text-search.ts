@@ -4,12 +4,12 @@ import { prisma } from './prisma';
 import { searchWords } from '../text/search-words';
 
 /** The text columns each table can search, as Postgres names them. */
-type SearchableColumns = {
+interface SearchableColumns {
   artist: 'firstName' | 'lastName' | 'biography';
   place: 'name' | 'address' | 'city' | 'country';
   artwork: 'title' | 'medium' | 'notice';
   term: 'label' | 'definition';
-};
+}
 
 const htmlColumns = new Set(['biography', 'notice']);
 

@@ -13,7 +13,7 @@ export const placeKeys = {
 export function usePlaces(filters: PlaceFilters) {
   return useQuery({
     queryKey: placeKeys.list(filters),
-    queryFn: () => fetchPlaces({ data: filters }),
+    queryFn: async () => fetchPlaces({ data: filters }),
     staleTime: 30 * 1000,
     placeholderData: keepPreviousData,
   });

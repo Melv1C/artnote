@@ -1,6 +1,6 @@
 import { matchesWords } from '@/lib/text/search-words';
 import type { UserRole } from '@/schemas/enums';
-import { Account } from './user-accounts';
+import type { Account } from './user-accounts';
 
 /** Filters of the dashboard's account list, applied in the browser; `all` leaves a filter off. */
 export interface UserFilter {
@@ -26,7 +26,7 @@ export function filterUsers<T extends Account>(accounts: T[], filter: UserFilter
       (filter.role === 'all' || account.role === filter.role) &&
       (filter.emailVerified === 'all' ||
         account.emailVerified === (filter.emailVerified === 'verified')) &&
-      (filter.status === 'all' || !account.banned === (filter.status === 'active')),
+      (filter.status === 'all' || (account.banned !== true) === (filter.status === 'active')),
   );
 }
 

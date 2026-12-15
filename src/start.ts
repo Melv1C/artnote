@@ -12,7 +12,7 @@ const SECURITY_HEADERS = {
 };
 
 // WARNING: the Content-Security-Policy only reports its violations until staging shows none (#294)
-const responseHeadersMiddleware = createMiddleware().server(({ next }) => {
+const responseHeadersMiddleware = createMiddleware().server(async ({ next }) => {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) setResponseHeader(name, value);
 
   const tag = robotsTag(env.ALLOW_INDEXING);

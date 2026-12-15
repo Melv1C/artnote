@@ -23,7 +23,7 @@ export const UserSchema = z.object({
  * whose row does not fit the schema (e.g. an unknown role) is treated as signed out.
  */
 export function parseSessionUser(sessionUser: unknown) {
-  if (!sessionUser) return null;
+  if (typeof sessionUser !== 'object' || sessionUser === null) return null;
 
   const user = UserSchema.safeParse(sessionUser);
 

@@ -3,7 +3,7 @@ import { createECDH, randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import { expect, startNotice, test } from './fixtures';
 
-function stubPushManager(page: Page, endpoint: string) {
+async function stubPushManager(page: Page, endpoint: string) {
   return page.addInitScript(endpoint => {
     let current: PushSubscription | null = null;
 
@@ -14,6 +14,7 @@ function stubPushManager(page: Page, endpoint: string) {
         expirationTime: null,
         keys: { p256dh: `B${'a'.repeat(86)}`, auth: 'b'.repeat(22) },
       }),
+      // oxlint-disable-next-line typescript/require-await
       unsubscribe: async () => {
         current = null;
 
@@ -21,7 +22,9 @@ function stubPushManager(page: Page, endpoint: string) {
       },
     } as unknown as PushSubscription;
 
+    // oxlint-disable-next-line typescript/require-await
     PushManager.prototype.subscribe = async () => (current = subscription);
+    // oxlint-disable-next-line typescript/require-await
     PushManager.prototype.getSubscription = async () => current;
 
     Object.defineProperty(Notification, 'permission', { get: () => 'default' });
@@ -36,7 +39,7 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
 
   await stubPushManager(page, endpoint);
 
-  const rows = () => db.pushSubscription.count({ where: { endpoint } });
+  const rows = async () => db.pushSubscription.count({ where: { endpoint } });
 
   await page.goto('/artworks');
 
@@ -90,9 +93,14 @@ test('a writer publishes without waiting for a push service that does not answer
   db,
 }) => {
   let connections = 0;
-  const stalled = createServer(() => connections++);
 
-  await new Promise<void>(resolve => stalled.listen(0, '127.0.0.1', resolve));
+  const stalled = createServer(() => {
+    connections += 1;
+  });
+
+  await new Promise<void>(resolve => {
+    stalled.listen(0, '127.0.0.1', resolve);
+  });
 
   const { port } = stalled.address() as { port: number };
   const endpoint = `https://127.0.0.1:${port}/e2e-${Date.now()}`;

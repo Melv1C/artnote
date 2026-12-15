@@ -15,7 +15,7 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
 
   const cdp = await page.context().newCDPSession(page);
 
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: y === undefined ? [] : [{ x: 195, y }],

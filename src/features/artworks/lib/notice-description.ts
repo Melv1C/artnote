@@ -12,10 +12,15 @@ export function noticeDescription(html: string | null) {
     .replace(/<h[1-6][\s\S]*?<\/h[1-6]>|<sup id="fnref:[\s\S]*?<\/sup>/g, '')
     .replace(/<\/(?:p|li)>|<br\s*\/?>/g, ' ')
     .replace(/<[^>]*>/g, '')
-    .replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (entity, dec, hex, name) =>
-      dec || hex
-        ? String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16))
-        : (ENTITIES[name] ?? entity),
+    .replace(
+      /&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi,
+      (entity: string, dec?: string, hex?: string, name?: string) => {
+        if (dec !== undefined) return String.fromCodePoint(Number(dec));
+
+        if (hex !== undefined) return String.fromCodePoint(parseInt(hex, 16));
+
+        return ENTITIES[name ?? ''] ?? entity;
+      },
     )
     .replace(/\s+/g, ' ')
     .trim();

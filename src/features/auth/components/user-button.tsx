@@ -58,7 +58,12 @@ export function UserButton({ user }: { user: Pick<User, 'name' | 'email' | 'imag
           </DropdownMenuItem>
         </PermissionGate>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={signOut}>
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => {
+            void signOut();
+          }}
+        >
           <LogOut />
           Se déconnecter
         </DropdownMenuItem>

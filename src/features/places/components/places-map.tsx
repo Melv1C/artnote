@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/map';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { MapPlace } from '@/schemas/place/map-place';
-import type { GeoJSONSource } from 'maplibre-gl';
+import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MAP_FIT, placesBounds, placesToGeoJSON } from '../lib/place-map';
 import {
@@ -159,7 +159,9 @@ function PlaceMarkers({
 
       setMarkers([]);
 
-      if (map.getStyle()) {
+      const style = map.getStyle() as StyleSpecification | undefined;
+
+      if (style) {
         if (map.getLayer(sourceId)) map.removeLayer(sourceId);
 
         if (map.getSource(sourceId)) map.removeSource(sourceId);
@@ -170,7 +172,7 @@ function PlaceMarkers({
   useEffect(() => {
     if (!map || !selected) return;
 
-    const view = map.getBounds().toArray() as [[number, number], [number, number]];
+    const view = map.getBounds().toArray();
 
     if (hiddenInGroup(selected, markers, view)) onSelect(null);
   }, [map, selected, markers, onSelect]);

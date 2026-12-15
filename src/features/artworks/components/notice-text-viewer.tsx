@@ -70,7 +70,9 @@ export function NoticeTextViewer({
   return (
     <div
       role="presentation"
-      onClick={event => activate(event.target)}
+      onClick={event => {
+        activate(event.target);
+      }}
       onKeyDown={event => {
         if ((event.key === 'Enter' || event.key === ' ') && activate(event.target))
           event.preventDefault();
@@ -78,12 +80,20 @@ export function NoticeTextViewer({
     >
       <RichTextViewer content={content} extensions={extensions} className={className} />
       {opened && (
-        <Popover open onOpenChange={open => !open && setOpened(null)}>
+        <Popover
+          open
+          onOpenChange={open => {
+            if (!open) {
+              setOpened(null);
+            }
+          }}
+        >
           <PopoverAnchor virtualRef={{ current: opened.element }} />
           <PopoverContent
             aria-label={opened.term.label}
             onInteractOutside={event => {
-              if (opened.element.contains(event.target as Node)) event.preventDefault();
+              if (event.target instanceof Node && opened.element.contains(event.target))
+                event.preventDefault();
             }}
             onEscapeKeyDown={() => opened.element.focus()}
           >

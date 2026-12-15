@@ -12,7 +12,9 @@ export const TermMark = Mark.create({
     termId: {
       default: null,
       parseHTML: element => element.getAttribute(TERM_ID_ATTRIBUTE),
-      renderHTML: attributes => ({ [TERM_ID_ATTRIBUTE]: attributes.termId as string }),
+      renderHTML: (attributes: Record<string, unknown>) => ({
+        [TERM_ID_ATTRIBUTE]: attributes.termId,
+      }),
     },
   }),
   parseHTML: () => [{ tag: `span[${TERM_ID_ATTRIBUTE}]` }],

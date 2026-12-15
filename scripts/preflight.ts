@@ -4,13 +4,13 @@ import { ENV_FILES } from './env-files';
 
 type Command = 'dev' | 'check';
 
-type SetupState = {
+interface SetupState {
   dependencies: boolean;
   envFile: boolean;
   /** PRISMA_DATABASE_URL set in the environment, as CI does instead of a .env */
   databaseUrl: boolean;
   prismaClient: boolean;
-};
+}
 
 /** What `command` needs that this checkout lacks, by path. */
 export function missingSetup(command: Command, state: SetupState) {

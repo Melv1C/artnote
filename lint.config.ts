@@ -1,7 +1,7 @@
 import type { OxlintConfig } from 'vite-plus/lint';
 
 import { LANDMINES_RULES } from './lint/landmines';
-import { OXLINT_OFF, OXLINT_SETTINGS, TEST_RELAXED } from './lint/oxlint';
+import { OXLINT_OFF, OXLINT_SETTINGS, TEST_RELAXED, UNTYPED } from './lint/oxlint';
 import { PACKAGE_RULES, PLAYWRIGHT_RULES, VITEST_PLAYWRIGHT_TWINS } from './lint/packages';
 import { PENDING } from './lint/pending';
 
@@ -47,6 +47,7 @@ export const lint = {
   rules: { ...OXLINT_OFF, ...OXLINT_SETTINGS, ...PACKAGE_RULES, ...LANDMINES_RULES, ...PENDING },
   overrides: [
     { files: ['**/*.test.ts', 'e2e/**'], rules: TEST_RELAXED },
+    { files: ['public/**'], rules: UNTYPED },
     { files: ['**/*.tsx', 'vite.config.ts'], rules: { 'eslint/max-lines-per-function': 'off' } },
     { files: ['src/routes/**'], rules: { 'react/only-export-components': 'off' } },
     {

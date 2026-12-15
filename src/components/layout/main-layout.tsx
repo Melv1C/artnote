@@ -15,7 +15,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   useTrackSeenNotices();
 
   const fillsPhoneScreen = useMatches({
-    select: matches => matches.some(match => match.staticData.fillsPhoneScreen),
+    select: matches => matches.some(match => match.staticData.fillsPhoneScreen === true),
   });
 
   return (

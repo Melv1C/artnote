@@ -1,7 +1,7 @@
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { readStorage, writeStorage } from '@/lib/browser-storage';
 import { SeenNoticesSchema } from '@/schemas/new-notices';
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   createContext,
   useContext,
@@ -49,7 +49,7 @@ function record(change: SeenNotices) {
 
   syncSeenNotices({ data: current() })
     .then(account => store(mergeSeenNotices(current(), account)))
-    .catch(error => console.error('Syncing the seen notices failed:', error));
+    .catch((error: unknown) => console.error('Syncing the seen notices failed:', error));
 }
 
 function subscribe(listener: () => void) {
@@ -126,9 +126,10 @@ export function useHasNewNotices() {
 
   const { data } = useQuery({
     queryKey: ['new-notices', 'published-since', seenNotices?.seenAt],
-    queryFn: () => fetchNoticesPublishedSince({ data: seenNotices!.seenAt }),
-    enabled: !!seenNotices,
+    queryFn: seenNotices
+      ? async () => fetchNoticesPublishedSince({ data: seenNotices.seenAt })
+      : skipToken,
   });
 
-  return !!data?.some(notice => isNewNotice(notice, seenNotices));
+  return data?.some(notice => isNewNotice(notice, seenNotices)) === true;
 }

@@ -1,6 +1,8 @@
 type UmamiPayload = Record<string, unknown> & { url?: string };
 
-type Umami = { track: (payload: (props: UmamiPayload) => UmamiPayload) => unknown };
+interface Umami {
+  track: (payload: (props: UmamiPayload) => UmamiPayload) => unknown;
+}
 
 declare global {
   interface Window {

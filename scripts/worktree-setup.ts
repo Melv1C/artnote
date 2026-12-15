@@ -28,11 +28,15 @@ function worktreeSlug() {
     .replace(/^_|_$/g, '');
 }
 
-function isPortFree(port: number) {
+async function isPortFree(port: number) {
   return new Promise<boolean>(resolve => {
     const server = createServer()
       .once('error', () => resolve(false))
-      .once('listening', () => server.close(() => resolve(true)))
+      .once('listening', () => {
+        server.close(() => {
+          resolve(true);
+        });
+      })
       .listen(port);
   });
 }
@@ -55,7 +59,7 @@ async function pickDevPort(slug: string) {
 }
 
 function readMainEnv() {
-  const main = read('git', 'worktree', 'list', '--porcelain').match(/^worktree (.+)$/m)?.[1];
+  const main = /^worktree (.+)$/m.exec(read('git', 'worktree', 'list', '--porcelain'))?.[1];
 
   if (!main || resolve(main) === resolve('.')) return null;
 

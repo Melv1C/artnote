@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { runMutation } from '@/lib/run-mutation';
 import { UserRoleSchema, type UserRole } from '@/schemas/enums';
-import { type User } from '@/schemas/user/user';
+import type { User } from '@/schemas/user/user';
 import {
   IMPERSONATION_SECONDS,
   SUSPENSION_SECONDS,
@@ -36,10 +36,13 @@ export function UserRowActions({ user }: { user: User }) {
   const router = useRouter();
   const confirm = useConfirm();
 
-  const refresh = () =>
+  const refresh = async () =>
     Promise.all([queryClient.invalidateQueries({ queryKey: userKeys.all }), router.invalidate()]);
 
-  const change = (mutate: () => Promise<unknown>, messages: { success: string; failure: string }) =>
+  const change = async (
+    mutate: () => Promise<unknown>,
+    messages: { success: string; failure: string },
+  ) =>
     runMutation(async () => {
       await mutate();
 
@@ -60,8 +63,8 @@ export function UserRowActions({ user }: { user: User }) {
     }
   };
 
-  const handleEditRole = (role: UserRole) =>
-    change(() => updateUserRole({ data: { userId: user.id, role } }), {
+  const handleEditRole = async (role: UserRole) =>
+    change(async () => updateUserRole({ data: { userId: user.id, role } }), {
       success: `Rôle mis à jour vers ${USER_ROLE_LABELS[role]}`,
       failure: 'Le rôle n’a pas pu être modifié.',
     });
@@ -73,14 +76,17 @@ export function UserRowActions({ user }: { user: User }) {
 
     if (reason === null) return;
 
-    await change(() => banUser({ data: { userId: user.id, banReason: reason || undefined } }), {
-      success: 'Utilisateur suspendu',
-      failure: 'L’utilisateur n’a pas pu être suspendu.',
-    });
+    await change(
+      async () => banUser({ data: { userId: user.id, banReason: reason || undefined } }),
+      {
+        success: 'Utilisateur suspendu',
+        failure: 'L’utilisateur n’a pas pu être suspendu.',
+      },
+    );
   };
 
-  const handleUnbanUser = () =>
-    change(() => unbanUser({ data: { userId: user.id } }), {
+  const handleUnbanUser = async () =>
+    change(async () => unbanUser({ data: { userId: user.id } }), {
       success: 'Suspension levée',
       failure: 'La suspension n’a pas pu être levée.',
     });
@@ -106,7 +112,13 @@ export function UserRowActions({ user }: { user: User }) {
 
   return (
     <RowMenu>
-      <DropdownMenuItem onClick={handleCopyId}>Copier l’ID utilisateur</DropdownMenuItem>
+      <DropdownMenuItem
+        onClick={() => {
+          void handleCopyId();
+        }}
+      >
+        Copier l’ID utilisateur
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>Modifier le rôle</DropdownMenuSubTrigger>
@@ -115,7 +127,9 @@ export function UserRowActions({ user }: { user: User }) {
             {UserRoleSchema.options.map(role => (
               <DropdownMenuItem
                 key={role}
-                onClick={() => handleEditRole(role)}
+                onClick={() => {
+                  void handleEditRole(role);
+                }}
                 disabled={user.role === role}
               >
                 {USER_ROLE_LABELS[role]}
@@ -126,18 +140,30 @@ export function UserRowActions({ user }: { user: User }) {
         </DropdownMenuPortal>
       </DropdownMenuSub>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={handleImpersonateUser}>
+      <DropdownMenuItem
+        onClick={() => {
+          void handleImpersonateUser();
+        }}
+      >
         <UserCheck />
         Se faire passer pour
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {accountStatus(user) === 'suspended' ? (
-        <DropdownMenuItem onClick={handleUnbanUser}>
+        <DropdownMenuItem
+          onClick={() => {
+            void handleUnbanUser();
+          }}
+        >
           <ShieldCheck />
           Lever la suspension
         </DropdownMenuItem>
       ) : (
-        <DropdownMenuItem onClick={handleBanUser}>
+        <DropdownMenuItem
+          onClick={() => {
+            void handleBanUser();
+          }}
+        >
           <Ban />
           Suspendre l’utilisateur
         </DropdownMenuItem>

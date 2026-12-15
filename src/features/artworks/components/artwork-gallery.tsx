@@ -24,7 +24,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
   useEffect(() => {
     const rail = railRef.current;
 
-    if (rail?.clientWidth) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+    if (rail && rail.clientWidth > 0) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
   }, []);
 
   const goTo = (next: number) => {

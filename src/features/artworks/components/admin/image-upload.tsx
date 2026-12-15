@@ -48,7 +48,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
     setIsUploading(true);
 
     const results = await Promise.allSettled(
-      files.map(file => {
+      files.map(async file => {
         const formData = new FormData();
 
         formData.append('file', file);
@@ -63,7 +63,9 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
       result.status === 'fulfilled' ? [result.value] : [],
     );
 
-    const failed = results.flatMap(result => (result.status === 'rejected' ? [result.reason] : []));
+    const failed = results.flatMap(result =>
+      result.status === 'rejected' ? [result.reason as unknown] : [],
+    );
 
     if (uploaded.length > 0) {
       onChange(attachImages(images, uploaded));
@@ -79,7 +81,9 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: handleFileUpload,
+    onDrop: files => {
+      void handleFileUpload(files);
+    },
     accept: ACCEPTED_FORMATS,
     maxSize: MAX_IMAGE_BYTES,
     disabled: isUploading,

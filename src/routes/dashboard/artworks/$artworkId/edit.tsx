@@ -7,7 +7,7 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 import { Eye } from 'lucide-react';
 
 export const Route = createFileRoute('/dashboard/artworks/$artworkId/edit')({
-  loader: ({ params }) => fetchMyArtworkForEdit({ data: params.artworkId }),
+  loader: async ({ params }) => fetchMyArtworkForEdit({ data: params.artworkId }),
   head: () => ({ meta: [{ title: pageTitle('Modifier la notice') }] }),
   component: EditArtworkPage,
 });

@@ -99,7 +99,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
                 Voir les {images.length} images
               </Button>
             )}
-            {!preview && (
+            {preview !== true && (
               <ShareButton title={title} text={artist ? `${title}, ${artist}` : title} />
             )}
             {saveButton}

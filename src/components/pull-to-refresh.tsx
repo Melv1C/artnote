@@ -44,7 +44,7 @@ export function PullToRefresh() {
     };
 
     const onStart = (e: TouchEvent) => {
-      const target = e.target as Element | null;
+      const target = e.target instanceof Element ? e.target : null;
 
       tracking =
         !refreshing &&

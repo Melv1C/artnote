@@ -9,7 +9,7 @@ import { useRouter } from '@tanstack/react-router';
 export function useSignOut() {
   const router = useRouter();
 
-  return () =>
+  return async () =>
     runMutation(
       async () => {
         await signOut();

@@ -25,6 +25,7 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
     // WARNING: not awaited: a slower answer for an existing account would tell who has one
+    // oxlint-disable-next-line typescript/require-await
     sendResetPassword: async ({ user, url }) => {
       void sendLinkEmail({
         to: user.email,
@@ -49,6 +50,7 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
+    // oxlint-disable-next-line typescript/require-await
     sendVerificationEmail: async ({ user, url }) => {
       const link = new URL(url);
 

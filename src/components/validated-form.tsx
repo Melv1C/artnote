@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { useState, useTransition, type FormEvent } from 'react';
+import { useState, useTransition, type SubmitEvent } from 'react';
 
 /** Each field's messages, such as those a server refusal gives beside the field. */
 type FieldErrors<S extends z.ZodObject> = Partial<Record<keyof z.output<S> & string, string[]>>;
@@ -7,22 +7,22 @@ type FieldErrors<S extends z.ZodObject> = Partial<Record<keyof z.output<S> & str
 /**
  * A form read from its fields' values (`FormData`) and validated with the schema its server
  * function uses. A refused submission shows each field's first message beside it and focuses the
- * first field at fault; a valid one runs `save` in a transition, which may resolve to messages
- * to show beside the fields, such as a duplicate the server found.
+ * first field at fault; a valid one runs `save` in a transition, which resolves to messages
+ * to show beside the fields, such as a duplicate the server found, or to none.
  *
  * Submits through `onSubmit`, not a form action: React resets a form after its action runs, which
  * would empty the fields of a refused save or bring back the saved values.
  */
 export function useValidatedForm<S extends z.ZodObject>(
   schema: S,
-  save: (data: z.output<S>) => Promise<FieldErrors<S> | void>,
+  save: (data: z.output<S>) => Promise<FieldErrors<S>>,
 ) {
   type Field = keyof z.output<S> & string;
 
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<FieldErrors<S>>({});
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -45,9 +45,7 @@ export function useValidatedForm<S extends z.ZodObject>(
     setErrors({});
 
     startTransition(async () => {
-      const refused = await save(parsed.data);
-
-      if (refused) setErrors(refused);
+      setErrors(await save(parsed.data));
     });
   };
 

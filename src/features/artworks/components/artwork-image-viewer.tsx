@@ -157,7 +157,8 @@ export function ArtworkImageViewer({
         showCloseButton={false}
         aria-describedby={undefined}
         onOpenAutoFocus={() => {
-          opener.current = document.activeElement as HTMLElement | null;
+          opener.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
         }}
         onCloseAutoFocus={event => {
           event.preventDefault();
@@ -259,13 +260,28 @@ export function ArtworkImageViewer({
 
                       <div className="pb-safe absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent pt-10">
                         <div className="mb-4 flex gap-1 rounded-full bg-white/10 p-1 backdrop-blur-md">
-                          <ZoomButton label="Dézoomer" onClick={() => zoomOut()}>
+                          <ZoomButton
+                            label="Dézoomer"
+                            onClick={() => {
+                              void zoomOut();
+                            }}
+                          >
                             <Minus className="size-5" />
                           </ZoomButton>
-                          <ZoomButton label="Ajuster à l’écran" onClick={() => resetTransform()}>
+                          <ZoomButton
+                            label="Ajuster à l’écran"
+                            onClick={() => {
+                              void resetTransform();
+                            }}
+                          >
                             <RotateCcw className="size-5" />
                           </ZoomButton>
-                          <ZoomButton label="Zoomer" onClick={() => zoomIn()}>
+                          <ZoomButton
+                            label="Zoomer"
+                            onClick={() => {
+                              void zoomIn();
+                            }}
+                          >
                             <Plus className="size-5" />
                           </ZoomButton>
                         </div>

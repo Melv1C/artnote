@@ -21,7 +21,11 @@ export function RouteError({ error }: ErrorComponentProps) {
       title="La page n’a pas pu être chargée"
       actions={
         <>
-          <Button onClick={() => router.invalidate()}>
+          <Button
+            onClick={() => {
+              void router.invalidate();
+            }}
+          >
             <RotateCw />
             Réessayer
           </Button>

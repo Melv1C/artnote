@@ -29,6 +29,8 @@ export async function buildFeed() {
 
   return feedXml(
     env.BASE_URL,
-    notices.map(notice => Object.assign(notice, { publishedAt: notice.publishedAt! })),
+    notices.flatMap(notice =>
+      notice.publishedAt ? [Object.assign(notice, { publishedAt: notice.publishedAt })] : [],
+    ),
   );
 }

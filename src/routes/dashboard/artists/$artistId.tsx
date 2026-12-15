@@ -6,7 +6,7 @@ import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/artists/$artistId')({
-  loader: ({ params }) => fetchArtist({ data: params.artistId }),
+  loader: async ({ params }) => fetchArtist({ data: params.artistId }),
   head: () => ({ meta: [{ title: pageTitle('Modifier l’artiste') }] }),
   component: EditArtistPage,
 });

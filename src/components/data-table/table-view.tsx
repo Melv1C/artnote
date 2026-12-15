@@ -15,7 +15,6 @@ import {
   flexRender,
   type CellData,
   type Column,
-  type ColumnMeta,
   type RowData,
   type Table as TanStackTable,
   type TableFeatures,
@@ -38,7 +37,11 @@ declare module '@tanstack/react-table' {
 function columnClass<TFeatures extends TableFeatures, TRow extends RowData>(
   column: Column<TFeatures, TRow>,
 ) {
-  return (column.columnDef.meta as ColumnMeta<TFeatures, TRow> | undefined)?.className;
+  const meta = column.columnDef.meta;
+
+  return meta && 'className' in meta && typeof meta.className === 'string'
+    ? meta.className
+    : undefined;
 }
 
 interface TableViewProps<TFeatures extends TableFeatures, TRow extends RowData> {

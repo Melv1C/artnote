@@ -94,7 +94,7 @@ export function NotificationsBell() {
 
   if (availability === null || availability === 'unsupported') return null;
 
-  const Icon = subscribed ? BellRing : availability === 'blocked' ? BellOff : Bell;
+  const Icon = subscribed === true ? BellRing : availability === 'blocked' ? BellOff : Bell;
 
   return (
     <Popover>
@@ -103,7 +103,7 @@ export function NotificationsBell() {
           variant="ghost"
           size="icon"
           aria-label="Notifications"
-          className={cn('rounded-full', subscribed && 'text-primary')}
+          className={cn('rounded-full', subscribed === true && 'text-primary')}
         >
           <Icon />
         </Button>

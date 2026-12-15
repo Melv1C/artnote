@@ -9,7 +9,7 @@ export const userKeys = {
 export function useUsers() {
   return useQuery({
     queryKey: userKeys.all,
-    queryFn: () => fetchUsers(),
+    queryFn: async () => fetchUsers(),
     staleTime: 30 * 1000,
   });
 }

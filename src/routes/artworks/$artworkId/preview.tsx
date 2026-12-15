@@ -10,7 +10,7 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 import { EyeOff, Pencil } from 'lucide-react';
 
 export const Route = createFileRoute('/artworks/$artworkId/preview')({
-  loader: ({ params }) => fetchArtworkPreview({ data: params.artworkId }),
+  loader: async ({ params }) => fetchArtworkPreview({ data: params.artworkId }),
   staticData: { measured: false },
   component: ArtworkPreviewPage,
   errorComponent: UnauthorizedOrError,

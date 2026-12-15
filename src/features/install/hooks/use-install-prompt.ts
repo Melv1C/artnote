@@ -13,6 +13,8 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<unknown>;
 }
 
+const isInstallPromptEvent = (event: Event): event is BeforeInstallPromptEvent => 'prompt' in event;
+
 interface InstallState {
   platform: InstallPlatform | null;
   view: InstallPromptView | null;
@@ -81,9 +83,11 @@ function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
 // WARNING: listen as the bundle loads: the browser can fire these before React hydrates
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', event => {
+    if (!isInstallPromptEvent(event)) return;
+
     event.preventDefault();
 
-    installEvent = event as BeforeInstallPromptEvent;
+    installEvent = event;
 
     changed();
   });

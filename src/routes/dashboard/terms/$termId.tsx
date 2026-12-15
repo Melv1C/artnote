@@ -5,7 +5,7 @@ import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/terms/$termId')({
-  loader: ({ params }) => fetchTerm({ data: params.termId }),
+  loader: async ({ params }) => fetchTerm({ data: params.termId }),
   head: () => ({ meta: [{ title: pageTitle('Modifier le terme') }] }),
   component: EditTermPage,
 });

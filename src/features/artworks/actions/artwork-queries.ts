@@ -12,7 +12,7 @@ import { z } from '@/lib/zod';
 import { publishedWhere } from '../lib/artwork-status';
 import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '../lib/artwork-search';
 import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from '../lib/artwork-query';
-import { type SortOrder } from '../lib/artwork-sort';
+import type { SortOrder } from '../lib/artwork-sort';
 import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
 
 const artworkDetailInclude = {
@@ -134,4 +134,4 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
 /** Published notices, all writers. */
 export const fetchPublishedArtworkCount = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
-  .handler(() => prisma.artwork.count({ where: publishedWhere }));
+  .handler(async () => prisma.artwork.count({ where: publishedWhere }));

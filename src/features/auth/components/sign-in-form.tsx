@@ -63,7 +63,12 @@ export function SignInForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={event => {
+          void form.handleSubmit(onSubmit)(event);
+        }}
+        className="space-y-4"
+      >
         {error && (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />

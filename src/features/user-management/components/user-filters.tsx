@@ -22,6 +22,8 @@ import { countActiveUserFilters, type UserFilter } from '../lib/user-filter';
 
 type Choice = Exclude<keyof UserFilter, 'search'>;
 
+const CHOICE_KEYS: Choice[] = ['role', 'emailVerified', 'status'];
+
 const CHOICES: { [K in Choice]: { label: string; options: Record<UserFilter[K], string> } } = {
   role: {
     label: 'Rôle',
@@ -70,14 +72,20 @@ export function UserFilters({
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>Filtrer par</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {(Object.keys(CHOICES) as Choice[]).map(key => (
+        {CHOICE_KEYS.map(key => (
           <div key={key} className="p-2">
             <Label htmlFor={`${id}-${key}`} className="mb-2">
               {CHOICES[key].label}
             </Label>
             <Select
               value={filter[key]}
-              onValueChange={value => onChange(key, value as UserFilter[typeof key])}
+              onValueChange={value => {
+                const option = Object.keys(CHOICES[key].options).find(
+                  (choice): choice is UserFilter[Choice] => choice === value,
+                );
+
+                if (option) onChange(key, option);
+              }}
             >
               <SelectTrigger id={`${id}-${key}`} className="w-full">
                 <SelectValue />

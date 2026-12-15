@@ -75,7 +75,12 @@ export function DeleteMenuItem({
   };
 
   return (
-    <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+    <DropdownMenuItem
+      variant="destructive"
+      onClick={() => {
+        void handleDelete();
+      }}
+    >
       <Trash2 />
       Supprimer
     </DropdownMenuItem>

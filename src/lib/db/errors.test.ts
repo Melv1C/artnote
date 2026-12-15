@@ -12,7 +12,9 @@ describe('orNotFound', () => {
   });
 
   it('reports a missing record as not found', async () => {
-    const error: unknown = await orNotFound(Promise.reject(prismaError('P2025'))).catch(e => e);
+    const error: unknown = await orNotFound(Promise.reject(prismaError('P2025'))).catch(
+      (caught: unknown) => caught,
+    );
 
     expect(isNotFound(error)).toBe(true);
   });

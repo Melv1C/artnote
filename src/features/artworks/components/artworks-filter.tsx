@@ -6,7 +6,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useDebounce } from '@/hooks/use-debounce';
-import { type ArtworksSearch } from '../lib/artwork-search';
+import type { ArtworksSearch } from '../lib/artwork-search';
 import {
   ArtworkSortSchema,
   DEFAULT_ARTWORK_SORT,

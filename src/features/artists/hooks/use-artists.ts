@@ -13,7 +13,7 @@ export const artistKeys = {
 export function useArtists(filters: ArtistFilters) {
   return useQuery({
     queryKey: artistKeys.list(filters),
-    queryFn: () => fetchArtists({ data: filters }),
+    queryFn: async () => fetchArtists({ data: filters }),
     staleTime: 30 * 1000,
     placeholderData: keepPreviousData,
   });

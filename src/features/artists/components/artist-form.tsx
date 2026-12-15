@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import { useValidatedForm } from '@/components/validated-form';
 import { runMutation } from '@/lib/run-mutation';
-import { type Artist } from '@/schemas/artist/artist';
+import type { Artist } from '@/schemas/artist/artist';
 import { ArtistFormSchema } from '@/schemas/artist/form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -41,6 +41,8 @@ export function ArtistForm({ artist }: ArtistFormProps) {
       );
 
       if (saved) await navigate({ to: '/dashboard/artists' });
+
+      return {};
     },
   );
 
@@ -97,7 +99,9 @@ export function ArtistForm({ artist }: ArtistFormProps) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => navigate({ to: '/dashboard/artists' })}
+          onClick={() => {
+            void navigate({ to: '/dashboard/artists' });
+          }}
         >
           Annuler
         </Button>

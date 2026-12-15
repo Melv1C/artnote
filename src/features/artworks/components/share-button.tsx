@@ -9,7 +9,7 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
   const share = async () => {
     const url = window.location.href;
 
-    if (navigator.share) {
+    if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, text, url });
       } catch (error) {
@@ -33,7 +33,13 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
   };
 
   return (
-    <Button variant="outline" className="rounded-full" onClick={share}>
+    <Button
+      variant="outline"
+      className="rounded-full"
+      onClick={() => {
+        void share();
+      }}
+    >
       <Share2 />
       Partager
     </Button>

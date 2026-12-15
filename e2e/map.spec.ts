@@ -3,7 +3,7 @@ import { MAP_FIT } from '../src/features/places/lib/place-map';
 import { expect, notices, places, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://tiles.openfreemap.org/**', route =>
+  await page.route('https://tiles.openfreemap.org/**', async route =>
     route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
   );
 });

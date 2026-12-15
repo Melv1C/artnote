@@ -76,7 +76,7 @@ export function usePushSubscription() {
 
   const { data: publicKey } = useQuery({
     queryKey: ['push-public-key'],
-    queryFn: () => getPushPublicKey(),
+    queryFn: async () => getPushPublicKey(),
     staleTime: Infinity,
   });
 
@@ -115,7 +115,7 @@ export function usePushSubscription() {
           success: 'Notifications désactivées sur cet appareil',
           failure: 'Impossible de désactiver les notifications',
         })
-      : await runMutation(() => subscribe(publicKey), {
+      : await runMutation(async () => subscribe(publicKey), {
           success: 'Notifications activées sur cet appareil',
           failure: 'Impossible d’activer les notifications',
         });

@@ -16,7 +16,7 @@ export function artistNames(artists: NamedArtist[]) {
 
 /** The image that stands for a notice: the one marked main, else the first. */
 export function mainImage<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]) {
-  return images.find(image => image.isMain) ?? images[0];
+  return images.find(image => image.isMain) ?? images.at(0);
 }
 
 /** The notice page's gallery: the main image first, then the others in the writer's order. */

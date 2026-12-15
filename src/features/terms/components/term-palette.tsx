@@ -60,6 +60,8 @@ export function TermButton({ editor }: { editor: Editor }) {
     editor.chain().focus().extendMarkRange(TermMark.name).unsetMark(TermMark.name).run();
   };
 
+  const currentTermId: unknown = active ? editor.getAttributes(TermMark.name).termId : undefined;
+
   return (
     <>
       <Button
@@ -76,15 +78,17 @@ export function TermButton({ editor }: { editor: Editor }) {
       </Button>
       <CommandDialog
         open={search !== null}
-        onOpenChange={open => !open && close()}
+        onOpenChange={open => {
+          if (!open) {
+            close();
+          }
+        }}
         title="Expliquer un terme"
         description="Liez les mots sélectionnés à un terme du glossaire."
       >
         <TermPalette
           initialSearch={search ?? ''}
-          currentTermId={
-            active ? (editor.getAttributes(TermMark.name).termId as string) : undefined
-          }
+          currentTermId={typeof currentTermId === 'string' ? currentTermId : undefined}
           onLink={link}
           onUnlink={unlink}
         />
@@ -117,9 +121,9 @@ function TermPalette({
   const label = search.trim();
 
   const canCreate =
-    label &&
+    label !== '' &&
     query === label &&
-    data &&
+    data !== undefined &&
     !isPlaceholderData &&
     !terms.some(term => sameTermLabel(term.label, label));
 

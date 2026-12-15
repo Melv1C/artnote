@@ -15,5 +15,5 @@ interface PermissionGateProps {
 export function PermissionGate({ permissions, children, fallback = null }: PermissionGateProps) {
   const { user } = useAuth();
 
-  return user && hasRolePermission(user.role, permissions) ? children : fallback;
+  return <>{user && hasRolePermission(user.role, permissions) ? children : fallback}</>;
 }

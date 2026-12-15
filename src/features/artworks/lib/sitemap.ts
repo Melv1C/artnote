@@ -2,7 +2,11 @@ import { noticePath } from './notice-slug';
 
 const PUBLIC_PAGES = ['/', '/artworks', '/carte', '/about', '/confidentialite'];
 
-type SitemapNotice = { id: string; title: string; updatedAt: Date };
+interface SitemapNotice {
+  id: string;
+  title: string;
+  updatedAt: Date;
+}
 
 /** The `/sitemap.xml` body: the public pages, then each published notice with when it last changed. */
 export function sitemapXml(siteUrl: string, notices: SitemapNotice[]) {

@@ -7,11 +7,11 @@ import { z } from '@/lib/zod';
 import { createFileRoute } from '@tanstack/react-router';
 import { lazy } from 'react';
 
-const PlacesMap = lazy(() => import('@/features/places/components/places-map'));
+const PlacesMap = lazy(async () => import('@/features/places/components/places-map'));
 
 export const Route = createFileRoute('/carte')({
   validateSearch: z.object({ place: IdSchema.optional().catch(undefined) }),
-  loader: () => fetchMapPlaces(),
+  loader: async () => fetchMapPlaces(),
   staticData: { fillsPhoneScreen: true },
   head: () => ({
     meta: pageMeta(

@@ -63,8 +63,8 @@ export function PaintingDetailButton({
     },
   });
 
-  const current = active
-    ? (editor.getAttributes(PaintingDetailMark.name) as { imageId: string; region: string })
+  const current: Record<string, unknown> | undefined = active
+    ? editor.getAttributes(PaintingDetailMark.name)
     : undefined;
 
   const save = (imageId: string, region: DetailRegion) => {
@@ -110,7 +110,11 @@ export function PaintingDetailButton({
             <DropdownMenuItem disabled={images.length === 0} onSelect={() => setOpen(true)}>
               <Pencil /> Modifier le détail
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={remove}>
+            <DropdownMenuItem
+              onSelect={() => {
+                void remove();
+              }}
+            >
               <Trash2 /> Retirer le détail
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -147,7 +151,7 @@ function DetailDrawing({
   onCancel,
 }: {
   images: readonly DetailImage[];
-  initial?: { imageId: string; region: string };
+  initial?: Record<string, unknown>;
   onSave: (imageId: string, region: DetailRegion) => void;
   onCancel: () => void;
 }) {
@@ -209,7 +213,11 @@ function DetailDrawing({
 
           setRegion(null);
         }}
-        onPointerMove={event => start && setRegion(drawnRegion(start, point(event)))}
+        onPointerMove={event => {
+          if (start) {
+            setRegion(drawnRegion(start, point(event)));
+          }
+        }}
         onPointerUp={() => setStart(null)}
         onPointerCancel={() => setStart(null)}
       >
@@ -238,7 +246,11 @@ function DetailDrawing({
         <Button
           type="button"
           disabled={!region || region.w === 0 || region.h === 0 || start !== null}
-          onClick={() => region && onSave(image.id, region)}
+          onClick={() => {
+            if (region) {
+              onSave(image.id, region);
+            }
+          }}
         >
           Enregistrer le détail
         </Button>

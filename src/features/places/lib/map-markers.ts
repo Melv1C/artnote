@@ -1,5 +1,5 @@
 import type * as GeoJSON from 'geojson';
-import { MapPoint } from './place-map';
+import type { MapPoint } from './place-map';
 
 /** A marker the map shows: one place, or a group of nearby places when zoomed out. */
 export type MapMarker = {
@@ -35,23 +35,24 @@ export function mapMarkers(features: SourceFeature[]) {
     const [longitude, latitude] = geometry.coordinates;
     const noticeCount = Number(properties.noticeCount);
 
-    const marker: MapMarker = properties.cluster
-      ? {
-          key: `cluster-${String(properties.cluster_id)}`,
-          kind: 'cluster',
-          clusterId: Number(properties.cluster_id),
-          noticeCount,
-          longitude,
-          latitude,
-        }
-      : {
-          key: `place-${String(properties.placeId)}`,
-          kind: 'place',
-          placeId: String(properties.placeId),
-          noticeCount,
-          longitude,
-          latitude,
-        };
+    const marker: MapMarker =
+      properties.cluster === true
+        ? {
+            key: `cluster-${String(properties.cluster_id)}`,
+            kind: 'cluster',
+            clusterId: Number(properties.cluster_id),
+            noticeCount,
+            longitude,
+            latitude,
+          }
+        : {
+            key: `place-${String(properties.placeId)}`,
+            kind: 'place',
+            placeId: String(properties.placeId),
+            noticeCount,
+            longitude,
+            latitude,
+          };
 
     if (!markers.has(marker.key)) markers.set(marker.key, marker);
   }

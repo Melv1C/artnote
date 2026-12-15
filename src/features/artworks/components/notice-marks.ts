@@ -19,12 +19,16 @@ export const PaintingDetailMark = Mark.create({
     imageId: {
       default: null,
       parseHTML: element => element.getAttribute('data-detail-image'),
-      renderHTML: attributes => ({ 'data-detail-image': attributes.imageId as string }),
+      renderHTML: (attributes: Record<string, unknown>) => ({
+        'data-detail-image': attributes.imageId,
+      }),
     },
     region: {
       default: null,
       parseHTML: element => element.getAttribute('data-detail-region'),
-      renderHTML: attributes => ({ 'data-detail-region': attributes.region as string }),
+      renderHTML: (attributes: Record<string, unknown>) => ({
+        'data-detail-region': attributes.region,
+      }),
     },
   }),
   parseHTML: () => [{ tag: 'span[data-detail-image]' }],
@@ -60,13 +64,18 @@ export function readerNoticeMarks(termIds: ReadonlySet<string>, imageIds: Readon
   return [
     TermMark.extend({
       renderHTML: ({ mark, HTMLAttributes }) =>
-        openable(termIds.has(mark.attrs.termId as string), HTMLAttributes, termMarkClass),
+        openable(
+          typeof mark.attrs.termId === 'string' && termIds.has(mark.attrs.termId),
+          HTMLAttributes,
+          termMarkClass,
+        ),
     }),
     PaintingDetailMark.extend({
       renderHTML: ({ mark, HTMLAttributes }) =>
         openable(
-          imageIds.has(mark.attrs.imageId as string) &&
-            parseDetailRegion(mark.attrs.region as string) !== null,
+          typeof mark.attrs.imageId === 'string' &&
+            imageIds.has(mark.attrs.imageId) &&
+            parseDetailRegion(mark.attrs.region) !== null,
           HTMLAttributes,
           detailMarkClass,
         ),

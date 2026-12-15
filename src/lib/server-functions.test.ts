@@ -30,7 +30,12 @@ const sourceFiles = (dir: string): string[] =>
     return /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.test.ts') ? [path] : [];
   });
 
-type ServerFn = { name: string; file: string; builder: string; handlerParams: string };
+interface ServerFn {
+  name: string;
+  file: string;
+  builder: string;
+  handlerParams: string;
+}
 
 const files = sourceFiles(SRC).map(file => ({ file, source: readFileSync(file, 'utf8') }));
 
@@ -57,7 +62,7 @@ describe('server functions', () => {
   it.each(serverFunctions.filter(fn => !PUBLIC_SERVER_FUNCTIONS.has(fn.name)))(
     '$name ($file) has a guard middleware',
     ({ builder, file }) => {
-      const first = builder.match(/\.middleware\(\[\s*([\w(]+)/)?.[1] ?? '';
+      const first = /\.middleware\(\[\s*([\w(]+)/.exec(builder)?.[1] ?? '';
       const source = files.find(entry => relative(SRC, entry.file) === file)?.source ?? '';
       const isAlias = source.includes(`const ${first} = requirePermission(`);
 

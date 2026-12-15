@@ -32,7 +32,7 @@ export const requireAuth = createMiddleware({ type: 'function' }).server(async (
 export const requirePermission = (permissions: PermissionCheck) =>
   createMiddleware({ type: 'function' })
     .middleware([requireAuth])
-    .server(({ next, context }) => {
+    .server(async ({ next, context }) => {
       if (!hasRolePermission(context.user.role, permissions)) throw new Error(UNAUTHORIZED_ERROR);
 
       return next();

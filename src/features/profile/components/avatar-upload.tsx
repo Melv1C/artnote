@@ -47,7 +47,9 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
         type="file"
         accept={Object.keys(IMAGE_FORMATS).join(',')}
         ref={fileInputRef}
-        onChange={handleFileChange}
+        onChange={event => {
+          void handleFileChange(event);
+        }}
         className="hidden"
       />
       <Button

@@ -2,7 +2,7 @@ import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { ArtworkSchema } from '@/schemas/artwork/artwork';
 import { IdSchema } from '@/schemas/common';
-import { type ArtworkStatus } from '@/schemas/enums';
+import type { ArtworkStatus } from '@/schemas/enums';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { ownedBy } from '../lib/artwork-status';

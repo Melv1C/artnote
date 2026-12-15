@@ -102,7 +102,12 @@ function ResetPasswordForm({
           <p className="text-muted-foreground">Choisissez le mot de passe de votre compte.</p>
         </div>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            onSubmit={event => {
+              void form.handleSubmit(onSubmit)(event);
+            }}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="password"

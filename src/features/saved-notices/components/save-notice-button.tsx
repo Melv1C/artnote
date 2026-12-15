@@ -12,7 +12,8 @@ import { savedArtworkKeys, useIsArtworkSaved } from '../hooks/use-saved-artwork'
 export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
   const { user, isLoading } = useAuth();
   const queryClient = useQueryClient();
-  const { data: isSaved, isPending } = useIsArtworkSaved(user?.id, artworkId);
+  const { data: saved, isPending } = useIsArtworkSaved(user?.id, artworkId);
+  const isSaved = saved === true;
   const [isSaving, setIsSaving] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
@@ -46,7 +47,9 @@ export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
       <Button
         variant="outline"
         className="rounded-full"
-        onClick={toggle}
+        onClick={() => {
+          void toggle();
+        }}
         disabled={isLoading || (!!user && isPending) || isSaving}
       >
         {isSaved ? <BookmarkCheck /> : <Bookmark />}

@@ -11,7 +11,7 @@ import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 import { updateProfile } from '../actions/profile-mutations';
 import { formatCount, formatShortDate } from '@/lib/text/format';
 import { runMutation } from '@/lib/run-mutation';
-import { type User } from '@/schemas/user/user';
+import type { User } from '@/schemas/user/user';
 import {
   CvLinkSchema,
   UserProfileFormSchema,
@@ -166,7 +166,11 @@ export function ProfilePage() {
 
           {canViewDashboard && (
             <div className="lg:col-span-2">
-              <form onSubmit={handleSubmit(onSubmit)}>
+              <form
+                onSubmit={event => {
+                  void handleSubmit(onSubmit)(event);
+                }}
+              >
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between">
