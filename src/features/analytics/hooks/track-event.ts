@@ -13,7 +13,7 @@ declare global {
  * when the tracker is missing (not configured, or blocked) and never throws: measurement must not
  * break reading. Returns a cleanup that cancels a send still waiting for the script.
  */
-export function trackEvent(payload: UmamiPayload): () => void {
+export function trackEvent(payload: UmamiPayload) {
   const run = () => {
     try {
       window.umami?.track(props => ({ ...props, ...payload }));

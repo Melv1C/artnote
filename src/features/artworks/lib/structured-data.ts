@@ -16,7 +16,7 @@ type JsonLdNotice = Pick<PublicArtwork, 'title' | 'creationYear' | 'medium' | 'd
  * `<script type="application/ld+json">`. Unknown facts are left out. Schema.org has no "can be seen
  * at", so the place goes in `contentLocation`. `<` is escaped so no text can close the script.
  */
-export function visualArtworkJsonLd(notice: JsonLdNotice, url: string): string {
+export function visualArtworkJsonLd(notice: JsonLdNotice, url: string) {
   const { place } = notice;
   const data = {
     '@context': 'https://schema.org',

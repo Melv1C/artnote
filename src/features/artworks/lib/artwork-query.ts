@@ -22,7 +22,7 @@ type ArtworkSearchIds = {
 export function buildArtworkWhere(
   { place }: z.output<typeof ArtworkFiltersSchema>,
   words: ArtworkSearchIds[],
-): Prisma.ArtworkWhereInput {
+) {
   return {
     ...publishedWhere,
     AND: [
@@ -35,7 +35,7 @@ export function buildArtworkWhere(
       })),
       ...(place ? [{ place: { name: { equals: place, mode: 'insensitive' as const } } }] : []),
     ],
-  };
+  } satisfies Prisma.ArtworkWhereInput;
 }
 
 /**
@@ -43,24 +43,30 @@ export function buildArtworkWhere(
  * (see `sortByFirstArtist`), so the database only orders by title. The id breaks the last ties,
  * so a notice never shows on two pages.
  */
-export function buildArtworkOrderBy(
-  filters: z.output<typeof ArtworkFiltersSchema>,
-): Prisma.ArtworkOrderByWithRelationInput[] {
-  return [...sortOrderBy(filters), { id: 'asc' }];
+export function buildArtworkOrderBy(filters: z.output<typeof ArtworkFiltersSchema>) {
+  return [
+    ...sortOrderBy(filters),
+    { id: 'asc' },
+  ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
 }
 
-function sortOrderBy({
-  sort,
-  order,
-}: z.output<typeof ArtworkFiltersSchema>): Prisma.ArtworkOrderByWithRelationInput[] {
+function sortOrderBy({ sort, order }: z.output<typeof ArtworkFiltersSchema>) {
   switch (sort) {
     case 'title':
     case 'artist':
-      return [{ title: sort === 'title' ? order : 'asc' }];
+      return [
+        { title: sort === 'title' ? order : 'asc' },
+      ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
     case 'year':
-      return [{ creationYear: order }, { title: 'asc' }];
+      return [
+        { creationYear: order },
+        { title: 'asc' },
+      ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
     case 'published':
-      return [{ publishedAt: order }, { title: 'asc' }];
+      return [
+        { publishedAt: order },
+        { title: 'asc' },
+      ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
     default: {
       const exhaustive: never = sort;
       return exhaustive;

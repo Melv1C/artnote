@@ -46,7 +46,7 @@ export function nextPublishedAt(
   status: ArtworkStatus,
   previous: Date | null,
   now: Date = new Date(),
-): Date | null {
+) {
   return status === ArtworkStatusSchema.enum.PUBLISHED ? (previous ?? now) : null;
 }
 

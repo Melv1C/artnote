@@ -6,7 +6,7 @@ const PUBLIC_PAGES = ['/', '/artworks', '/carte', '/about', '/confidentialite'];
 type SitemapNotice = { id: string; title: string; updatedAt: Date };
 
 /** The `/sitemap.xml` body: the public pages, then each published notice with when it last changed. */
-export function sitemapXml(siteUrl: string, notices: SitemapNotice[]): string {
+export function sitemapXml(siteUrl: string, notices: SitemapNotice[]) {
   const url = (path: string) => new URL(path, siteUrl).toString();
   const urls = [
     ...PUBLIC_PAGES.map(path => `<url><loc>${url(path)}</loc></url>`),

@@ -36,18 +36,19 @@ import { ArtistSelector } from './artist-selector';
 import { ImageUpload } from './image-upload';
 import { PlaceSelector } from './place-selector';
 
-const editorValues = (artwork?: Artwork): ArtworkEditorValues => ({
-  title: artwork?.title ?? '',
-  creationYear: artwork?.creationYear ?? null,
-  medium: artwork?.medium ?? null,
-  dimensions: artwork?.dimensions ?? null,
-  notice: artwork?.notice ?? null,
-  sources: artwork?.sources ?? null,
-  status: artwork?.status ?? ArtworkStatusSchema.enum.DRAFT,
-  images: artwork?.images ?? [],
-  artists: artwork?.artists.map(credit => credit.artist) ?? [],
-  place: artwork?.place ?? null,
-});
+const editorValues = (artwork?: Artwork) =>
+  ({
+    title: artwork?.title ?? '',
+    creationYear: artwork?.creationYear ?? null,
+    medium: artwork?.medium ?? null,
+    dimensions: artwork?.dimensions ?? null,
+    notice: artwork?.notice ?? null,
+    sources: artwork?.sources ?? null,
+    status: artwork?.status ?? ArtworkStatusSchema.enum.DRAFT,
+    images: artwork?.images ?? [],
+    artists: artwork?.artists.map(credit => credit.artist) ?? [],
+    place: artwork?.place ?? null,
+  }) satisfies ArtworkEditorValues;
 
 /** The notice editor; without `artwork`, it creates a new notice. */
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {

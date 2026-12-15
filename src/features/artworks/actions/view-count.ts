@@ -20,7 +20,7 @@ export async function recordView({
 }: {
   artworkId: string;
   clientIp: string | null;
-}): Promise<void> {
+}) {
   if (!clientIp) return;
   try {
     const ipHash = hashIp(clientIp);
@@ -61,7 +61,7 @@ export async function recordView({
 }
 
 /** Delete the deduplication records that can no longer affect a count. Run by the nightly cron. */
-export async function pruneViewRecords(): Promise<number> {
+export async function pruneViewRecords() {
   const { count } = await prisma.viewRecord.deleteMany({
     where: { createdAt: { lt: viewRecordsExpireBefore(new Date()) } },
   });

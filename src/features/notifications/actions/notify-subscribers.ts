@@ -9,7 +9,7 @@ import { isGoneSubscription, noticeNotification } from '../lib/notice-notificati
  * subscriptions their push service reports gone; logs every other failure and never throws, so a
  * publication never fails on it. Does nothing where push is off.
  */
-export async function notifySubscribers(artworkId: string): Promise<void> {
+export async function notifySubscribers(artworkId: string) {
   const { push } = env;
   if (!push) return;
   try {

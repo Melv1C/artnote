@@ -22,7 +22,7 @@ import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-const profileValues = (user: User): UserProfileForm => ({
+const profileValues = (user: User) => ({
   name: user.name,
   bio: user.bio ?? '',
   cv: user.cv ?? '',

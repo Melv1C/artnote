@@ -19,6 +19,6 @@ export const ARTWORK_STATUS_VIEWS: StatusView[] = [
 export type ArtworkStatusView = StatusView['id'];
 
 /** Whether a notice shows under a status tab. */
-export function inStatusView(view: ArtworkStatusView, status: ArtworkStatus): boolean {
+export function inStatusView(view: ArtworkStatusView, status: ArtworkStatus) {
   return Boolean(ARTWORK_STATUS_VIEWS.find(({ id }) => id === view)?.statuses.includes(status));
 }

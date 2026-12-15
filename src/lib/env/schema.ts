@@ -120,8 +120,6 @@ const envSchema = z
     }),
   );
 
-export type Env = z.output<typeof envSchema>;
-
 function withProtocol(url: string) {
   return /^https?:\/\//.test(url) ? url : `https://${url}`;
 }
@@ -129,7 +127,7 @@ function withProtocol(url: string) {
 /**
  * Parse environment variables, throwing one error that lists every invalid variable.
  */
-export function parseEnv(source: Record<string, string | undefined>): Env {
+export function parseEnv(source: Record<string, string | undefined>) {
   const result = envSchema.safeParse(source);
   if (!result.success) {
     const issues = result.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`);

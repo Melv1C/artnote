@@ -23,7 +23,7 @@ export const UserSchema = z.object({
  * The signed-in user of a Better Auth session, on the server or in the browser, or null. A user
  * whose row does not fit the schema (e.g. an unknown role) is treated as signed out.
  */
-export function parseSessionUser(sessionUser: unknown): User | null {
+export function parseSessionUser(sessionUser: unknown) {
   if (!sessionUser) return null;
   const user = UserSchema.safeParse(sessionUser);
   if (!user.success) console.error('Session user does not match UserSchema:', user.error.issues);

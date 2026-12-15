@@ -26,7 +26,7 @@ interface SourceFeature {
  * The markers to draw from the features MapLibre's clustered source holds at the current zoom.
  * A feature that spans several tiles comes back once per tile: it gets one marker.
  */
-export function mapMarkers(features: SourceFeature[]): MapMarker[] {
+export function mapMarkers(features: SourceFeature[]) {
   const markers = new Map<string, MapMarker>();
   for (const { geometry, properties } of features) {
     if (geometry.type !== 'Point' || !properties) continue;
@@ -62,7 +62,7 @@ export function hiddenInGroup(
   place: Pick<MapPoint, 'id' | 'latitude' | 'longitude'>,
   markers: MapMarker[],
   [[west, south], [east, north]]: [[number, number], [number, number]],
-): boolean {
+) {
   const inView =
     place.longitude >= west &&
     place.longitude <= east &&

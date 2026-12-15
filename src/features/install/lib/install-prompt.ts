@@ -18,7 +18,7 @@ export function installPlatform({
   maxTouchPoints: number;
   /** Whether the browser fired `beforeinstallprompt` */
   canPrompt: boolean;
-}): InstallPlatform | null {
+}) {
   if (canPrompt) return 'android';
   // iPadOS reports itself as a Mac, but a Mac has no touch screen
   if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) {
@@ -39,7 +39,7 @@ export function installPromptView({
   installed: boolean;
   dismissedAt: number | null;
   now: number;
-}): InstallPromptView | null {
+}) {
   if (!platform || installed) return null;
   return dismissedAt !== null && now - dismissedAt < DISMISS_FOR_MS ? 'card' : 'strip';
 }

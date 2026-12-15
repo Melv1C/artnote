@@ -25,7 +25,7 @@ const XML_ENTITIES: Record<string, string> = {
 const escapeXml = (text: string) => text.replace(/[&<>"]/g, char => XML_ENTITIES[char]!);
 const tag = (name: string, text: string) => `<${name}>${escapeXml(text)}</${name}>`;
 
-function itemXml(siteUrl: string, notice: FeedNotice): string {
+function itemXml(siteUrl: string, notice: FeedNotice) {
   const image = mainImage(notice.images)?.image;
   return [
     '<item>',
@@ -45,7 +45,7 @@ function itemXml(siteUrl: string, notice: FeedNotice): string {
 }
 
 /** The `/feed.xml` body: an RSS 2.0 channel of the given notices, newest first. */
-export function feedXml(siteUrl: string, notices: FeedNotice[]): string {
+export function feedXml(siteUrl: string, notices: FeedNotice[]) {
   const channel = [
     tag('title', SITE_NAME),
     tag('link', new URL('/', siteUrl).toString()),

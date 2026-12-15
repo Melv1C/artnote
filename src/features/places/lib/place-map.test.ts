@@ -86,14 +86,15 @@ describe('hiddenInGroup', () => {
     [2.5, 49.5],
     [6.4, 51.5],
   ];
-  const placeMarker = (placeId: string): MapMarker => ({
-    key: `place-${placeId}`,
-    kind: 'place',
-    placeId,
-    noticeCount: 1,
-    longitude: 0,
-    latitude: 0,
-  });
+  const placeMarker = (placeId: string) =>
+    ({
+      key: `place-${placeId}`,
+      kind: 'place',
+      placeId,
+      noticeCount: 1,
+      longitude: 0,
+      latitude: 0,
+    }) satisfies MapMarker;
   const group: MapMarker = {
     key: 'cluster-1',
     kind: 'cluster',

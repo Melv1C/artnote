@@ -23,7 +23,7 @@ export const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {
 };
 
 /** Whether an account is suspended, its suspension over, or neither. */
-export function accountStatus(account: Account, now: Date = new Date()): AccountStatus {
+export function accountStatus(account: Account, now: Date = new Date()) {
   if (!account.banned) return 'active';
   return account.banExpires && account.banExpires < now ? 'suspensionExpired' : 'suspended';
 }

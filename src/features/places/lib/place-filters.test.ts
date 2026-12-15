@@ -23,7 +23,7 @@ function matches(row: Row, where: Prisma.PlaceWhereInput): boolean {
 }
 
 // Each place's id is its name, so the text filters' ids read as names
-const place = (row: Partial<Row> & Pick<Row, 'name' | 'type'>): Row => ({
+const place = (row: Partial<Row> & Pick<Row, 'name' | 'type'>) => ({
   id: row.name,
   address: null,
   city: null,

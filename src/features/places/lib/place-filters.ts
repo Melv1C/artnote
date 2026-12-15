@@ -9,9 +9,9 @@ import type { PlaceFiltersSchema } from '@/schemas/place/filters';
 export function buildPlaceWhere(
   { type }: z.output<typeof PlaceFiltersSchema>,
   textIds: (string[] | undefined)[],
-): Prisma.PlaceWhereInput {
+) {
   return {
     ...(type && { type }),
     AND: textIds.flatMap(ids => (ids ? [{ id: { in: ids } }] : [])),
-  };
+  } satisfies Prisma.PlaceWhereInput;
 }

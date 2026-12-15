@@ -15,7 +15,7 @@ type SetupState = {
 };
 
 /** What `command` needs that this checkout lacks, by path. */
-export function missingSetup(command: Command, state: SetupState): string[] {
+export function missingSetup(command: Command, state: SetupState) {
   const missing: string[] = [];
   if (!state.dependencies) missing.push('node_modules');
   // `check` generates the client and needs only the database URL; `dev` reads BASE_URL from .env

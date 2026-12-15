@@ -65,7 +65,7 @@ type FilterableArtwork = {
 const startOfDay = (isoDate: string) => new Date(`${isoDate}T00:00:00`);
 const endOfDay = (isoDate: string) => new Date(`${isoDate}T23:59:59.999`);
 
-const sortKey = (artwork: FilterableArtwork, sortBy: AdminArtworkSort): string | number => {
+const sortKey = (artwork: FilterableArtwork, sortBy: AdminArtworkSort) => {
   switch (sortBy) {
     case 'title':
       return artwork.title.toLowerCase();
@@ -86,7 +86,7 @@ const sortKey = (artwork: FilterableArtwork, sortBy: AdminArtworkSort): string |
 export function filterAdminArtworks<T extends FilterableArtwork>(
   artworks: T[],
   filter: AdminArtworkFilter,
-): T[] {
+) {
   const after = filter.createdAfter ? startOfDay(filter.createdAfter) : null;
   const before = filter.createdBefore ? endOfDay(filter.createdBefore) : null;
   const direction = filter.sortOrder === 'asc' ? 1 : -1;
@@ -108,7 +108,7 @@ export function filterAdminArtworks<T extends FilterableArtwork>(
  * How many of the "Filtres et tri" menu's settings differ from the defaults: the sort and the
  * creation dates. The status tab and the search show for themselves.
  */
-export function countActiveFilters(filter: AdminArtworkFilter): number {
+export function countActiveFilters(filter: AdminArtworkFilter) {
   const defaults = DEFAULT_ADMIN_ARTWORK_FILTER;
   return [
     filter.sortBy !== defaults.sortBy,

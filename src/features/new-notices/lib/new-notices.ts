@@ -13,7 +13,7 @@ export interface SeenNotices {
 export function isNewNotice(
   notice: { id: string; publishedAt: Date | null },
   seen: SeenNotices | null,
-): boolean {
+) {
   if (!seen || !notice.publishedAt) return false;
   const publishedAt = notice.publishedAt.getTime();
   return publishedAt > seen.seenAt && (seen.opened[notice.id] ?? 0) < publishedAt;
@@ -24,7 +24,7 @@ export function isNewNotice(
  * keeps its latest opening, and openings that date has passed are dropped (they can no longer
  * hide a notice).
  */
-export function mergeSeenNotices(a: SeenNotices, b: SeenNotices): SeenNotices {
+export function mergeSeenNotices(a: SeenNotices, b: SeenNotices) {
   const seenAt = Math.max(a.seenAt, b.seenAt);
   const opened: Record<string, number> = {};
   for (const [id, at] of [...Object.entries(a.opened), ...Object.entries(b.opened)]) {

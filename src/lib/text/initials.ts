@@ -1,5 +1,5 @@
 /** Up to two capital initials of a person's name, for an avatar without a picture. */
-export function initials(name: string | null | undefined): string {
+export function initials(name: string | null | undefined) {
   const letters = (name ?? '')
     .trim()
     .split(/[\s-]+/)

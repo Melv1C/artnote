@@ -54,8 +54,9 @@ export const ArtworkEditorSchema = ArtworkFormSchema.omit({
 export type ArtworkEditorValues = z.infer<typeof ArtworkEditorSchema>;
 
 /** What the editor submits: its values, with the chosen artists and place as ids. */
-export const toArtworkForm = ({ artists, place, ...values }: ArtworkEditorValues): ArtworkForm => ({
-  ...values,
-  artistIds: artists.map(artist => artist.id),
-  placeId: place?.id ?? null,
-});
+export const toArtworkForm = ({ artists, place, ...values }: ArtworkEditorValues) =>
+  ({
+    ...values,
+    artistIds: artists.map(artist => artist.id),
+    placeId: place?.id ?? null,
+  }) satisfies ArtworkForm;

@@ -17,7 +17,7 @@ export interface PaintingDetail {
 const EPSILON = 1e-9;
 
 /** Reads `data-detail-region="x,y,w,h"`; null unless it is a rectangle inside the image. */
-export function parseDetailRegion(value: string | null | undefined): DetailRegion | null {
+export function parseDetailRegion(value: string | null | undefined) {
   const numbers = value?.split(',').map(part => (part.trim() ? Number(part) : NaN)) ?? [];
   if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
   const [x, y, w, h] = numbers;
@@ -29,10 +29,7 @@ export function parseDetailRegion(value: string | null | undefined): DetailRegio
 const STEPS = 10_000;
 
 /** The rectangle a writer drew from `start` to `end`, in fractions of the image, kept inside it. */
-export function drawnRegion(
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-): DetailRegion {
+export function drawnRegion(start: { x: number; y: number }, end: { x: number; y: number }) {
   const step = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * STEPS);
   const [left, right] = [step(start.x), step(end.x)].sort((a, b) => a - b);
   const [top, bottom] = [step(start.y), step(end.y)].sort((a, b) => a - b);

@@ -38,7 +38,7 @@ function writeDismissedAt(value: number) {
   writeStorage(DISMISSED_AT_KEY, String(value));
 }
 
-function getState(): InstallState {
+function getState() {
   if (!state) {
     const platform = installPlatform({
       userAgent: navigator.userAgent,

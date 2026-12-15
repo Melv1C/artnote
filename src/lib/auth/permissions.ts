@@ -39,7 +39,7 @@ export type PermissionCheck = {
 };
 
 /** Whether `role` grants every action in `permissions`. Pure: no session or database access. */
-export function hasRolePermission(role: UserRole, permissions: PermissionCheck): boolean {
+export function hasRolePermission(role: UserRole, permissions: PermissionCheck) {
   return roles[role].authorize(permissions).success;
 }
 

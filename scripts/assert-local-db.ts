@@ -1,6 +1,6 @@
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-export function assertLocalDatabase(url: string | undefined): string {
+export function assertLocalDatabase(url: string | undefined) {
   if (!url) throw new Error('PRISMA_DATABASE_URL is not set. Copy .env.example to .env first.');
   const { hostname } = new URL(url);
   if (!LOCAL_HOSTS.has(hostname)) {

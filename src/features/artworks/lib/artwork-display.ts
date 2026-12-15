@@ -6,19 +6,19 @@ interface NamedArtist {
 }
 
 /** "Pieter Bruegel l’Ancien", or "Hubert van Eyck et Jan van Eyck" for two, "A, B et C" for more. */
-export function artistNames(artists: NamedArtist[]): string {
+export function artistNames(artists: NamedArtist[]) {
   const names = artists.map(({ artist }) => artistFullName(artist));
   if (names.length <= 1) return names[0] ?? '';
   return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
 }
 
 /** The image that stands for a notice: the one marked main, else the first. */
-export function mainImage<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]): T | undefined {
+export function mainImage<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]) {
   return images.find(image => image.isMain) ?? images[0];
 }
 
 /** The notice page's gallery: the main image first, then the others in the writer's order. */
-export function galleryOrder<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]): T[] {
+export function galleryOrder<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]) {
   const main = mainImage(images);
   return main ? [main, ...images.filter(image => image !== main)] : images;
 }
@@ -35,7 +35,7 @@ type CartelFact = 'artist' | 'year' | 'place';
  * A line of a notice's cartel (the museum label): the chosen facts among its artists, date and
  * place, in that order, leaving out the unknown ones. "Pieter Bruegel l’Ancien, vers 1560".
  */
-export function cartelLine(artwork: CartelSource, facts: CartelFact[]): string {
+export function cartelLine(artwork: CartelSource, facts: CartelFact[]) {
   const values: Record<CartelFact, string | null | undefined> = {
     artist: artistNames(artwork.artists),
     year: artwork.creationYear,

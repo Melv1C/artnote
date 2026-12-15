@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => {
         'landmines/max-file-lines': 'error',
         'landmines/max-files-per-directory': 'error',
         'landmines/no-prefix-cluster': 'error',
-        'landmines/no-explicit-return-types': 'off',
+        'landmines/no-explicit-return-types': 'error',
         'landmines/no-inline-hex-encoding': 'error',
         'landmines/padding-between-statements': 'off',
         'landmines/no-comments': 'off',

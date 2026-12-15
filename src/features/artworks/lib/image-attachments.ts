@@ -8,7 +8,7 @@ export type EditorAttachment = ArtworkEditorValues['images'][number];
  * The attachments with `sortOrder` following their position and exactly one main image when
  * there is any: the first one marked main, else the first one.
  */
-function normalize(attachments: EditorAttachment[]): EditorAttachment[] {
+function normalize(attachments: EditorAttachment[]) {
   const mainIndex = Math.max(
     0,
     attachments.findIndex(attachment => attachment.isMain),

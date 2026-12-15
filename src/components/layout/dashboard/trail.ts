@@ -9,7 +9,7 @@ const ACTION_LABELS: Record<string, string> = {
  * The breadcrumb steps of a dashboard path: the dashboard home, then its section, then the page
  * ("Nouveau", "Modifier"). Ids in the path are not shown.
  */
-export function dashboardTrail(pathname: string): { label: string; href: string }[] {
+export function dashboardTrail(pathname: string) {
   const segments = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
   const trail: { label: string; href: string }[] = [
     { label: DASHBOARD_HOME.label, href: DASHBOARD_HOME.to },

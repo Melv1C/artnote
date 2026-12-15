@@ -19,7 +19,7 @@ export const DEFAULT_USER_FILTER: UserFilter = {
 };
 
 /** The accounts matching every filter: each search word in the name or email (`matchesWords`). */
-export function filterUsers<T extends Account>(accounts: T[], filter: UserFilter): T[] {
+export function filterUsers<T extends Account>(accounts: T[], filter: UserFilter) {
   return accounts.filter(
     account =>
       matchesWords([account.name, account.email], filter.search) &&

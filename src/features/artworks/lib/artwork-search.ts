@@ -38,10 +38,11 @@ type ArtworkFilters = z.input<typeof ArtworkFiltersSchema>;
 const str = (value: string | number | undefined) =>
   value === undefined ? undefined : String(value);
 
-export const toArtworkFilters = (search: ArtworksSearch): ArtworkFilters => ({
-  search: str(search.search),
-  place: str(search.place),
-  sort: search.sort,
-  order: search.order,
-  page: search.page,
-});
+export const toArtworkFilters = (search: ArtworksSearch) =>
+  ({
+    search: str(search.search),
+    place: str(search.place),
+    sort: search.sort,
+    order: search.order,
+    page: search.page,
+  }) satisfies ArtworkFilters;

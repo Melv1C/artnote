@@ -7,7 +7,7 @@ const ADDRESS = /^\s*https?:\/\//i;
  * otherwise run past a phone's screen. The link still opens the full address, and a link whose
  * words the writer chose keeps them.
  */
-export function shortenAddressLinks(html: string): string {
+export function shortenAddressLinks(html: string) {
   return html.replace(LINK, (link, attributes: string, text: string) => {
     const href = HREF.exec(attributes)?.[1];
     if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) return link;
@@ -24,7 +24,7 @@ const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
  * (`kikirpa.be`) opens over https, and only web and mail addresses are kept, so a link can never
  * run code. Null when there is nothing to link to.
  */
-export function linkHref(typed: string): string | null {
+export function linkHref(typed: string) {
   const address = typed.trim();
   if (!address) return null;
   const scheme = SCHEME.exec(address)?.[1];

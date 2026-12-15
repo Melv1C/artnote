@@ -4,6 +4,6 @@ import { formatCount } from './format';
 export const isPlural = (count: number) => count >= 2;
 
 /** "1 notice", "3 notices": `count` and the noun. */
-export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+export function plural(count: number, singular: string, pluralForm = `${singular}s`) {
   return `${formatCount(count)} ${isPlural(count) ? pluralForm : singular}`;
 }

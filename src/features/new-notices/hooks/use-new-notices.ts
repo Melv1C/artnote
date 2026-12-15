@@ -23,7 +23,7 @@ let seen: SeenNotices | null = null;
 let accountId: string | null = null;
 const listeners = new Set<() => void>();
 
-function readStored(): SeenNotices | null {
+function readStored() {
   try {
     return SeenNoticesSchema.parse(JSON.parse(readStorage(STORAGE_KEY) ?? 'null'));
   } catch {
@@ -33,7 +33,7 @@ function readStored(): SeenNotices | null {
 }
 
 /** The browser's state, read once; a first visit starts now, so nothing is new to it. */
-function current(): SeenNotices {
+function current() {
   seen ??= readStored() ?? { seenAt: Date.now(), opened: {} };
   return seen;
 }
@@ -82,7 +82,7 @@ export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | nu
  * Opening the notices list: nothing is new any more, but the list still tags what was new when
  * it opened. Returns that earlier state, for `ShownSeenNotices`.
  */
-export function useOpenNoticesList(): SeenNotices | undefined {
+export function useOpenNoticesList() {
   const [shownWith, setShownWith] = useState<SeenNotices>();
   const opened = useRef(false);
   useEffect(() => {

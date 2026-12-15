@@ -34,7 +34,7 @@ export async function idsContaining<T extends keyof SearchableColumns>(
   table: T,
   columns: SearchableColumns[T][],
   text: string | undefined,
-): Promise<string[] | undefined> {
+) {
   return text ? idsMatching(table, columns, [text]) : undefined;
 }
 
@@ -46,7 +46,7 @@ export async function idsContainingWords<T extends keyof SearchableColumns>(
   table: T,
   columns: SearchableColumns[T][],
   text: string | undefined,
-): Promise<string[] | undefined> {
+) {
   const words = searchWords(text);
   return words.length ? idsMatching(table, columns, words) : undefined;
 }
@@ -59,7 +59,7 @@ export async function idsMatching<T extends keyof SearchableColumns>(
   table: T,
   columns: SearchableColumns[T][],
   words: string[],
-): Promise<string[]> {
+) {
   const matches = words.map(word => {
     // `%`, `_` and `\` in the word are literal, as with Prisma's `contains`
     const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
