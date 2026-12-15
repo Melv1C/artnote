@@ -1,5 +1,7 @@
+import { avatarPrefix } from '@/features/profile/actions/profile-mutations';
 import { auth } from '@/lib/auth';
 import { requirePermission } from '@/lib/auth-functions';
+import { deletePublicImage } from '@/lib/image-upload';
 import { prisma } from '@/lib/prisma';
 import { IdSchema } from '@/schemas/common';
 import {
@@ -44,12 +46,13 @@ export const deleteUser = createServerFn({ method: 'POST' })
     assertNotSelf(user.id, userId);
     const target = await prisma.user.findUnique({
       where: { id: userId },
-      select: { _count: { select: CONTENT_RELATIONS } },
+      select: { image: true, _count: { select: CONTENT_RELATIONS } },
     });
     if (target && Object.values(target._count).some(count => count > 0)) {
       throw new Error(USER_HAS_CONTENT_ERROR);
     }
     await auth.api.removeUser({ body: { userId }, headers: getRequestHeaders() });
+    await deletePublicImage(avatarPrefix(userId), target?.image ?? null);
   });
 
 export const banUser = createServerFn({ method: 'POST' })
