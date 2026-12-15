@@ -1,10 +1,10 @@
 import type { ArtworkEditorValues } from '@/schemas/artwork';
 import type { Image } from '@/schemas/image';
 
-/** An image attachment as the notice editor holds it. */
 /** The storage folder of notice images: uploads write to it, the nightly cleanup deletes from it. */
 export const ARTWORK_IMAGE_FOLDER = 'artworks/';
 
+/** An image attachment as the notice editor holds it. */
 export type EditorAttachment = ArtworkEditorValues['images'][number];
 
 /**
