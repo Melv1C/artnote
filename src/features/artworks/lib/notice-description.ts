@@ -4,7 +4,7 @@ const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
 function decodeEntity(entity: string) {
   const body = entity.slice(1, -1);
 
-  if (/^#x/i.test(body)) return String.fromCodePoint(parseInt(body.slice(2), 16));
+  if (/^#x/i.test(body)) return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
 
   if (body.startsWith('#')) return String.fromCodePoint(Number(body.slice(1)));
 
@@ -19,11 +19,11 @@ function decodeEntity(entity: string) {
 export function noticeDescription(html: string | null) {
   const text = (html ?? '')
     .replace(/<ol class="footnotes"[\s\S]*$/, '')
-    .replace(/<h[1-6][\s\S]*?<\/h[1-6]>|<sup id="fnref:[\s\S]*?<\/sup>/g, '')
-    .replace(/<\/(?:p|li)>|<br\s*\/?>/g, ' ')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(?:#\d+|#x[\da-f]+|\w+);/gi, decodeEntity)
-    .replace(/\s+/g, ' ')
+    .replaceAll(/<h[1-6][\s\S]*?<\/h[1-6]>|<sup id="fnref:[\s\S]*?<\/sup>/g, '')
+    .replaceAll(/<\/(?:p|li)>|<br\s*\/?>/g, ' ')
+    .replaceAll(/<[^>]*>/g, '')
+    .replaceAll(/&(?:#\d+|#x[\da-f]+|\w+);/gi, decodeEntity)
+    .replaceAll(/\s+/g, ' ')
     .trim();
 
   if (text.length <= MAX_LENGTH) return text || null;

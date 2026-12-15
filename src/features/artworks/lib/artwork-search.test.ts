@@ -5,6 +5,10 @@ import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from './art
 const filters = (input: Parameters<typeof ArtworkFiltersSchema.parse>[0]) =>
   ArtworkFiltersSchema.parse(input);
 
+const artwork = (firstName: string, lastName: string) => ({
+  artists: [{ artist: { firstName, lastName } }],
+});
+
 describe('public notice search', () => {
   it('keeps numeric URL params and turns them into string filters', () => {
     const search = ArtworksSearchSchema.parse({
@@ -75,10 +79,6 @@ describe('public notice search', () => {
   });
 
   it('sorts by first artist with French collation', () => {
-    const artwork = (firstName: string, lastName: string) => ({
-      artists: [{ artist: { firstName, lastName } }],
-    });
-
     const sorted = sortByFirstArtist(
       [artwork('Rik', 'Wouters'), artwork('Émile', 'Claus'), artwork('James', 'Ensor')],
       'asc',

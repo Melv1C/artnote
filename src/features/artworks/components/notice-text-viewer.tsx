@@ -23,8 +23,8 @@ export function NoticeTextViewer({
   onOpenDetail: (detail: PaintingDetail) => void;
   className?: string;
 }) {
-  const termIdList = terms.map(({ id }) => id).join();
-  const imageIdList = imageIds.join();
+  const termIdList = terms.map(({ id }) => id).join(',');
+  const imageIdList = imageIds.join(',');
 
   const extensions = useMemo(
     () => readerNoticeMarks(new Set(termIdList.split(',')), new Set(imageIdList.split(','))),

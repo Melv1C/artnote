@@ -45,6 +45,6 @@ if (import.meta.main) {
         'Run `vp install && vp run worktree:setup`, then try again.',
     );
 
-    process.exit(1);
+    process.exitCode = 1;
   }
 }

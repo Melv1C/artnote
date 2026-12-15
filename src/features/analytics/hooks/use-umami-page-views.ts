@@ -15,6 +15,6 @@ export function useUmamiPageViews() {
   useEffect(() => {
     if (!path) return;
 
-    return trackEvent({ url: new URL(path, window.location.origin).href });
+    return trackEvent({ url: new URL(path, globalThis.location.origin).href });
   }, [path]);
 }

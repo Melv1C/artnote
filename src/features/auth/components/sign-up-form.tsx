@@ -47,8 +47,8 @@ export function SignUpForm() {
       }
 
       setSentTo(data.email);
-    } catch (err) {
-      console.error('Sign up error:', err);
+    } catch (error_) {
+      console.error('Sign up error:', error_);
 
       setError('Une erreur est survenue lors de la création du compte');
     }

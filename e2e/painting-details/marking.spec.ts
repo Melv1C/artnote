@@ -117,7 +117,13 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
 
     const image = dialog.getByRole('img', { name: images.lamb.alt });
 
-    await expect.poll(async () => (await image.boundingBox())?.width ?? 0).toBeGreaterThan(0);
+    await expect
+      .poll(async () => {
+        const box = await image.boundingBox();
+
+        return box?.width ?? 0;
+      })
+      .toBeGreaterThan(0);
 
     const box = (await image.boundingBox())!;
 

@@ -90,7 +90,13 @@ test('a writer edits and removes a detail, and details and terms never overlap',
 
     const image = dialog.getByRole('img', { name: 'Image 2 sur 2' });
 
-    await expect.poll(async () => (await image.boundingBox())?.width ?? 0).toBeGreaterThan(0);
+    await expect
+      .poll(async () => {
+        const box = await image.boundingBox();
+
+        return box?.width ?? 0;
+      })
+      .toBeGreaterThan(0);
 
     const box = (await image.boundingBox())!;
 

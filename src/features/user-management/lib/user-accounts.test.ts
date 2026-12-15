@@ -18,13 +18,12 @@ it('tells a suspension that is over from one still running', () => {
   expect(accountStatus(account(), now)).toBe('active');
   expect(accountStatus(account({ banned: true }), now)).toBe('suspended');
 
-  expect(accountStatus(account({ banned: true, banExpires: new Date('2026-12-01') }), now)).toBe(
-    'suspended',
-  );
+  const running = account({ banned: true, banExpires: new Date('2026-12-01') });
+  const over = account({ banned: true, banExpires: new Date('2026-11-01') });
 
-  expect(accountStatus(account({ banned: true, banExpires: new Date('2026-11-01') }), now)).toBe(
-    'suspensionExpired',
-  );
+  expect(accountStatus(running, now)).toBe('suspended');
+
+  expect(accountStatus(over, now)).toBe('suspensionExpired');
 });
 
 describe('filterUsers', () => {

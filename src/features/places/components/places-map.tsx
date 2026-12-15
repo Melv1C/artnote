@@ -140,7 +140,10 @@ function PlaceMarkers({
       if (!map.isSourceLoaded(sourceId)) return;
 
       const next = mapMarkers(map.querySourceFeatures(sourceId));
-      const key = next.map(marker => `${marker.key}@${marker.longitude},${marker.latitude}`).join();
+
+      const key = next
+        .map(marker => `${marker.key}@${marker.longitude},${marker.latitude}`)
+        .join(',');
 
       if (key === shownKey) return;
 

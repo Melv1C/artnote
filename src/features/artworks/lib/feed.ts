@@ -23,7 +23,7 @@ const XML_ENTITIES: Record<string, string> = {
   '"': '&quot;',
 };
 
-const escapeXml = (text: string) => text.replace(/[&<>"]/g, char => XML_ENTITIES[char]);
+const escapeXml = (text: string) => text.replaceAll(/[&<>"]/g, char => XML_ENTITIES[char]);
 const tag = (name: string, text: string) => `<${name}>${escapeXml(text)}</${name}>`;
 
 function itemXml(siteUrl: string, notice: FeedNotice) {

@@ -36,6 +36,11 @@ const filter = (changes: Partial<typeof DEFAULT_ADMIN_ARTWORK_FILTER>) => ({
   ...changes,
 });
 
+const filteredTitles = (
+  changes: Partial<typeof DEFAULT_ADMIN_ARTWORK_FILTER>,
+  list: Parameters<typeof filterAdminArtworks>[0] = artworks,
+) => titles(filterAdminArtworks(list, filter(changes)));
+
 describe('filterAdminArtworks', () => {
   it('hides archived notices by default, most recently updated first', () => {
     expect(titles(filterAdminArtworks(artworks, DEFAULT_ADMIN_ARTWORK_FILTER))).toEqual([
@@ -45,15 +50,11 @@ describe('filterAdminArtworks', () => {
   });
 
   it('shows one status under its tab', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ view: 'ARCHIVED' })))).toEqual([
-      'Vieux tableau',
-    ]);
+    expect(filteredTitles({ view: 'ARCHIVED' })).toEqual(['Vieux tableau']);
   });
 
   it('searches title, medium and year case-insensitively', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ search: 'HUILE' })))).toEqual([
-      "L'Intrigue",
-    ]);
+    expect(filteredTitles({ search: 'HUILE' })).toEqual(["L'Intrigue"]);
   });
 
   it('ignores accents both ways', () => {
@@ -67,9 +68,7 @@ describe('filterAdminArtworks', () => {
   });
 
   it('matches each search word on its own', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ search: 'toile intrigue' })))).toEqual([
-      "L'Intrigue",
-    ]);
+    expect(filteredTitles({ search: 'toile intrigue' })).toEqual(["L'Intrigue"]);
   });
 
   it('filters by creation date, inclusive of the whole end day', () => {
@@ -80,12 +79,7 @@ describe('filterAdminArtworks', () => {
     ];
 
     expect(
-      titles(
-        filterAdminArtworks(
-          dated,
-          filter({ createdAfter: '2026-01-10', createdBefore: '2026-01-10' }),
-        ),
-      ),
+      filteredTitles({ createdAfter: '2026-01-10', createdBefore: '2026-01-10' }, dated),
     ).toEqual(['Le jour même']);
   });
 
@@ -103,13 +97,12 @@ describe('filterAdminArtworks', () => {
       artwork('Ancienne, très lue', { updatedAt: new Date('2026-01-01'), viewCount: 50 }),
     ];
 
-    expect(titles(filterAdminArtworks(viewed, filter({ sortBy: 'viewCount' })))[0]).toBe(
-      'Ancienne, très lue',
-    );
+    expect(filteredTitles({ sortBy: 'viewCount' }, viewed)[0]).toBe('Ancienne, très lue');
 
-    expect(
-      titles(filterAdminArtworks(artworks, filter({ sortBy: 'title', sortOrder: 'asc' }))),
-    ).toEqual(["L'Intrigue", 'La Mort de Marat']);
+    expect(filteredTitles({ sortBy: 'title', sortOrder: 'asc' })).toEqual([
+      "L'Intrigue",
+      'La Mort de Marat',
+    ]);
   });
 });
 

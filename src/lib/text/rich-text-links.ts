@@ -8,7 +8,7 @@ const ADDRESS = /^\s*https?:\/\//i;
  * words the writer chose keeps them.
  */
 export function shortenAddressLinks(html: string) {
-  return html.replace(LINK, (link, attributes: string, text: string) => {
+  return html.replaceAll(LINK, (link, attributes: string, text: string) => {
     const href = HREF.exec(attributes)?.groups?.href;
 
     if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) return link;

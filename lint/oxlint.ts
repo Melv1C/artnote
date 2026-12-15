@@ -49,7 +49,12 @@ export const OXLINT_OFF: Rules = {
     'prefer-default-export',
     'unambiguous',
   ]),
-  ...severity('unicorn', 'off', ['no-negated-condition', 'no-nested-ternary', 'no-null']),
+  ...severity('unicorn', 'off', [
+    'no-negated-condition',
+    'no-nested-ternary',
+    'no-null',
+    'prefer-top-level-await',
+  ]),
   ...severity('vitest', 'off', [
     'consistent-test-filename',
     'no-importing-vitest-globals',
@@ -72,6 +77,9 @@ export const OXLINT_SETTINGS: Rules = {
   'react/jsx-no-useless-fragment': ['error', { allowExpressions: true }],
   'typescript/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
   'typescript/strict-boolean-expressions': ['error', { allowNullableString: true }],
+  'unicorn/no-useless-undefined': ['error', { checkArguments: false }],
+  'unicorn/filename-case': ['error', { case: 'kebabCase', ignore: [String.raw`^\$`] }],
+  'unicorn/import-style': ['error', { styles: { 'node:path': { named: true } } }],
   'import/no-unassigned-import': [
     'error',
     { allow: ['**/*.css', '@tanstack/react-start/server-only'] },

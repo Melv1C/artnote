@@ -82,7 +82,7 @@ function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
 
 // WARNING: listen as the bundle loads: the browser can fire these before React hydrates
 if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', event => {
+  globalThis.addEventListener('beforeinstallprompt', event => {
     if (!isInstallPromptEvent(event)) return;
 
     event.preventDefault();
@@ -92,7 +92,7 @@ if (typeof window !== 'undefined') {
     changed();
   });
 
-  window.addEventListener('appinstalled', () => {
+  globalThis.addEventListener('appinstalled', () => {
     track('app_installed', 'android');
 
     installed = true;

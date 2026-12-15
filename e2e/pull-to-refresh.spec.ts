@@ -9,7 +9,7 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
 
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
 
-  await page.evaluate(() => Object.assign(window, { beforeReload: true }));
+  await page.evaluate(() => Object.assign(globalThis, { beforeReload: true }));
 
   const reloaded = page.waitForEvent('load');
 
@@ -29,5 +29,5 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
 
   await reloaded;
 
-  expect(await page.evaluate(() => 'beforeReload' in window)).toBe(false);
+  expect(await page.evaluate(() => 'beforeReload' in globalThis)).toBe(false);
 });

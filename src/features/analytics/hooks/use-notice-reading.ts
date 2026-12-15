@@ -12,7 +12,7 @@ export function useNoticeReading(noticeId: string, title: string) {
 
   useEffect(() => {
     const noticeTitle = readTitle();
-    const url = new URL(window.location.pathname, window.location.origin).href;
+    const url = new URL(globalThis.location.pathname, globalThis.location.origin).href;
     const startedAt = Date.now();
     let ended = false;
 

@@ -176,4 +176,4 @@ export async function startNotice(page: Page, title: string, { published = false
   }
 }
 
-export { expect };
+export { expect } from '@playwright/test';

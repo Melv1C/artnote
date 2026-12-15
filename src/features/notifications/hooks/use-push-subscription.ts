@@ -14,11 +14,13 @@ import { pushAvailability, type PushAvailability } from '../lib/push-availabilit
 const SERVICE_WORKER_URL = '/sw.js';
 
 function isPushSupported() {
-  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  return (
+    'serviceWorker' in navigator && 'PushManager' in globalThis && 'Notification' in globalThis
+  );
 }
 
 function permission() {
-  return 'Notification' in window ? Notification.permission : 'default';
+  return 'Notification' in globalThis ? Notification.permission : 'default';
 }
 
 async function currentSubscription() {

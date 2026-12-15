@@ -90,6 +90,19 @@ describe('ArtworkFormSchema', () => {
 
   const attachment = { imageId: 'img1', sortOrder: 0, isMain: true, legend: null, source: null };
 
+  const images = (count: number) =>
+    Array.from({ length: count }, (_, sortOrder) => ({
+      ...attachment,
+      imageId: `img${sortOrder}`,
+      sortOrder,
+    }));
+
+  const parse = (count: number) =>
+    ArtworkFormSchema.safeParse({ ...form, images: images(count) }).success;
+
+  const parseWith = (values: object) =>
+    ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
+
   it('drops the image details the editor sends along with each attachment', () => {
     const parsed = ArtworkFormSchema.parse({
       ...form,
@@ -100,26 +113,16 @@ describe('ArtworkFormSchema', () => {
   });
 
   it('accepts no more images than the editor lets a writer attach', () => {
-    const images = (count: number) =>
-      Array.from({ length: count }, (_, sortOrder) => ({
-        ...attachment,
-        imageId: `img${sortOrder}`,
-        sortOrder,
-      }));
-
-    const parse = (count: number) =>
-      ArtworkFormSchema.safeParse({ ...form, images: images(count) }).success;
-
     expect(parse(MAX_IMAGES_PER_NOTICE)).toBe(true);
     expect(parse(MAX_IMAGES_PER_NOTICE + 1)).toBe(false);
   });
 
   it('rejects an artist or an image given twice', () => {
-    const parse = (values: object) =>
-      ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
+    expect(parseWith({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
 
-    expect(parse({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
-    expect(parse({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(false);
+    expect(parseWith({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(
+      false,
+    );
   });
 
   it('submits the editor’s chosen artists and place as ids', () => {
@@ -146,10 +149,10 @@ describe('ArtworkFormSchema', () => {
   });
 });
 
+const profile = (cv: string) => UserProfileFormSchema.safeParse({ name: 'Ada', cv }).success;
+
 describe('UserProfileFormSchema', () => {
   it('only accepts https links as CV', () => {
-    const profile = (cv: string) => UserProfileFormSchema.safeParse({ name: 'Ada', cv }).success;
-
     expect(profile('https://ada.example/cv.pdf')).toBe(true);
     expect(profile('')).toBe(true);
     expect(profile('javascript:alert(1)')).toBe(false);

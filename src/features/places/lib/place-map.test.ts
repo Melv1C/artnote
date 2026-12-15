@@ -48,12 +48,12 @@ describe('placesBounds', () => {
   });
 });
 
-describe('mapMarkers', () => {
-  const point = (coordinates: [number, number], properties: Record<string, unknown>) => ({
-    geometry: { type: 'Point' as const, coordinates },
-    properties,
-  });
+const point = (coordinates: [number, number], properties: Record<string, unknown>) => ({
+  geometry: { type: 'Point' as const, coordinates },
+  properties,
+});
 
+describe('mapMarkers', () => {
   it('turns places and groups into markers, a group carrying the total of its notices', () => {
     expect(
       mapMarkers([
@@ -83,21 +83,21 @@ describe('mapMarkers', () => {
   });
 });
 
+const placeMarker = (placeId: string) =>
+  ({
+    key: `place-${placeId}`,
+    kind: 'place',
+    placeId,
+    noticeCount: 1,
+    longitude: 0,
+    latitude: 0,
+  }) satisfies MapMarker;
+
 describe('hiddenInGroup', () => {
   const view: [[number, number], [number, number]] = [
     [2.5, 49.5],
     [6.4, 51.5],
   ];
-
-  const placeMarker = (placeId: string) =>
-    ({
-      key: `place-${placeId}`,
-      kind: 'place',
-      placeId,
-      noticeCount: 1,
-      longitude: 0,
-      latitude: 0,
-    }) satisfies MapMarker;
 
   const group: MapMarker = {
     key: 'cluster-1',

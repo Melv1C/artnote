@@ -11,7 +11,7 @@ export function artistNames(artists: NamedArtist[]) {
 
   if (names.length <= 1) return names[0] ?? '';
 
-  return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
 }
 
 /** The image that stands for a notice: the one marked main, else the first. */

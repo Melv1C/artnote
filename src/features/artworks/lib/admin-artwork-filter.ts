@@ -66,14 +66,18 @@ const endOfDay = (isoDate: string) => new Date(`${isoDate}T23:59:59.999`);
 
 const sortKey = (artwork: FilterableArtwork, sortBy: AdminArtworkSort) => {
   switch (sortBy) {
-    case 'title':
+    case 'title': {
       return artwork.title.toLowerCase();
-    case 'createdAt':
+    }
+    case 'createdAt': {
       return artwork.createdAt.getTime();
-    case 'updatedAt':
+    }
+    case 'updatedAt': {
       return artwork.updatedAt.getTime();
-    case 'viewCount':
+    }
+    case 'viewCount': {
       return artwork.viewCount;
+    }
     default: {
       const exhaustive: never = sortBy;
 

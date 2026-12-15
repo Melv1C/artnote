@@ -93,7 +93,7 @@ export function UserRowActions({ user }: { user: User }) {
       async () => {
         await impersonateUser({ data: user.id });
 
-        window.location.reload();
+        globalThis.location.reload();
       },
       { failure: 'La connexion en tant que cet utilisateur a échoué.' },
     );

@@ -16,7 +16,7 @@ export const coordinate = (name: keyof typeof COORDINATE_LIMITS) =>
 
 const requiredCoordinate = (name: keyof typeof COORDINATE_LIMITS) =>
   z.preprocess(value => {
-    if (value === '' || value === null) return undefined;
+    if (value === '' || value === null) return;
 
     return typeof value === 'string' ? Number(value) : value;
   }, coordinate(name));

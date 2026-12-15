@@ -35,7 +35,7 @@ export const fetchTerms = createServerFn({ method: 'GET' })
     ]);
 
     return {
-      terms: TermWithUsageSchema.array().parse(terms.map(withUsage)),
+      terms: TermWithUsageSchema.array().parse(terms.map(term => withUsage(term))),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };
   });

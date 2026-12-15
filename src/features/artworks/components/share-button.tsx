@@ -7,7 +7,7 @@ import { toast } from 'sonner';
  */
 export function ShareButton({ title, text }: { title: string; text: string }) {
   const share = async () => {
-    const url = window.location.href;
+    const url = globalThis.location.href;
 
     if (typeof navigator.share === 'function') {
       try {

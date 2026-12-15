@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vite-plus/test';
 import { applyAddressResult, NominatimPlaceSchema, toAddressResults } from './address-search';
 import sample from './nominatim-sample.json';
 
+const cityOf = (address: Record<string, string>) =>
+  toAddressResults([{ lat: '50', lon: '4', display_name: 'X', address }])[0]?.city;
+
 describe('toAddressResults', () => {
   it('reads the label, position and address of each result', () => {
     expect(toAddressResults(NominatimPlaceSchema.array().parse(sample))).toEqual([
@@ -27,12 +30,9 @@ describe('toAddressResults', () => {
   });
 
   it('takes the city from the first of city, town, village or municipality', () => {
-    const result = (address: Record<string, string>) =>
-      toAddressResults([{ lat: '50', lon: '4', display_name: 'X', address }])[0]?.city;
-
-    expect(result({ village: 'Damme', municipality: 'Bruges' })).toBe('Damme');
-    expect(result({ municipality: 'Bruges' })).toBe('Bruges');
-    expect(result({ town: 'Hal', village: 'Essenbeek' })).toBe('Hal');
+    expect(cityOf({ village: 'Damme', municipality: 'Bruges' })).toBe('Damme');
+    expect(cityOf({ municipality: 'Bruges' })).toBe('Bruges');
+    expect(cityOf({ town: 'Hal', village: 'Essenbeek' })).toBe('Hal');
   });
 
   it('leaves out what Nominatim does not give', () => {

@@ -5,8 +5,8 @@ import { ImageSchema } from './image/image';
 const ImageAttachmentFields = {
   sortOrder: z.number().int().min(0).max(1000),
   isMain: z.boolean(),
-  legend: z.string().max(2_000).nullable(),
-  source: z.string().max(2_000).nullable(),
+  legend: z.string().max(2000).nullable(),
+  source: z.string().max(2000).nullable(),
 };
 
 /** An image attached to a notice, with its position and legend, as read from the database. */

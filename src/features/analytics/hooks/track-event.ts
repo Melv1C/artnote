@@ -5,9 +5,7 @@ interface Umami {
 }
 
 declare global {
-  interface Window {
-    umami?: Umami;
-  }
+  var umami: Umami | undefined;
 }
 
 /**
@@ -19,20 +17,20 @@ declare global {
 export function trackEvent(payload: UmamiPayload) {
   const run = () => {
     try {
-      window.umami?.track(props => ({ ...props, ...payload }));
+      globalThis.umami?.track(props => ({ ...props, ...payload }));
     } catch (error) {
       console.error(error);
     }
   };
 
-  if (window.umami || document.readyState === 'complete') {
+  if (globalThis.umami || document.readyState === 'complete') {
     run();
 
     // oxlint-disable-next-line eslint/no-empty-function
     return () => {};
   }
 
-  window.addEventListener('load', run, { once: true });
+  globalThis.addEventListener('load', run, { once: true });
 
-  return () => window.removeEventListener('load', run);
+  return () => globalThis.removeEventListener('load', run);
 }

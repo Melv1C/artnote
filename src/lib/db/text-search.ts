@@ -36,6 +36,16 @@ export async function idsContaining<T extends keyof SearchableColumns>(
   return text ? idsMatching(table, columns, [text]) : undefined;
 }
 
+const htmlText = (value: Prisma.Sql) => {
+  let text = Prisma.sql`regexp_replace(regexp_replace(${value}, ${blockTags}, ' ', 'g'), '<[^>]*>', '', 'g')`;
+
+  for (const [entity, character] of entities) {
+    text = Prisma.sql`replace(${text}, ${entity}, ${character})`;
+  }
+
+  return text;
+};
+
 /**
  * Ids of the `table` rows where each word of `text` (`searchWords`) is in one of `columns`.
  * `undefined` without a word.
@@ -47,7 +57,7 @@ export async function idsContainingWords<T extends keyof SearchableColumns>(
 ) {
   const words = searchWords(text);
 
-  return words.length ? idsMatching(table, columns, words) : undefined;
+  return words.length > 0 ? idsMatching(table, columns, words) : undefined;
 }
 
 /**
@@ -60,17 +70,12 @@ export async function idsMatching<T extends keyof SearchableColumns>(
   words: string[],
 ) {
   const matches = words.map(word => {
-    const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
+    const pattern = `%${word.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
 
     const inColumns = columns.map(column => {
       const value = Prisma.raw(`"${column}"`);
 
-      const searched = htmlColumns.has(column)
-        ? entities.reduce(
-            (text, [entity, character]) => Prisma.sql`replace(${text}, ${entity}, ${character})`,
-            Prisma.sql`regexp_replace(regexp_replace(${value}, ${blockTags}, ' ', 'g'), '<[^>]*>', '', 'g')`,
-          )
-        : value;
+      const searched = htmlColumns.has(column) ? htmlText(value) : value;
 
       return Prisma.sql`unaccent(${searched}) ILIKE unaccent(${pattern})`;
     });

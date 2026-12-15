@@ -20,7 +20,9 @@ const LISTS = [
 ];
 
 async function widthOf(locator: Locator) {
-  return (await locator.boundingBox())?.width ?? 0;
+  const box = await locator.boundingBox();
+
+  return box?.width ?? 0;
 }
 
 for (const { label, viewport, phone } of [

@@ -46,8 +46,8 @@ export function ForgotPasswordForm() {
       }
 
       setSent(true);
-    } catch (err) {
-      console.error('Password reset request error:', err);
+    } catch (error_) {
+      console.error('Password reset request error:', error_);
 
       setError('Une erreur est survenue lors de l’envoi du lien');
     }

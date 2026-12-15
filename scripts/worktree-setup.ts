@@ -24,8 +24,8 @@ const read = (command: string, ...args: string[]) =>
 function worktreeSlug() {
   return basename(read('git', 'rev-parse', '--show-toplevel').trim())
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_|_$/g, '');
+    .replaceAll(/[^a-z0-9]+/g, '_')
+    .replaceAll(/^_|_$/g, '');
 }
 
 async function isPortFree(port: number) {
@@ -42,7 +42,7 @@ async function isPortFree(port: number) {
 }
 
 async function pickDevPort(slug: string) {
-  const offset = Array.from(slug, char => char.charCodeAt(0)).reduce(
+  const offset = Array.from(slug, char => char.codePointAt(0) ?? 0).reduce(
     (hash, code) => (hash * 31 + code) % 2 ** 32,
     0,
   );

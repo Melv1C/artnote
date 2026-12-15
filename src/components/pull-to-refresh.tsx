@@ -9,7 +9,7 @@ const RESISTANCE = 0.5;
 const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
 
 function isAtTop(target: Element | null) {
-  if (window.scrollY > 0) return false;
+  if (globalThis.scrollY > 0) return false;
 
   for (let el = target; el && el !== document.body; el = el.parentElement) {
     if (el.scrollTop > 0) return false;
@@ -95,7 +95,7 @@ export function PullToRefresh() {
 
         icon.classList.add('animate-spin');
 
-        window.location.reload();
+        globalThis.location.reload();
 
         return;
       }
@@ -105,22 +105,22 @@ export function PullToRefresh() {
       render(true);
     };
 
-    window.addEventListener('touchstart', onStart, { passive: true });
+    globalThis.addEventListener('touchstart', onStart, { passive: true });
 
-    window.addEventListener('touchmove', onMove, { passive: true });
+    globalThis.addEventListener('touchmove', onMove, { passive: true });
 
-    window.addEventListener('touchend', onEnd);
+    globalThis.addEventListener('touchend', onEnd);
 
-    window.addEventListener('touchcancel', onEnd);
+    globalThis.addEventListener('touchcancel', onEnd);
 
     return () => {
-      window.removeEventListener('touchstart', onStart);
+      globalThis.removeEventListener('touchstart', onStart);
 
-      window.removeEventListener('touchmove', onMove);
+      globalThis.removeEventListener('touchmove', onMove);
 
-      window.removeEventListener('touchend', onEnd);
+      globalThis.removeEventListener('touchend', onEnd);
 
-      window.removeEventListener('touchcancel', onEnd);
+      globalThis.removeEventListener('touchcancel', onEnd);
     };
   }, []);
 

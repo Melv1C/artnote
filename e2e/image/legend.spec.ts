@@ -15,7 +15,9 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await page.getByText('cliquez pour parcourir').click();
 
-  await (await fileChooser).setFiles({ name: 'icare.png', mimeType: 'image/png', buffer: PIXEL });
+  const chooser = await fileChooser;
+
+  await chooser.setFiles({ name: 'icare.png', mimeType: 'image/png', buffer: PIXEL });
 
   const bubble = (field: string) => page.getByRole('toolbar', { name: `Mise en forme : ${field}` });
   const legend = page.getByRole('textbox', { name: 'Légende de l’image 1' });

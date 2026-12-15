@@ -24,9 +24,10 @@ export function visualArtworkJsonLd(notice: JsonLdNotice, url: string) {
     '@type': 'VisualArtwork',
     name: notice.title,
     url,
-    creator: notice.artists.length
-      ? notice.artists.map(({ artist }) => ({ '@type': 'Person', name: artistFullName(artist) }))
-      : undefined,
+    creator:
+      notice.artists.length > 0
+        ? notice.artists.map(({ artist }) => ({ '@type': 'Person', name: artistFullName(artist) }))
+        : undefined,
     dateCreated: notice.creationYear ?? undefined,
     artMedium: notice.medium ?? undefined,
     size: notice.dimensions ?? undefined,
@@ -49,5 +50,5 @@ export function visualArtworkJsonLd(notice: JsonLdNotice, url: string) {
       : undefined,
   };
 
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  return JSON.stringify(data).replaceAll('<', String.raw`\u003c`);
 }

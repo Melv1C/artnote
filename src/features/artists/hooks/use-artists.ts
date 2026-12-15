@@ -23,7 +23,11 @@ export function useArtists(filters: ArtistFilters) {
 export function useArtistOptions(search?: string) {
   return useQuery({
     queryKey: artistKeys.options(search),
-    queryFn: async () => (await fetchArtists({ data: { search, limit: MAX_PAGE_SIZE } })).artists,
+    queryFn: async () => {
+      const { artists } = await fetchArtists({ data: { search, limit: MAX_PAGE_SIZE } });
+
+      return artists;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }

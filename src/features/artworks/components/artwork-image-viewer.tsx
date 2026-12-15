@@ -117,9 +117,9 @@ export function ArtworkImageViewer({
 
       setCaptionClosed(true);
 
-      zoomers.current.forEach((zoomer, i) => {
+      for (const [i, zoomer] of zoomers.current.entries()) {
         if (i !== selected) void zoomer?.resetTransform(0);
-      });
+      }
     };
 
     api.on('select', onSelect);

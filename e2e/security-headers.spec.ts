@@ -19,7 +19,7 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', event => {
       // @ts-expect-error exposed above
-      window.reportViolation(`${event.violatedDirective} ${event.blockedURI}`);
+      globalThis.reportViolation(`${event.violatedDirective} ${event.blockedURI}`);
     });
   });
 

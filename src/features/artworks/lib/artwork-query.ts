@@ -53,20 +53,23 @@ export function buildArtworkOrderBy(filters: z.output<typeof ArtworkFiltersSchem
 function sortOrderBy({ sort, order }: z.output<typeof ArtworkFiltersSchema>) {
   switch (sort) {
     case 'title':
-    case 'artist':
+    case 'artist': {
       return [
         { title: sort === 'title' ? order : 'asc' },
       ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
-    case 'year':
+    }
+    case 'year': {
       return [
         { creationYear: order },
         { title: 'asc' },
       ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
-    case 'published':
+    }
+    case 'published': {
       return [
         { publishedAt: order },
         { title: 'asc' },
       ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
+    }
     default: {
       const exhaustive: never = sort;
 

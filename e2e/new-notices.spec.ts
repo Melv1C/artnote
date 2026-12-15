@@ -84,7 +84,9 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
   newReader,
   db,
 }) => {
-  const other = await (await browser.newContext()).newPage();
+  const otherContext = await browser.newContext();
+
+  const other = await otherContext.newPage();
 
   await other.goto('/');
 

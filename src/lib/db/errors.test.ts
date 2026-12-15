@@ -13,15 +13,15 @@ describe('orNotFound', () => {
 
   it('reports a missing record as not found', async () => {
     const error: unknown = await orNotFound(Promise.reject(prismaError('P2025'))).catch(
-      (caught: unknown) => caught,
+      (error_: unknown) => error_,
     );
 
     expect(isNotFound(error)).toBe(true);
   });
 
   it('rethrows any other error', async () => {
-    await expect(orNotFound(Promise.reject(prismaError('P2002')))).rejects.toBeInstanceOf(
-      Prisma.PrismaClientKnownRequestError,
-    );
+    const conflict = orNotFound(Promise.reject(prismaError('P2002')));
+
+    await expect(conflict).rejects.toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
   });
 });

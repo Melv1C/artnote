@@ -11,7 +11,9 @@ async function chooseNoticeImage(
 
   await page.getByText('cliquez pour parcourir').click();
 
-  await (await fileChooser).setFiles(file);
+  const chooser = await fileChooser;
+
+  await chooser.setFiles(file);
 }
 
 test('a file that is not an image is refused, whatever type the browser declares', async ({
@@ -60,8 +62,11 @@ test('a reader changes their avatar, and their previous avatar file is deleted',
 
   await page.goto('/profile');
 
-  const avatarUrl = async () =>
-    (await db.user.findUniqueOrThrow({ where: { email: newReader.email } })).image ?? '';
+  const avatarUrl = async () => {
+    const { image } = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
+
+    return image ?? '';
+  };
 
   const changeAvatar = async () => {
     const before = await avatarUrl();
@@ -70,7 +75,9 @@ test('a reader changes their avatar, and their previous avatar file is deleted',
 
     await page.getByRole('button', { name: 'Changer' }).click();
 
-    await (await fileChooser).setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+    const chooser = await fileChooser;
+
+    await chooser.setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
 
     await expect.poll(avatarUrl).not.toBe(before);
 
@@ -81,11 +88,17 @@ test('a reader changes their avatar, and their previous avatar file is deleted',
 
   const first = await changeAvatar();
 
-  expect((await page.request.get(first)).ok()).toBe(true);
+  const firstFile = await page.request.get(first);
+
+  expect(firstFile.ok()).toBe(true);
 
   const second = await changeAvatar();
 
-  expect((await page.request.get(second)).ok()).toBe(true);
+  const secondFile = await page.request.get(second);
 
-  expect((await page.request.get(first)).status()).toBe(404);
+  expect(secondFile.ok()).toBe(true);
+
+  const firstFileAfter = await page.request.get(first);
+
+  expect(firstFileAfter.status()).toBe(404);
 });

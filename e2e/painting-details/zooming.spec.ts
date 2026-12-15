@@ -32,7 +32,7 @@ async function expectDetailInView(
     expect(box.y + box.height * (region.y + region.h)).toBeLessThanOrEqual(bottom.y + ROUNDING);
     expect(box.x + box.width * region.x).toBeGreaterThanOrEqual(left.x + left.width - ROUNDING);
     expect(box.x + box.width * (region.x + region.w)).toBeLessThanOrEqual(right + ROUNDING);
-  }).toPass({ timeout: 5_000 });
+  }).toPass({ timeout: 5000 });
 }
 
 test('a reader opens the seeded detail and the viewer zooms on it', async ({ page }) => {
@@ -50,7 +50,11 @@ test('a reader opens the seeded detail and the viewer zooms on it', async ({ pag
   const image = viewer.getByRole('img', { name: 'Le retable de Gand ouvert' });
 
   await expect
-    .poll(async () => (await image.boundingBox())?.width ?? 0)
+    .poll(async () => {
+      const box = await image.boundingBox();
+
+      return box?.width ?? 0;
+    })
     .toBeGreaterThan(page.viewportSize()!.width * 2);
 
   await viewer.getByRole('button', { name: 'Voir l’œuvre entière' }).click();
@@ -58,7 +62,11 @@ test('a reader opens the seeded detail and the viewer zooms on it', async ({ pag
   await expect(caption).toHaveCount(0);
 
   await expect
-    .poll(async () => (await image.boundingBox())?.width ?? Infinity)
+    .poll(async () => {
+      const box = await image.boundingBox();
+
+      return box?.width ?? Infinity;
+    })
     .toBeLessThanOrEqual(page.viewportSize()!.width);
 
   await page.keyboard.press('Escape');
@@ -175,8 +183,9 @@ async function openLambDetailTwice(page: Page, settle = 0) {
 
     await expectDetailInView({ viewer, caption, image }, lambDetail);
 
-    if (close === 'Escape') await page.keyboard.press('Escape');
-    else await viewer.getByRole('button', { name: 'Fermer' }).click();
+    await (close === 'Escape'
+      ? page.keyboard.press('Escape')
+      : viewer.getByRole('button', { name: 'Fermer' }).click());
 
     await expect(viewer).toBeHidden();
   }
@@ -192,10 +201,10 @@ test('a detail lands on it when the image loads before the viewer first measures
   page,
 }) => {
   await page.addInitScript(() => {
-    const Observer = window.ResizeObserver;
+    const Observer = globalThis.ResizeObserver;
 
     // oxlint-disable-next-line landmines/no-test-doubles -- the only way to order the two events (#267)
-    window.ResizeObserver = class extends Observer {
+    globalThis.ResizeObserver = class extends Observer {
       public constructor(callback: ResizeObserverCallback) {
         super((entries, observer) => {
           setTimeout(() => {
@@ -206,7 +215,7 @@ test('a detail lands on it when the image loads before the viewer first measures
     };
   });
 
-  await openLambDetailTwice(page, 1_000);
+  await openLambDetailTwice(page, 1000);
 });
 
 test('a detail at the edge of the painting keeps the painting over that side of the screen', async ({
@@ -249,7 +258,7 @@ test('a detail at the edge of the painting keeps the painting over that side of 
       expect((await image.boundingBox())!.x).toBeLessThanOrEqual(
         (await viewer.boundingBox())!.x + ROUNDING,
       );
-    }).toPass({ timeout: 5_000 });
+    }).toPass({ timeout: 5000 });
   } finally {
     await db.artwork.delete({ where: { id: artwork.id } });
   }

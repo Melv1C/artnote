@@ -22,7 +22,10 @@ const image = (id: string) => ({
 const summary = (attachments: EditorAttachment[]) =>
   attachments.map(({ imageId, sortOrder, isMain }) => ({ imageId, sortOrder, isMain }));
 
-const three = attachImages([], ['a', 'b', 'c'].map(image));
+const three = attachImages(
+  [],
+  ['a', 'b', 'c'].map(id => image(id)),
+);
 
 describe('image attachments', () => {
   it('makes the first uploaded image the main one and numbers them in order', () => {
@@ -38,7 +41,9 @@ describe('image attachments', () => {
   it('adds new images after the current ones, keeping the main image', () => {
     const withMain = setMainImage(three, 'b');
 
-    expect(summary(attachImages(withMain, [image('d')]))).toEqual([
+    const withD = attachImages(withMain, [image('d')]);
+
+    expect(summary(withD)).toEqual([
       { imageId: 'a', sortOrder: 0, isMain: false },
       { imageId: 'b', sortOrder: 1, isMain: true },
       { imageId: 'c', sortOrder: 2, isMain: false },
@@ -69,7 +74,9 @@ describe('image attachments', () => {
       { imageId: 'c', sortOrder: 1, isMain: false },
     ]);
 
-    expect(detachImage(attachImages([], [image('a')]), 'a')).toEqual([]);
+    const one = attachImages([], [image('a')]);
+
+    expect(detachImage(one, 'a')).toEqual([]);
   });
 
   it('sets a legend or a source, an empty text clearing it', () => {

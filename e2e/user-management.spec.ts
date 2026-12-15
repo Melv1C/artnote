@@ -86,16 +86,23 @@ test('an admin deletes a reader’s account, and their avatar file goes with it'
 
   await page.getByRole('button', { name: 'Changer' }).click();
 
-  await (await fileChooser).setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+  const chooser = await fileChooser;
 
-  const avatarUrl = async () =>
-    (await db.user.findUniqueOrThrow({ where: { email: newReader.email } })).image ?? '';
+  await chooser.setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+
+  const avatarUrl = async () => {
+    const { image } = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
+
+    return image ?? '';
+  };
 
   await expect.poll(avatarUrl).not.toBe('');
 
   const avatar = await avatarUrl();
 
-  expect((await page.request.get(avatar)).ok()).toBe(true);
+  const avatarFile = await page.request.get(avatar);
+
+  expect(avatarFile.ok()).toBe(true);
 
   await signIn('admin');
 
@@ -111,7 +118,9 @@ test('an admin deletes a reader’s account, and their avatar file goes with it'
 
   await expect(page.getByText('Utilisateur supprimé')).toBeVisible();
 
-  expect((await page.request.get(avatar)).status()).toBe(404);
+  const avatarFileAfter = await page.request.get(avatar);
+
+  expect(avatarFileAfter.status()).toBe(404);
 });
 
 test('an admin suspends a reader with the reason they give', async ({

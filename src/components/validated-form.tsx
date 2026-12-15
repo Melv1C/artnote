@@ -33,9 +33,7 @@ export function useValidatedForm<S extends z.ZodObject>(
 
       setErrors(fieldErrors);
 
-      const first = Array.from(form.elements).find(element =>
-        Object.hasOwn(fieldErrors, element.id),
-      );
+      const first = [...form.elements].find(element => Object.hasOwn(fieldErrors, element.id));
 
       if (first instanceof HTMLElement) first.focus();
 

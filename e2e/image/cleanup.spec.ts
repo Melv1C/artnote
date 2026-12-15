@@ -16,7 +16,9 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   await page.getByText('cliquez pour parcourir').click();
 
-  await (await fileChooser).setFiles({ name: 'oubli.png', mimeType: 'image/png', buffer: PIXEL });
+  const chooser = await fileChooser;
+
+  await chooser.setFiles({ name: 'oubli.png', mimeType: 'image/png', buffer: PIXEL });
 
   await expect(page.getByText('1 image téléchargée')).toBeVisible();
 
@@ -59,7 +61,9 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   expect(await db.image.findUnique({ where: { id: unused.id } })).toBeNull();
 
-  expect((await page.request.get(url)).status()).toBe(404);
+  const deletedFile = await page.request.get(url);
+
+  expect(deletedFile.status()).toBe(404);
 
   const kept = await db.image.findMany({ where: { id: { in: [recent.id, used.id, failing.id] } } });
 

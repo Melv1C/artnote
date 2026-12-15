@@ -48,7 +48,9 @@ test.describe('a reader', () => {
     });
 
     try {
-      const html = await (await page.request.get(`/artworks/${artwork.id}`)).text();
+      const response = await page.request.get(`/artworks/${artwork.id}`);
+
+      const html = await response.text();
 
       const scripts = [
         ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(?<json>.*?)<\/script>/gs),
@@ -98,7 +100,11 @@ test.describe('a reader', () => {
       await page.goto(`/artworks/${notices.icarus.id}`);
 
       await expect
-        .poll(async () => (await db.artwork.findUniqueOrThrow({ where })).viewCount)
+        .poll(async () => {
+          const { viewCount } = await db.artwork.findUniqueOrThrow({ where });
+
+          return viewCount;
+        })
         .toBe(before.viewCount + 1);
 
       const after = await db.artwork.findUniqueOrThrow({ where });

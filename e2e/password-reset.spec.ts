@@ -60,7 +60,9 @@ test('a reader resets a forgotten password and signs in with the new one', async
 
   await otherDevice.close();
 
-  expect((await attemptSignIn(newReader)).ok()).toBe(false);
+  const refused = await attemptSignIn(newReader);
+
+  expect(refused.ok()).toBe(false);
 
   const signIn = page.getByRole('dialog', { name: 'Se connecter' });
 

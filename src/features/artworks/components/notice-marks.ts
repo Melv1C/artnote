@@ -18,14 +18,14 @@ export const PaintingDetailMark = Mark.create({
   addAttributes: () => ({
     imageId: {
       default: null,
-      parseHTML: element => element.getAttribute('data-detail-image'),
+      parseHTML: element => element.dataset.detailImage,
       renderHTML: (attributes: Record<string, unknown>) => ({
         'data-detail-image': attributes.imageId,
       }),
     },
     region: {
       default: null,
-      parseHTML: element => element.getAttribute('data-detail-region'),
+      parseHTML: element => element.dataset.detailRegion,
       renderHTML: (attributes: Record<string, unknown>) => ({
         'data-detail-region': attributes.region,
       }),

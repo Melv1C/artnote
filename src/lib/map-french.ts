@@ -16,7 +16,7 @@ const readsName = (expression: unknown): boolean => {
 
   return expression[0] === 'get' && typeof expression[1] === 'string'
     ? expression[1].startsWith('name')
-    : expression.some(readsName);
+    : expression.some(item => readsName(item));
 };
 
 /**

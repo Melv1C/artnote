@@ -64,7 +64,9 @@ test('a new reader confirms their address before signing in', async ({ page, db 
 
   await expect(page.getByRole('button', { name: 'Compte de Lectrice à confirmer' })).toBeVisible();
 
-  expect((await db.user.findUniqueOrThrow({ where: { email } })).emailVerified).toBe(true);
+  const { emailVerified } = await db.user.findUniqueOrThrow({ where: { email } });
+
+  expect(emailVerified).toBe(true);
 });
 
 test('a wrong or expired confirmation link tells the reader to sign in', async ({ page }) => {

@@ -11,6 +11,6 @@ export function biographyHtml(biography: string | null) {
   return biography
     .split(/\r?\n/)
     .filter(line => line.trim())
-    .map(line => `<p>${line.replace(/[&<>]/g, char => ESCAPES[char])}</p>`)
+    .map(line => `<p>${line.replaceAll(/[&<>]/g, char => ESCAPES[char])}</p>`)
     .join('');
 }

@@ -16,9 +16,11 @@ export const ArtistSchema = z.object({
 /** An artist as public pages show it: no audit columns. */
 export const PublicArtistSchema = ArtistSchema.omit({ createdById: true, updatedById: true });
 
+const CreditedArtworkSchema = z.object({ id: z.string(), title: z.string() });
+
 /** An artist with the titles of the notices that credit it, every writer's (dashboard). */
 export const ArtistWithRelationsSchema = ArtistSchema.extend({
-  artworks: z.array(z.object({ artwork: z.object({ id: z.string(), title: z.string() }) })),
+  artworks: z.array(z.object({ artwork: CreditedArtworkSchema })),
 });
 
 export type Artist = z.infer<typeof ArtistSchema>;

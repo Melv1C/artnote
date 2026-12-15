@@ -120,7 +120,7 @@ test('a writer publishes without waiting for a push service that does not answer
 
     await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-    await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5000 });
 
     await expect.poll(() => connections).toBe(1);
   } finally {
@@ -150,7 +150,7 @@ test('a reader hides the invitation for good and keeps the bell', async ({ page 
 
 test('a browser without the Push API gets no invitation and no bell', async ({ page }) => {
   await page.addInitScript(() => {
-    Reflect.deleteProperty(window, 'PushManager');
+    Reflect.deleteProperty(globalThis, 'PushManager');
   });
 
   await page.goto('/artworks');

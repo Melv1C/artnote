@@ -19,10 +19,10 @@ const EPSILON = 1e-9;
 export function parseDetailRegion(value: unknown) {
   const numbers =
     typeof value === 'string'
-      ? value.split(',').map(part => (part.trim() ? Number(part) : NaN))
+      ? value.split(',').map(part => (part.trim() ? Number(part) : Number.NaN))
       : [];
 
-  if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
+  if (numbers.length !== 4 || !numbers.every(number => Number.isFinite(number))) return null;
 
   const [x, y, w, h] = numbers;
 
@@ -36,8 +36,8 @@ const STEPS = 10_000;
 /** The rectangle a writer drew from `start` to `end`, in fractions of the image, kept inside it. */
 export function drawnRegion(start: { x: number; y: number }, end: { x: number; y: number }) {
   const step = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * STEPS);
-  const [left, right] = [step(start.x), step(end.x)].sort((a, b) => a - b);
-  const [top, bottom] = [step(start.y), step(end.y)].sort((a, b) => a - b);
+  const [left, right] = [step(start.x), step(end.x)].toSorted((a, b) => a - b);
+  const [top, bottom] = [step(start.y), step(end.y)].toSorted((a, b) => a - b);
 
   return {
     x: left / STEPS,

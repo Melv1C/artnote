@@ -39,10 +39,12 @@ export function PaintingDetailButton({
   images: readonly DetailImage[];
 }) {
   const [open, setOpen] = useState(false);
-  const imageIds = images.map(({ id }) => id).join();
+  const imageIds = images.map(({ id }) => id).join(',');
 
   useEffect(() => {
-    editor.view.dispatch(editor.state.tr.setMeta(detailImagesKey, new Set(imageIds.split(','))));
+    const ids = new Set(imageIds.split(','));
+
+    editor.view.dispatch(editor.state.tr.setMeta(detailImagesKey, ids));
   }, [editor, imageIds]);
 
   const { active, overlaps, empty } = useEditorState({
@@ -144,6 +146,12 @@ export function PaintingDetailButton({
   );
 }
 
+const point = (event: PointerEvent<HTMLElement>) => {
+  const box = event.currentTarget.getBoundingClientRect();
+
+  return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
+};
+
 function DetailDrawing({
   images,
   initial,
@@ -166,12 +174,6 @@ function DetailDrawing({
   );
 
   const image = images[imageIndex];
-
-  const point = (event: PointerEvent<HTMLElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-
-    return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
-  };
 
   return (
     <div className="min-w-0 space-y-4">

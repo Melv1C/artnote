@@ -54,8 +54,8 @@ export function SignInForm({
       toast.success('Connexion réussie !');
 
       onSuccess();
-    } catch (err) {
-      console.error('Sign in error:', err);
+    } catch (error_) {
+      console.error('Sign in error:', error_);
 
       setError('Une erreur est survenue lors de la connexion');
     }

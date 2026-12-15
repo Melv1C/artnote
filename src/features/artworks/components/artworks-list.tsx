@@ -43,16 +43,16 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
   );
 }
 
+const link = (to: number, label: string) => (
+  <Button asChild variant="outline" className="rounded-full">
+    <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
+      {label}
+    </Link>
+  </Button>
+);
+
 function Pager({ page, totalPages, hasMore }: PageInfo) {
   if (totalPages <= 1) return null;
-
-  const link = (to: number, label: string) => (
-    <Button asChild variant="outline" className="rounded-full">
-      <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
-        {label}
-      </Link>
-    </Button>
-  );
 
   return (
     <nav

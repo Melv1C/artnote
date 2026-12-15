@@ -47,7 +47,7 @@ export const seedNotices = {
     artistId: seedArtists.vanEyck.id,
     notice:
       `<p>Le <span data-term-id="${seedTerms.polyptyque.id}">polyptyque</span> ouvert présente ` +
-      `<span data-detail-image="${LAMB_IMAGE_ID}" data-detail-region="${Object.values(seedLambDetail).join()}">l’Agneau sur un autel</span>, ` +
+      `<span data-detail-image="${LAMB_IMAGE_ID}" data-detail-region="${Object.values(seedLambDetail).join(',')}">l’Agneau sur un autel</span>, ` +
       'entouré de groupes de fidèles.</p>',
   },
   empire: {

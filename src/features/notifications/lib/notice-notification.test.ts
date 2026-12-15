@@ -15,9 +15,9 @@ describe('isNewPublication', () => {
   });
 });
 
-describe('noticeNotification', () => {
-  const vanEyck = (firstName: string) => ({ artist: { firstName, lastName: 'van Eyck' } });
+const vanEyck = (firstName: string) => ({ artist: { firstName, lastName: 'van Eyck' } });
 
+describe('noticeNotification', () => {
   it('names the notice and its artists, shows the main image and links to the notice', () => {
     expect(
       noticeNotification({

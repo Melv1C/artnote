@@ -87,8 +87,8 @@ function ResetPasswordForm({
       }
 
       onSuccess();
-    } catch (err) {
-      console.error('Password reset error:', err);
+    } catch (error) {
+      console.error('Password reset error:', error);
 
       toast.error('Une erreur est survenue lors du changement de mot de passe');
     }

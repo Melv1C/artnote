@@ -12,9 +12,9 @@ interface PageState {
  * routes declares `measured: false`.
  */
 export function measuredPagePath({ location, resolvedLocation, matches }: PageState) {
-  if (resolvedLocation?.pathname !== location.pathname) return undefined;
+  if (resolvedLocation?.pathname !== location.pathname) return;
 
-  if (matches.some(match => match.staticData.measured === false)) return undefined;
+  if (matches.some(match => match.staticData.measured === false)) return;
 
   const utm = [...new URLSearchParams(location.searchStr)].filter(([key]) =>
     key.startsWith('utm_'),
@@ -38,8 +38,7 @@ export const READING_TIME_BRACKETS = [
 
 export function readingTimeBracket(durationMs: number) {
   const bracket =
-    READING_TIME_BRACKETS.find(({ belowMs }) => durationMs < belowMs) ??
-    READING_TIME_BRACKETS[READING_TIME_BRACKETS.length - 1];
+    READING_TIME_BRACKETS.find(({ belowMs }) => durationMs < belowMs) ?? READING_TIME_BRACKETS[3];
 
   return bracket.name;
 }

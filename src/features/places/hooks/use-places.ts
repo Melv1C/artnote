@@ -23,7 +23,11 @@ export function usePlaces(filters: PlaceFilters) {
 export function usePlaceOptions(search?: string) {
   return useQuery({
     queryKey: placeKeys.options(search),
-    queryFn: async () => (await fetchPlaces({ data: { search, limit: MAX_PAGE_SIZE } })).places,
+    queryFn: async () => {
+      const { places } = await fetchPlaces({ data: { search, limit: MAX_PAGE_SIZE } });
+
+      return places;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }

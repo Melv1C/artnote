@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { measuredPagePath, noticeReadingEvent, readingTimeBracket } from './umami';
 
-describe('measuredPagePath', () => {
-  const page = (
-    path: string,
-    resolvedPath: string | undefined,
-    { measured, searchStr = '' }: { measured?: boolean; searchStr?: string } = {},
-  ) => ({
-    location: { pathname: path, searchStr },
-    resolvedLocation: resolvedPath === undefined ? undefined : { pathname: resolvedPath },
-    matches: [{ staticData: {} }, { staticData: { measured } }],
-  });
+const page = (
+  path: string,
+  resolvedPath: string | undefined,
+  { measured, searchStr = '' }: { measured?: boolean; searchStr?: string } = {},
+) => ({
+  location: { pathname: path, searchStr },
+  resolvedLocation: resolvedPath === undefined ? undefined : { pathname: resolvedPath },
+  matches: [{ staticData: {} }, { staticData: { measured } }],
+});
 
+describe('measuredPagePath', () => {
   it('is the path of a loaded page', () => {
     expect(measuredPagePath(page('/artworks/abc123', '/artworks/abc123'))).toBe('/artworks/abc123');
   });
