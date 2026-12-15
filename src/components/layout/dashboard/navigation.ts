@@ -1,4 +1,4 @@
-import { DASHBOARD_PERMISSIONS, type PermissionCheck } from '@/lib/permissions';
+import { DASHBOARD_PERMISSIONS, type PermissionCheck } from '@/lib/auth/permissions';
 import {
   BookOpen,
   FileText,

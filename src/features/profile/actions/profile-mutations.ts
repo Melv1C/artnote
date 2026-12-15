@@ -1,6 +1,6 @@
-import { requireAuth } from '@/lib/auth-functions';
-import { deletePublicImage, readImageUpload, uploadPublicImage } from '@/lib/image-upload';
-import { prisma } from '@/lib/prisma';
+import { requireAuth } from '@/lib/auth/functions';
+import { deletePublicImage, readImageUpload, uploadPublicImage } from '@/lib/image/upload';
+import { prisma } from '@/lib/db/prisma';
 import { emptyToNull } from '@/schemas/common';
 import { UserProfileFormSchema, UserSchema } from '@/schemas/user';
 import { createServerFn } from '@tanstack/react-start';

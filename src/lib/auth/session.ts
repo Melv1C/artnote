@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only';
 import { parseSessionUser } from '@/schemas/user';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { auth } from './auth';
+import { auth } from './server-auth';
 
 /**
  * The signed-in user of the current request, or null. Server functions read the user from the

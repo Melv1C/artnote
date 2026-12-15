@@ -5,10 +5,10 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
-import { env } from './env';
+import { env } from '../env/env';
 import { ac, roles } from './permissions';
-import { prisma } from './prisma';
-import { sendLinkEmail } from './email';
+import { prisma } from '../db/prisma';
+import { sendLinkEmail } from '../email';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {

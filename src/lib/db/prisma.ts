@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only';
 import type { PrismaClient } from '@/generated/prisma/client';
-import { env } from './env';
-import { createPrismaClient } from './prisma-client';
+import { env } from '../env/env';
+import { createPrismaClient } from './client';
 
 // The dev server reloads modules on each change: one client across reloads, not a pool each
 const globalForPrisma = globalThis as unknown as {

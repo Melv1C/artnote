@@ -2,7 +2,7 @@
 // copy it for each other worker. Run by Playwright before it builds and starts the app
 // (playwright.config.ts), with PRISMA_DATABASE_URL set to worker 0's database of
 // scripts/e2e-env.ts. Only those throwaway databases are ever dropped.
-import { createPrismaClient } from '../src/lib/prisma-client';
+import { createPrismaClient } from '../src/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
 import { E2E_WORKERS } from './e2e-env';
 import { prepareLocalDatabase } from './local-database';

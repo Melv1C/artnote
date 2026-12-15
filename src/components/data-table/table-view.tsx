@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
 import {
   flexRender,

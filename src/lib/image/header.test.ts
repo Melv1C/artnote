@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { imageHeader } from './image-header';
+import { imageHeader } from './header';
 
 // A 3×2 PNG
 const PNG = Buffer.from(

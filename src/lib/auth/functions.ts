@@ -1,6 +1,6 @@
 import { createIsomorphicFn, createMiddleware, createServerFn } from '@tanstack/react-start';
 import { setResponseStatus } from '@tanstack/react-start/server';
-import { getUser } from './auth-server';
+import { getUser } from './session';
 import {
   DASHBOARD_PERMISSIONS,
   canViewDashboard,

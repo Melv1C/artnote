@@ -1,8 +1,8 @@
 import { avatarPrefix } from '@/features/profile/actions/profile-mutations';
-import { auth } from '@/lib/auth';
-import { requirePermission } from '@/lib/auth-functions';
-import { deletePublicImage } from '@/lib/image-upload';
-import { prisma } from '@/lib/prisma';
+import { auth } from '@/lib/auth/server-auth';
+import { requirePermission } from '@/lib/auth/functions';
+import { deletePublicImage } from '@/lib/image/upload';
+import { prisma } from '@/lib/db/prisma';
 import { IdSchema } from '@/schemas/common';
 import {
   BanUserSchema,

@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatCount } from '@/lib/format';
+import { formatCount } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
 import type { LucideIcon } from 'lucide-react';
 import { Suspense, use, type ReactNode } from 'react';

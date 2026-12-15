@@ -1,8 +1,8 @@
 import type { Prisma } from '@/generated/prisma/client';
-import { dashboardAccessMiddleware } from '@/lib/auth-functions';
-import { pageWindow, paginate } from '@/lib/pagination';
-import { prisma } from '@/lib/prisma';
-import { idsContainingWords } from '@/lib/text-search';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { pageWindow, paginate } from '@/lib/db/pagination';
+import { prisma } from '@/lib/db/prisma';
+import { idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
 import { TermFiltersSchema, TermSchema, TermWithUsageSchema } from '@/schemas/term';
 import { notFound } from '@tanstack/react-router';

@@ -26,9 +26,9 @@ import {
 } from '@/components/ui/sidebar';
 import { UserAvatar } from '@/components/user-avatar';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
-import { hasRolePermission } from '@/lib/permissions';
+import { hasRolePermission } from '@/lib/auth/permissions';
 import type { User } from '@/schemas/user';
-import { DASHBOARD_HOME, DASHBOARD_NAV } from './dashboard-navigation';
+import { DASHBOARD_HOME, DASHBOARD_NAV } from './navigation';
 
 export function DashboardSidebar({ user }: { user: User }) {
   const pathname = useLocation({ select: location => location.pathname });

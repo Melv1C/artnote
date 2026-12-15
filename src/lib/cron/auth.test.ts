@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { isAuthorizedCronRequest } from './cron-auth';
+import { isAuthorizedCronRequest } from './auth';
 
 const request = (authorization?: string) =>
   new Request('https://artnote.test/api/cron/prune-view-records', {

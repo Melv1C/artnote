@@ -1,7 +1,7 @@
 import { Prisma } from '@/generated/prisma/client';
 import { isNotFound } from '@tanstack/react-router';
 import { describe, expect, it } from 'vite-plus/test';
-import { orNotFound } from './prisma-errors';
+import { orNotFound } from './errors';
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('failed', { code, clientVersion: 'test' });

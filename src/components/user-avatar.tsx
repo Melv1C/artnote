@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { initials } from '@/lib/initials';
+import { initials } from '@/lib/text/initials';
 import { cn } from '@/lib/utils';
 
 /** A person's picture, or their initials without one. */

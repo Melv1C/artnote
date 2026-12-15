@@ -1,7 +1,7 @@
 import { test as base, expect, type APIResponse, type Page } from '@playwright/test';
 import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data';
 import type { E2eEnv } from '../scripts/e2e-env';
-import { createPrismaClient } from '../src/lib/prisma-client';
+import { createPrismaClient } from '../src/lib/db/client';
 
 // The seed, in the run's own database. Every seed notice is written by admin; `empire` is a draft.
 export {

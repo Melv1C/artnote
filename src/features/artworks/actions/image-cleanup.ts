@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
-import { deletePublicImage } from '@/lib/image-upload';
-import { prisma } from '@/lib/prisma';
+import { deletePublicImage } from '@/lib/image/upload';
+import { prisma } from '@/lib/db/prisma';
 import { ARTWORK_IMAGE_FOLDER } from '../lib/image-attachments';
 
 /** An unused image is kept a day, so an upload in an editor that is still open is not deleted. */

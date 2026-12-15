@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { createHash } from 'node:crypto';
 import { publishedWhere } from '../lib/artwork-status';
 import { VIEW_DEDUPLICATION_WINDOW_MS, viewRecordsExpireBefore } from '../lib/view-count';

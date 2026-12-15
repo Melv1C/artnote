@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { sendNotification, WebPushError } from 'web-push';
 import { isGoneSubscription, noticeNotification } from '../lib/notice-notification';
 

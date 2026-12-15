@@ -1,9 +1,9 @@
 import '@tanstack/react-start/server-only';
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
-import { env } from '@/lib/env';
-import { imageHeader } from '@/lib/image-header';
-import { imageKey } from '@/lib/image-key';
+import { env } from '@/lib/env/env';
+import { imageHeader } from '@/lib/image/header';
+import { imageKey } from '@/lib/image/key';
 import { z } from '@/lib/zod';
 import {
   IMAGE_FORMAT_NAMES,

@@ -2,10 +2,10 @@ import { notifySubscribers } from '@/features/notifications/actions/notify-subsc
 import { isNewPublication } from '@/features/notifications/lib/notice-notification';
 import { termIdsIn } from '@/features/terms/lib/term-ids';
 import type { Prisma } from '@/generated/prisma/client';
-import { dashboardAccessMiddleware } from '@/lib/auth-functions';
-import { env } from '@/lib/env';
-import { readImageUpload, uploadPublicImage } from '@/lib/image-upload';
-import { prisma } from '@/lib/prisma';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { env } from '@/lib/env/env';
+import { readImageUpload, uploadPublicImage } from '@/lib/image/upload';
+import { prisma } from '@/lib/db/prisma';
 import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork';
 import { type ArtworkStatus, ArtworkStatusSchema, emptyToNull, IdSchema } from '@/schemas/common';
 import { ImageSchema } from '@/schemas/image';

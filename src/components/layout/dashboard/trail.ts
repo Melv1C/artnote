@@ -1,4 +1,4 @@
-import { DASHBOARD_HOME, DASHBOARD_NAV } from './dashboard-navigation';
+import { DASHBOARD_HOME, DASHBOARD_NAV } from './navigation';
 
 const ACTION_LABELS: Record<string, string> = {
   create: 'Nouveau',

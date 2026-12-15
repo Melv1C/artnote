@@ -1,7 +1,7 @@
-import { dashboardAccessMiddleware } from '@/lib/auth-functions';
-import { pageWindow, paginate } from '@/lib/pagination';
-import { prisma } from '@/lib/prisma';
-import { idsContaining, idsContainingWords } from '@/lib/text-search';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { pageWindow, paginate } from '@/lib/db/pagination';
+import { prisma } from '@/lib/db/prisma';
+import { idsContaining, idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import {

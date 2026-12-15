@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { env } from './env';
+import { env } from './env/env';
 
 export const SITE_NAME = 'ArtNote';
 

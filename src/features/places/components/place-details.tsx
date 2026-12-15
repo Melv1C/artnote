@@ -1,5 +1,5 @@
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/format';
 import { Painting } from '@/components/painting';
 import { cn } from '@/lib/utils';
 import type { MapPlace } from '@/schemas/place';

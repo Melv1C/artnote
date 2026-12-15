@@ -16,7 +16,7 @@ import {
   USER_HAS_CONTENT_ERROR,
   type User,
 } from '@/schemas/user';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@/lib/text/format';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { Ban, ShieldCheck, UserCheck } from 'lucide-react';

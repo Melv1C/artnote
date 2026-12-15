@@ -9,7 +9,7 @@ import { useProfileStats } from '../hooks/use-profile-stats';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 import { updateProfile } from '../actions/profile-mutations';
-import { formatCount, formatShortDate } from '@/lib/format';
+import { formatCount, formatShortDate } from '@/lib/text/format';
 import { runMutation } from '@/lib/run-mutation';
 import {
   CvLinkSchema,

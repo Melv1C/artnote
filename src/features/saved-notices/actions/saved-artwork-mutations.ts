@@ -1,6 +1,6 @@
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
-import { requireAuth } from '@/lib/auth-functions';
-import { prisma } from '@/lib/prisma';
+import { requireAuth } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
 import { IdSchema } from '@/schemas/common';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';

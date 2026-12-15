@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { imageKey } from './image-key';
+import { imageKey } from './key';
 
 const publicUrl = 'https://files.artnote.melvyn.be/artnote';
 const prefix = 'avatars/u1-';

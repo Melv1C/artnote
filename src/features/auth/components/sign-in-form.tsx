@@ -11,7 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
 import { confirmationSent } from './sign-up-form';
-import { signIn } from '@/lib/auth-client';
+import { signIn } from '@/lib/auth/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useState } from 'react';

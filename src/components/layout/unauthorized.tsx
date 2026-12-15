@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { AuthDialog } from '@/features/auth/components/auth-dialog';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { Lock } from 'lucide-react';
-import { UNAUTHORIZED_ERROR } from '@/lib/auth-functions';
+import { UNAUTHORIZED_ERROR } from '@/lib/auth/functions';
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { HomeButton } from './not-found';

@@ -1,6 +1,6 @@
 // Imports the generated Prisma client: import it only once `prisma generate` has run.
 import { execFileSync } from 'node:child_process';
-import { createPrismaClient } from '../src/lib/prisma-client';
+import { createPrismaClient } from '../src/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
 import { databaseName, withDatabase } from './worktree-env';
 

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, PIXEL, test } from './fixtures';
+import { expect, PIXEL, test } from '../fixtures';
 
 async function chooseNoticeImage(
   page: Page,

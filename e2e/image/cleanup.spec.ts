@@ -1,5 +1,5 @@
-import { E2E_SERVER_ENV } from '../scripts/e2e-env';
-import { expect, PIXEL, test, users } from './fixtures';
+import { E2E_SERVER_ENV } from '../../scripts/e2e-env';
+import { expect, PIXEL, test, users } from '../fixtures';
 
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 

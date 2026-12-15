@@ -1,4 +1,4 @@
-import type { PageInfo } from '@/lib/pagination';
+import type { PageInfo } from '@/lib/db/pagination';
 import {
   rowPaginationFeature,
   tableFeatures,

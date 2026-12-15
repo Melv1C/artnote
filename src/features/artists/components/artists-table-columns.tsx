@@ -2,7 +2,7 @@ import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/r
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
 import { artistFullName } from '@/features/artists/lib/artist-name';
-import { formatShortDate, isPlural, plural } from '@/lib/format';
+import { formatShortDate, isPlural, plural } from '@/lib/text/format';
 import type { ArtistWithRelations } from '@/schemas/artist';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';

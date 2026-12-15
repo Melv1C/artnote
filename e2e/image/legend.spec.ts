@@ -1,4 +1,4 @@
-import { expect, images, PIXEL, startNotice, test, users, waitForHydration } from './fixtures';
+import { expect, images, PIXEL, startNotice, test, users, waitForHydration } from '../fixtures';
 
 test('a writer sets an image legend in italics and links its source, and readers see both', async ({
   page,

@@ -1,4 +1,4 @@
-import { hasRolePermission, type PermissionCheck } from '@/lib/permissions';
+import { hasRolePermission, type PermissionCheck } from '@/lib/auth/permissions';
 import type { ReactNode } from 'react';
 import { useAuth } from '../hooks/use-auth';
 

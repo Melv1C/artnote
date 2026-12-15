@@ -7,7 +7,7 @@ import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig, loadEnv } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
-import { DEFAULT_BASE_URL, portOf } from './src/lib/base-url';
+import { DEFAULT_BASE_URL, portOf } from './src/lib/env/base-url';
 
 // Vite+ config: dev server and build (Vite), tests (`test`, Vitest), lint (`lint`, Oxlint),
 // format (`fmt`, Oxfmt) and the pre-commit hook (`staged`). `vp check` runs fmt, lint and the
@@ -74,8 +74,8 @@ export default defineConfig(({ mode }) => {
         'landmines/declared-test-inputs': 'error',
         'landmines/max-exports-per-module': 'off',
         'landmines/max-file-lines': 'error',
-        'landmines/max-files-per-directory': 'off',
-        'landmines/no-prefix-cluster': 'off',
+        'landmines/max-files-per-directory': 'error',
+        'landmines/no-prefix-cluster': 'error',
         'landmines/no-explicit-return-types': 'off',
         'landmines/no-inline-hex-encoding': 'error',
         'landmines/padding-between-statements': 'off',

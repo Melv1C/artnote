@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
 import { Resend } from 'resend';
-import { env } from './env';
+import { env } from './env/env';
 
 const FROM = 'ArtNote <noreply@artnote.melvyn.be>';
 

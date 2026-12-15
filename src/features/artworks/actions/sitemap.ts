@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env';
-import { prisma } from '@/lib/prisma';
+import { env } from '@/lib/env/env';
+import { prisma } from '@/lib/db/prisma';
 import { publishedWhere } from '../lib/artwork-status';
 import { sitemapXml } from '../lib/sitemap';
 

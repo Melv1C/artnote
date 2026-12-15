@@ -1,5 +1,5 @@
 import { StatCard } from '@/components/stat-card';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/format';
 import { Activity, Shield, Users } from 'lucide-react';
 import type { fetchUserStats } from '../actions/user-queries';
 

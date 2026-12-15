@@ -1,6 +1,6 @@
-import { auth } from '@/lib/auth';
-import { dashboardAccessMiddleware, requirePermission } from '@/lib/auth-functions';
-import { prisma } from '@/lib/prisma';
+import { auth } from '@/lib/auth/server-auth';
+import { dashboardAccessMiddleware, requirePermission } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
 import { UserRoleSchema } from '@/schemas/common';
 import { UserSchema } from '@/schemas/user';
 import { createServerFn } from '@tanstack/react-start';

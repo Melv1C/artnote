@@ -1,5 +1,5 @@
-import { useSession } from '@/lib/auth-client';
-import { canViewDashboard } from '@/lib/permissions';
+import { useSession } from '@/lib/auth/client';
+import { canViewDashboard } from '@/lib/auth/permissions';
 import { parseSessionUser } from '@/schemas/user';
 import { useMemo } from 'react';
 

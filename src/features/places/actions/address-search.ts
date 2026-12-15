@@ -1,4 +1,4 @@
-import { requirePermission } from '@/lib/auth-functions';
+import { requirePermission } from '@/lib/auth/functions';
 import { z } from '@/lib/zod';
 import { AddressResultSchema, AddressSearchSchema } from '@/schemas/place';
 import { createServerFn } from '@tanstack/react-start';

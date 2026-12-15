@@ -1,4 +1,4 @@
-import { foldText } from './fold-text';
+import { foldText } from './fold';
 
 /** Words a search counts: separated by spaces, the first 5 only. */
 export function searchWords(text: string | undefined): string[] {

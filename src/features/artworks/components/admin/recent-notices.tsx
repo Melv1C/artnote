@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Painting } from '@/components/painting';
-import { formatAgo } from '@/lib/format';
+import { formatAgo } from '@/lib/text/format';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { use } from 'react';

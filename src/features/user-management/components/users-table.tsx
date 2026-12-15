@@ -1,9 +1,9 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
-import { formatShortDate } from '@/lib/format';
+import { formatShortDate } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
-import { DASHBOARD_PAGE_SIZE } from '@/lib/pagination';
+import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
 import { UserRoleSchema } from '@/schemas/common';
 import type { User } from '@/schemas/user';
 import {

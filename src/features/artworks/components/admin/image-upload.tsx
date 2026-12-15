@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
 import {
   IMAGE_FORMAT_NAMES,

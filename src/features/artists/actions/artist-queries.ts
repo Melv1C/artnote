@@ -1,8 +1,8 @@
 import type { Prisma } from '@/generated/prisma/client';
-import { dashboardAccessMiddleware } from '@/lib/auth-functions';
-import { pageWindow, paginate } from '@/lib/pagination';
-import { prisma } from '@/lib/prisma';
-import { idsContainingWords } from '@/lib/text-search';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { pageWindow, paginate } from '@/lib/db/pagination';
+import { prisma } from '@/lib/db/prisma';
+import { idsContainingWords } from '@/lib/db/text-search';
 import { ArtistFiltersSchema, ArtistSchema, ArtistWithRelationsSchema } from '@/schemas/artist';
 import { IdSchema } from '@/schemas/common';
 import { notFound } from '@tanstack/react-router';

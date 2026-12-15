@@ -1,5 +1,5 @@
 import '@tanstack/react-start/server-only';
-import { parseEnv } from './env-schema';
+import { parseEnv } from './schema';
 
 /**
  * Validated server environment: an invalid variable fails at startup, and so does a missing

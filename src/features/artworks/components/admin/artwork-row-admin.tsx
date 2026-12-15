@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatAgo, formatCount, formatLongDate, plural } from '@/lib/format';
+import { formatAgo, formatCount, formatLongDate, plural } from '@/lib/text/format';
 import { runMutation } from '@/lib/run-mutation';
 import { cn } from '@/lib/utils';
 import type { Artwork } from '@/schemas/artwork';

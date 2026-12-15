@@ -1,4 +1,4 @@
-import { DASHBOARD_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/pagination';
+import { DASHBOARD_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { z } from '@/lib/zod';
 
 // Allowed values of the plain-string columns `User.role`, `Artwork.status` and `Place.type`

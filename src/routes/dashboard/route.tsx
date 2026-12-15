@@ -1,6 +1,6 @@
 import { pageTitle } from '@/lib/seo';
-import { DashboardBreadcrumbs } from '@/components/layout/dashboard-breadcrumbs';
-import { DashboardSidebar } from '@/components/layout/dashboard-sidebar';
+import { DashboardBreadcrumbs } from '@/components/layout/dashboard/breadcrumbs';
+import { DashboardSidebar } from '@/components/layout/dashboard/sidebar';
 import { UnauthorizedOrError } from '@/components/layout/unauthorized';
 import { ModeToggle } from '@/components/theme/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import {
   UNAUTHORIZED_ERROR,
   getDashboardAccess,
   setUnauthorizedStatus,
-} from '@/lib/auth-functions';
+} from '@/lib/auth/functions';
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard')({

@@ -8,7 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { resetPassword } from '@/lib/auth-client';
+import { resetPassword } from '@/lib/auth/client';
 import { ResetPasswordSchema, type ResetPasswordInput } from '@/schemas/user';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';

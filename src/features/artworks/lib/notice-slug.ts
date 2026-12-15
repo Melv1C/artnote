@@ -1,4 +1,4 @@
-import { foldText } from '@/lib/fold-text';
+import { foldText } from '@/lib/text/fold';
 
 /**
  * The words of a notice's URL, from its title: `Église Saint-Martin` → `eglise-saint-martin`.

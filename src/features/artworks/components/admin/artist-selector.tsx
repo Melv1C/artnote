@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useDebounce } from '@/hooks/use-debounce';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
 import type { ArtworkEditorValues } from '@/schemas/artwork';
 import { Check, ChevronsUpDown, X } from 'lucide-react';

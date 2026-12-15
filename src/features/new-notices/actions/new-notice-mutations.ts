@@ -1,5 +1,5 @@
-import { requireAuth } from '@/lib/auth-functions';
-import { prisma } from '@/lib/prisma';
+import { requireAuth } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
 import { SeenNoticesSchema } from '@/schemas/new-notices';
 import { createServerFn } from '@tanstack/react-start';
 import { mergeSeenNotices } from '../lib/new-notices';

@@ -1,4 +1,4 @@
-import { matchesWords } from '@/lib/search-words';
+import { matchesWords } from '@/lib/text/search-words';
 import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/common';
 import type { SortOrder } from './artwork-search';
 import { ARTWORK_STATUS } from './artwork-status';

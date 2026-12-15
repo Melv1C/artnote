@@ -1,7 +1,7 @@
 import { hashPassword } from 'better-auth/crypto';
 import { assertLocalDatabase } from '../scripts/assert-local-db';
 import { termIdsIn } from '../src/features/terms/lib/term-ids';
-import { createPrismaClient } from '../src/lib/prisma-client';
+import { createPrismaClient } from '../src/lib/db/client';
 import {
   SEED_PASSWORD,
   seedArtists,

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vite-plus/test';
 /**
  * Server functions are public HTTP endpoints, exported or not. This test reads every
  * `createServerFn` in `src/` and enforces the AGENTS.md rules that types cannot: a guard
- * middleware from `src/lib/auth-functions.ts` unless the function is listed below as public, and
+ * middleware from `src/lib/auth/functions.ts` unless the function is listed below as public, and
  * a Zod schema (not a pass-through function) wherever its handler reads input.
  */
 const PUBLIC_SERVER_FUNCTIONS = new Set([
@@ -23,7 +23,7 @@ const PUBLIC_SERVER_FUNCTIONS = new Set([
   'unsubscribeFromNotices', // by endpoint, which only the device knows
 ]);
 
-// The guards of src/lib/auth-functions.ts; a local alias (`requireArtistManager`) also counts
+// The guards of src/lib/auth/functions.ts; a local alias (`requireArtistManager`) also counts
 // when its own file defines it with requirePermission
 const GUARDS = ['requireAuth', 'dashboardAccessMiddleware', 'requirePermission('];
 

@@ -3,7 +3,7 @@ import {
   VIEW_DEDUPLICATION_WINDOW_MS,
   VIEW_RECORD_RETENTION_MS,
 } from '@/features/artworks/lib/view-count';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@/lib/text/format';
 import { pageMeta, pageTitle } from '@/lib/seo';
 import { Link, createFileRoute } from '@tanstack/react-router';
 

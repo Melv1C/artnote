@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
-import { isAuthorizedCronRequest } from './cron-auth';
-import { env } from './env';
+import { isAuthorizedCronRequest } from './auth';
+import { env } from '../env/env';
 
 export const cronHandler =
   (name: string, job: () => Promise<Record<string, unknown>>) =>

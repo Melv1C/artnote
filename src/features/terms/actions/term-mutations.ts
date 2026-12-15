@@ -1,7 +1,7 @@
-import { requirePermission } from '@/lib/auth-functions';
-import { prisma } from '@/lib/prisma';
-import { orNotFound } from '@/lib/prisma-errors';
-import { idsContaining } from '@/lib/text-search';
+import { requirePermission } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
+import { orNotFound } from '@/lib/db/errors';
+import { idsContaining } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
 import { TermFormSchema, UpdateTermSchema } from '@/schemas/term';
 import { createServerFn } from '@tanstack/react-start';

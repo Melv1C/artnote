@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { dashboardTrail } from './dashboard-trail';
+import { dashboardTrail } from './trail';
 
 const labels = (path: string) => dashboardTrail(path).map(step => step.label);
 

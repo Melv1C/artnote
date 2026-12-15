@@ -1,6 +1,6 @@
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
-import { plural } from '@/lib/format';
+import { plural } from '@/lib/text/format';
 import type { TermWithUsage } from '@/schemas/term';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';

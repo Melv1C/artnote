@@ -10,7 +10,7 @@ import {
 import { UserAvatar } from '@/components/user-avatar';
 import { Bookmark, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import { DASHBOARD_PERMISSIONS } from '@/lib/permissions';
+import { DASHBOARD_PERMISSIONS } from '@/lib/auth/permissions';
 import type { User } from '@/schemas/user';
 import { useSignOut } from '../hooks/use-sign-out';
 import { PermissionGate } from './permission-gate';

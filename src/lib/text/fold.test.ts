@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { foldText } from './fold-text';
+import { foldText } from './fold';
 
 describe('foldText', () => {
   it('drops case, accents and the apostrophe’s style and spells out ligatures', () => {

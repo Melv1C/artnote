@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 
 export const Route = createFileRoute('/')({
   // The confirmation email's link opens `/?confirmation=email`, with the `error` Better Auth adds
-  // when it refuses the link (src/lib/auth.ts)
+  // when it refuses the link (src/lib/auth/server-auth.ts)
   validateSearch: z.object({
     confirmation: z.literal('email').optional().catch(undefined),
     error: z.string().max(200).optional().catch(undefined),

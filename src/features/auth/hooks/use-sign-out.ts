@@ -1,4 +1,4 @@
-import { signOut } from '@/lib/auth-client';
+import { signOut } from '@/lib/auth/client';
 import { runMutation } from '@/lib/run-mutation';
 import { useRouter } from '@tanstack/react-router';
 
