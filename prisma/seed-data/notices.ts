@@ -8,7 +8,6 @@ const LAMB_IMAGE_ID = 'seed-image-lamb';
 /** The Agneau mystique's detail, in fractions of its image: the lamb on the altar. */
 export const seedLambDetail = { x: 0.455, y: 0.68, w: 0.09, h: 0.1 };
 
-// All written by the admin account
 export const seedNotices = {
   icarus: {
     id: 'seed-artwork-icarus',
@@ -65,7 +64,6 @@ export const seedNotices = {
   },
 } satisfies Record<string, { status: ArtworkStatus; [field: string]: unknown }>;
 
-// The image a seed notice's detail points to: the Agneau mystique has one, the others none
 export const seedImages = {
   lamb: {
     id: LAMB_IMAGE_ID,

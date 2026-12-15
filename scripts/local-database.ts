@@ -1,4 +1,4 @@
-// Imports the generated Prisma client: import it only once `prisma generate` has run.
+// WARNING: imports the generated Prisma client: import it only after `prisma generate`
 import { execFileSync } from 'node:child_process';
 import { createPrismaClient } from '../src/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
@@ -12,7 +12,6 @@ export async function prepareLocalDatabase({ drop }: { drop: boolean }) {
   const url = assertLocalDatabase(process.env.PRISMA_DATABASE_URL);
   const name = databaseName(url);
 
-  // DROP and CREATE DATABASE run from the server's maintenance database, outside a transaction
   const prisma = createPrismaClient(withDatabase(url, 'postgres'));
   try {
     if (drop) {

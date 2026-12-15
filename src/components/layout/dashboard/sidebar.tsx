@@ -35,7 +35,6 @@ export function DashboardSidebar({ user }: { user: User }) {
   const { setOpenMobile } = useSidebar();
   const signOut = useSignOut();
 
-  // On a phone the menu is a drawer: close it once a page is chosen
   useEffect(() => {
     setOpenMobile(false);
   }, [pathname, setOpenMobile]);
@@ -77,7 +76,6 @@ export function DashboardSidebar({ user }: { user: User }) {
                         <Link
                           to={item.to}
                           activeOptions={{ exact: item.exact }}
-                          // SidebarMenuButton styles the current page from `data-active`
                           activeProps={{ 'data-active': true }}
                         >
                           <item.icon />

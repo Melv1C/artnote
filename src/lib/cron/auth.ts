@@ -9,6 +9,6 @@ const digest = (value: string) => createHash('sha256').update(value).digest();
 export function isAuthorizedCronRequest(request: Request, secret: string | undefined) {
   if (!secret) return false;
   const header = request.headers.get('authorization') ?? '';
-  // Hash both sides so the comparison is constant-time whatever the header length
+  // WARNING: hash both sides so the comparison is constant-time whatever the header length
   return timingSafeEqual(digest(header), digest(`Bearer ${secret}`));
 }

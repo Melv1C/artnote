@@ -14,20 +14,17 @@ import { sendLinkEmail } from '../email';
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
-    // A failed user delete must roll back the sessions and accounts it removed first
     transaction: true,
   }),
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BASE_URL,
-  // Rate limiting keys on the client IP: read it from the header the reverse proxy sets
   ...(env.CLIENT_IP_HEADER && {
     advanced: { ipAddress: { ipAddressHeaders: [env.CLIENT_IP_HEADER] } },
   }),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
-    // The link stays valid for an hour, Better Auth's default. Not awaited: a slower answer for an
-    // existing account would tell who has one
+    // WARNING: not awaited: a slower answer for an existing account would tell who has one
     sendResetPassword: async ({ user, url }) => {
       void sendLinkEmail({
         to: user.email,
@@ -50,11 +47,8 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
-    // A refused sign-in from an unconfirmed account is the only way to get a new link
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
-    // The link stays valid for an hour, Better Auth's default. It opens the home page, which shows
-    // a toast for `confirmation`, or for the `error` Better Auth adds when the link is refused
     sendVerificationEmail: async ({ user, url }) => {
       const link = new URL(url);
       link.searchParams.set('callbackURL', '/?confirmation=email');
@@ -71,7 +65,6 @@ export const auth = betterAuth({
   },
   user: {
     additionalFields: {
-      // Set only through `updateProfile`, which validates them; not through Better Auth's endpoints
       bio: { type: 'string', required: false, input: false },
       cv: { type: 'string', required: false, input: false },
     },
@@ -88,7 +81,7 @@ export const auth = betterAuth({
       impersonationSessionDuration: IMPERSONATION_SECONDS,
       defaultBanExpiresIn: SUSPENSION_SECONDS,
     }),
-    // Must stay last so auth cookies are set through TanStack Start's cookie helpers
+    // WARNING: must stay last so auth cookies are set through TanStack Start cookie helpers
     tanstackStartCookies(),
   ],
 });

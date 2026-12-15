@@ -1,11 +1,8 @@
-// When to offer a phone reader to install ArtNote on their home screen.
-
 /** `android`: the browser offers its install dialog (Chrome on Android). `ios`: the share sheet's steps. */
 export type InstallPlatform = 'android' | 'ios';
 
 export type InstallPromptView = 'strip' | 'card';
 
-/** How long a dismissed strip stays away; meanwhile the home page shows the card. */
 const DISMISS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** The install flow this browser allows, or null when it allows none ArtNote can explain. */
@@ -20,7 +17,6 @@ export function installPlatform({
   canPrompt: boolean;
 }) {
   if (canPrompt) return 'android';
-  // iPadOS reports itself as a Mac, but a Mac has no touch screen
   if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) {
     return 'ios';
   }

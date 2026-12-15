@@ -41,7 +41,6 @@ export function SignInForm({
     try {
       const result = await signIn.email(data);
       if (result.error) {
-        // Better Auth refuses an unconfirmed account only after the password check, and sends a new link
         setError(
           result.error.code === 'EMAIL_NOT_VERIFIED'
             ? confirmationSent(data.email)

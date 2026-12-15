@@ -18,7 +18,6 @@ export function DashboardBreadcrumbs() {
               key={step.href}
               className={cn(
                 'flex min-w-0 items-center gap-1.5',
-                // A phone shows only the current page and the one above it
                 index < trail.length - 2 && 'hidden sm:flex',
               )}
             >
@@ -26,7 +25,6 @@ export function DashboardBreadcrumbs() {
                 <ChevronRight
                   className={cn(
                     'size-3.5 shrink-0 text-muted-foreground',
-                    // On a phone, the first step shown has nothing before it
                     !last && 'hidden sm:block',
                   )}
                   aria-hidden="true"

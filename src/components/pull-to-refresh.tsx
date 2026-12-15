@@ -6,7 +6,6 @@ const THRESHOLD = 70;
 const MAX_PULL = 110;
 const RESISTANCE = 0.5;
 
-// Where pulling down already means something else
 const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
 
 function isAtTop(target: Element | null) {
@@ -72,7 +71,7 @@ export function PullToRefresh() {
         refreshing = true;
         pull = THRESHOLD;
         render(true);
-        // The inline rotation would override the spin animation's transform
+        // WARNING: an inline rotation would override the spin animation transform
         icon.style.transform = '';
         icon.classList.add('animate-spin');
         window.location.reload();

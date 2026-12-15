@@ -5,7 +5,6 @@ import { expect, PASSWORD, test, users } from './fixtures';
 const SENT = (email: string) =>
   `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
 
-/** The confirmation email's link, signed like Better Auth signs it; a negative lifetime has expired. */
 async function confirmationLink(
   secret: string,
   user: { id: string; email: string },
@@ -33,7 +32,6 @@ test('a new reader confirms their address before signing in', async ({ page, db 
   const session = await page.request.get('/api/auth/get-session');
   expect(await session.json()).toBeNull();
 
-  // Signing in before confirming is refused, and sends a new link
   await dialog.getByRole('button', { name: 'Se connecter' }).click();
   await dialog.getByLabel('Email').fill(email);
   await dialog.getByLabel('Mot de passe').fill(PASSWORD);

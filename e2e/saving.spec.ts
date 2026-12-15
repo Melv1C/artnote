@@ -8,8 +8,6 @@ test('a signed-out reader is asked to sign in to save a notice', async ({ page }
   await expect(page.getByRole('dialog', { name: 'Se connecter' })).toBeVisible();
 });
 
-// Readers signed up for each test: tests running at the same time never share a saved list
-
 test('a reader saves a notice, finds it saved after a reload, then removes it', async ({
   page,
   signIn,
@@ -77,7 +75,6 @@ test('a saved notice that leaves publication is hidden from the list until publi
     await page.reload();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   } finally {
-    // Deleting the notice deletes its saved rows too
     await db.artwork.delete({ where: { id: artwork.id } });
   }
 });

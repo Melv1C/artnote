@@ -1,7 +1,6 @@
 import { z } from '@/lib/zod';
 import { IdSchema } from '../common';
 
-/** A birth or death date as the sources give it: "1950", "01/01/1950", "vers 1525", "XIXe siècle". */
 const artistDate = z.string().trim().max(100);
 
 /**

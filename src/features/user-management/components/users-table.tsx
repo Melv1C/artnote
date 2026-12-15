@@ -47,7 +47,6 @@ function SortableHeader({ column, label }: { column: Column<Features, User>; lab
   );
 }
 
-// Quiet badges: colour is kept for what needs attention, a suspension
 function RoleBadge({ role, className }: { role: User['role']; className?: string }) {
   return (
     <Badge
@@ -73,8 +72,6 @@ const columns: ColumnDef<Features, User>[] = [
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium">{row.original.name}</span>
-            {/* In a narrow table, the role and status columns are left out: only an
-                administrator and a suspension show */}
             {row.original.role === UserRoleSchema.enum.admin && (
               <RoleBadge role={row.original.role} className="@lg:hidden" />
             )}
@@ -84,7 +81,6 @@ const columns: ColumnDef<Features, User>[] = [
               </Badge>
             )}
           </div>
-          {/* And the email column */}
           <div className="text-xs text-muted-foreground lowercase @4xl:hidden">
             {row.original.email}
           </div>
@@ -130,8 +126,6 @@ const columns: ColumnDef<Features, User>[] = [
   },
   {
     accessorKey: 'createdAt',
-    // Shown from a narrower table than email and status: its header is the one way to sort by
-    // sign-up
     header: ({ column }) => <SortableHeader column={column} label="Date d’inscription" />,
     meta: { className: 'hidden @2xl:table-cell' },
     cell: ({ row }) => formatShortDate(row.original.createdAt),

@@ -12,9 +12,7 @@ import { createContext, use, useCallback, useRef, useState } from 'react';
 interface ConfirmOptions {
   title: string;
   description: string;
-  /** The button that goes ahead, named after the action: "Supprimer", not "OK" */
   confirmLabel: string;
-  /** For an action that cannot be undone */
   destructive?: boolean;
 }
 
@@ -63,8 +61,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 <DialogDescription>{options.description}</DialogDescription>
               </DialogHeader>
               <DialogFooter className="gap-2">
-                {/* A destructive action never has focus first: Enter must not delete */}
                 <Button
+                  // WARNING: a destructive action never has focus first: Enter must not delete
                   variant="outline"
                   onClick={() => settle(false)}
                   autoFocus={options.destructive}

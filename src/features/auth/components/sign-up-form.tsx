@@ -42,7 +42,7 @@ export function SignUpForm() {
         password: data.password,
       });
 
-      // An address that already has an account also succeeds, so the answer tells nobody who has one
+      // WARNING: an address that already has an account also succeeds, so the answer tells nobody who has one
       if (result.error) {
         setError('Erreur lors de la création du compte');
         return;

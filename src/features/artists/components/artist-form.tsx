@@ -86,7 +86,6 @@ export function ArtistForm({ artist }: ArtistFormProps) {
           features={editorPresets.biography}
           placeholder="Décrivez la vie et l’œuvre de l’artiste…"
         />
-        {/* The form reads its values from its fields: the editor's HTML goes through this one */}
         <input type="hidden" name="biography" value={biography} />
         {fieldError('biography')}
       </div>

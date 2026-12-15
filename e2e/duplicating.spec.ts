@@ -7,7 +7,6 @@ test('a writer duplicates a published notice as a draft of their own', async ({
 }) => {
   const original = notices.icarus;
   const admin = users.admin;
-  // Icarus has no image in the seed: attach one for this test
   const image = await db.image.create({ data: { url: 'https://example.com/icare.png' } });
   const attachment = await db.artworkImage.create({
     data: {
@@ -28,7 +27,6 @@ test('a writer duplicates a published notice as a draft of their own', async ({
       .click();
     await page.getByRole('menuitem', { name: 'Dupliquer' }).click();
 
-    // The copy opens in the editor
     await expect(page).toHaveURL(new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`));
     const copyTitle = `${original.title} (copie)`;
     await expect(page.getByLabel('Titre *', { exact: true })).toHaveValue(copyTitle);
@@ -51,7 +49,6 @@ test('a writer duplicates a published notice as a draft of their own', async ({
     expect(copy.artists).toMatchObject([{ artistId: original.artistId }]);
     expect(copy.images).toMatchObject([{ imageId: image.id, isMain: true, legend: 'Légende' }]);
 
-    // The original is unchanged
     await expect(
       db.artwork.findUniqueOrThrow({ where: { id: original.id } }),
     ).resolves.toMatchObject({ title: original.title, status: 'PUBLISHED' });

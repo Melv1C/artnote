@@ -28,11 +28,9 @@ interface ArtworkImageViewerProps {
   detail?: PaintingDetail;
 }
 
-// The zoom a reader always has; a sharper image allows more, up to one image pixel per screen pixel
 const MAX_SCALE = 6;
 const maxScaleOf = (image: HTMLImageElement) =>
   Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);
-// The space a detail keeps from the viewer's controls
 const GAP = 8;
 
 /**
@@ -47,27 +45,20 @@ export function ArtworkImageViewer({
   detail,
 }: ArtworkImageViewerProps) {
   const [api, setApi] = useState<CarouselApi>();
-  // The element that opened the viewer, which gets the focus back when it closes
   const opener = useRef<HTMLElement | null>(null);
-  // The controls a detail must not hide
   const topBar = useRef<HTMLDivElement>(null);
   const captionBox = useRef<HTMLDivElement>(null);
   const previous = useRef<HTMLButtonElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(startIndex);
-  // Zoomed in, a drag pans the image; at rest, it swipes to the next one
   const [zoomed, setZoomed] = useState(false);
-  // Each slide keeps its own zoom: reset the ones left behind
   const zoomers = useRef<(ReactZoomPanPinchContentRef | null)[]>([]);
-  // The detail's caption shows until the reader zooms away from it or swipes away
   const [captionClosed, setCaptionClosed] = useState(false);
   const detailScale = useRef(0);
   const [maxScales, setMaxScales] = useState<Record<number, number>>({});
   const caption = detail && !captionClosed ? detail.text : null;
-  // While the caption shows, a drag and the arrow keys still move to another image
   const panning = zoomed && !caption;
 
-  // Opening, or opening on another image, starts from that image with its caption
   const [shown, setShown] = useState({ open, startIndex });
   if (shown.open !== open || shown.startIndex !== startIndex) {
     setShown({ open, startIndex });
@@ -79,13 +70,10 @@ export function ArtworkImageViewer({
     if (!open) detailScale.current = 0;
   }, [open]);
 
-  // Once the detail's image has its size on screen, zoom so its rectangle fits, centred
   const fitToDetail = (i: number, image: HTMLImageElement, maxScale: number) => {
     const zoomer = zoomers.current[i];
     const screen = zoomer?.instance.wrapperComponent;
     if (!detail || i !== startIndex || !zoomer || !screen) return;
-    // Rects in the screen's own pixels, unrounded (a zoom multiplies a rounding error) and
-    // without the dialog's opening animation, which scales them
     const frame = screen.getBoundingClientRect();
     const k = frame.width / screen.offsetWidth;
     const local = (element: Element) => {
@@ -100,7 +88,6 @@ export function ArtworkImageViewer({
       };
     };
     const size = { width: screen.offsetWidth, height: screen.offsetHeight };
-    // Without other images, no arrows: the detail may reach the screen's sides
     const left = previous.current ? local(previous.current).right + GAP : 0;
     const right = next.current ? local(next.current).left - GAP : size.width;
     const top = (topBar.current ? local(topBar.current).bottom : 0) + GAP;
@@ -197,9 +184,8 @@ export function ArtworkImageViewer({
           <CarouselContent className="ml-0 h-dvh">
             {images.map((attachment, i) => (
               <CarouselItem key={attachment.imageId} className="h-full pl-0">
-                {/* No centerOnInit: the content already fills the screen, and its late re-centring
-                    undid a detail's zoom when the image had loaded first */}
                 <TransformWrapper
+                  // WARNING: no centerOnInit: its late re-centring undoes a detail zoom when the image loads first
                   initialScale={1}
                   minScale={1}
                   maxScale={maxScales[i] ?? MAX_SCALE}
@@ -210,7 +196,6 @@ export function ArtworkImageViewer({
                   }}
                   panning={{ disabled: !panning }}
                   onTransform={(_, state) => {
-                    // Only the image in view decides whether a drag pans or swipes
                     if (i !== index) return;
                     setZoomed(state.scale > 1.01);
                     if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01)

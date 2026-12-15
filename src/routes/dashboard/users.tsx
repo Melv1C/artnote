@@ -6,7 +6,6 @@ import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/users')({
-  // Not awaited: the stat cards stream in behind their skeletons
   loader: () => ({ stats: fetchUserStats() }),
   head: () => ({ meta: [{ title: pageTitle('Utilisateurs') }] }),
   component: AdminUsersPage,

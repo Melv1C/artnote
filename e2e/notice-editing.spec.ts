@@ -24,7 +24,6 @@ test('a writer reopens a notice they just edited and finds the saved values', as
   await expect(page).toHaveURL(/\/dashboard\/artworks$/);
   await expect(row).toContainText(`${title} révisée`);
 
-  // Opened again from the list, the editor shows the saved title, not the notice as first opened
   await openEditor();
   await expect(titleField).toHaveValue(`${title} révisée`);
 });

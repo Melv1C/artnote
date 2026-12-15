@@ -1,6 +1,5 @@
 import { z } from '@/lib/zod';
 
-// Allowed values of the plain-string columns `User.role`, `Artwork.status` and `Place.type`
 export const UserRoleSchema = z.enum(['admin', 'user']);
 
 export const ArtworkStatusSchema = z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']);

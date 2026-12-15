@@ -15,7 +15,6 @@ const DISMISSED_KEY = 'artnote:notifications-invitation-dismissed';
 
 const readDismissed = () => readStorage(DISMISSED_KEY) !== null;
 
-/** The install steps, for an iPhone where notifications need ArtNote on the home screen. */
 function InstallFirstButton({ children, className }: { children: string; className?: string }) {
   const { opened } = useInstallPrompt();
   const [open, setOpen] = useState(false);

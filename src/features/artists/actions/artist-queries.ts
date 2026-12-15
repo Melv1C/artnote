@@ -9,7 +9,6 @@ import { IdSchema } from '@/schemas/common';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
-// Every writer's notices, drafts included: the dashboard shows only their titles
 const artistInclude = {
   artworks: { select: { artwork: { select: { title: true } } } },
 } satisfies Prisma.ArtistInclude;

@@ -17,7 +17,5 @@ export function readStorage(key: StorageKey) {
 export function writeStorage(key: StorageKey, value: string) {
   try {
     localStorage.setItem(key, value);
-  } catch {
-    // Blocked storage: nothing to keep it in
-  }
+  } catch {}
 }

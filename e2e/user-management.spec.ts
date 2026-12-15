@@ -1,7 +1,6 @@
 import { expect, PIXEL, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
-/** Pick a role for an account from its row's action menu in /dashboard/users. */
 async function setRole(page: Page, email: string, roleLabel: string) {
   await page.goto('/dashboard/users');
   const row = page.getByRole('row').filter({ hasText: email });
@@ -11,7 +10,6 @@ async function setRole(page: Page, email: string, roleLabel: string) {
   await expect(page.getByText(`Rôle mis à jour vers ${roleLabel}`)).toBeVisible();
 }
 
-// A reader signed up for this test, so the seeded one keeps its role whatever happens here
 test('an admin changes a reader’s role, which opens and closes the dashboard to them', async ({
   page,
   signIn,
@@ -32,7 +30,6 @@ test('an admin changes a reader’s role, which opens and closes the dashboard t
   await expect(page.getByText('Accès non autorisé')).toBeVisible();
 });
 
-// A reader signed up for this test, so a broken refusal deletes no seed account
 test('an admin cannot delete an account that wrote a notice, and the account still signs in', async ({
   page,
   signIn,

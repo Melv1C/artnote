@@ -1,6 +1,4 @@
-// Runs first in `vp run dev` and `vp run check` (package.json): stop with the fix when this
-// worktree was never set up, instead of a cryptic `prisma: command not found`. It imports nothing
-// from node_modules, so it runs before `vp install`.
+// WARNING: no imports from node_modules: this runs before `vp install`
 import { existsSync } from 'node:fs';
 import { ENV_FILES } from './env-files';
 
@@ -18,7 +16,6 @@ type SetupState = {
 export function missingSetup(command: Command, state: SetupState) {
   const missing: string[] = [];
   if (!state.dependencies) missing.push('node_modules');
-  // `check` generates the client and needs only the database URL; `dev` reads BASE_URL from .env
   if (!state.envFile && (command === 'dev' || !state.databaseUrl)) missing.push('.env');
   if (command === 'dev' && !state.prismaClient) missing.push('src/generated/prisma');
   return missing;

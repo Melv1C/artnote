@@ -3,7 +3,6 @@ import { expect, test } from './fixtures';
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 test('a reader in the installed app pulls the page down to reload it', async ({ page }) => {
-  // What iOS sets in an app opened from the home screen
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();

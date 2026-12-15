@@ -24,7 +24,6 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
         >
           {artistFullName(row.original)}
         </Link>
-        {/* In a narrow table, the dates and works columns are left out */}
         <p className="text-xs text-muted-foreground @3xl:hidden">
           {(row.original.birthDate || row.original.deathDate) && (
             <span className="@2xl:hidden">

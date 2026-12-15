@@ -37,8 +37,6 @@ declare module '@tanstack/react-table' {
 function columnClass<TFeatures extends TableFeatures, TRow extends RowData>(
   column: Column<TFeatures, TRow>,
 ) {
-  // TableView is generic over the features, which leaves the meta's type unresolved here. No
-  // table adds feature-specific meta, so it is the `ColumnMeta` declared above.
   return (column.columnDef.meta as ColumnMeta<TFeatures, TRow> | undefined)?.className;
 }
 
@@ -158,8 +156,6 @@ export function TablePager({
     outOf && outOf.count !== totalCount
       ? `${plural(totalCount, outOf.noun)} sur ${outOf.count}`
       : `${totalCount} au total`;
-  // Past page 1 the buttons stay, even when the rows now fit on one page (after a delete, say),
-  // so the way back is never hidden
   const paged = pageCount > 1 || page > 1;
 
   return (

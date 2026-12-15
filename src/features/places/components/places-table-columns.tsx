@@ -25,7 +25,6 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
         >
           {row.original.name}
         </Link>
-        {/* In a narrow table, the type, city, country and works columns are left out */}
         <p className="text-xs text-muted-foreground @3xl:hidden">
           {[
             PLACE_TYPE_LABELS[row.original.type],
@@ -50,7 +49,6 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
     meta: { className: 'hidden @3xl:table-cell' },
     cell: ({ row }) => (
       <>
-        {/* With the country, until its column shows */}
         <span className="@4xl:hidden">{placeLocality(row.original) || '—'}</span>
         <span className="hidden @4xl:inline">{row.original.city || '—'}</span>
       </>

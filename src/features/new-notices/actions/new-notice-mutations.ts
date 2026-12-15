@@ -27,7 +27,6 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
           account.noticeOpenings.map(({ artworkId, openedAt }) => [artworkId, openedAt.getTime()]),
         ),
       },
-      // The browser's clock may run ahead
       {
         seenAt: Math.min(data.seenAt, now),
         opened: Object.fromEntries(
@@ -35,7 +34,6 @@ export const syncSeenNotices = createServerFn({ method: 'POST' })
         ),
       },
     );
-    // Drop notices deleted since they were opened
     const notices = await prisma.artwork.findMany({
       where: { id: { in: Object.keys(merged.opened) } },
       select: { id: true },

@@ -63,11 +63,8 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
   const { isDirty, isSubmitting } = form.formState;
   const images = useWatch({ control: form.control, name: 'images' });
 
-  // Saved: leaving is expected, the guard below lets it through
   const saved = useRef(false);
 
-  // Leaving with unsaved changes, by any route (sidebar, breadcrumb, back, closing the tab),
-  // asks first: there is no autosave
   useBlocker({
     shouldBlockFn: async () => {
       if (saved.current || !form.formState.isDirty) return false;
@@ -265,7 +262,6 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
             <Button
               type="button"
               variant="outline"
-              // With unsaved changes, the navigation guard asks first
               onClick={() => void navigate({ to: '/dashboard/artworks' })}
               disabled={isSubmitting}
             >
@@ -281,7 +277,6 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
   );
 }
 
-/** A one-line text the notice may leave out: an empty field means none. */
 function OptionalTextField({
   control,
   name,

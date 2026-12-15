@@ -27,7 +27,6 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
       prisma.place.count({ where }),
       prisma.place.findMany({
         where,
-        // Every writer's notices, drafts included
         include: { _count: { select: { artworks: true } } },
         orderBy: { createdAt: 'desc' },
         ...pageWindow(filters.page, filters.limit),

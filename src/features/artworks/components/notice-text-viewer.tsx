@@ -31,7 +31,6 @@ export function NoticeTextViewer({
   );
   const [opened, setOpened] = useState<{ term: PublicTerm; element: HTMLElement } | null>(null);
 
-  // Opens or closes the definition of the term mark at `target`, if there is one
   const toggleTerm = (target: EventTarget) => {
     const element =
       target instanceof Element
@@ -43,7 +42,6 @@ export function NoticeTextViewer({
     return true;
   };
 
-  // Opens the detail mark at `target`, if there is one
   const openDetail = (target: EventTarget) => {
     const element =
       target instanceof Element
@@ -51,7 +49,6 @@ export function NoticeTextViewer({
         : null;
     const region = parseDetailRegion(element?.dataset.detailRegion);
     if (!element?.dataset.detailImage || !region) return false;
-    // A click leaves the focus elsewhere: the viewer gives it back to the passage on closing
     element.focus();
     onOpenDetail({ imageId: element.dataset.detailImage, region, text: element.textContent ?? '' });
     return true;
@@ -72,7 +69,6 @@ export function NoticeTextViewer({
           <PopoverAnchor virtualRef={{ current: opened.element }} />
           <PopoverContent
             aria-label={opened.term.label}
-            // A tap on the open term closes it through its own click
             onInteractOutside={event => {
               if (opened.element.contains(event.target as Node)) event.preventDefault();
             }}

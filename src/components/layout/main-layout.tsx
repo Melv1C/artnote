@@ -26,7 +26,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         Aller au contenu
       </a>
       <Header />
-      {/* A page that fills the phone screen has no room for it */}
       {!fillsPhoneScreen && <InstallStrip />}
       <main id="contenu" tabIndex={-1} className="w-full flex-1 outline-none">
         {children}

@@ -26,7 +26,6 @@ test.describe('a reader', () => {
   test('describes the painting to search engines, escaping its text', async ({ page, db }) => {
     const title = `Icare ${Date.now()} </script><script>alert(1)</script>`;
     const admin = users.admin;
-    // Its own notice, without a place: the map counts the notices of the seed places
     const artwork = await db.artwork.create({
       data: {
         title,
@@ -108,7 +107,6 @@ test.describe('a reader', () => {
   });
 });
 
-// "Voir les N notices" on the map opens the list filtered by the place's name
 test.describe('the notices list filtered by a place', () => {
   test('shows the place filter and lets the reader remove it', async ({ page }) => {
     await page.goto(`/artworks?place=${encodeURIComponent(places.saintBavo.name)}`);

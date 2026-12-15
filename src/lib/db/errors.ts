@@ -6,7 +6,6 @@ export async function orNotFound<T>(write: Promise<T>) {
   try {
     return await write;
   } catch (error) {
-    // P2025: the record to update or delete does not exist
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       throw notFound();
     }

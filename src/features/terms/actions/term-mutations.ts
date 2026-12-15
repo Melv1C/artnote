@@ -9,7 +9,6 @@ import { DUPLICATE_TERM_LABEL, sameTermLabel } from '../lib/term-label';
 
 const requireTermManager = requirePermission({ term: ['manage'] });
 
-/** Throws when a term other than `termId` has `label`, ignoring case and accents. */
 async function assertLabelFree(label: string, termId?: string) {
   const ids = (await idsContaining('term', ['label'], label)) ?? [];
   const candidates = await prisma.term.findMany({

@@ -3,7 +3,6 @@ import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data/users';
 import type { E2eEnv } from '../scripts/e2e-env';
 import { createPrismaClient } from '../src/lib/db/client';
 
-// The seed, in the run's own database. Every seed notice is written by admin; `empire` is a draft.
 export { seedArtists as artists } from '../prisma/seed-data/artists';
 export {
   seedNotices as notices,
@@ -53,7 +52,6 @@ export const test = base.extend<
   }
 >({
   e2eWorkers: [[], { option: true, scope: 'worker' }],
-  // Each worker has its own server and database: no test sees another worker's writes
   server: [
     async ({ e2eWorkers }, provide, workerInfo) => {
       await provide(e2eWorkers[workerInfo.parallelIndex]);
@@ -64,7 +62,6 @@ export const test = base.extend<
     await provide(server.BASE_URL);
   },
 
-  // Every page load waits for React to hydrate the page: a click or a keystroke before it is lost
   context: async ({ context }, provide) => {
     context.on('page', page => {
       const goto = page.goto.bind(page);
@@ -91,7 +88,7 @@ export const test = base.extend<
           : account;
       return page.request.post('/api/auth/sign-in/email', {
         data: { email, password },
-        // Better Auth rejects a cookie-setting request from any origin but BASE_URL
+        // WARNING: Better Auth rejects a cookie-setting request from any origin but BASE_URL
         headers: { origin: baseURL ?? '' },
       });
     });
@@ -110,13 +107,11 @@ export const test = base.extend<
       email: `reader-${testInfo.testId}-${Date.now()}@example.com`,
       password: SEED_PASSWORD,
     };
-    // Its own request context: signing up does not sign the page in
     const response = await request.post('/api/auth/sign-up/email', {
       data: { ...reader, name: 'Lecteur de test' },
       headers: { origin: baseURL ?? '' },
     });
     expect(response.ok(), `sign-up as ${reader.email}`).toBe(true);
-    // As if the reader had opened the confirmation link, so the account can sign in
     await db.user.update({ where: { email: reader.email }, data: { emailVerified: true } });
     await provide(reader);
   },
@@ -136,7 +131,6 @@ export const test = base.extend<
 export async function waitForHydration(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
-  // Content behind a <Suspense> hydrates after the shell: wait until React owns every component
   await page.waitForFunction(() =>
     [...document.querySelectorAll('[data-slot]')].every(element =>
       Object.keys(element).some(key => key.startsWith('__reactProps$')),

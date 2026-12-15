@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vite-plus/test';
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { withFrenchLabels } from './map-french';
 
-// The label expression of OpenFreeMap's Positron and Fiord styles (2026-11)
 const OPENFREEMAP_NAME: ExpressionSpecification = [
   'case',
   ['has', 'name:nonlatin'],

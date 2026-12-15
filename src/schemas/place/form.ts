@@ -14,7 +14,6 @@ export const coordinate = (name: keyof typeof COORDINATE_LIMITS) =>
     .min(-COORDINATE_LIMITS[name])
     .max(COORDINATE_LIMITS[name]);
 
-// Form inputs send strings; empty means "not set", which the position refuses
 const requiredCoordinate = (name: keyof typeof COORDINATE_LIMITS) =>
   z.preprocess(value => {
     if (value === '' || value === null) return undefined;
@@ -24,7 +23,6 @@ const requiredCoordinate = (name: keyof typeof COORDINATE_LIMITS) =>
 /** What the place form submits. */
 export const PlaceFormSchema = z.object({
   name: z.string().trim().min(1, 'Le nom est requis').max(255, 'Le nom est trop long'),
-  // The default message lists the enum's codes, which a writer never sees
   type: z.enum(PlaceTypeSchema.options, 'Le type est requis'),
   address: z.string().max(500).optional(),
   city: z.string().max(255).optional(),

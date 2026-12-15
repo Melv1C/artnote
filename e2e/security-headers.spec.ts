@@ -20,7 +20,6 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
       window.reportViolation(`${event.violatedDirective} ${event.blockedURI}`),
     ),
   );
-  // The map's style comes from OpenFreeMap; a blank one keeps the test off the network
   await page.route('https://tiles.openfreemap.org/**', route =>
     route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
   );
@@ -41,8 +40,6 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
   await page.goto('/dashboard/artworks/create');
   await expect(page.getByLabel('Titre *', { exact: true })).toBeVisible();
 
-  // Tests running alongside publish notices with fake images from example.com, which the policy
-  // rightly blocks
   expect(
     violations.filter(violation => !violation.startsWith('img-src https://example.com/')),
   ).toEqual([]);

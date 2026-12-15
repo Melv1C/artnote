@@ -18,7 +18,6 @@ import { ArrowDownUp, MapPin, Search, X } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Each sort in both directions, in the order the menu lists them. */
 const SORT_LABELS: Record<ArtworkSort, Record<SortOrder, string>> = {
   title: { asc: 'Titre, de A à Z', desc: 'Titre, de Z à A' },
   artist: { asc: 'Artiste, de A à Z', desc: 'Artiste, de Z à A' },
@@ -48,8 +47,6 @@ export function ArtworksFilter() {
   });
   const debouncedSearch = useDebounce(search);
   const inputRef = useRef<HTMLInputElement>(null);
-  // The value this field last wrote to the URL: any other URL value came from elsewhere (a link,
-  // back and forward), and the field follows it
   const pushed = useRef(urlSearch);
 
   const updateURL = useCallback(
@@ -58,7 +55,6 @@ export function ArtworksFilter() {
         to: '/artworks',
         replace: true,
         resetScroll: false,
-        // A new search or sort starts again from the first page
         search: prev => ({ ...prev, ...changes, page: undefined }),
       });
     },
@@ -88,7 +84,6 @@ export function ArtworksFilter() {
           className="relative flex-1"
           onSubmit={event => {
             event.preventDefault();
-            // Close the phone keyboard; the list already follows the typing
             inputRef.current?.blur();
           }}
         >
@@ -151,7 +146,6 @@ export function ArtworksFilter() {
         </Select>
       </div>
 
-      {/* From the map's "Voir les N notices": the list is narrowed to a place, and says so */}
       {place && (
         <button
           type="button"

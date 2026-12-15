@@ -11,7 +11,6 @@ export const UserSchema = z.object({
   role: UserRoleSchema,
   bio: z.string().nullish(),
   cv: z.string().nullish(),
-  // Admin plugin fields
   banned: z.boolean().nullish(),
   banReason: z.string().nullish(),
   banExpires: z.coerce.date().nullish(),

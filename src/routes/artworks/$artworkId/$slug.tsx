@@ -18,7 +18,6 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
   loader: async ({ params }) => {
     const artwork = await fetchPublishedArtwork({ data: params.artworkId });
     const current = noticeParams(artwork);
-    // An outdated slug, after a title change, leads to the current URL
     if (params.slug !== current.slug) {
       throw redirect({ to: '/artworks/$artworkId/$slug', params: current, statusCode: 301 });
     }

@@ -2,8 +2,6 @@ import type { UserRole } from '../../src/schemas/enums';
 
 export const SEED_PASSWORD = 'artnote-dev-password';
 
-// One account per kind of user QA needs. Staging has the same accounts with other passwords
-// (AGENTS.md, Environments and QA).
 export const seedUsers = {
   admin: {
     id: 'seed-user-admin',
@@ -11,7 +9,6 @@ export const seedUsers = {
     name: 'Admin ArtNote',
     role: 'admin',
   },
-  // A second writer: the seed notices belong to the first, so this one sees none of them
   writer: {
     id: 'seed-user-writer',
     email: 'writer@example.com',

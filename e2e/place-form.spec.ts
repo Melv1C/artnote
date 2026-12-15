@@ -1,6 +1,5 @@
 import { expect, places, test } from './fixtures';
 
-// A refused save keeps what the writer typed and marks the field at fault beside it
 test('creating a place without a position keeps the typed fields', async ({ page, signIn }) => {
   await signIn('admin');
   await page.goto('/dashboard/places/create');
@@ -25,7 +24,6 @@ test('creating a place without a position keeps the typed fields', async ({ page
   await expect(page.getByLabel('Ville')).toHaveValue('Liège');
   await expect(page.getByLabel('Description')).toHaveValue('Une description tapée à la main.');
 
-  // Once fixed, it saves
   await latitude.fill('50.6326');
   await page.getByLabel('Longitude *').fill('5.5797');
   await page.getByRole('button', { name: 'Créer' }).click();

@@ -3,10 +3,6 @@ import { createECDH, randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import { expect, startNotice, test } from './fixtures';
 
-// Headless Chromium cannot reach a push service (its registration fails with "permission
-// denied") and reports the notification permission as denied, so the page's PushManager is
-// stubbed with a fake subscription and the permission as not asked yet. The service worker,
-// the server functions and the database are real.
 function stubPushManager(page: Page, endpoint: string) {
   return page.addInitScript(endpoint => {
     let current: PushSubscription | null = null;
@@ -32,7 +28,6 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
   page,
   db,
 }, testInfo) => {
-  // A Windows push service host that does not resolve: no notification leaves the test
   const endpoint = `https://e2e.notify.windows.com/w/?token=${testInfo.testId}`;
   await stubPushManager(page, endpoint);
   const rows = () => db.pushSubscription.count({ where: { endpoint } });
@@ -42,14 +37,11 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
   await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
   await expect.poll(rows).toBe(1);
 
-  // The browser forgot its subscription (the stub's lives in the page): subscribing again
-  // stores the same endpoint once
   await page.reload();
   await page.getByRole('button', { name: 'Me prévenir' }).click();
   await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
   expect(await rows()).toBe(1);
 
-  // The bell in the header stops it, from any page (a link: a reload would drop the stub's subscription)
   await page
     .getByRole('navigation', { name: 'Navigation principale' })
     .getByRole('link', { name: 'Carte' })
@@ -76,7 +68,6 @@ test('a writer publishes without waiting for a push service that does not answer
   signIn,
   db,
 }) => {
-  // A push service that accepts the connection and never answers: sending to it takes 10 s
   let connections = 0;
   const stalled = createServer(() => connections++);
   await new Promise<void>(resolve => stalled.listen(0, '127.0.0.1', resolve));
@@ -94,7 +85,6 @@ test('a writer publishes without waiting for a push service that does not answer
     await startNotice(page, `Notice sans attente ${Date.now()}`, { published: true });
     await page.getByRole('button', { name: 'Créer la notice' }).click();
     await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5_000 });
-    // The notification still leaves, after the response
     await expect.poll(() => connections).toBe(1);
   } finally {
     await db.pushSubscription.deleteMany({ where: { endpoint } });
@@ -136,7 +126,6 @@ test('a reader on an iPhone is asked to add ArtNote to the home screen before su
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
 
-  // The bell leads to the same steps
   await page.getByRole('button', { name: 'Notifications' }).click();
   await page.getByRole('button', { name: 'Ajouter à l’écran d’accueil' }).click();
   await expect(sheet.getByText('Sur l’écran d’accueil')).toBeVisible();
@@ -156,7 +145,6 @@ test('a reader who blocked notifications reads why in the bell, not in the list'
 });
 
 test.describe('on iOS', () => {
-  // Chromium with Safari's user agent: WebKit on Linux, which the iPhone tests use, has no Push API
   test.use({
     userAgent:
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',

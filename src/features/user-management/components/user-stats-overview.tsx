@@ -13,7 +13,6 @@ export function UserStatsOverview({ stats }: { stats: ReturnType<typeof fetchUse
         icon={Activity}
         data={stats}
         value={s => s.newThisWeek}
-        // A percentage means nothing against an empty week: give last week's count instead
         subtitle={s =>
           s.newLastWeek === 0
             ? 'Aucune inscription la semaine dernière'

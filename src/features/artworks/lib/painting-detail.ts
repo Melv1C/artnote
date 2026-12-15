@@ -13,7 +13,6 @@ export interface PaintingDetail {
   text: string;
 }
 
-// Sums such as 0.7 + 0.3 may pass 1 by a rounding error
 const EPSILON = 1e-9;
 
 /** Reads `data-detail-region="x,y,w,h"`; null unless it is a rectangle inside the image. */
@@ -25,7 +24,6 @@ export function parseDetailRegion(value: string | null | undefined) {
   return { x, y, w, h };
 }
 
-// A region keeps 4 decimals: a tenth of a pixel on a 1000-pixel image is plenty
 const STEPS = 10_000;
 
 /** The rectangle a writer drew from `start` to `end`, in fractions of the image, kept inside it. */
@@ -51,7 +49,6 @@ interface Box {
   height: number;
 }
 
-// `value` brought between `min` and `max`, or left as it is when no value can be
 const clamp = (value: number, min: number, max: number) =>
   min > max ? value : Math.min(Math.max(value, min), max);
 
@@ -71,7 +68,6 @@ export function fitDetail(
   const width = region.w * image.width;
   const height = region.h * image.height;
   const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
-  // The offset on one axis, from where the image and the detail start and their sizes
   const offset = (
     start: number,
     size: number,

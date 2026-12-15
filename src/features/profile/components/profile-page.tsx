@@ -42,7 +42,6 @@ export function ProfilePage() {
     formState: { errors, isSubmitting, isDirty },
   } = useForm<UserProfileForm>({
     resolver: zodResolver(UserProfileFormSchema),
-    // Follows the saved profile: filled once the session loads, and again after each save
     values: user ? profileValues(user) : undefined,
   });
   const bio = useWatch({ control, name: 'bio' });
@@ -270,22 +269,24 @@ export function ProfilePage() {
                         </div>
                       ) : (
                         <div className="py-2 px-3 border rounded-md bg-muted/50">
-                          {/* Checked again before it becomes an href: the row may predate the check */}
-                          {user.cv && CvLinkSchema.safeParse(user.cv).success ? (
-                            <a
-                              href={user.cv}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center text-primary hover:underline"
-                            >
-                              <LinkIcon className="mr-2 h-4 w-4" />
-                              {user.cv}
-                            </a>
-                          ) : (
-                            <span className="text-muted-foreground italic">
-                              Aucun CV/Portfolio renseigné
-                            </span>
-                          )}
+                          {
+                            // WARNING: check again before it becomes an href: the row may predate the check
+                            user.cv && CvLinkSchema.safeParse(user.cv).success ? (
+                              <a
+                                href={user.cv}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center text-primary hover:underline"
+                              >
+                                <LinkIcon className="mr-2 h-4 w-4" />
+                                {user.cv}
+                              </a>
+                            ) : (
+                              <span className="text-muted-foreground italic">
+                                Aucun CV/Portfolio renseigné
+                              </span>
+                            )
+                          }
                         </div>
                       )}
                     </div>

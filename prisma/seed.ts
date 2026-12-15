@@ -17,7 +17,6 @@ async function seedAccounts() {
     const { id: _id, email: _email, ...fields } = user;
     await prisma.user.upsert({
       where: { email: user.email },
-      // Re-seeding restores each account's role and ban, whatever QA changed
       update: { banned: false, banReason: null, banExpires: null, ...fields },
       create: { ...user, emailVerified: true, createdAt: now, updatedAt: now },
     });

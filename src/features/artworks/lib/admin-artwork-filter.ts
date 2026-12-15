@@ -61,7 +61,6 @@ type FilterableArtwork = {
   viewCount: number;
 };
 
-// A date-only string parses as UTC midnight; with a time it parses in the writer's own time zone
 const startOfDay = (isoDate: string) => new Date(`${isoDate}T00:00:00`);
 const endOfDay = (isoDate: string) => new Date(`${isoDate}T23:59:59.999`);
 

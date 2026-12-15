@@ -1,5 +1,3 @@
-// What ArtNote sends to Umami: which page views, and the notice reading event.
-
 /** The parts of the router's state a page view depends on. */
 interface PageState {
   location: { pathname: string; searchStr: string };
@@ -43,7 +41,6 @@ export function readingTimeBracket(durationMs: number) {
 
 const NOTICE_READ_EVENT = 'notice_read';
 
-/** Umami keeps event values short; longer titles are cut. */
 const MAX_TITLE_LENGTH = 100;
 
 /** The `notice_read` event data: the notice, its title for readable reports, and the bracket. */

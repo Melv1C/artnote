@@ -21,8 +21,6 @@ export function trackEvent(payload: UmamiPayload) {
       console.error(error);
     }
   };
-  // The tracker is deferred, so on the first page it may not have run yet; it has once the window
-  // has loaded. Past that point, a missing tracker is not coming.
   if (window.umami || document.readyState === 'complete') {
     run();
     return () => {};

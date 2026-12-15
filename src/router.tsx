@@ -10,12 +10,10 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
-    // A page opens on fresh data, not its cached copy: forms read their record once, on mount
     defaultStaleReloadMode: 'blocking',
     defaultPendingComponent: PageLoading,
     defaultNotFoundComponent: NotFound,
     defaultErrorComponent: RouteError,
-    // The Content-Security-Policy nonce of the request (src/start.ts), for the inline scripts
     ssr: { nonce: getGlobalStartContext()?.nonce },
   });
 

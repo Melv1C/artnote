@@ -37,7 +37,6 @@ type ImageUpload = Awaited<ReturnType<typeof readImageUpload>>;
 
 const { storage } = env;
 
-// MinIO serves buckets by path (`<endpoint>/<bucket>/<key>`), not as subdomains
 const s3 =
   storage &&
   new S3Client({
@@ -61,7 +60,6 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
       Key: key,
       Body: image.bytes,
       ContentType: image.mimeType,
-      // Keys are random and never rewritten
       CacheControl: 'public, max-age=31536000, immutable',
     }),
   );

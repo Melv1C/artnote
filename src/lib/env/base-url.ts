@@ -1,4 +1,4 @@
-// Read by the app, vite.config.ts and the scripts: no imports, so each can load it as is.
+// WARNING: no imports: the app, vite.config.ts and the scripts all load this file as is
 
 /** The public origin of a local dev server whose `.env` sets no `BASE_URL`. */
 export const DEFAULT_BASE_URL = 'http://localhost:3000';

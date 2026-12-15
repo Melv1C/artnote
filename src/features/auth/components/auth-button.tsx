@@ -11,7 +11,6 @@ export function AuthButton({ onSignInClick }: AuthButtonProps) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    // As wide as "Se connecter", what most readers get, so the header does not shift
     return (
       <Skeleton
         className="h-10 w-[7.25rem] rounded-full md:h-9"

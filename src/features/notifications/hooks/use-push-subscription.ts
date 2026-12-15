@@ -29,7 +29,6 @@ async function currentSubscription() {
 async function subscribe(publicKey: string) {
   await navigator.serviceWorker.register(SERVICE_WORKER_URL);
   const registration = await navigator.serviceWorker.ready;
-  // The browser asks the reader's permission here, the first time
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: publicKey,
@@ -43,7 +42,6 @@ async function subscribe(publicKey: string) {
       },
     });
   } catch (error) {
-    // Not stored: the device must not look subscribed
     await subscription.unsubscribe();
     throw error;
   }
@@ -105,7 +103,6 @@ export function usePushSubscription() {
           failure: 'Impossible d’activer les notifications',
         });
     if (done) trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
-    // Read the device again: subscribed, or blocked if the reader refused in the browser's prompt
     await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
     setPending(false);
   }

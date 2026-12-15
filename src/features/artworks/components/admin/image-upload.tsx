@@ -38,7 +38,6 @@ interface ImageUploadProps {
 export function ImageUpload({ images, onChange }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
 
-  // Each file uploads on its own: the images that made it are attached even when another fails
   const handleFileUpload = async (files: File[]) => {
     if (images.length + files.length > MAX_IMAGES_PER_NOTICE) {
       toast.error(`Maximum ${MAX_IMAGES_PER_NOTICE} images autorisées`);
@@ -174,7 +173,6 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                             </Button>
                           </div>
 
-                          {/* Legend and source, at full width: a legend is often long */}
                           <div className="space-y-1.5">
                             <p className="text-xs font-medium" aria-hidden>
                               Légende

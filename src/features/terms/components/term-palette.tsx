@@ -106,7 +106,6 @@ function TermPalette({
   });
   const terms = data?.terms ?? [];
   const label = search.trim();
-  // Offered once the results for this very label are in, so a match is never missed
   const canCreate =
     label &&
     query === label &&
@@ -116,7 +115,7 @@ function TermPalette({
 
   if (creating) {
     return (
-      // The palette sits inside the notice form: its submit must not save the notice
+      // WARNING: the palette sits inside the notice form: its submit must not save the notice
       <div className="p-4" onSubmit={event => event.stopPropagation()}>
         <TermForm
           defaultLabel={label}

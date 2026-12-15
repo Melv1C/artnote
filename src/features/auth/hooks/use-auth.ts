@@ -11,9 +11,7 @@ export function useAuth() {
   return {
     user,
     isLoading: isPending,
-    /** Writes notices: the dashboard, the profile's bio and statistics */
     canViewDashboard: canViewDashboard(user),
-    /** Reload the session, after a change to the user */
     refetch,
   };
 }

@@ -20,7 +20,6 @@ export const seedPlaces = {
     latitude: 51.0531,
     longitude: 3.7272,
   },
-  // Its only notice is a draft: the public map leaves it out
   magritte: {
     id: 'seed-place-magritte',
     name: 'Musée Magritte Museum',

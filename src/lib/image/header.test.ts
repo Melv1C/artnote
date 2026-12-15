@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { imageHeader } from './header';
 
-// A 3×2 PNG
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==',
   'base64',
 );
-// A 1×1 GIF
 const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
 
 const bytes = (text: string) => new TextEncoder().encode(text);

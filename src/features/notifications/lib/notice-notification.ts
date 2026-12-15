@@ -1,4 +1,3 @@
-// What a notification says and when one is sent.
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
 import { noticePath } from '@/features/artworks/lib/notice-slug';
 

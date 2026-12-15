@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/** How long typing pauses before a search runs. */
 const TYPING_PAUSE_MS = 300;
 
 /** `value` once it has stopped changing for a typing pause: what a search box queries. */

@@ -1,6 +1,5 @@
 import { noticePath } from './notice-slug';
 
-// Every public page; the dashboard, previews and profile stay out.
 const PUBLIC_PAGES = ['/', '/artworks', '/carte', '/about', '/confidentialite'];
 
 type SitemapNotice = { id: string; title: string; updatedAt: Date };

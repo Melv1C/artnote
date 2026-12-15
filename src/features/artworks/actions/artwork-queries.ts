@@ -15,7 +15,6 @@ import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from '../li
 import { type SortOrder } from '../lib/artwork-sort';
 import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
 
-// A notice's page also needs the terms it marks
 const artworkDetailInclude = {
   ...publicArtworkInclude,
   terms: { include: { term: true } },
@@ -50,10 +49,6 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
     };
   });
 
-/**
- * The database cannot sort by first artist with French collation: rank every match by its first
- * artist's name alone, then load the page's notices in full.
- */
 async function findPageByArtist(
   where: Prisma.ArtworkWhereInput,
   orderBy: Prisma.ArtworkOrderByWithRelationInput[],

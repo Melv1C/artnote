@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { applyAddressResult, NominatimPlaceSchema, toAddressResults } from './address-search';
-// Recorded from Nominatim's search API (format=jsonv2, addressdetails=1, accept-language=fr)
 import sample from './nominatim-sample.json';
 
 describe('toAddressResults', () => {
@@ -20,7 +19,6 @@ describe('toAddressResults', () => {
           'Basilique Saint-Martin, Klinkaert, Nederhem, Stroppen, Hal, Hal-Vilvorde, Brabant flamand, Flandre, 1500, Belgique',
         latitude: 50.7367614,
         longitude: 4.2374004,
-        // No house number: the road alone; no city: the town
         address: 'Klinkaert',
         city: 'Hal',
         country: 'Belgique',

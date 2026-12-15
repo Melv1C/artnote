@@ -16,14 +16,8 @@ interface PlacePositionMapProps {
   className: string;
 }
 
-/** The pin's width and height, in pixels. */
 const PIN_HEIGHT = 32;
-/** The margin, in pixels, a followed marker keeps from the map's edges. */
 const EDGE = 16;
-/**
- * The least zoom the map comes to when it follows typed numbers: the town around the position,
- * not yet the streets of POSITION_ZOOM, as each digit typed moves the marker.
- */
 const FOLLOW_ZOOM = 10;
 
 /**
@@ -74,7 +68,6 @@ function ClickToPlace({ onChange }: Pick<PlacePositionMapProps, 'onChange'>) {
   useEffect(() => {
     if (!map) return;
     const handleClick = ({ lngLat, originalEvent }: MapMouseEvent) => {
-      // A click on the marker itself (or the end of its drag) is not a click on the map
       if (
         originalEvent.target instanceof Element &&
         originalEvent.target.closest('.maplibregl-marker')
@@ -91,7 +84,6 @@ function ClickToPlace({ onChange }: Pick<PlacePositionMapProps, 'onChange'>) {
   return null;
 }
 
-/** When typed numbers put the marker out of view or against an edge, bring it to the middle. */
 function FollowPosition({ position }: Pick<PlacePositionMapProps, 'position'>) {
   const { map } = useMap();
   const latitude = position?.latitude;
@@ -99,7 +91,6 @@ function FollowPosition({ position }: Pick<PlacePositionMapProps, 'position'>) {
 
   useEffect(() => {
     if (!map || latitude === undefined || longitude === undefined) return;
-    // The pin stands above its point: keep room for it at the top, and a margin elsewhere
     const { x, y } = map.project([longitude, latitude]);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
     if (x >= EDGE && x <= width - EDGE && y >= PIN_HEIGHT + EDGE && y <= height - EDGE) return;
@@ -109,7 +100,6 @@ function FollowPosition({ position }: Pick<PlacePositionMapProps, 'position'>) {
   return null;
 }
 
-/** Fly to each new focus, at the zoom a place opens at, so the writer checks the spot. */
 function FlyToFocus({ focus }: Pick<PlacePositionMapProps, 'focus'>) {
   const { map } = useMap();
 

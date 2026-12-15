@@ -25,7 +25,6 @@ export function dashboardTrail(pathname: string) {
   if (action) {
     trail.push({ label: ACTION_LABELS[action], href: pathname });
   } else if (rest.length > 0) {
-    // An item's own page, such as /dashboard/artists/<id>
     trail.push({ label: ACTION_LABELS.edit, href: pathname });
   }
   return trail;

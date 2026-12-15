@@ -26,7 +26,6 @@ export async function buildFeed() {
       },
     },
   });
-  // publishedWhere guarantees a publication date
   return feedXml(
     env.BASE_URL,
     notices.map(notice => ({ ...notice, publishedAt: notice.publishedAt! })),

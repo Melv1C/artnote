@@ -1,7 +1,3 @@
-// Recreate the end-to-end databases from scratch: drop worker 0's, create, migrate and seed it, then
-// copy it for each other worker. Run by Playwright before it builds and starts the app
-// (playwright.config.ts), with PRISMA_DATABASE_URL set to worker 0's database of
-// scripts/e2e-env.ts. Only those throwaway databases are ever dropped.
 import { createPrismaClient } from '../src/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
 import { E2E_WORKERS } from './e2e-env';
@@ -21,7 +17,6 @@ if (!isE2eDatabaseName(name)) {
 
 await prepareLocalDatabase({ drop: true });
 
-// A copy of the seeded database for each other worker
 const prisma = createPrismaClient(withDatabase(url, 'postgres'));
 try {
   for (let worker = 1; worker < E2E_WORKERS; worker++) {

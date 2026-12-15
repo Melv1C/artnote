@@ -2,7 +2,6 @@ import { expect, test } from './fixtures';
 
 const NEW_PASSWORD = 'un-nouveau-mot-de-passe';
 
-/** The link of the reset email, which Better Auth checks before it opens the reset page. */
 const resetLink = (token: string) =>
   `/api/auth/reset-password/${token}?callbackURL=${encodeURIComponent('/reinitialiser-mot-de-passe')}`;
 
@@ -14,7 +13,6 @@ test('a reader resets a forgotten password and signs in with the new one', async
   attemptSignIn,
   db,
 }) => {
-  // A session on another device, which the reset signs out
   const otherDevice = await browser.newContext({ baseURL });
   const signedIn = await otherDevice.request.post('/api/auth/sign-in/email', {
     data: newReader,
@@ -58,7 +56,6 @@ test('a wrong reset link shows an error', async ({ page }) => {
   await page.goto(resetLink('un-mauvais-jeton'));
   await expect(page.getByText('Ce lien n’est plus valide.')).toBeVisible();
 
-  // A token Better Auth refuses when the form is sent, such as one that expired meanwhile
   await page.goto('/reinitialiser-mot-de-passe?token=un-mauvais-jeton');
   await page.getByLabel('Nouveau mot de passe').fill(NEW_PASSWORD);
   await page.getByLabel('Confirmer le mot de passe').fill(NEW_PASSWORD);

@@ -2,7 +2,6 @@ import { z } from '@/lib/zod';
 import { ImageSchema } from '../image/image';
 import { PublicPlaceSchema } from './place';
 
-/** A published notice in a place's details on the map: its title and main image. */
 const MapNoticeSchema = z.object({
   id: z.string(),
   title: z.string(),

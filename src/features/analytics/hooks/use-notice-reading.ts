@@ -8,7 +8,6 @@ import { trackEvent } from './track-event';
  * browser already shows the next page.
  */
 export function useNoticeReading(noticeId: string, title: string) {
-  // A reading is keyed on the notice only; the title is read when it starts
   const readTitle = useEffectEvent(() => title);
 
   useEffect(() => {

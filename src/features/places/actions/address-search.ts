@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { MAX_ADDRESS_RESULTS, NominatimPlaceSchema, toAddressResults } from '../lib/address-search';
 
 const NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search';
-// Nominatim's usage policy asks for an identifying User-Agent; no email is sent
+// WARNING: Nominatim's usage policy asks for an identifying User-Agent
 const USER_AGENT = 'ArtNote (https://artnote.melvyn.be)';
 const TIMEOUT_MS = 5000;
 

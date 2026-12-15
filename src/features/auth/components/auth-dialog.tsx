@@ -22,9 +22,6 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
       <DialogContent
         sheetOnMobile
         className="gap-6 sm:max-w-[420px]"
-        // On a touch screen, show the whole sheet first: focusing the email field would open the
-        // keyboard over the password and the button. Focus goes to the sheet itself, so a screen
-        // reader is inside it
         onOpenAutoFocus={event => {
           if (!window.matchMedia('(pointer: coarse)').matches) return;
           event.preventDefault();
@@ -48,10 +45,6 @@ const headings: Record<Mode, { title: string; description: string }> = {
   },
 };
 
-/**
- * Sign-in, sign-up or a reset link. Mounted with the dialog's content, which unmounts once its
- * closing animation is over: each opening starts at sign-in.
- */
 function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
   const [mode, setMode] = useState<Mode>('signin');
 

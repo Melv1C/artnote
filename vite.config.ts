@@ -9,19 +9,15 @@ import { defineConfig, loadEnv } from 'vite-plus';
 import type { OxlintConfig } from 'vite-plus/lint';
 import { DEFAULT_BASE_URL, portOf } from './src/lib/env/base-url';
 
-// Vite+ config: dev server and build (Vite), tests (`test`, Vitest), lint (`lint`, Oxlint),
-// format (`fmt`, Oxfmt) and the pre-commit hook (`staged`). `vp check` runs fmt, lint and the
-// type check together.
-
 const GENERATED = ['src/generated/**', 'src/routeTree.gen.ts'];
 const BUILD_OUTPUT = ['.output/**', '.nitro/**', '.tanstack/**', 'dist/**'];
 
-// JSON imports widen each rule's severity to string
+// WARNING: JSON imports widen each rule severity to string
 const LANDMINES = [landminesPedantic, landminesStyle, landminesRestriction] as OxlintConfig[];
 
 export default defineConfig(({ mode }) => {
   const { BASE_URL = DEFAULT_BASE_URL } = loadEnv(mode, process.cwd(), '');
-  // Better Auth rejects sign-ins from any origin other than BASE_URL, so never fall back to another port
+  // WARNING: Better Auth rejects sign-ins from any origin other than BASE_URL: never fall back to another port
   const listen = { port: portOf(BASE_URL), strictPort: true };
 
   return {
@@ -35,14 +31,11 @@ export default defineConfig(({ mode }) => {
       tanstackStart({
         srcDirectory: 'src',
       }),
-      // React's Vite plugin must come after the Start plugin
+      // WARNING: React's Vite plugin must come after the Start plugin
       viteReact(),
-      // Nitro builds the Node server in .output/ that the Docker image runs (Dockerfile)
       nitro({
-        // Pinned so a stray VERCEL_ENV in .env cannot switch the build to Vercel's output
+        // WARNING: a stray VERCEL_ENV in .env would switch the build to Vercel output
         preset: 'node-server',
-        // Umami's tracker and collect endpoint, served from our own domain so ad-blockers that
-        // block Umami's domains let them through
         routeRules: {
           '/stats/script.js': { proxy: 'https://cloud.umami.is/script.js' },
           '/stats/api/send': { proxy: 'https://gateway.umami.is/api/send' },
@@ -50,7 +43,6 @@ export default defineConfig(({ mode }) => {
       }),
     ],
 
-    // Unit tests for pure modules. No database, no server runtime.
     test: {
       include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
       environment: 'node',
@@ -79,7 +71,7 @@ export default defineConfig(({ mode }) => {
         'landmines/no-explicit-return-types': 'error',
         'landmines/no-inline-hex-encoding': 'error',
         'landmines/padding-between-statements': 'off',
-        'landmines/no-comments': 'off',
+        'landmines/no-comments': ['error', { allow: ['WARNING'] }],
         'landmines/no-scripts-directory': 'off',
         'landmines/package-scripts': 'off',
       },
@@ -95,7 +87,6 @@ export default defineConfig(({ mode }) => {
       ignorePatterns: [...GENERATED, ...BUILD_OUTPUT, 'bun.lock'],
     },
 
-    // Pre-commit hook (.vite-hooks/pre-commit runs `vp staged`)
     staged: {
       '*': 'vp check --fix',
     },

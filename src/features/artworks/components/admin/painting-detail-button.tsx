@@ -31,7 +31,6 @@ import {
 
 export type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
 
-// The notice's current images, which the button sends in a transaction's meta
 const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
 
 /** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
@@ -89,7 +88,6 @@ export function PaintingDetailButton({
       const active = editor.isActive(PaintingDetailMark.name);
       return {
         active,
-        // A selection that only partly covers a term or a detail counts: a detail would split it
         overlaps:
           editor.isActive(TermMark.name) ||
           editor.state.doc.rangeHasMark(from, to, term) ||
@@ -180,7 +178,6 @@ function DetailDrawing({
   onCancel,
 }: {
   images: readonly DetailImage[];
-  /** The detail being edited; its image may have left the notice */
   initial?: { imageId: string; region: string };
   onSave: (imageId: string, region: DetailRegion) => void;
   onCancel: () => void;
@@ -195,7 +192,6 @@ function DetailDrawing({
   );
   const image = images[imageIndex];
 
-  // The pointer's position in fractions of the image
   const point = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };

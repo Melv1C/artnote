@@ -9,7 +9,6 @@ export const MAPLIBRE_FRENCH_LOCALE = {
   'Popup.Close': 'Fermer',
 };
 
-/** A label in French where the tiles have a French name (Gand, Anvers), else the local name. */
 const FRENCH_NAME: ExpressionSpecification = ['coalesce', ['get', 'name:fr'], ['get', 'name']];
 
 const readsName = (expression: unknown): boolean =>

@@ -44,7 +44,6 @@ test('a writer formats an artist’s biography', async ({ page, signIn, db }) =>
     await page.getByRole('button', { name: 'Modifier', exact: true }).click();
     await expect(page.getByText('Artiste modifié')).toBeVisible();
 
-    // Opened again from the list, the form shows the saved biography, not the page as first opened
     await page
       .getByRole('row')
       .filter({ hasText: magritte.lastName })

@@ -14,9 +14,6 @@ import { syncSeenNotices } from '../actions/new-notice-mutations';
 import { fetchNoticesPublishedSince } from '../actions/new-notice-queries';
 import { isNewNotice, mergeSeenNotices, type SeenNotices } from '../lib/new-notices';
 
-// What this browser has seen, shared by every component, kept in localStorage, and merged into
-// the signed-in account
-
 const STORAGE_KEY = 'artnote:seen-notices';
 
 let seen: SeenNotices | null = null;
@@ -27,12 +24,10 @@ function readStored() {
   try {
     return SeenNoticesSchema.parse(JSON.parse(readStorage(STORAGE_KEY) ?? 'null'));
   } catch {
-    // Nothing stored, or not what this version stores: start afresh
     return null;
   }
 }
 
-/** The browser's state, read once; a first visit starts now, so nothing is new to it. */
 function current() {
   seen ??= readStored() ?? { seenAt: Date.now(), opened: {} };
   return seen;
@@ -44,7 +39,6 @@ function store(next: SeenNotices) {
   for (const listener of listeners) listener();
 }
 
-/** Merge into the browser's state and, signed in, into the account's. Merging never goes back. */
 function record(change: SeenNotices) {
   store(mergeSeenNotices(current(), change));
   if (!accountId) return;
@@ -73,7 +67,6 @@ export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | nu
   const publishedAt = notice.publishedAt?.getTime() ?? 0;
   useEffect(() => {
     if (publishedAt <= current().seenAt) return;
-    // Never before its publication, even on a browser clock that runs late
     record({ seenAt: 0, opened: { [notice.id]: Math.max(Date.now(), publishedAt) } });
   }, [notice.id, publishedAt]);
 }
@@ -97,7 +90,6 @@ export function useOpenNoticesList() {
 /** The state the notices below judge "new" by, instead of the current one. */
 export const ShownSeenNotices = createContext<SeenNotices | undefined>(undefined);
 
-/** Nothing is new during server rendering and hydration. */
 function useSeenNotices() {
   return useSyncExternalStore(
     subscribe,

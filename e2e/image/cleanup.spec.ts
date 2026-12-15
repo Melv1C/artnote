@@ -8,7 +8,6 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   signIn,
   db,
 }) => {
-  // An upload left in an editor that was never saved, two days ago
   await signIn('admin');
   await page.goto('/dashboard/artworks/create');
   const fileChooser = page.waitForEvent('filechooser');
@@ -19,9 +18,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   const unused = await db.image.findFirstOrThrow({ where: { url } });
   await db.image.update({ where: { id: unused.id }, data: { createdAt: TWO_DAYS_AGO } });
 
-  // An unused upload within the grace period
   const recent = await db.image.create({ data: { url: 'https://example.com/recent.png' } });
-  // An old image a notice uses
   const admin = users.admin;
   const used = await db.image.create({
     data: { url: 'https://example.com/used.png', createdAt: TWO_DAYS_AGO },
@@ -34,7 +31,6 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
       images: { create: { imageId: used.id } },
     },
   });
-  // An old unused image whose file fails to delete: the storage refuses a key over 1024 bytes
   const failing = await db.image.create({
     data: { url: url.replace(/[^/]+$/, `${'a'.repeat(1100)}.png`), createdAt: TWO_DAYS_AGO },
   });

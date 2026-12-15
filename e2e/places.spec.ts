@@ -1,6 +1,5 @@
 import { expect, places, test } from './fixtures';
 
-// This test moves a seed place: put it back for a rerun
 test.afterEach(async ({ db }) => {
   const { latitude, longitude } = places.groeninge;
   await db.place.update({ where: { id: places.groeninge.id }, data: { latitude, longitude } });
@@ -19,7 +18,6 @@ test('a writer moves a place and finds the new position when editing it again', 
   await expect(page.getByText('Lieu modifié')).toBeVisible();
   await expect(page).toHaveURL(/\/dashboard\/places$/);
 
-  // Opened again from the list, the form shows the saved position, not the page as first opened
   const groeninge = page.getByRole('row').filter({ hasText: places.groeninge.name });
   await groeninge.getByRole('button', { name: 'Plus d’actions' }).click();
   await page.getByRole('menuitem', { name: 'Modifier' }).click();

@@ -1,7 +1,3 @@
-// ArtNote's service worker: it shows notifications and opens their notice. It caches
-// nothing, so it never serves a stale page.
-
-// Control the open pages at once, so a notification's click can navigate them
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', event => {
@@ -23,16 +19,13 @@ self.addEventListener('notificationclick', event => {
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      // An ArtNote window already open shows the notice; otherwise a new one opens on it
       const open = windows.find(client => new URL(client.url).origin === self.location.origin);
       if (open) {
         try {
           await open.focus();
           await open.navigate(url);
           return;
-        } catch {
-          // Not controlled by this worker: open a window instead
-        }
+        } catch {}
       }
       await self.clients.openWindow(url);
     })(),

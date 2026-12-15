@@ -43,7 +43,6 @@ export default function PlacesMap({
   const selected = places.find(place => place.id === selectedId);
   const panelRef = useRef<HTMLElement>(null);
 
-  // Closing the details gives focus back to the place's marker, as a dialog would
   const close = useCallback(() => {
     setSelectedId(null);
     if (selectedId) markerButton(selectedId)?.focus();
@@ -58,7 +57,6 @@ export default function PlacesMap({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [selectedId, close]);
 
-  // On phones the panel covers the bottom of the map: focus moves into it
   useEffect(() => {
     if (selectedId && isMobile) panelRef.current?.focus();
   }, [selectedId, isMobile]);
@@ -77,7 +75,6 @@ export default function PlacesMap({
         <PlaceMarkers places={places} selected={selected} onSelect={setSelectedId} />
         {selected && !isMobile && (
           <MapPopup
-            // A new bubble for each place, so closing one never closes the next
             key={selected.id}
             longitude={selected.longitude}
             latitude={selected.latitude}
@@ -102,10 +99,6 @@ export default function PlacesMap({
   );
 }
 
-/**
- * Markers drawn as HTML over the map, from MapLibre's clustered source: at each zoom, the
- * source says which places stand alone and which merge into a group with their notices added up.
- */
 function PlaceMarkers({
   places,
   selected,
@@ -130,7 +123,6 @@ function PlaceMarkers({
       clusterRadius: 60,
       clusterProperties: NOTICE_COUNT_CLUSTER_PROPERTIES,
     });
-    // MapLibre only computes a source's features for a layer that shows it: an invisible one
     map.addLayer({
       id: sourceId,
       type: 'circle',
@@ -153,7 +145,6 @@ function PlaceMarkers({
     return () => {
       map.off('render', update);
       setMarkers([]);
-      // The map may already be gone, or its style swapped for the other theme
       if (map.getStyle()) {
         if (map.getLayer(sourceId)) map.removeLayer(sourceId);
         if (map.getSource(sourceId)) map.removeSource(sourceId);
@@ -161,7 +152,6 @@ function PlaceMarkers({
     };
   }, [map, isLoaded, sourceId, data]);
 
-  // Its marker has gone into a group: no bubble left pointing at nothing
   useEffect(() => {
     if (!map || !selected) return;
     const view = map.getBounds().toArray() as [[number, number], [number, number]];
@@ -204,7 +194,6 @@ function PlaceMarkers({
   ));
 }
 
-/** A place's marker button, by the `data-place-id` PlaceMarkers gives it, to give it focus back. */
 function markerButton(placeId: string) {
   return document.querySelector<HTMLElement>(`[data-place-id="${CSS.escape(placeId)}"]`);
 }

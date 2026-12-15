@@ -22,7 +22,6 @@ export function RecentNotices({ artworks }: { artworks: ReturnType<typeof fetchM
         <Button asChild variant="ghost" size="sm" className="-mr-2 text-primary">
           <Link to="/dashboard/artworks">
             Toutes mes notices
-            {/* Kept off phones, where it pushes the heading onto two lines */}
             <ArrowRight aria-hidden="true" className="hidden sm:block" />
           </Link>
         </Button>
@@ -54,7 +53,6 @@ export function RecentNotices({ artworks }: { artworks: ReturnType<typeof fetchM
                 />
                 <div className="min-w-0 flex-1">
                   <p className="work-title text-base leading-snug break-words">{artwork.title}</p>
-                  {/* The browser hydrates a moment after the server rendered: "il y a" may have moved on */}
                   <p className="text-xs text-muted-foreground" suppressHydrationWarning>
                     Modifiée {formatAgo(artwork.updatedAt)}
                   </p>

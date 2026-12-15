@@ -1,5 +1,3 @@
-// Upload limits, read by the server that checks an upload and by the editor that offers it
-
 export const MAX_IMAGE_MEGABYTES = 10;
 
 export const MAX_IMAGE_BYTES = MAX_IMAGE_MEGABYTES * 1024 * 1024;

@@ -74,7 +74,6 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
         </GalleryColumn>
 
         <div className="pt-8 lg:pt-2">
-          {/* The cartel: what a museum label says about the work */}
           <header className="space-y-3">
             {artist && <p className="text-base font-semibold">{artist}</p>}
             <h1 className="work-title text-[2.1rem] leading-[1.1] tracking-tight sm:text-5xl">
@@ -91,7 +90,6 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
           )}
 
           <div className="mt-5 flex flex-wrap gap-2">
-            {/* One image is opened by tapping it; several deserve saying so */}
             {images.length > 1 && (
               <Button variant="outline" className="rounded-full" onClick={() => openViewer(0)}>
                 <Images />
@@ -211,7 +209,6 @@ function isWebLink(url: string | null): url is string {
   return WebLinkSchema.safeParse(url).success;
 }
 
-/** Back to where the reader came from, or to the list. An installed app has no back button. */
 function BackLink() {
   const router = useRouter();
   const canGoBack = useCanGoBack();
@@ -235,10 +232,6 @@ function BackLink() {
   );
 }
 
-/**
- * The column of the gallery: sticky beside the text on wide screens. On a phone, once the reader
- * has scrolled past it, a button opens the images full screen without losing their place.
- */
 function GalleryColumn({
   children,
   onReopen,

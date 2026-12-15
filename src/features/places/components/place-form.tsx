@@ -38,7 +38,6 @@ interface PlaceFormProps {
 export function PlaceForm({ place }: PlaceFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // The fields hold what the writer typed; the map shows it once it is a valid position
   const [fields, setFields] = useState<AddressFields>({
     latitude: place?.latitude.toString() ?? '',
     longitude: place?.longitude.toString() ?? '',
@@ -58,7 +57,6 @@ export function PlaceForm({ place }: PlaceFormProps) {
     }));
   }, []);
 
-  // A picked result moves the map to it, not only the marker
   const [focus, setFocus] = useState<PlacePosition | null>(null);
   const handleAddressPick = (result: AddressResult) => {
     setFields(current => applyAddressResult(current, result));

@@ -9,7 +9,6 @@ const noticesLink = (page: Page, isNew: boolean) =>
       isNew ? { name: 'Notices (nouvelles notices)' } : { name: 'Notices', exact: true },
     );
 
-/** A notice's card or featured link, found by its title. */
 const noticeLink = (page: Page, title: string) =>
   page.getByRole('link', { name: new RegExp(title) }).first();
 
@@ -18,7 +17,6 @@ test('a reader sees the notices published since their last visit, until they ope
   db,
 }) => {
   await page.goto('/');
-  // The first visit marks nothing as new
   await expect(noticesLink(page, false)).toBeVisible();
 
   const admin = users.admin;
@@ -40,7 +38,6 @@ test('a reader sees the notices published since their last visit, until they ope
     await expect(noticeLink(page, first).getByText('Nouveau')).toBeVisible();
     await expect(noticeLink(page, second).getByText('Nouveau')).toBeVisible();
 
-    // Opening one notice clears its tag only
     await noticeLink(page, first).click();
     await expect(page.getByRole('heading', { level: 1, name: first })).toBeVisible();
     await page.goto('/');
@@ -49,7 +46,6 @@ test('a reader sees the notices published since their last visit, until they ope
     await expect(noticeLink(page, first).getByText('Nouveau')).toHaveCount(0);
     await expect(noticesLink(page, true)).toBeVisible();
 
-    // The list still tags what was new when it opened, then nothing is new any more
     await noticesLink(page, true).click();
     await expect(noticeLink(page, second).getByText('Nouveau')).toBeVisible();
     await expect(noticesLink(page, false)).toBeVisible();
@@ -70,7 +66,6 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
   newReader,
   db,
 }) => {
-  // The other device first visits while signed out
   const other = await (await browser.newContext()).newPage();
   await other.goto('/');
   await waitForHydration(other);
@@ -96,7 +91,6 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
     await page.goto('/artworks');
     await expect(noticeLink(page, notice.title).getByText('Nouveau')).toBeVisible();
 
-    // Signing in on the other device brings what the account has seen
     const response = await other.request.post('/api/auth/sign-in/email', {
       data: newReader,
       headers: { origin: baseURL ?? '' },
@@ -111,8 +105,6 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
   }
 });
 
-// Here because it publishes more notices than a page holds: they would push other tests' notices
-// off the list's first page
 test('a reader moves to the second page of the list, where new notices are still tagged', async ({
   page,
   db,

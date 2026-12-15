@@ -11,13 +11,11 @@ type SearchableColumns = {
   term: 'label' | 'definition';
 };
 
-/** Columns that store the rich text editor's HTML: only the text between tags is searched. */
 const htmlColumns = new Set(['biography', 'notice']);
 
-/** A run of the editor's block tags, such as `</p><p>`: read as one space, like a line break. */
 const blockTags = '(</?(p|h[1-6]|ul|ol|li|blockquote|pre|br|hr)( [^>]*)?/?>)+';
 
-/** The editor's HTML entities and the characters they stand for; `&amp;` last, so `&amp;lt;` reads `&lt;`. */
+// WARNING: `&amp;` must stay last, so `&amp;lt;` reads `&lt;`
 const entities = [
   ['&nbsp;', ' '],
   ['&lt;', '<'],
@@ -61,7 +59,6 @@ export async function idsMatching<T extends keyof SearchableColumns>(
   words: string[],
 ) {
   const matches = words.map(word => {
-    // `%`, `_` and `\` in the word are literal, as with Prisma's `contains`
     const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
     const inColumns = columns.map(column => {
       const value = Prisma.raw(`"${column}"`);

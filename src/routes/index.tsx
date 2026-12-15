@@ -15,13 +15,10 @@ import { Suspense, use, useEffect } from 'react';
 import { toast } from 'sonner';
 
 export const Route = createFileRoute('/')({
-  // The confirmation email's link opens `/?confirmation=email`, with the `error` Better Auth adds
-  // when it refuses the link (src/lib/auth/server-auth.ts)
   validateSearch: z.object({
     confirmation: z.literal('email').optional().catch(undefined),
     error: z.string().max(200).optional().catch(undefined),
   }),
-  // Not awaited: the featured notice streams in behind its skeleton
   loader: () => ({ latest: fetchLatestPublishedArtworks({ data: 4 }) }),
   component: HomePage,
 });
@@ -70,7 +67,6 @@ function HomePage() {
 
 type Latest = ReturnType<typeof fetchLatestPublishedArtworks>;
 
-/** The latest notice, as large as the screen allows: the reason to come back. */
 function Featured({ latest }: { latest: Latest }) {
   const [artwork] = use(latest);
   if (!artwork) return null;
@@ -110,7 +106,6 @@ function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
   );
 }
 
-/** Tell the reader what the confirmation link did, then drop it from the address. */
 function useEmailConfirmationToast() {
   const { confirmation, error } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -138,7 +133,6 @@ function FeaturedSkeleton() {
   );
 }
 
-/** The notices published before the featured one. */
 function Recent({ latest }: { latest: Latest }) {
   const recent = use(latest).slice(1);
   if (recent.length === 0) return null;

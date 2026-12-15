@@ -8,7 +8,6 @@ import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
 import { Link, createFileRoute } from '@tanstack/react-router';
 
-/** "moins de 30 secondes, de 30 secondes à 2 minutes, … ou plus de 5 minutes" */
 const readingTimeBrackets = new Intl.ListFormat('fr', { type: 'disjunction' }).format(
   READING_TIME_BRACKETS.map(({ belowMs }, index) => {
     if (index === 0) return `moins de ${formatDuration(belowMs)}`;

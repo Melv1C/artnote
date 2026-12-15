@@ -5,8 +5,6 @@ import { ArtworkSortSchema, SortOrderSchema, DEFAULT_ARTWORK_SORT } from './artw
 /** Notices per page of the public list: full rows of one, two or three cards. */
 export const NOTICES_PAGE_SIZE = 24;
 
-// Default search parsing turns numeric values (e.g. `?search=1890`) into numbers, so accept both
-// and keep the parsed value to avoid rewriting the URL. Over-long values are dropped, not errors.
 const searchValue = z
   .union([z.string().max(200), z.number()])
   .optional()

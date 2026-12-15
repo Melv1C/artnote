@@ -1,6 +1,5 @@
 import { expect, notices, places, test } from './fixtures';
 
-// The reader's side is built for phones first
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 test.describe('a reader on a phone', () => {

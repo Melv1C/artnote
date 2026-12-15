@@ -1,6 +1,5 @@
 import { expect, test, users } from './fixtures';
 
-// Messaging apps build a shared link's card from the Open Graph tags of the served HTML
 test('a shared notice carries its title, description and image, without the default image size', async ({
   browser,
   db,
@@ -21,7 +20,6 @@ test('a shared notice carries its title, description and image, without the defa
     },
   });
   try {
-    // The served HTML alone, without the scripts that run in a browser
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(`/artworks/${artwork.id}`);

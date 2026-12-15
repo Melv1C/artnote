@@ -6,10 +6,6 @@ import { buildPlaceWhere } from './place-filters';
 
 type Row = Pick<Place, 'id' | 'name' | 'type' | 'address' | 'city' | 'country'>;
 
-/**
- * Whether Postgres would return `row` for `where`, for the conditions the place filters use:
- * equality, `in` and `AND`. Throws on any other condition.
- */
 function matches(row: Row, where: Prisma.PlaceWhereInput): boolean {
   return Object.entries(where).every(([key, condition]: [string, unknown]) => {
     if (key === 'AND') {
@@ -22,7 +18,6 @@ function matches(row: Row, where: Prisma.PlaceWhereInput): boolean {
   });
 }
 
-// Each place's id is its name, so the text filters' ids read as names
 const place = (row: Partial<Row> & Pick<Row, 'name' | 'type'>) => ({
   id: row.name,
   address: null,

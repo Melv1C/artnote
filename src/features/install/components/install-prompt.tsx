@@ -22,7 +22,6 @@ function AppIcon({ className }: { className?: string }) {
   );
 }
 
-/** How to add the site from the share sheet, the only way on iOS, in any browser. */
 function IosSteps({ className }: { className?: string }) {
   return (
     <ol className={cn('space-y-2 text-sm', className)}>
@@ -46,7 +45,6 @@ function IosSteps({ className }: { className?: string }) {
   );
 }
 
-/** The browser's install dialog where it has one, the share sheet's steps on iOS. */
 function InstallAction({
   platform,
   install,

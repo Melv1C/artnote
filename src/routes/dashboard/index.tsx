@@ -12,8 +12,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
 
 export const Route = createFileRoute('/dashboard/')({
-  // Not awaited: each card streams in behind its own skeleton. Audience figures live in Umami,
-  // not here.
   loader: () => ({
     userStats: fetchUserStats(),
     publishedCount: fetchPublishedArtworkCount(),

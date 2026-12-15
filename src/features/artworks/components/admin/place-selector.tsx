@@ -23,7 +23,6 @@ interface PlaceSelectorProps {
   onChange: (place: SelectedPlace) => void;
 }
 
-/** "Musée Fin-de-Siècle, Bruxelles, Belgique". */
 const placeLabel = (place: NonNullable<SelectedPlace>) =>
   [place.name, placeLocality(place)].filter(Boolean).join(', ');
 

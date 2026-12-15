@@ -15,7 +15,6 @@ import { Plus } from 'lucide-react';
 import { Suspense } from 'react';
 
 export const Route = createFileRoute('/dashboard/artworks/')({
-  // Not awaited: stats and list stream in behind their Suspense boundaries
   loader: () => ({
     stats: fetchMyArtworkStats(),
     artworks: fetchMyArtworks(),

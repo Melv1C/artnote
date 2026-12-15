@@ -16,10 +16,6 @@ import { nextPublishedAt, ownedBy } from '../lib/artwork-status';
 import { clientIpFrom } from '../lib/view-count';
 import { recordView } from './view-count';
 
-/**
- * Load a notice for a mutation. Writers only change their own notices: another writer's notice
- * is reported as not found, like a missing one.
- */
 async function findOwnArtwork(artworkId: string, userId: string) {
   const artwork = await prisma.artwork.findFirst({
     where: ownedBy(userId, artworkId),
@@ -29,7 +25,6 @@ async function findOwnArtwork(artworkId: string, userId: string) {
   return artwork;
 }
 
-/** The columns a writer edits, from the form or from a notice being copied. */
 const toArtworkFields = (fields: Omit<ArtworkForm, 'images' | 'artistIds'>) => ({
   title: fields.title,
   creationYear: emptyToNull(fields.creationYear),
@@ -54,10 +49,6 @@ const toImageRows = (artworkId: string, images: ArtworkForm['images']) =>
 const toArtistRows = (artworkId: string, artistIds: string[]) =>
   artistIds.map(artistId => ({ artworkId, artistId }));
 
-/**
- * The publication date a notice gets on moving to `status`, and the notification a first
- * publication sends once the change is saved.
- */
 function publication(status: ArtworkStatus, previous: Date | null) {
   const publishedAt = nextPublishedAt(status, previous);
   return {
@@ -68,10 +59,6 @@ function publication(status: ArtworkStatus, previous: Date | null) {
   };
 }
 
-/**
- * Make a notice's term links match the terms its HTML marks. Ids of deleted or
- * unknown terms are dropped.
- */
 async function syncArtworkTerms(
   tx: Prisma.TransactionClient,
   artworkId: string,
@@ -128,7 +115,6 @@ export const deleteArtwork = createServerFn({ method: 'POST' })
   .validator(IdSchema)
   .handler(async ({ data: artworkId, context: { user } }) => {
     await findOwnArtwork(artworkId, user.id);
-    // Image attachments, artist and term links and view records cascade
     await prisma.artwork.delete({ where: { id: artworkId } });
   });
 

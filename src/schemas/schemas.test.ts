@@ -180,7 +180,6 @@ describe('ArtistFormSchema', () => {
 });
 
 describe('PushSubscriptionSchema', () => {
-  // As a browser's PushSubscription.toJSON() gives it
   const subscription = {
     endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
     expirationTime: null,

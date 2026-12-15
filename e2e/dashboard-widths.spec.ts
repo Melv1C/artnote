@@ -1,7 +1,6 @@
 import { expect, notices, places, startNotice, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 
-/** Neither the page nor any of its tables scrolls sideways. */
 async function expectNoSidewaysScroll(page: Page) {
   const overflows = await page.evaluate(() =>
     [document.documentElement, ...document.querySelectorAll('[data-slot=table-container]')].map(
@@ -23,7 +22,6 @@ async function widthOf(locator: Locator) {
   return (await locator.boundingBox())?.width ?? 0;
 }
 
-// A phone, then a tablet and a small laptop, where the sidebar takes part of the screen
 for (const { label, viewport, phone } of [
   { label: 'a phone', viewport: { width: 390, height: 844 }, phone: true },
   { label: 'a tablet', viewport: { width: 768, height: 1024 }, phone: false },
@@ -50,11 +48,9 @@ for (const { label, viewport, phone } of [
           .filter({ hasText: name })
           .getByRole('button', { name: 'Plus d’actions' });
         await expect(menu).toBeVisible();
-        // Not pushed past the screen's right edge, where a wide table would put it
         const box = await menu.boundingBox();
         expect((box?.x ?? Infinity) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport.width);
         await expectNoSidewaysScroll(page);
-        // Filters beside it never squeeze the search box below a readable width
         await expect
           .poll(() => widthOf(page.getByRole('textbox', { name: search })))
           .toBeGreaterThanOrEqual(200);
@@ -83,9 +79,6 @@ for (const { label, viewport, phone } of [
   });
 }
 
-// The notices list switches to columns at about 1226px with the sidebar: the stacked layout
-// below, the columns from there to a wide screen. A long title shows whole at every width, and the
-// modification date never disappears with its column.
 test('an admin reads a long notice title in full, with its date, on every width and the home', async ({
   page,
   signIn,
@@ -114,7 +107,6 @@ test('an admin reads a long notice title in full, with its date, on every width 
       expect(cut, `titles cut at ${width}px`).toBe(0);
     }
 
-    // The dashboard home lists it first, to pick the writing back up: whole there too
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/dashboard');
     const recent = page.getByRole('region', { name: 'Reprendre l’écriture' });

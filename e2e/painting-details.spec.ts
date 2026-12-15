@@ -1,10 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, images, lambDetail, notices, startNotice, terms, test, users } from './fixtures';
 
-/** The zoom transform's rounding can leave edges that should meet 1/8192 px apart. */
 const ROUNDING = 0.5;
 
-/** Once zoomed, the detail's rectangle lies inside the area the viewer's controls leave free. */
 async function expectDetailInView(
   viewer: Locator,
   caption: Locator,
@@ -17,7 +15,6 @@ async function expectDetailInView(
     const screen = (await viewer.boundingBox())!;
     const top = (await viewer.getByRole('button', { name: 'Fermer' }).boundingBox())!;
     const bottom = (await caption.boundingBox())!;
-    // Without other images, the viewer has no arrows
     const previous = viewer.getByRole('button', { name: 'Image précédente' });
     const next = viewer.getByRole('button', { name: 'Image suivante' });
     const left = (await previous.count())
@@ -40,7 +37,6 @@ test('a reader opens the seeded detail and the viewer zooms on it', async ({ pag
   const viewer = page.getByRole('dialog');
   const caption = viewer.getByText('Détail : l’Agneau sur un autel');
   await expect(caption).toBeVisible();
-  // Zoomed on the rectangle: the image is far wider than the screen
   const image = viewer.getByRole('img', { name: 'Le retable de Gand ouvert' });
   await expect
     .poll(async () => (await image.boundingBox())?.width ?? 0)
@@ -52,7 +48,6 @@ test('a reader opens the seeded detail and the viewer zooms on it', async ({ pag
     .poll(async () => (await image.boundingBox())?.width ?? Infinity)
     .toBeLessThanOrEqual(page.viewportSize()!.width);
 
-  // From the keyboard; zooming out removes the caption
   await page.keyboard.press('Escape');
   await detail.focus();
   await page.keyboard.press('Enter');
@@ -91,7 +86,6 @@ test('a detail survives a save, and one whose image left the notice reads as pla
     await signIn('admin');
     await page.goto(`/dashboard/artworks/${artwork.id}/edit`);
     await page.getByLabel('Titre *', { exact: true }).fill(`${title} révisée`);
-    // An edit makes the editor write the notice HTML again
     await page.getByRole('textbox', { name: 'Notice' }).click();
     await page.keyboard.press('ControlOrMeta+End');
     await page.keyboard.type(' Fin.');
@@ -132,7 +126,6 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
     const notice = page.getByRole('textbox', { name: 'Notice' });
     const detailButton = page.getByRole('button', { name: 'Détail' });
 
-    // Only the notice field has it, not the bibliography or the image legends
     await expect(detailButton).toHaveCount(1);
     await notice.click();
     await page.keyboard.press('ControlOrMeta+End');
@@ -141,7 +134,6 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
     for (const _ of 'la main de la Vierge') await page.keyboard.press('Shift+ArrowLeft');
     await detailButton.click();
 
-    // The dialog lists the notice's images; the writer draws a rectangle on the chosen one
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('button', { name: 'Image 1' })).toHaveAttribute(
       'aria-pressed',
@@ -172,7 +164,6 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
     await page.getByRole('button', { name: 'Mettre à jour' }).click();
     await expect(page).toHaveURL(/\/dashboard\/artworks$/);
 
-    // A reader, signed out, opens the detail
     await page.context().clearCookies();
     await page.goto(`/artworks/${artwork.id}`);
     await page.getByRole('button', { name: 'la main de la Vierge' }).click();
@@ -197,7 +188,6 @@ test('a writer edits and removes a detail, and details and terms never overlap',
   db,
 }) => {
   const admin = users.admin;
-  // No alternative text: the dialog names it by its place among the notice's images
   const second = await db.image.create({ data: { url: images.lamb.url } });
   const artwork = await db.artwork.create({
     data: {
@@ -224,16 +214,13 @@ test('a writer edits and removes a detail, and details and terms never overlap',
     const detailButton = page.getByRole('button', { name: 'Détail' });
     const termButton = page.getByRole('button', { name: 'Terme' });
 
-    // A detail whose image left the notice shows as broken
     await expect(
       notice.getByTitle('Image retirée de la notice : modifiez ou retirez ce détail'),
     ).toHaveText('le manteau');
 
-    // On a term, no detail; on a detail, no term
     await notice.getByText('polyptyque').click();
     await expect(termButton).toBeEnabled();
     await expect(detailButton).toBeDisabled();
-    // A selection that only partly covers a term or a detail counts too
     await page.keyboard.press('End');
     await page.keyboard.press('ArrowLeft');
     for (const _ of 'le polyptyque') await page.keyboard.press('Shift+ArrowLeft');
@@ -249,7 +236,6 @@ test('a writer edits and removes a detail, and details and terms never overlap',
     await expect(termButton).toBeDisabled();
     await expect(detailButton).toBeEnabled();
 
-    // Editing opens the dialog on the detail's image and rectangle
     await detailButton.click();
     await page.getByRole('menuitem', { name: 'Modifier le détail' }).click();
     const dialog = page.getByRole('dialog');
@@ -276,7 +262,6 @@ test('a writer edits and removes a detail, and details and terms never overlap',
     expect(w).toBeCloseTo(0.2, 1);
     expect(h).toBeCloseTo(0.4, 1);
 
-    // Editing a broken detail says why it shows no rectangle
     await notice.getByText('le manteau').click();
     await detailButton.click();
     await page.getByRole('menuitem', { name: 'Modifier le détail' }).click();
@@ -286,7 +271,6 @@ test('a writer edits and removes a detail, and details and terms never overlap',
     await dialog.getByRole('button', { name: 'Annuler' }).click();
     await expect(dialog).toBeHidden();
 
-    // Removing keeps the words as plain text
     await notice.getByText('le manteau').click();
     await detailButton.click();
     await page.getByRole('menuitem', { name: 'Retirer le détail' }).click();
@@ -337,18 +321,15 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
       await passage.click();
       await expectDetailInView(viewer, caption, image, region);
 
-      // The arrow keys move to the other image and close the caption
       await page.keyboard.press('ArrowRight');
       await expect(caption).toHaveCount(0);
       await expect(viewer.getByText('2 / 2')).toBeVisible();
 
-      // Closing the viewer gives the focus back to the passage
       await page.keyboard.press('Escape');
       await expect(viewer).toBeHidden();
       await expect(passage).toBeFocused();
     }
 
-    // A swipe does too
     await passage.click();
     await expect(caption).toBeVisible();
     const box = (await viewer.boundingBox())!;
@@ -364,7 +345,6 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
   }
 });
 
-/** Open the seeded detail from its passage, close the viewer, and open it again: it lands on it both times. */
 async function openLambDetailTwice(page: Page, settle = 0) {
   await page.goto(`/artworks/${notices.lamb.id}`);
   const passage = page.getByRole('button', { name: 'l’Agneau sur un autel' });
@@ -374,7 +354,6 @@ async function openLambDetailTwice(page: Page, settle = 0) {
   for (const close of ['Escape', 'Fermer']) {
     await passage.click();
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
-    // Let a late size callback land before checking where the view settled
     await page.waitForTimeout(settle);
     await expectDetailInView(viewer, caption, image, lambDetail);
     if (close === 'Escape') await page.keyboard.press('Escape');
@@ -392,7 +371,6 @@ test('a reader on an iPhone opens the same detail twice and lands on it both tim
 test('a detail lands on it when the image loads before the viewer first measures its size', async ({
   page,
 }) => {
-  // The zoom library measures through a ResizeObserver: deliver its callbacks late
   await page.addInitScript(() => {
     const Observer = window.ResizeObserver;
     // oxlint-disable-next-line landmines/no-test-doubles -- the only way to order the two events (#267)
@@ -432,7 +410,6 @@ test('a detail at the edge of the painting keeps the painting over that side of 
     const viewer = page.getByRole('dialog');
     const image = viewer.getByRole('img', { name: images.lamb.alt });
     await expectDetailInView(viewer, viewer.getByText('Détail : le volet gauche'), image, region);
-    // Centred, the detail would leave black to the painting's left (retried past the opening animation)
     await expect(async () => {
       expect((await image.boundingBox())!.x).toBeLessThanOrEqual(
         (await viewer.boundingBox())!.x + ROUNDING,

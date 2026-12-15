@@ -13,16 +13,12 @@ test('a writer sets an image legend in italics and links its source, and readers
   await page.getByText('cliquez pour parcourir').click();
   await (await fileChooser).setFiles({ name: 'icare.png', mimeType: 'image/png', buffer: PIXEL });
 
-  // Selecting words offers their formatting in a bubble above them, named after the field
   const bubble = (field: string) => page.getByRole('toolbar', { name: `Mise en forme : ${field}` });
   const legend = page.getByRole('textbox', { name: 'Légende de l’image 1' });
   await legend.click();
   await legend.pressSequentially('Paysage avec la chute d’Icare');
-  // One line: Enter adds no second paragraph
   await legend.press('Enter');
   await legend.pressSequentially(', vers 1560');
-  // Select the title only, the way a writer would with the keyboard (arrows: Home does not move
-  // the caret on macOS)
   for (const _ of ', vers 1560') await legend.press('ArrowLeft');
   for (const _ of 'Paysage avec la chute d’Icare') await legend.press('Shift+ArrowLeft');
   await bubble('Légende de l’image 1')
@@ -36,7 +32,6 @@ test('a writer sets an image legend in italics and links its source, and readers
   await bubble('Source de l’image 1').getByRole('button', { name: 'Lien', exact: true }).click();
   const address = page.getByRole('textbox', { name: 'Adresse du lien' });
   await address.fill('kikirpa.be');
-  // Enter applies the link, without saving the notice
   await address.press('Enter');
   await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/);
 
@@ -55,7 +50,6 @@ test('a writer sets an image legend in italics and links its source, and readers
     'href',
     'https://kikirpa.be',
   );
-  // The image's size, recorded at upload, lets the page reserve its space and is shared with links
   const painting = reader.getByRole('img', { name: title }).first();
   await expect(painting).toHaveAttribute('width', '3');
   await expect(painting).toHaveAttribute('height', '2');
@@ -88,7 +82,6 @@ test('after a reload, the gallery shows the legend of the image in view', async 
     await page.getByRole('button', { name: 'Image suivante' }).click();
     await expect(page.getByText('Image 2 sur 2')).toBeVisible();
 
-    // The browser scrolls the gallery back to image 2 before the page hydrates
     await page.reload();
     await expect(page.getByText('Image 2 sur 2')).toBeVisible();
     await expect(page.getByText('Légende 2')).toBeVisible();

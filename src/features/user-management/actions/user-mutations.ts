@@ -13,7 +13,6 @@ import {
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 
-// Admins act on other accounts only: these would lock them out of their own
 function assertNotSelf(currentUserId: string, targetUserId: string) {
   if (currentUserId === targetUserId) {
     throw new Error('Action impossible sur votre propre compte');
@@ -28,7 +27,6 @@ export const updateUserRole = createServerFn({ method: 'POST' })
     await auth.api.setRole({ body: { userId, role }, headers: getRequestHeaders() });
   });
 
-// The relations whose foreign keys forbid deleting the user
 const CONTENT_RELATIONS = {
   artworks: true,
   artistsCreated: true,

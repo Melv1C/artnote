@@ -2,11 +2,6 @@ import type { UserRole } from '@/schemas/enums';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
 
-/**
- * Resources and the actions a role can be granted on them. `user` and `session` come from
- * Better Auth's admin plugin (list, ban, set-role, impersonate, …). Reading published content
- * needs no permission: public server functions have no guard.
- */
 const statement = {
   ...defaultStatements,
   artwork: ['manage'],
