@@ -91,4 +91,10 @@ describe('public notice search', () => {
       'Wouters',
     ]);
   });
+
+  it('sorts by first artist surname, not first name', () => {
+    const sorted = sortByFirstArtist([artwork('Anne', 'Zeta'), artwork('Zoé', 'Adam')], 'asc');
+
+    expect(sorted.map(a => a.artists[0]?.artist.firstName)).toStrictEqual(['Zoé', 'Anne']);
+  });
 });
