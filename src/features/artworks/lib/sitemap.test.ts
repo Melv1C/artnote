@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { sitemapXml } from './sitemap';
 
-describe('sitemapXml', () => {
+describe(sitemapXml, () => {
   const xml = sitemapXml('https://artnote.melvyn.be', [
     {
       id: 'n1',

@@ -3,12 +3,12 @@ import { parseEnv } from './schema';
 
 const DATABASE = { PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote' };
 
-describe('parseEnv', () => {
+describe(parseEnv, () => {
   it('fills development defaults', () => {
     const env = parseEnv(DATABASE);
 
     expect(env.BASE_URL).toBe('http://localhost:3000');
-    expect(env.BETTER_AUTH_SECRET).toBeTruthy();
+    expect(env.BETTER_AUTH_SECRET.length).toBeGreaterThan(0);
     expect(env.CRON_SECRET).toBeUndefined();
   });
 

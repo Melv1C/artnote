@@ -11,7 +11,7 @@ const MAC =
 
 const FIREFOX_ANDROID = 'Mozilla/5.0 (Android 15; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0';
 
-describe('installPlatform', () => {
+describe(installPlatform, () => {
   it('offers the browser’s dialog wherever it fired beforeinstallprompt', () => {
     expect(
       installPlatform({ userAgent: FIREFOX_ANDROID, maxTouchPoints: 5, canPrompt: true }),
@@ -32,7 +32,7 @@ describe('installPlatform', () => {
   });
 });
 
-describe('installPromptView', () => {
+describe(installPromptView, () => {
   const now = Date.UTC(2026, 11, 7);
 
   const view = (dismissedAt: number | null, installed = false) =>

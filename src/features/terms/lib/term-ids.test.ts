@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { termIdsIn } from './term-ids';
 
-describe('termIdsIn', () => {
+describe(termIdsIn, () => {
   it('reads every marked term once', () => {
     const html =
       '<p>Les <span data-term-id="t1">glacis</span> et le <span data-term-id="t2">sfumato</span>, encore des <span data-term-id="t1">glacis</span>.</p>';

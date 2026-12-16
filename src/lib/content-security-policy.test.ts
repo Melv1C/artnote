@@ -8,7 +8,7 @@ const sources = (policy: string, directive: string) =>
     .find(([name]) => name === directive)
     ?.slice(1);
 
-describe('contentSecurityPolicy', () => {
+describe(contentSecurityPolicy, () => {
   it('allows scripts from the app and inline scripts carrying the nonce', () => {
     expect(contentSecurityPolicy('abc', null)).toContain("script-src 'self' 'nonce-abc'");
   });

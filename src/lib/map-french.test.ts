@@ -16,7 +16,7 @@ const style = (layers: StyleSpecification['layers']) =>
     layers,
   }) satisfies StyleSpecification;
 
-describe('withFrenchLabels', () => {
+describe(withFrenchLabels, () => {
   it('labels places with their French name, else their local name', () => {
     const result = withFrenchLabels(
       style([

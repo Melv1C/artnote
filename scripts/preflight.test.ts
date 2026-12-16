@@ -3,7 +3,7 @@ import { missingSetup } from './preflight';
 
 const ready = { dependencies: true, envFile: true, databaseUrl: false, prismaClient: true };
 
-describe('missingSetup', () => {
+describe(missingSetup, () => {
   it('finds nothing missing in a set-up worktree', () => {
     expect(missingSetup('dev', ready)).toEqual([]);
     expect(missingSetup('check', ready)).toEqual([]);

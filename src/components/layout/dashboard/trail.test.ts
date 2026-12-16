@@ -3,7 +3,7 @@ import { dashboardTrail } from './trail';
 
 const labels = (path: string) => dashboardTrail(path).map(step => step.label);
 
-describe('dashboardTrail', () => {
+describe(dashboardTrail, () => {
   it('starts at the dashboard home', () => {
     expect(labels('/dashboard')).toEqual(['Tableau de bord']);
     expect(labels('/dashboard/')).toEqual(['Tableau de bord']);

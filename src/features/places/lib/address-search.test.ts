@@ -5,7 +5,7 @@ import sample from './nominatim-sample.json';
 const cityOf = (address: Record<string, string>) =>
   toAddressResults([{ lat: '50', lon: '4', display_name: 'X', address }])[0]?.city;
 
-describe('toAddressResults', () => {
+describe(toAddressResults, () => {
   it('reads the label, position and address of each result', () => {
     expect(toAddressResults(NominatimPlaceSchema.array().parse(sample))).toEqual([
       {
@@ -66,7 +66,7 @@ describe('toAddressResults', () => {
   });
 });
 
-describe('applyAddressResult', () => {
+describe(applyAddressResult, () => {
   const result = {
     label: 'Musée des Beaux-Arts de Gand, …',
     latitude: 51.0379751,

@@ -14,7 +14,7 @@ const audit = {
   updatedById: 'u1',
 };
 
-describe('PublicArtworkSchema', () => {
+describe('a public notice', () => {
   const row = {
     id: 'a1',
     title: 'La Mort de Marat',
@@ -61,13 +61,16 @@ describe('PublicArtworkSchema', () => {
     writer: { id: 'u1', name: 'Ada', image: null, email: 'ada@example.com', role: 'admin' },
   };
 
-  it('keeps only public fields, at every level', () => {
-    const notice = PublicArtworkSchema.parse(row);
+  const notice = PublicArtworkSchema.parse(row);
 
+  it('keeps only the public fields of the notice and its writer', () => {
     expect(notice.writer).toEqual({ id: 'u1', name: 'Ada', image: null });
     expect(notice).not.toHaveProperty('writerId');
     expect(notice).not.toHaveProperty('viewCount');
     expect(notice).not.toHaveProperty('lastViewedAt');
+  });
+
+  it('drops the audit ids of its place and artists', () => {
     expect(notice.place).not.toHaveProperty('createdById');
     expect(notice.place).not.toHaveProperty('updatedById');
     expect(notice.artists[0]?.artist).not.toHaveProperty('createdById');
@@ -75,7 +78,7 @@ describe('PublicArtworkSchema', () => {
   });
 });
 
-describe('ArtworkFormSchema', () => {
+describe('the notice form', () => {
   const form = {
     title: 'Marat',
     creationYear: null,
@@ -151,7 +154,7 @@ describe('ArtworkFormSchema', () => {
 
 const profile = (cv: string) => UserProfileFormSchema.safeParse({ name: 'Ada', cv }).success;
 
-describe('UserProfileFormSchema', () => {
+describe('the profile form', () => {
   it('only accepts https links as CV', () => {
     expect(profile('https://ada.example/cv.pdf')).toBe(true);
     expect(profile('')).toBe(true);
@@ -160,7 +163,7 @@ describe('UserProfileFormSchema', () => {
   });
 });
 
-describe('PlaceFormSchema', () => {
+describe('the place form', () => {
   const place = { name: 'MSK Gent', type: 'MUSEUM' };
 
   const issues = (input: object) =>
@@ -182,7 +185,7 @@ describe('PlaceFormSchema', () => {
   });
 });
 
-describe('ArtistFormSchema', () => {
+describe('the artist form', () => {
   const artist = { firstName: 'Pieter', lastName: 'Bruegel' };
 
   it('trims the spaces around a date', () => {
@@ -195,7 +198,7 @@ describe('ArtistFormSchema', () => {
   });
 });
 
-describe('PushSubscriptionSchema', () => {
+describe('a push subscription', () => {
   const subscription = {
     endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
     expirationTime: null,

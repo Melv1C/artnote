@@ -95,6 +95,7 @@ export const OXLINT_SETTINGS: Rules = {
     },
   ],
   'vitest/valid-expect': ['error', { maxArgs: 2 }],
+  'vitest/valid-title': ['error', { ignoreTypeOfDescribeName: true }],
 };
 
 export const UNTYPED: Rules = severity('typescript', 'off', [

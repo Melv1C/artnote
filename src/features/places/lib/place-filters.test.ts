@@ -47,7 +47,7 @@ const found = (
   return places.filter(row => matches(row, where)).map(row => row.name);
 };
 
-describe('buildPlaceWhere', () => {
+describe(buildPlaceWhere, () => {
   it('keeps every place without filters', () => {
     expect(found({}, [undefined, undefined])).toHaveLength(places.length);
   });

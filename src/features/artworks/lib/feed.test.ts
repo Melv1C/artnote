@@ -21,16 +21,19 @@ const icarus = {
   ],
 };
 
-describe('feedXml', () => {
+describe(feedXml, () => {
   const xml = feedXml(SITE, [icarus]);
 
-  it('is an RSS 2.0 channel about ArtNote, in Belgian French', () => {
+  it('is an RSS 2.0 document', () => {
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0">/);
+    expect(xml).toMatch(/<\/rss>\n$/);
+  });
+
+  it('is a channel about ArtNote, in Belgian French', () => {
     expect(xml).toContain('<title>ArtNote</title>');
     expect(xml).toContain(`<link>${SITE}/</link>`);
     expect(xml).toContain('<language>fr-BE</language>');
     expect(xml).toContain('<lastBuildDate>Wed, 04 Mar 2026 10:00:00 GMT</lastBuildDate>');
-    expect(xml).toMatch(/<\/rss>\n$/);
   });
 
   it('links each notice to its public page, marked as coming from the feed', () => {

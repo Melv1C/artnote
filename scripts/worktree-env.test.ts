@@ -14,7 +14,7 @@ BASE_URL="http://localhost:3000"
 S3_BUCKET="artnote"
 `;
 
-describe('buildWorktreeEnv', () => {
+describe(buildWorktreeEnv, () => {
   it("takes the main checkout's values over the example and keeps the variables only it has", () => {
     const main = 'S3_BUCKET="main-bucket"\nQA_ADMIN_PASSWORD="from-main"\n';
 

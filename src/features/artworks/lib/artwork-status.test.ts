@@ -4,7 +4,7 @@ import { nextPublishedAt } from './artwork-status';
 const now = new Date('2026-11-20T12:00:00Z');
 const firstPublished = new Date('2025-01-01T00:00:00Z');
 
-describe('nextPublishedAt', () => {
+describe(nextPublishedAt, () => {
   it('stamps a first publication with now', () => {
     expect(nextPublishedAt('PUBLISHED', null, now)).toBe(now);
   });

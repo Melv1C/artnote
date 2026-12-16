@@ -10,7 +10,7 @@ const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAE
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
-describe('imageHeader', () => {
+describe(imageHeader, () => {
   it('reads the format and the size in pixels of an image', () => {
     expect(imageHeader(new Uint8Array(PNG))).toEqual({
       mimeType: 'image/png',

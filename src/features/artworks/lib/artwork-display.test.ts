@@ -3,7 +3,7 @@ import { artistNames, cartelLine, galleryOrder, mainImage } from './artwork-disp
 
 const artist = (firstName: string, lastName: string) => ({ artist: { firstName, lastName } });
 
-describe('artistNames', () => {
+describe(artistNames, () => {
   it('joins names the French way', () => {
     expect(artistNames([])).toBe('');
     expect(artistNames([artist('Pieter', 'Bruegel l’Ancien')])).toBe('Pieter Bruegel l’Ancien');
@@ -37,7 +37,7 @@ describe('images', () => {
   });
 });
 
-describe('cartelLine', () => {
+describe(cartelLine, () => {
   const artwork = {
     artists: [artist('Pieter', 'Bruegel l’Ancien')],
     creationYear: 'vers 1560',

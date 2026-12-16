@@ -35,6 +35,8 @@ interface ServerFn {
   file: string;
   builder: string;
   handlerParams: string;
+  guard: string;
+  isGuarded: boolean;
 }
 
 const files = sourceFiles(SRC).map(file => ({ file, source: readFileSync(file, 'utf8') }));
@@ -44,29 +46,35 @@ const serverFunctions: ServerFn[] = files.flatMap(({ file, source }) =>
     const handlerAt = source.indexOf('.handler(', match.index);
     const builder = source.slice(match.index, handlerAt);
     const handlerParams = source.slice(handlerAt, source.indexOf('=>', handlerAt));
+    const guard = /\.middleware\(\[\s*(?<guard>[\w(]+)/.exec(builder)?.groups?.guard ?? '';
+    const isAlias = source.includes(`const ${guard} = requirePermission(`);
+    const isGuarded = GUARDS.some(prefix => guard.startsWith(prefix)) || isAlias;
 
-    return { name: match.groups?.name ?? '', file: relative(SRC, file), builder, handlerParams };
+    return {
+      name: match.groups?.name ?? '',
+      file: relative(SRC, file),
+      builder,
+      handlerParams,
+      guard,
+      isGuarded,
+    };
   }),
+);
+
+const createServerFnCalls = files.reduce(
+  (count, { source }) => count + (source.match(/createServerFn\(/g)?.length ?? 0),
+  0,
 );
 
 describe('server functions', () => {
   it('are all found', () => {
-    const calls = files.reduce(
-      (count, { source }) => count + (source.match(/createServerFn\(/g)?.length ?? 0),
-      0,
-    );
-
-    expect(serverFunctions).toHaveLength(calls);
+    expect(serverFunctions).toHaveLength(createServerFnCalls);
   });
 
   it.each(serverFunctions.filter(fn => !PUBLIC_SERVER_FUNCTIONS.has(fn.name)))(
     '$name ($file) has a guard middleware',
-    ({ builder, file }) => {
-      const first = /\.middleware\(\[\s*(?<guard>[\w(]+)/.exec(builder)?.groups?.guard ?? '';
-      const source = files.find(entry => relative(SRC, entry.file) === file)?.source ?? '';
-      const isAlias = source.includes(`const ${first} = requirePermission(`);
-
-      expect(GUARDS.some(guard => first.startsWith(guard)) || isAlias, first).toBe(true);
+    ({ guard, isGuarded }) => {
+      expect(isGuarded, guard).toBe(true);
     },
   );
 

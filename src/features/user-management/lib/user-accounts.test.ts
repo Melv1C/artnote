@@ -14,19 +14,21 @@ const account = (overrides: Partial<Parameters<typeof accountStatus>[0]> = {}) =
   ...overrides,
 });
 
-it('tells a suspension that is over from one still running', () => {
-  expect(accountStatus(account(), now)).toBe('active');
-  expect(accountStatus(account({ banned: true }), now)).toBe('suspended');
+describe(accountStatus, () => {
+  it('tells a suspension that is over from one still running', () => {
+    expect(accountStatus(account(), now)).toBe('active');
+    expect(accountStatus(account({ banned: true }), now)).toBe('suspended');
 
-  const running = account({ banned: true, banExpires: new Date('2026-12-01') });
-  const over = account({ banned: true, banExpires: new Date('2026-11-01') });
+    const running = account({ banned: true, banExpires: new Date('2026-12-01') });
+    const over = account({ banned: true, banExpires: new Date('2026-11-01') });
 
-  expect(accountStatus(running, now)).toBe('suspended');
+    expect(accountStatus(running, now)).toBe('suspended');
 
-  expect(accountStatus(over, now)).toBe('suspensionExpired');
+    expect(accountStatus(over, now)).toBe('suspensionExpired');
+  });
 });
 
-describe('filterUsers', () => {
+describe(filterUsers, () => {
   const marie = account();
   const admin = account({ name: 'Admin', email: 'ADMIN@example.com', role: 'admin' });
 
@@ -68,10 +70,12 @@ describe('filterUsers', () => {
   });
 });
 
-it('counts the filters that are on, not the search', () => {
-  expect(countActiveUserFilters({ ...DEFAULT_USER_FILTER, search: 'x' })).toBe(0);
+describe(countActiveUserFilters, () => {
+  it('counts the filters that are on, not the search', () => {
+    expect(countActiveUserFilters({ ...DEFAULT_USER_FILTER, search: 'x' })).toBe(0);
 
-  expect(countActiveUserFilters({ ...DEFAULT_USER_FILTER, role: 'admin', status: 'active' })).toBe(
-    2,
-  );
+    expect(
+      countActiveUserFilters({ ...DEFAULT_USER_FILTER, role: 'admin', status: 'active' }),
+    ).toBe(2);
+  });
 });

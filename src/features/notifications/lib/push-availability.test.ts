@@ -8,7 +8,7 @@ const BROWSER = {
   permission: 'default',
 } as const;
 
-describe('pushAvailability', () => {
+describe(pushAvailability, () => {
   it('offers to subscribe where the browser can receive notifications', () => {
     expect(pushAvailability(BROWSER)).toBe('available');
     expect(pushAvailability({ ...BROWSER, permission: 'granted' })).toBe('available');

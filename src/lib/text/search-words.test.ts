@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { matchesWords, searchWords } from './search-words';
 
-describe('searchWords', () => {
+describe(searchWords, () => {
   it('splits on spaces only and drops empty words', () => {
     expect(searchWords('  Jan  van Eyck ')).toEqual(['Jan', 'van', 'Eyck']);
     expect(searchWords('l’Agneau Saint-Bavon')).toEqual(['l’Agneau', 'Saint-Bavon']);
@@ -17,7 +17,7 @@ describe('searchWords', () => {
   });
 });
 
-describe('matchesWords', () => {
+describe(matchesWords, () => {
   const fields = ['L’Adoration de l’Agneau mystique', null, 'Huile sur panneau'];
 
   it('matches each word in any of the fields, in any order', () => {

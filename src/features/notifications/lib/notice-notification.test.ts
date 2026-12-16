@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { isGoneSubscription, isNewPublication, noticeNotification } from './notice-notification';
 
-describe('isNewPublication', () => {
+describe(isNewPublication, () => {
   const date = new Date('2026-12-08');
 
   it('is true when a notice gets its first publication date', () => {
@@ -17,7 +17,7 @@ describe('isNewPublication', () => {
 
 const vanEyck = (firstName: string) => ({ artist: { firstName, lastName: 'van Eyck' } });
 
-describe('noticeNotification', () => {
+describe(noticeNotification, () => {
   it('names the notice and its artists, shows the main image and links to the notice', () => {
     expect(
       noticeNotification({
@@ -47,7 +47,7 @@ describe('noticeNotification', () => {
   });
 });
 
-describe('isGoneSubscription', () => {
+describe(isGoneSubscription, () => {
   it('is true for the statuses a push service gives an expired subscription', () => {
     expect(isGoneSubscription(404)).toBe(true);
     expect(isGoneSubscription(410)).toBe(true);

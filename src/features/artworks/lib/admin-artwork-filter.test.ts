@@ -41,7 +41,7 @@ const filteredTitles = (
   list: Parameters<typeof filterAdminArtworks>[0] = artworks,
 ) => titles(filterAdminArtworks(list, filter(changes)));
 
-describe('filterAdminArtworks', () => {
+describe(filterAdminArtworks, () => {
   it('hides archived notices by default, most recently updated first', () => {
     expect(titles(filterAdminArtworks(artworks, DEFAULT_ADMIN_ARTWORK_FILTER))).toEqual([
       'La Mort de Marat',
@@ -106,7 +106,7 @@ describe('filterAdminArtworks', () => {
   });
 });
 
-describe('countActiveFilters', () => {
+describe(countActiveFilters, () => {
   it('counts the sort and dates that differ from the defaults, not the tab or the search', () => {
     expect(countActiveFilters(filter({ view: 'ARCHIVED', search: 'x' }))).toBe(0);
     expect(countActiveFilters(filter({ sortBy: 'title', createdAfter: '2026-01-01' }))).toBe(2);

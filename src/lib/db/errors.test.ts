@@ -6,7 +6,7 @@ import { orNotFound } from './errors';
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('failed', { code, clientVersion: 'test' });
 
-describe('orNotFound', () => {
+describe(orNotFound, () => {
   it('passes the result through', async () => {
     await expect(orNotFound(Promise.resolve(42))).resolves.toBe(42);
   });

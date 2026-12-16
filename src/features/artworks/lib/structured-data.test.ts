@@ -21,7 +21,7 @@ const notice = {
   },
 };
 
-describe('visualArtworkJsonLd', () => {
+describe(visualArtworkJsonLd, () => {
   it('describes the painting of a notice as a schema.org VisualArtwork', () => {
     expect(
       JSON.parse(visualArtworkJsonLd(notice, 'https://artnote.example/artworks/n1/icare')),

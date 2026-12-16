@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { e2eEnv } from './e2e-env';
 
-describe('e2eEnv', () => {
+describe(e2eEnv, () => {
   it("gives the end-to-end run its own database and port beside the worktree's", () => {
     expect(
       e2eEnv({

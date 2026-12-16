@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { drawnRegion, fitDetail, formatDetailRegion, parseDetailRegion } from './painting-detail';
 
-describe('parseDetailRegion', () => {
+describe(parseDetailRegion, () => {
   it('reads a rectangle in fractions of the image', () => {
     expect(parseDetailRegion('0.455,0.68,0.09,0.1')).toEqual({
       x: 0.455,
@@ -32,7 +32,7 @@ describe('parseDetailRegion', () => {
   });
 });
 
-describe('drawnRegion', () => {
+describe(drawnRegion, () => {
   it('spans the two points of a drag in any direction, to 4 decimals', () => {
     expect(drawnRegion({ x: 0.6, y: 0.7 }, { x: 0.2, y: 0.3 })).toEqual({
       x: 0.2,
@@ -59,7 +59,7 @@ describe('drawnRegion', () => {
   });
 });
 
-describe('formatDetailRegion', () => {
+describe(formatDetailRegion, () => {
   it('writes the value that parseDetailRegion reads back', () => {
     const region = drawnRegion({ x: 0.33336, y: 0.1 }, { x: 1, y: 0.90001 });
 
@@ -68,7 +68,7 @@ describe('formatDetailRegion', () => {
   });
 });
 
-describe('fitDetail', () => {
+describe(fitDetail, () => {
   const screen = { left: 0, top: 0, width: 1000, height: 800 };
   const frame = { width: 1000, height: 800 };
 

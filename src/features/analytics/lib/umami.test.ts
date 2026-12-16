@@ -11,7 +11,7 @@ const page = (
   matches: [{ staticData: {} }, { staticData: { measured } }],
 });
 
-describe('measuredPagePath', () => {
+describe(measuredPagePath, () => {
   it('is the path of a loaded page', () => {
     expect(measuredPagePath(page('/artworks/abc123', '/artworks/abc123'))).toBe('/artworks/abc123');
   });
@@ -33,7 +33,7 @@ describe('measuredPagePath', () => {
   });
 });
 
-describe('readingTimeBracket', () => {
+describe(readingTimeBracket, () => {
   it.each([
     [0, '<30s'],
     [29_999, '<30s'],
@@ -48,7 +48,7 @@ describe('readingTimeBracket', () => {
   });
 });
 
-describe('noticeReadingEvent', () => {
+describe(noticeReadingEvent, () => {
   it('names the notice, its title and the reading-time bracket', () => {
     expect(noticeReadingEvent({ noticeId: 'n1', title: 'La Joconde', durationMs: 45_000 })).toEqual(
       { name: 'notice_read', data: { noticeId: 'n1', title: 'La Joconde', bracket: '30s–2min' } },
