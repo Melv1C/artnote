@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { ARTWORK_IMAGE_FOLDER } from '@/features/artworks/lib/image-folder';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
-import { readImageUpload, uploadPublicImage } from '@/lib/image/upload';
+import { deletePublicImage, readImageUpload, uploadPublicImage } from '@/lib/image/upload';
 import { z } from '@/lib/zod';
 import { ImageSchema } from '@/schemas/image/image';
 
@@ -18,15 +18,21 @@ export const uploadArtworkImage = createServerFn({ method: 'POST' })
 
     const upload = await uploadPublicImage(ARTWORK_IMAGE_FOLDER, file);
 
-    const image = await prisma.image.create({
-      data: {
-        url: upload.url,
-        size: file.size,
-        mimeType: file.mimeType,
-        width: file.width,
-        height: file.height,
-      },
-    });
+    const image = await prisma.image
+      .create({
+        data: {
+          url: upload.url,
+          size: file.size,
+          mimeType: file.mimeType,
+          width: file.width,
+          height: file.height,
+        },
+      })
+      .catch(async (error: unknown) => {
+        await deletePublicImage(ARTWORK_IMAGE_FOLDER, upload.url);
+
+        throw error;
+      });
 
     return ImageSchema.parse(image);
   });
