@@ -13,10 +13,16 @@ export function useRecordNoticeView(artworkId: string) {
 
     lastRecordedAt.set(artworkId, now);
 
-    recordNoticeView({ data: artworkId }).catch((error: unknown) => {
-      lastRecordedAt.delete(artworkId);
-
-      console.error('Recording notice view failed:', error);
-    });
+    void record(artworkId);
   }, [artworkId]);
+}
+
+async function record(artworkId: string) {
+  try {
+    await recordNoticeView({ data: artworkId });
+  } catch (error) {
+    lastRecordedAt.delete(artworkId);
+
+    console.error('Recording notice view failed:', error);
+  }
 }

@@ -26,7 +26,11 @@ import { applyAddressResult, type AddressFields } from '../lib/address-search';
 import { formatCoordinate, parsePosition, type PlacePosition } from '../lib/place-position';
 import { PLACE_TYPE_LABELS } from '../lib/place-types';
 
-const PlacePositionMap = lazy(async () => import('./place-position-map'));
+const PlacePositionMap = lazy(async () => {
+  const { PlacePositionMap: component } = await import('./place-position-map');
+
+  return { default: component };
+});
 
 const POSITION_MAP_BOX = 'h-72 rounded-md border sm:h-80';
 

@@ -2,15 +2,19 @@ import { MapSlot } from '@/features/places/components/map-slot';
 import { fetchMapPlaces } from '@/features/places/actions/place-queries';
 import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
-import { IdSchema } from '@/schemas/common';
+import { IdSchema, searchParam } from '@/schemas/common';
 import { z } from '@/lib/zod';
 import { createFileRoute } from '@tanstack/react-router';
 import { lazy } from 'react';
 
-const PlacesMap = lazy(async () => import('@/features/places/components/places-map'));
+const PlacesMap = lazy(async () => {
+  const { PlacesMap: component } = await import('@/features/places/components/places-map');
+
+  return { default: component };
+});
 
 export const Route = createFileRoute('/carte')({
-  validateSearch: z.object({ place: IdSchema.optional().catch(undefined) }),
+  validateSearch: z.object({ place: searchParam(IdSchema) }),
   loader: async () => fetchMapPlaces(),
   staticData: { fillsPhoneScreen: true },
   head: () => ({

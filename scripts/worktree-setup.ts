@@ -1,6 +1,7 @@
 import { parse } from 'dotenv';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { basename, join, resolve as resolvePath } from 'node:path';
@@ -29,16 +30,19 @@ function worktreeSlug() {
 }
 
 async function isPortFree(port: number) {
-  return new Promise<boolean>(resolve => {
-    const server = createServer()
-      .once('error', () => resolve(false))
-      .once('listening', () => {
-        server.close(() => {
-          resolve(true);
-        });
-      })
-      .listen(port);
-  });
+  const server = createServer().listen(port);
+
+  try {
+    await once(server, 'listening');
+  } catch {
+    return false;
+  }
+
+  server.close();
+
+  await once(server, 'close');
+
+  return true;
 }
 
 async function pickDevPort(slug: string) {

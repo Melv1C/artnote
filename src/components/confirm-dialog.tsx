@@ -26,9 +26,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
     setOpen(true);
 
-    return new Promise(resolve => {
-      resolver.current = resolve;
-    });
+    const { promise, resolve } = Promise.withResolvers<boolean>();
+
+    resolver.current = resolve;
+
+    return promise;
   }, []);
 
   const settle = (value: boolean) => {

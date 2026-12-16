@@ -61,6 +61,7 @@ export const lint = {
       files: ['e2e/**'],
       rules: {
         ...PLAYWRIGHT_RULES,
+        'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^expect'] }],
         ...VITEST_PLAYWRIGHT_TWINS,
         'landmines/test-file-names': 'off',
         ...PENDING,

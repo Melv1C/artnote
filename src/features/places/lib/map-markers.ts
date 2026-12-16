@@ -1,4 +1,4 @@
-import type * as GeoJSON from 'geojson';
+import type { Geometry } from 'geojson';
 import type { MapPoint } from './place-map';
 
 /** A marker the map shows: one place, or a group of nearby places when zoomed out. */
@@ -18,7 +18,7 @@ export const NOTICE_COUNT_CLUSTER_PROPERTIES = {
 } as const;
 
 interface SourceFeature {
-  geometry: GeoJSON.Geometry;
+  geometry: Geometry;
   properties: Record<string, unknown> | null;
 }
 

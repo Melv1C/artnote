@@ -24,3 +24,9 @@ export const SearchPageSchema = PaginationSchema.extend({
 });
 
 export const emptyToNull = (value: string | null | undefined) => value?.trim() || null;
+
+/** A search param that is dropped when invalid, instead of failing the page. */
+export function searchParam<T extends z.ZodType>(schema: T) {
+  // oxlint-disable-next-line promise/prefer-await-to-then, promise/valid-params -- Zod's catch, not a promise's
+  return schema.optional().catch(undefined);
+}

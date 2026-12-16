@@ -149,6 +149,7 @@ export const test = base.extend<
 
 /** Wait until React has hydrated the page: a click or a keystroke before it is lost. */
 export async function waitForHydration(page: Page) {
+  // oxlint-disable-next-line playwright/no-networkidle -- Suspense content streams in after the load event
   await page.waitForLoadState('networkidle');
 
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });

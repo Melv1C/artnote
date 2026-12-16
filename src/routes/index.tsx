@@ -1,3 +1,4 @@
+import { searchParam } from '@/schemas/common';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,11 +15,13 @@ import { ArrowRight } from 'lucide-react';
 import { Suspense, use, useEffect } from 'react';
 import { toast } from 'sonner';
 
+const HomeSearchSchema = z.object({
+  confirmation: searchParam(z.literal('email')),
+  error: searchParam(z.string().max(200)),
+});
+
 export const Route = createFileRoute('/')({
-  validateSearch: z.object({
-    confirmation: z.literal('email').optional().catch(undefined),
-    error: z.string().max(200).optional().catch(undefined),
-  }),
+  validateSearch: HomeSearchSchema,
   loader: () => ({ latest: fetchLatestPublishedArtworks({ data: 4 }) }),
   component: HomePage,
 });

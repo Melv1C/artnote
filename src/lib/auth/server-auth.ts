@@ -9,7 +9,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from '../env/env';
 import { ac, roles } from './permissions';
 import { prisma } from '../db/prisma';
-import { sendLinkEmail } from '../email';
+import { trySendLinkEmail } from '../email';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -27,7 +27,7 @@ export const auth = betterAuth({
     // WARNING: not awaited: a slower answer for an existing account would tell who has one
     // oxlint-disable-next-line typescript/require-await
     sendResetPassword: async ({ user, url }) => {
-      void sendLinkEmail({
+      void trySendLinkEmail({
         to: user.email,
         subject: 'Réinitialisez votre mot de passe ArtNote',
         intro: 'Vous avez demandé à réinitialiser votre mot de passe ArtNote.',
@@ -35,7 +35,7 @@ export const auth = betterAuth({
         url,
         outro:
           'Le lien est valable une heure. Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
-      }).catch(console.error);
+      });
     },
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
@@ -56,7 +56,7 @@ export const auth = betterAuth({
 
       link.searchParams.set('callbackURL', '/?confirmation=email');
 
-      void sendLinkEmail({
+      void trySendLinkEmail({
         to: user.email,
         subject: 'Confirmez votre adresse e-mail ArtNote',
         intro: 'Confirmez votre adresse e-mail pour activer votre compte ArtNote.',
@@ -64,7 +64,7 @@ export const auth = betterAuth({
         url: link.href,
         outro:
           'Le lien est valable une heure. Si vous n’avez pas créé de compte ArtNote, ignorez cet e-mail.',
-      }).catch(console.error);
+      });
     },
   },
   user: {

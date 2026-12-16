@@ -43,6 +43,7 @@ export const OXLINT_OFF: Rules = {
   ...severity('import', 'off', [
     'consistent-type-specifier-style',
     'exports-last',
+    'max-dependencies',
     'group-exports',
     'no-named-export',
     'no-nodejs-modules',
@@ -80,6 +81,7 @@ export const OXLINT_SETTINGS: Rules = {
   'unicorn/no-useless-undefined': ['error', { checkArguments: false }],
   'unicorn/filename-case': ['error', { case: 'kebabCase', ignore: [String.raw`^\$`] }],
   'unicorn/import-style': ['error', { styles: { 'node:path': { named: true } } }],
+  'import/no-namespace': ['error', { ignore: ['zod'] }],
   'import/no-unassigned-import': [
     'error',
     { allow: ['**/*.css', '@tanstack/react-start/server-only'] },

@@ -32,7 +32,7 @@ interface PlacesMapProps {
  * and in the browser only (`routes/carte.tsx`), as MapLibre is. Given a place on the map, it
  * opens on that place with its details showing instead.
  */
-export default function PlacesMap({
+export function PlacesMap({
   places,
   initialPlaceId,
 }: PlacesMapProps & { initialPlaceId?: string }) {

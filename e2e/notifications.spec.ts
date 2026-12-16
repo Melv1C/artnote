@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { createECDH, randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { expect, startNotice, test } from './fixtures';
 
@@ -84,7 +85,9 @@ test('a device whose push service is unknown is not subscribed', async ({ page, 
 
   await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
 
-  expect(await db.pushSubscription.count({ where: { endpoint } })).toBe(0);
+  const remaining = await db.pushSubscription.findFirst({ where: { endpoint } });
+
+  expect(remaining).toBeNull();
 });
 
 test('a writer publishes without waiting for a push service that does not answer', async ({
@@ -98,9 +101,9 @@ test('a writer publishes without waiting for a push service that does not answer
     connections += 1;
   });
 
-  await new Promise<void>(resolve => {
-    stalled.listen(0, '127.0.0.1', resolve);
-  });
+  stalled.listen(0, '127.0.0.1');
+
+  await once(stalled, 'listening');
 
   const { port } = stalled.address() as { port: number };
   const endpoint = `https://127.0.0.1:${port}/e2e-${Date.now()}`;

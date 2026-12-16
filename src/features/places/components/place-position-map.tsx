@@ -25,12 +25,7 @@ const FOLLOW_ZOOM = 10;
  * clicks the map) to move. Without a position it opens on Belgium and shows no marker until the
  * writer clicks. Loaded on demand and in the browser only (`place-form.tsx`), as MapLibre is.
  */
-export default function PlacePositionMap({
-  position,
-  onChange,
-  focus,
-  className,
-}: PlacePositionMapProps) {
+export function PlacePositionMap({ position, onChange, focus, className }: PlacePositionMapProps) {
   return (
     <Map
       className={cn('overflow-hidden', className)}

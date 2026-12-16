@@ -164,7 +164,7 @@ test('a zoomed detail shows whole between the controls, and a reader leaves it b
   }
 });
 
-async function openLambDetailTwice(page: Page, settle = 0) {
+async function expectLambDetailTwice(page: Page, settle = 0) {
   await page.goto(`/artworks/${notices.lamb.id}`);
 
   const passage = page.getByRole('button', { name: 'l’Agneau sur un autel' });
@@ -179,6 +179,7 @@ async function openLambDetailTwice(page: Page, settle = 0) {
       .poll(async () => image.evaluate((img: HTMLImageElement) => img.complete))
       .toBe(true);
 
+    // oxlint-disable-next-line playwright/no-wait-for-timeout -- let a late size callback land before checking where the view settled
     await page.waitForTimeout(settle);
 
     await expectDetailInView({ viewer, caption, image }, lambDetail);
@@ -194,7 +195,7 @@ async function openLambDetailTwice(page: Page, settle = 0) {
 test('a reader on an iPhone opens the same detail twice and lands on it both times', async ({
   page,
 }) => {
-  await openLambDetailTwice(page, 300);
+  await expectLambDetailTwice(page, 300);
 });
 
 test('a detail lands on it when the image loads before the viewer first measures its size', async ({
@@ -205,17 +206,17 @@ test('a detail lands on it when the image loads before the viewer first measures
 
     // oxlint-disable-next-line landmines/no-test-doubles -- the only way to order the two events (#267)
     globalThis.ResizeObserver = class extends Observer {
-      public constructor(callback: ResizeObserverCallback) {
+      public constructor(onResize: ResizeObserverCallback) {
         super((entries, observer) => {
           setTimeout(() => {
-            callback(entries, observer);
+            onResize(entries, observer);
           }, 500);
         });
       }
     };
   });
 
-  await openLambDetailTwice(page, 1000);
+  await expectLambDetailTwice(page, 1000);
 });
 
 test('a detail at the edge of the painting keeps the painting over that side of the screen', async ({

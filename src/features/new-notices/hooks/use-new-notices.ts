@@ -47,9 +47,17 @@ function record(change: SeenNotices) {
 
   if (!accountId) return;
 
-  syncSeenNotices({ data: current() })
-    .then(account => store(mergeSeenNotices(current(), account)))
-    .catch((error: unknown) => console.error('Syncing the seen notices failed:', error));
+  void sync();
+}
+
+async function sync() {
+  try {
+    const account = await syncSeenNotices({ data: current() });
+
+    store(mergeSeenNotices(current(), account));
+  } catch (error) {
+    console.error('Syncing the seen notices failed:', error);
+  }
 }
 
 function subscribe(listener: () => void) {

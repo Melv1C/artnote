@@ -12,7 +12,7 @@ import { runMutation } from '@/lib/run-mutation';
 import { UserRoleSchema, type UserRole } from '@/schemas/enums';
 import type { User } from '@/schemas/user/user';
 import { IMPERSONATION_SECONDS, USER_HAS_CONTENT_ERROR } from '@/schemas/user/admin-inputs';
-import { formatDuration } from '@/lib/text/format';
+import { formatDuration } from '@/lib/text/plural';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { Ban, ShieldCheck, UserCheck } from 'lucide-react';

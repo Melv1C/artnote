@@ -18,10 +18,10 @@ async function zoomOutUntil(page: Page, group: Locator) {
   for (let click = 0; click < MAP_FIT.maxZoom; click += 1) {
     await zoomOut.click();
 
-    const shown = await group.waitFor({ timeout: 1000 }).then(
-      () => true,
-      () => false,
-    );
+    const shown = await group
+      .waitFor({ timeout: 1000 })
+      .then(() => true)
+      .catch(() => false);
 
     if (shown) return;
   }

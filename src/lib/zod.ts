@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { fr } from 'zod/locales';
 
-export { z } from 'zod';
+export * as z from 'zod';
 
 // WARNING: import `z` from here, never from 'zod', so validation messages are in French
 z.config(fr());

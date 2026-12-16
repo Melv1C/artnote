@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDuration } from '@/lib/text/format';
+import { formatDuration } from '@/lib/text/plural';
 import { BanUserSchema, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
 import { useId } from 'react';
 
