@@ -53,7 +53,7 @@ function getState() {
     const view = installPromptView({
       platform,
       installed: installed || isStandalone(),
-      dismissedAt: dismissedAt ?? readDismissedAt(),
+      dismissedAt: (dismissedAt ??= readDismissedAt()),
       now: Date.now(),
     });
 

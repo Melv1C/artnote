@@ -37,7 +37,12 @@ export function DashboardSidebar({ user }: { user: User }) {
   const signOut = useSignOut();
 
   useEffect(
-    () => router.subscribe('onResolved', () => setOpenMobile(false)),
+    () =>
+      router.subscribe('onResolved', ({ pathChanged }) => {
+        if (pathChanged) {
+          setOpenMobile(false);
+        }
+      }),
     [router, setOpenMobile],
   );
 

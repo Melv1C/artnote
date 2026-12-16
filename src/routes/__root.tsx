@@ -35,7 +35,8 @@ export const Route = createRootRoute({
   staleTime: Infinity,
   head: ({ loaderData: { siteUrl, umamiWebsiteId } = { siteUrl: '', umamiWebsiteId: null } }) => ({
     meta: [
-      { charSet: 'utf8' },
+      // oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML requires "utf-8"
+      { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { name: 'theme-color', media: '(prefers-color-scheme: light)', content: THEME_COLORS.light },
       { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: THEME_COLORS.dark },

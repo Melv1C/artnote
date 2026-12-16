@@ -27,11 +27,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
     setOpen(true);
 
-    const { promise, resolve } = Promise.withResolvers<boolean>();
-
-    resolver.current = resolve;
-
-    return promise;
+    // oxlint-disable-next-line promise/avoid-new -- Promise.withResolvers needs Safari 17.4, above the build target
+    return new Promise<boolean>(resolve => {
+      resolver.current = resolve;
+    });
   }, []);
 
   const settle = (value: boolean) => {
