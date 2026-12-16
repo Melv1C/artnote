@@ -1,5 +1,6 @@
-import { expect, notices, places, startNotice, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
+
+import { expect, notices, places, startNotice, test } from './fixtures';
 
 async function expectNoSidewaysScroll(page: Page) {
   const overflows = await page.evaluate(() =>

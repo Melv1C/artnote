@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+
 import { env } from './env/env';
 
 /** Origin used to resolve absolute Open Graph URLs. Loaded once by the root route. */

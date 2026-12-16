@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+
 import { E2E_SERVER_ENV, E2E_WORKERS, type E2eEnv, e2eEnv } from './scripts/e2e-env';
 import { loadEnvFiles } from './scripts/env-files';
 

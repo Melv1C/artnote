@@ -1,5 +1,6 @@
 // WARNING: no imports from node_modules: this runs before `vp install`
 import { existsSync } from 'node:fs';
+
 import { ENV_FILES } from './env-files';
 
 type Command = 'dev' | 'check';

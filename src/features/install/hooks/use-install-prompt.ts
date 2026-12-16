@@ -1,13 +1,14 @@
-import { trackEvent } from '@/features/analytics/hooks/track-event';
-import { readStorage, writeStorage } from '@/lib/browser-storage';
-import { isStandalone } from '@/lib/standalone';
 import { useSyncExternalStore } from 'react';
+
+import { trackEvent } from '@/features/analytics/hooks/track-event';
 import {
   installPlatform,
   installPromptView,
   type InstallPlatform,
   type InstallPromptView,
 } from '@/features/install/lib/install-prompt';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
+import { isStandalone } from '@/lib/standalone';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<unknown>;

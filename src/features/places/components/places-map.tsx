@@ -1,4 +1,6 @@
-import { plural } from '@/lib/text/plural';
+import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import {
   Map as MapView,
   MapControls,
@@ -7,18 +9,18 @@ import {
   MarkerContent,
   useMap,
 } from '@/components/ui/map';
-import { useIsMobile } from '@/hooks/use-mobile';
-import type { MapPlace } from '@/schemas/place/map-place';
-import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { MAP_FIT, placesBounds, placesToGeoJSON } from '@/features/places/lib/place-map';
 import {
   hiddenInGroup,
   NOTICE_COUNT_CLUSTER_PROPERTIES,
   mapMarkers,
   type MapMarker as Marker,
 } from '@/features/places/lib/map-markers';
+import { MAP_FIT, placesBounds, placesToGeoJSON } from '@/features/places/lib/place-map';
 import { BELGIUM_VIEW } from '@/features/places/lib/place-position';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { plural } from '@/lib/text/plural';
+import type { MapPlace } from '@/schemas/place/map-place';
+
 import { PlaceDetails } from './place-details';
 
 interface PlacesMapProps {

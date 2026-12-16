@@ -1,5 +1,6 @@
-import { SearchTextSchema, searchParam } from '@/schemas/common';
 import { z } from '@/lib/zod';
+import { SearchTextSchema, searchParam } from '@/schemas/common';
+
 import { ArtworkSortSchema, SortOrderSchema, DEFAULT_ARTWORK_SORT } from './artwork-sort';
 
 /** Notices per page of the public list: full rows of one, two or three cards. */

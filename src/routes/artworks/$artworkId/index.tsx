@@ -1,7 +1,8 @@
+import { createFileRoute, redirect } from '@tanstack/react-router';
+
 import { NotFound } from '@/components/layout/not-found';
 import { fetchPublishedArtwork } from '@/features/artworks/actions/artwork-queries';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import { createFileRoute, redirect } from '@tanstack/react-router';
 
 /** A link without the slug, from before notice URLs had one, leads to the current URL. */
 export const Route = createFileRoute('/artworks/$artworkId/')({

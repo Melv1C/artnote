@@ -1,11 +1,12 @@
-import { MapSlot } from '@/features/places/components/map-slot';
-import { fetchMapPlaces } from '@/features/places/actions/place-queries';
-import { pageMeta } from '@/lib/seo';
-import { pageTitle } from '@/lib/site';
-import { IdSchema, searchParam } from '@/schemas/common';
-import { z } from '@/lib/zod';
 import { createFileRoute } from '@tanstack/react-router';
 import { lazy } from 'react';
+
+import { fetchMapPlaces } from '@/features/places/actions/place-queries';
+import { MapSlot } from '@/features/places/components/map-slot';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
+import { z } from '@/lib/zod';
+import { IdSchema, searchParam } from '@/schemas/common';
 
 const PlacesMap = lazy(async () => {
   const { PlacesMap: component } = await import('@/features/places/components/places-map');

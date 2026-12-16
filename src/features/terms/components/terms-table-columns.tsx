@@ -1,7 +1,9 @@
+import { Link } from '@tanstack/react-router';
+
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { plural } from '@/lib/text/plural';
 import type { TermWithUsage } from '@/schemas/term/term';
-import { Link } from '@tanstack/react-router';
+
 import { TermRowActions } from './term-row-actions';
 
 export const columns: PagedColumnDef<TermWithUsage>[] = [

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { feedXml } from './feed';
 
 const SITE = 'https://artnote.melvyn.be';

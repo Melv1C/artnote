@@ -1,6 +1,6 @@
+import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
 import { cn } from '@/lib/utils';
 import type { ArtworkStatus } from '@/schemas/enums';
-import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
 
 export function StatusDot({ status, className }: { status: ArtworkStatus; className?: string }) {
   return (

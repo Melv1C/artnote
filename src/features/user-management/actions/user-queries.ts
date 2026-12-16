@@ -1,10 +1,11 @@
-import { auth } from '@/lib/auth/server-auth';
+import { createServerFn } from '@tanstack/react-start';
+import { getRequestHeaders } from '@tanstack/react-start/server';
+
 import { dashboardAccessMiddleware, requirePermission } from '@/lib/auth/functions';
+import { auth } from '@/lib/auth/server-auth';
 import { prisma } from '@/lib/db/prisma';
 import { UserRoleSchema } from '@/schemas/enums';
 import { UserSchema } from '@/schemas/user/user';
-import { createServerFn } from '@tanstack/react-start';
-import { getRequestHeaders } from '@tanstack/react-start/server';
 
 const USER_LIST_LIMIT = 100;
 

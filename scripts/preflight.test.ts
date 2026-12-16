@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { missingSetup } from './preflight';
 
 const ready = { dependencies: true, envFile: true, databaseUrl: false, prismaClient: true };

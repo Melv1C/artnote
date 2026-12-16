@@ -1,12 +1,13 @@
+import { Link, createFileRoute } from '@tanstack/react-router';
+
 import { READING_TIME_BRACKETS } from '@/features/analytics/lib/umami';
 import {
   VIEW_DEDUPLICATION_WINDOW_MS,
   VIEW_RECORD_RETENTION_MS,
 } from '@/features/artworks/lib/view-count';
-import { formatDuration } from '@/lib/text/plural';
 import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { formatDuration } from '@/lib/text/plural';
 
 const readingTimeBrackets = new Intl.ListFormat('fr', { type: 'disjunction' }).format(
   READING_TIME_BRACKETS.map(({ belowMs }, index) => {

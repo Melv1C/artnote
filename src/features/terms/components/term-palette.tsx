@@ -1,3 +1,7 @@
+import { type Editor, useEditorState } from '@tiptap/react';
+import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Command,
@@ -8,13 +12,11 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
-import { useDebounce } from '@/hooks/use-debounce';
-import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
-import { type Editor, useEditorState } from '@tiptap/react';
-import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
 import { useTerms } from '@/features/terms/hooks/use-terms';
 import { sameTermLabel } from '@/features/terms/lib/term-label';
+import { useDebounce } from '@/hooks/use-debounce';
+import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
+
 import { TermForm } from './term-form';
 import { TermMark } from './term-mark';
 

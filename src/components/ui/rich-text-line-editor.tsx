@@ -1,7 +1,3 @@
-import { Input } from '@/components/ui/input';
-import { richTextLinkClass, useEditorValue } from '@/components/ui/rich-text-editor';
-import { linkHref } from '@/lib/text/rich-text-links';
-import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { PluginKey } from '@tiptap/pm/state';
 import { type Editor, EditorContent, useEditor } from '@tiptap/react';
@@ -18,6 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { Input } from '@/components/ui/input';
+import { richTextLinkClass, useEditorValue } from '@/components/ui/rich-text-editor';
+import { linkHref } from '@/lib/text/rich-text-links';
+import { cn } from '@/lib/utils';
 
 interface RichTextLineEditorProps {
   value: string | null;

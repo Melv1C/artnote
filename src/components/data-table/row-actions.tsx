@@ -1,4 +1,7 @@
-import { useConfirm } from '@/components/use-confirm';
+import { Link, type LinkOptions } from '@tanstack/react-router';
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -6,10 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useConfirm } from '@/components/use-confirm';
 import { runMutation } from '@/lib/run-mutation';
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Link, type LinkOptions } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
 
 /** A dashboard row's menu of actions, behind a "…" button. */
 export function RowMenu({ children, disabled }: { children: ReactNode; disabled?: boolean }) {

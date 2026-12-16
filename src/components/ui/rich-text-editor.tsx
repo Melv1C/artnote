@@ -1,10 +1,4 @@
 import './rich-text-editor.css';
-
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { linkHref, shortenAddressLinks } from '@/lib/text/rich-text-links';
-import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Superscript } from '@tiptap/extension-superscript';
@@ -36,6 +30,12 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect } from 'react';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
+
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { linkHref, shortenAddressLinks } from '@/lib/text/rich-text-links';
+import { cn } from '@/lib/utils';
 
 /**
  * The formatting a rich text field keeps. Every editor loads all of it, so saving never drops

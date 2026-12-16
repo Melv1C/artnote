@@ -1,5 +1,6 @@
 import { matchesWords } from '@/lib/text/search-words';
 import type { UserRole } from '@/schemas/enums';
+
 import type { Account } from './user-accounts';
 
 /** Filters of the dashboard's account list, applied in the browser; `all` leaves a filter off. */

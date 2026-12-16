@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { placeLocality, placeMapUrl } from './place-display';
 
 describe('places', () => {

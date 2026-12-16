@@ -1,3 +1,7 @@
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { ArrowDownUp, MapPin, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import {
   Select,
   SelectContent,
@@ -5,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useDebounce } from '@/hooks/use-debounce';
 import type { ArtworksSearch } from '@/features/artworks/lib/artwork-search';
 import {
   ArtworkSortSchema,
@@ -14,9 +17,7 @@ import {
   type ArtworkSort,
   type SortOrder,
 } from '@/features/artworks/lib/artwork-sort';
-import { ArrowDownUp, MapPin, Search, X } from 'lucide-react';
-import { useNavigate, useSearch } from '@tanstack/react-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDebounce } from '@/hooks/use-debounce';
 
 const SORT_LABELS: Record<ArtworkSort, Record<SortOrder, string>> = {
   title: { asc: 'Titre, de A à Z', desc: 'Titre, de Z à A' },

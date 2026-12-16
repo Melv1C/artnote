@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+
 import { recordNoticeView } from '@/features/artworks/actions/artwork-mutations';
 import { VIEW_DEDUPLICATION_WINDOW_MS } from '@/features/artworks/lib/view-count';
 

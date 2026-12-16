@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+
 import { expect, test, users, waitForHydration } from './fixtures';
 
 const noticesLink = (page: Page, isNew: boolean) =>

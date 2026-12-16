@@ -1,7 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+
 import { SavedNoticesPage } from '@/features/saved-notices/components/saved-notices-page';
 import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/notices-enregistrees')({
   head: () => ({

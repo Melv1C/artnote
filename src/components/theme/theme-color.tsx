@@ -1,5 +1,6 @@
 import { useTheme } from 'next-themes';
 import { useEffect } from 'react';
+
 import { THEME_COLORS } from './colors';
 
 /**

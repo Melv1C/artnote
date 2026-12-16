@@ -1,16 +1,17 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import { publishedWhere } from '@/features/artworks/lib/artwork-status';
+import { buildPlaceWhere } from '@/features/places/lib/place-filters';
+import { MAP_NOTICES_SHOWN } from '@/features/places/lib/place-map';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
 import { idsContaining, idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
-import { publishedWhere } from '@/features/artworks/lib/artwork-status';
-import { PlaceSchema, PlaceWithRelationsSchema } from '@/schemas/place/place';
 import { PlaceFiltersSchema } from '@/schemas/place/filters';
 import { MapPlaceSchema } from '@/schemas/place/map-place';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { buildPlaceWhere } from '@/features/places/lib/place-filters';
-import { MAP_NOTICES_SHOWN } from '@/features/places/lib/place-map';
+import { PlaceSchema, PlaceWithRelationsSchema } from '@/schemas/place/place';
 
 export const fetchPlaces = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])

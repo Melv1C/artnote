@@ -1,5 +1,6 @@
-import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
+
+import { cn } from '@/lib/utils';
 
 /** The ArtNote wordmark, linking home. The image mark is kept for icons. */
 export function Logo({ className }: { className?: string }) {

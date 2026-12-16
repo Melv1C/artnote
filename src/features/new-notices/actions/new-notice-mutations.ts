@@ -1,8 +1,9 @@
+import { createServerFn } from '@tanstack/react-start';
+
+import { mergeSeenNotices } from '@/features/new-notices/lib/new-notices';
 import { requireAuth } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { SeenNoticesSchema } from '@/schemas/new-notices';
-import { createServerFn } from '@tanstack/react-start';
-import { mergeSeenNotices } from '@/features/new-notices/lib/new-notices';
 
 /**
  * Merge what this browser has seen into the signed-in account and return the result. An account

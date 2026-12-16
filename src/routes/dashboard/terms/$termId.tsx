@@ -1,8 +1,9 @@
+import { createFileRoute } from '@tanstack/react-router';
+
 import { FormPage } from '@/components/layout/form-page';
 import { fetchTerm } from '@/features/terms/actions/term-queries';
 import { TermForm } from '@/features/terms/components/term-form';
 import { pageTitle } from '@/lib/site';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/terms/$termId')({
   loader: async ({ params }) => fetchTerm({ data: params.termId }),

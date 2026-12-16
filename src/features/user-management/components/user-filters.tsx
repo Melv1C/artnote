@@ -1,3 +1,6 @@
+import { Filter, X } from 'lucide-react';
+import { useId } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,8 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Filter, X } from 'lucide-react';
-import { useId } from 'react';
 import {
   ACCOUNT_STATUS_LABELS,
   USER_ROLE_LABELS,

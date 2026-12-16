@@ -1,10 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
+import { deleteArtist } from '@/features/artists/actions/artist-mutations';
+import { artistKeys } from '@/features/artists/hooks/use-artists';
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import { isPlural, plural } from '@/lib/text/plural';
 import type { ArtistWithRelations } from '@/schemas/artist/artist';
-import { useQueryClient } from '@tanstack/react-query';
-import { deleteArtist } from '@/features/artists/actions/artist-mutations';
-import { artistKeys } from '@/features/artists/hooks/use-artists';
 
 export function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
   const queryClient = useQueryClient();

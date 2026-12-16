@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
 import { describe, expect, it } from 'vite-plus/test';
 
 const PUBLIC_SERVER_FUNCTIONS = new Set([

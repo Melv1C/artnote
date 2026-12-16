@@ -1,7 +1,9 @@
+import { useMatches } from '@tanstack/react-router';
+
 import { PullToRefresh } from '@/components/pull-to-refresh';
 import { InstallStrip } from '@/features/install/components/install-prompt';
 import { useTrackSeenNotices } from '@/features/new-notices/hooks/use-new-notices';
-import { useMatches } from '@tanstack/react-router';
+
 import { Footer } from './footer';
 import { Header } from './header';
 import { MobileTabBar } from './mobile-tab-bar';

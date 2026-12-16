@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { pageWindow, paginate } from './pagination';
 
 describe('pagination', () => {

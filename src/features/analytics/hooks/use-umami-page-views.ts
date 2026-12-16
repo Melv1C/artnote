@@ -1,6 +1,8 @@
 import { useRouterState } from '@tanstack/react-router';
 import { useEffect } from 'react';
+
 import { measuredPagePath } from '@/features/analytics/lib/umami';
+
 import { trackEvent } from './track-event';
 
 /**

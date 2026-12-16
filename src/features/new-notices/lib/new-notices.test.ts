@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { isNewNotice, mergeSeenNotices } from './new-notices';
 
 const MON = Date.parse('2026-12-07T10:00:00Z');

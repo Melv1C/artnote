@@ -1,5 +1,6 @@
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import type { PublicArtwork } from '@/schemas/artwork/artwork';
+
 import { mainImage } from './artwork-display';
 
 type JsonLdNotice = Pick<PublicArtwork, 'title' | 'creationYear' | 'medium' | 'dimensions'> & {

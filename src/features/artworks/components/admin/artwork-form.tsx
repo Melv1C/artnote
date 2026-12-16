@@ -1,4 +1,8 @@
-import { useConfirm } from '@/components/use-confirm';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
+import { useRef } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -10,7 +14,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
-import { NoticeTextEditor } from './notice-text-editor';
 import {
   Select,
   SelectContent,
@@ -18,6 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/components/use-confirm';
+import { createArtwork, updateArtwork } from '@/features/artworks/actions/artwork-mutations';
+import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+import { editorValues } from '@/features/artworks/lib/editor-values';
 import { runMutation } from '@/lib/run-mutation';
 import type { Artwork } from '@/schemas/artwork/artwork';
 import {
@@ -26,17 +33,12 @@ import {
   toArtworkForm,
 } from '@/schemas/artwork/form';
 import { ArtworkStatusSchema } from '@/schemas/enums';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
-import { useRef } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { createArtwork, updateArtwork } from '@/features/artworks/actions/artwork-mutations';
-import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+
 import { ArtistSelector } from './artist-selector';
-import { ImageUpload } from './image-upload';
-import { PlaceSelector } from './place-selector';
 import { OptionalTextField, FormSection } from './form-fields';
-import { editorValues } from '@/features/artworks/lib/editor-values';
+import { ImageUpload } from './image-upload';
+import { NoticeTextEditor } from './notice-text-editor';
+import { PlaceSelector } from './place-selector';
 
 /** The notice editor; without `artwork`, it creates a new notice. */
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {

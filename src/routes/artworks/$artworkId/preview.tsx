@@ -1,13 +1,14 @@
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { EyeOff, Pencil } from 'lucide-react';
+
 import { NotFound } from '@/components/layout/not-found';
 import { UnauthorizedOrError } from '@/components/layout/unauthorized';
 import { Button } from '@/components/ui/button';
 import { fetchArtworkPreview } from '@/features/artworks/actions/artwork-queries';
-import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ArtworkStatusSchema } from '@/schemas/enums';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { EyeOff, Pencil } from 'lucide-react';
 
 export const Route = createFileRoute('/artworks/$artworkId/preview')({
   loader: async ({ params }) => fetchArtworkPreview({ data: params.artworkId }),

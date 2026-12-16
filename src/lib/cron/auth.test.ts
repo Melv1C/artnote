@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { isAuthorizedCronRequest } from './auth';
 
 const request = (authorization?: string) =>

@@ -1,10 +1,10 @@
 import { z } from '@/lib/zod';
 import { ArtistSchema } from '@/schemas/artist/artist';
 import { ArtworkImageInputSchema } from '@/schemas/artwork-image';
-import { ImageSchema } from '@/schemas/image/image';
-import { MAX_IMAGES_PER_NOTICE } from '@/schemas/image/limits';
 import { IdSchema } from '@/schemas/common';
 import { ArtworkStatusSchema } from '@/schemas/enums';
+import { ImageSchema } from '@/schemas/image/image';
+import { MAX_IMAGES_PER_NOTICE } from '@/schemas/image/limits';
 import { PlaceSchema } from '@/schemas/place/place';
 
 const optionalText = (max: number) => z.string().max(max).nullable();

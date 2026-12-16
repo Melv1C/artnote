@@ -1,11 +1,13 @@
 import { hashPassword } from 'better-auth/crypto';
-import { assertLocalDatabase } from '~/scripts/assert-local-db';
+
 import { termIdsIn } from '@/features/terms/lib/term-ids';
 import { createPrismaClient } from '@/lib/db/client';
-import { seedImages, seedNotices } from './seed-data/notices';
-import { seedTerms } from './seed-data/terms';
+import { assertLocalDatabase } from '~/scripts/assert-local-db';
+
 import { seedArtists } from './seed-data/artists';
+import { seedImages, seedNotices } from './seed-data/notices';
 import { seedPlaces } from './seed-data/places';
+import { seedTerms } from './seed-data/terms';
 import { SEED_PASSWORD, seedUsers } from './seed-data/users';
 
 const prisma = createPrismaClient(assertLocalDatabase(process.env.PRISMA_DATABASE_URL));

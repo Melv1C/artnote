@@ -1,9 +1,8 @@
-import { trackEvent } from '@/features/analytics/hooks/track-event';
-import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
-import { isStandalone } from '@/lib/standalone';
-import { runMutation } from '@/lib/run-mutation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+
+import { trackEvent } from '@/features/analytics/hooks/track-event';
+import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
 import {
   getPushPublicKey,
   subscribeToNotices,
@@ -13,6 +12,8 @@ import {
   pushAvailability,
   type PushAvailability,
 } from '@/features/notifications/lib/push-availability';
+import { runMutation } from '@/lib/run-mutation';
+import { isStandalone } from '@/lib/standalone';
 
 const SERVICE_WORKER_URL = '/sw.js';
 

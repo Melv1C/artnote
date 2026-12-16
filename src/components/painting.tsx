@@ -1,6 +1,7 @@
+import { Frame } from 'lucide-react';
+
 import { cn } from '@/lib/utils';
 import type { ArtworkImage } from '@/schemas/artwork-image';
-import { Frame } from 'lucide-react';
 
 interface PaintingProps {
   image: ArtworkImage['image'] | undefined;

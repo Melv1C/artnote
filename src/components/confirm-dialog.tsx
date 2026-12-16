@@ -1,3 +1,5 @@
+import { useCallback, useRef, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -8,7 +10,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { type Confirm, type ConfirmOptions, ConfirmContext } from '@/components/use-confirm';
-import { useCallback, useRef, useState } from 'react';
 
 /**
  * In-page confirmation, in place of the browser's `confirm()`: styled, French, keyboard and screen

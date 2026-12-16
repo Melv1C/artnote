@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { moreNoticesLabel, placesBounds, placesToGeoJSON } from './place-map';
+
 import { hiddenInGroup, mapMarkers, type MapMarker } from './map-markers';
+import { moreNoticesLabel, placesBounds, placesToGeoJSON } from './place-map';
 
 const brussels = { id: 'brussels', latitude: 50.8417, longitude: 4.3579, noticeCount: 2 };
 const ghent = { id: 'ghent', latitude: 51.0531, longitude: 3.7272, noticeCount: 1 };

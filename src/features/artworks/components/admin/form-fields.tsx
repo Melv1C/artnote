@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
+import type { Control } from 'react-hook-form';
+
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import type { ArtworkEditorValues } from '@/schemas/artwork/form';
-import type { Control } from 'react-hook-form';
-import type { ReactNode } from 'react';
 
 export function OptionalTextField({
   control,

@@ -1,7 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+
 import { FormPage } from '@/components/layout/form-page';
 import { ArtistForm } from '@/features/artists/components/artist-form';
 import { pageTitle } from '@/lib/site';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/dashboard/artists/create')({
   head: () => ({ meta: [{ title: pageTitle('Nouvel artiste') }] }),

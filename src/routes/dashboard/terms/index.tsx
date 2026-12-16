@@ -1,9 +1,10 @@
-import { pageTitle } from '@/lib/site';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { Plus } from 'lucide-react';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { TermsTable } from '@/features/terms/components/terms-table';
-import { Plus } from 'lucide-react';
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/dashboard/terms/')({
   head: () => ({ meta: [{ title: pageTitle('Glossaire') }] }),

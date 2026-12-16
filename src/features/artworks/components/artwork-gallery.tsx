@@ -1,9 +1,10 @@
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { Painting } from '@/components/painting';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { cn } from '@/lib/utils';
 import type { ArtworkImage } from '@/schemas/artwork-image';
-import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Painting } from '@/components/painting';
 
 interface ArtworkGalleryProps {
   title: string;

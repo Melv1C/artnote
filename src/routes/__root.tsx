@@ -1,13 +1,5 @@
 /// <reference types="vite/client" />
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { ConfirmProvider } from '@/components/confirm-dialog';
-import { MainLayout } from '@/components/layout/main-layout';
-import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
-import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
-import { NotFound } from '@/components/layout/not-found';
-import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
-import { cn } from '@/lib/utils';
 import {
   HeadContent,
   Scripts,
@@ -17,9 +9,19 @@ import {
 } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
 import { type PropsWithChildren, useEffect } from 'react';
-import { Toaster } from '@/components/ui/sonner';
-import { ThemeColor } from '@/components/theme/theme-color';
+
+import { ConfirmProvider } from '@/components/confirm-dialog';
+import { MainLayout } from '@/components/layout/main-layout';
+import { NotFound } from '@/components/layout/not-found';
 import { THEME_COLORS } from '@/components/theme/colors';
+import { ThemeColor } from '@/components/theme/theme-color';
+import { Toaster } from '@/components/ui/sonner';
+import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
+import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
+import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
+import { cn } from '@/lib/utils';
+
 import appCss from '@/styles.css?url';
 
 async function loadRoot() {

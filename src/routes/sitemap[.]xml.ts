@@ -1,5 +1,6 @@
-import { buildSitemap } from '@/features/artworks/actions/sitemap';
 import { createFileRoute } from '@tanstack/react-router';
+
+import { buildSitemap } from '@/features/artworks/actions/sitemap';
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {

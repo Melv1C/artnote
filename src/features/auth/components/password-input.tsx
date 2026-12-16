@@ -1,6 +1,7 @@
-import { Input } from '@/components/ui/input';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
+
+import { Input } from '@/components/ui/input';
 
 /** A password field with a button to show what was typed, which saves retyping on a phone. */
 export function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, 'type'>) {

@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 import { useHasNewNotices, useIsNewNotice } from '@/features/new-notices/hooks/use-new-notices';
+import { cn } from '@/lib/utils';
 
 /** A dot on the "Notices" section while a notice is new to the reader; its parent is `relative`. */
 export function NewNoticesDot({ className }: { className?: string }) {

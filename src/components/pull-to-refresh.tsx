@@ -1,6 +1,7 @@
-import { isStandalone } from '@/lib/standalone';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+
+import { isStandalone } from '@/lib/standalone';
 
 const THRESHOLD = 70;
 const MAX_PULL = 110;

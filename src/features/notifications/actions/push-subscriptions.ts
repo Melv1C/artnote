@@ -1,7 +1,8 @@
-import { env } from '@/lib/env/env';
-import { prisma } from '@/lib/db/prisma';
-import { PushEndpointSchema, PushSubscriptionSchema } from '@/schemas/push-subscription';
 import { createServerFn } from '@tanstack/react-start';
+
+import { prisma } from '@/lib/db/prisma';
+import { env } from '@/lib/env/env';
+import { PushEndpointSchema, PushSubscriptionSchema } from '@/schemas/push-subscription';
 
 /**
  * The VAPID public key a browser subscribes with, or null where push is off: the notices list

@@ -1,4 +1,9 @@
-import { useConfirm } from '@/components/use-confirm';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
+import { Ban, ShieldCheck, UserCheck } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
 import { DeleteMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import {
   DropdownMenuItem,
@@ -8,16 +13,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
-import { runMutation } from '@/lib/run-mutation';
-import { UserRoleSchema, type UserRole } from '@/schemas/enums';
-import type { User } from '@/schemas/user/user';
-import { IMPERSONATION_SECONDS, USER_HAS_CONTENT_ERROR } from '@/schemas/user/admin-inputs';
-import { formatDuration } from '@/lib/text/plural';
-import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from '@tanstack/react-router';
-import { Ban, ShieldCheck, UserCheck } from 'lucide-react';
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { useConfirm } from '@/components/use-confirm';
 import {
   banUser,
   deleteUser,
@@ -26,8 +22,14 @@ import {
   updateUserRole,
 } from '@/features/user-management/actions/user-mutations';
 import { userKeys } from '@/features/user-management/hooks/use-users';
-import { BanDialog } from './ban-dialog';
 import { accountStatus, USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
+import { runMutation } from '@/lib/run-mutation';
+import { formatDuration } from '@/lib/text/plural';
+import { UserRoleSchema, type UserRole } from '@/schemas/enums';
+import { IMPERSONATION_SECONDS, USER_HAS_CONTENT_ERROR } from '@/schemas/user/admin-inputs';
+import type { User } from '@/schemas/user/user';
+
+import { BanDialog } from './ban-dialog';
 
 export function UserRowActions({ user }: { user: User }) {
   const queryClient = useQueryClient();

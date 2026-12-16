@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { formatCoordinate, parsePosition } from './place-position';
 
 describe(parsePosition, () => {

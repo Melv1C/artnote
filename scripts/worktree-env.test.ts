@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { buildWorktreeEnv } from './worktree-env';
+
 import {
   databaseName,
   e2eDatabaseName,
   isE2eDatabaseName,
   worktreeDatabaseName,
 } from './database-names';
+import { buildWorktreeEnv } from './worktree-env';
 
 const EXAMPLE = `# Public base URL
 BASE_URL="http://localhost:3000"

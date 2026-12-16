@@ -1,14 +1,15 @@
-import { ArtworksFilter } from '@/features/artworks/components/artworks-filter';
-import { ArtworksList } from '@/features/artworks/components/artworks-list';
-import { ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
-import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/artwork-search';
-import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { NotificationsInvitation } from '@/features/notifications/components/notifications';
-import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
-import { pageMeta } from '@/lib/seo';
-import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
+
+import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
+import { ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
+import { ArtworksFilter } from '@/features/artworks/components/artworks-filter';
+import { ArtworksList } from '@/features/artworks/components/artworks-list';
+import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/artwork-search';
+import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hooks/use-new-notices';
+import { NotificationsInvitation } from '@/features/notifications/components/notifications';
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/artworks/')({
   validateSearch: ArtworksSearchSchema,

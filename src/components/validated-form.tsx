@@ -1,5 +1,6 @@
-import { z } from '@/lib/zod';
 import { useState, useTransition, type SubmitEvent } from 'react';
+
+import { z } from '@/lib/zod';
 
 /** Each field's messages, such as those a server refusal gives beside the field. */
 type FieldErrors<S extends z.ZodObject> = Partial<Record<keyof z.output<S> & string, string[]>>;

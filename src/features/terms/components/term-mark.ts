@@ -1,4 +1,5 @@
 import { mergeAttributes, Mark } from '@tiptap/react';
+
 import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
 
 export const termMarkClass =

@@ -1,7 +1,9 @@
-import type { Prisma } from '@/generated/prisma/client';
-import type { Place } from '@/schemas/place/place';
-import { PlaceFiltersSchema } from '@/schemas/place/filters';
 import { describe, expect, it } from 'vite-plus/test';
+
+import type { Prisma } from '@/generated/prisma/client';
+import { PlaceFiltersSchema } from '@/schemas/place/filters';
+import type { Place } from '@/schemas/place/place';
+
 import { buildPlaceWhere } from './place-filters';
 
 type Row = Pick<Place, 'id' | 'name' | 'type' | 'address' | 'city' | 'country'>;

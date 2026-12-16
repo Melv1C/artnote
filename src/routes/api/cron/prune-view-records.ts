@@ -1,7 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+
 import { deleteUnusedImages } from '@/features/artworks/actions/image-cleanup';
 import { pruneViewRecords } from '@/features/artworks/actions/view-count';
 import { cronHandler } from '@/lib/cron/route';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/api/cron/prune-view-records')({
   server: {

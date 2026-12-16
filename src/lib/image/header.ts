@@ -1,4 +1,5 @@
 import { imageSize } from 'image-size';
+
 import { IMAGE_FORMATS } from '@/schemas/image/limits';
 
 /**

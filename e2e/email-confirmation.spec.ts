@@ -1,5 +1,7 @@
 import { createEmailVerificationToken } from 'better-auth/api';
+
 import { E2E_SERVER_ENV } from '~/scripts/e2e-env';
+
 import { expect, PASSWORD, test, users } from './fixtures';
 
 const sentMessage = (email: string) =>

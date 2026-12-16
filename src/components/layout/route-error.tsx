@@ -1,8 +1,10 @@
-import { FullPageMessage } from '@/components/full-page-message';
-import { Button } from '@/components/ui/button';
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { RotateCw } from 'lucide-react';
 import { useEffect } from 'react';
+
+import { FullPageMessage } from '@/components/full-page-message';
+import { Button } from '@/components/ui/button';
+
 import { HomeButton } from './not-found';
 
 /**

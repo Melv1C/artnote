@@ -1,9 +1,10 @@
-import { searchParam } from '@/schemas/common';
+import { createFileRoute } from '@tanstack/react-router';
+
 import { ResetPasswordPage } from '@/features/auth/components/reset-password-page';
 import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
 import { z } from '@/lib/zod';
-import { createFileRoute } from '@tanstack/react-router';
+import { searchParam } from '@/schemas/common';
 
 const ResetSearchSchema = z.object({
   token: searchParam(z.string().max(200)),

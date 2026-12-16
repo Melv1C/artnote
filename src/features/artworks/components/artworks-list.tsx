@@ -1,10 +1,12 @@
-import { Button } from '@/components/ui/button';
-import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { plural } from '@/lib/text/plural';
-import type { PageInfo } from '@/lib/db/pagination';
 import { Link } from '@tanstack/react-router';
 import { SearchX } from 'lucide-react';
 import { use, useDeferredValue, useMemo } from 'react';
+
+import { Button } from '@/components/ui/button';
+import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
+import type { PageInfo } from '@/lib/db/pagination';
+import { plural } from '@/lib/text/plural';
+
 import { ArtworkGrid } from './artwork-grid';
 
 interface ArtworksListProps {

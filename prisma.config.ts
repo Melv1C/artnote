@@ -1,4 +1,5 @@
 import { defineConfig, env } from 'prisma/config';
+
 import { loadEnvFiles } from './scripts/env-files';
 
 loadEnvFiles();

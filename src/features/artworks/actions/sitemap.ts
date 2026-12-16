@@ -1,8 +1,8 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env/env';
-import { prisma } from '@/lib/db/prisma';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import { sitemapXml } from '@/features/artworks/lib/sitemap';
+import { prisma } from '@/lib/db/prisma';
+import { env } from '@/lib/env/env';
 
 /** The `/sitemap.xml` body, listing every published notice. */
 export async function buildSitemap() {

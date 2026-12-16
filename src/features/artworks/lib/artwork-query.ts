@@ -1,8 +1,9 @@
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import type { Prisma } from '@/generated/prisma/client';
 import type { z } from '@/lib/zod';
-import type { SortOrder } from './artwork-sort';
+
 import type { ArtworkFiltersSchema } from './artwork-search';
+import type { SortOrder } from './artwork-sort';
 import { publishedWhere } from './artwork-status';
 
 /** Ids of the rows one search word matches, from `idsMatching`. */

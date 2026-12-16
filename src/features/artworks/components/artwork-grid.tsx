@@ -1,7 +1,9 @@
-import { skeletonKeys } from '@/lib/skeleton-keys';
-import { Skeleton } from '@/components/ui/skeleton';
-import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import type { ReactNode } from 'react';
+
+import { Skeleton } from '@/components/ui/skeleton';
+import { skeletonKeys } from '@/lib/skeleton-keys';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
+
 import { ArtworkCard } from './artwork-card';
 
 const GRID = 'grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3';

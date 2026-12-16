@@ -1,3 +1,6 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Suspense } from 'react';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { QuickActions } from '@/features/admin-dashboard/components/quick-actions';
 import { StatsOverview } from '@/features/admin-dashboard/components/stats-overview';
@@ -8,8 +11,6 @@ import {
   RecentNoticesSkeleton,
 } from '@/features/artworks/components/admin/recent-notices';
 import { fetchUserStats } from '@/features/user-management/actions/user-queries';
-import { createFileRoute } from '@tanstack/react-router';
-import { Suspense } from 'react';
 
 export const Route = createFileRoute('/dashboard/')({
   loader: () => ({

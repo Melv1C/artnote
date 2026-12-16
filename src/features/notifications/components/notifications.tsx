@@ -1,11 +1,12 @@
+import { Bell, BellOff, BellRing, X } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { InstallSheet } from '@/features/install/components/install-prompt';
 import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
-import { readStorage, writeStorage } from '@/lib/browser-storage';
-import { Bell, BellOff, BellRing, X } from 'lucide-react';
-import { useState } from 'react';
 import { usePushSubscription } from '@/features/notifications/hooks/use-push-subscription';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
 
 const PRIVACY =
   'ArtNote garde seulement l’adresse d’envoi de cet appareil, sans lien avec un compte.';

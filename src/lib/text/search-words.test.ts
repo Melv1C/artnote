@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { matchesWords, searchWords } from './search-words';
 
 describe(searchWords, () => {

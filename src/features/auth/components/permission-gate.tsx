@@ -1,6 +1,7 @@
-import { hasRolePermission, type PermissionCheck } from '@/lib/auth/permissions';
 import type { ReactNode } from 'react';
+
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { hasRolePermission, type PermissionCheck } from '@/lib/auth/permissions';
 
 interface PermissionGateProps {
   permissions: PermissionCheck;

@@ -1,15 +1,17 @@
 import '@tanstack/react-start/server-only';
-import { UserRoleSchema } from '@/schemas/enums';
-import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
-import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
-import { env } from '@/lib/env/env';
-import { ac, roles } from './permissions';
+
 import { prisma } from '@/lib/db/prisma';
 import { trySendLinkEmail } from '@/lib/email';
+import { env } from '@/lib/env/env';
+import { UserRoleSchema } from '@/schemas/enums';
+import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
+import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
+
+import { ac, roles } from './permissions';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {

@@ -1,4 +1,5 @@
 import type { Geometry } from 'geojson';
+
 import type { MapPoint } from './place-map';
 
 /** A marker the map shows: one place, or a group of nearby places when zoomed out. */

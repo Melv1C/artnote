@@ -1,6 +1,8 @@
 import '@tanstack/react-start/server-only';
-import { parseSessionUser } from '@/schemas/user/user';
 import { getRequestHeaders } from '@tanstack/react-start/server';
+
+import { parseSessionUser } from '@/schemas/user/user';
+
 import { auth } from './server-auth';
 
 /**

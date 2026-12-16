@@ -1,7 +1,8 @@
 import { test as base, expect, type APIResponse, type Page } from '@playwright/test';
+
+import { createPrismaClient } from '@/lib/db/client';
 import { SEED_PASSWORD, seedUsers } from '~/prisma/seed-data/users';
 import type { E2eEnv } from '~/scripts/e2e-env';
-import { createPrismaClient } from '@/lib/db/client';
 
 export { seedArtists as artists } from '~/prisma/seed-data/artists';
 

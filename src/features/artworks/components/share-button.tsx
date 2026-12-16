@@ -1,6 +1,7 @@
-import { Button } from '@/components/ui/button';
 import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
 
 /**
  * Share this page: the phone's share sheet where there is one, else the link is copied.

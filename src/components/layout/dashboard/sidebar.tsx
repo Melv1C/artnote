@@ -1,5 +1,5 @@
-import { ChevronsUpDown, Globe, LogOut, UserRound } from 'lucide-react';
 import { Link, useRouter } from '@tanstack/react-router';
+import { ChevronsUpDown, Globe, LogOut, UserRound } from 'lucide-react';
 import { useEffect } from 'react';
 
 import {
@@ -28,6 +28,7 @@ import { UserAvatar } from '@/components/user-avatar';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { hasRolePermission } from '@/lib/auth/permissions';
 import type { User } from '@/schemas/user/user';
+
 import { DASHBOARD_HOME, DASHBOARD_NAV } from './navigation';
 
 export function DashboardSidebar({ user }: { user: User }) {

@@ -1,6 +1,3 @@
-import { useAuth } from '@/features/auth/hooks/use-auth';
-import { readStorage, writeStorage } from '@/lib/browser-storage';
-import { SeenNoticesSchema } from '@/schemas/new-notices';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   createContext,
@@ -10,6 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { syncSeenNotices } from '@/features/new-notices/actions/new-notice-mutations';
 import { fetchNoticesPublishedSince } from '@/features/new-notices/actions/new-notice-queries';
 import {
@@ -17,6 +16,8 @@ import {
   mergeSeenNotices,
   type SeenNotices,
 } from '@/features/new-notices/lib/new-notices';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
+import { SeenNoticesSchema } from '@/schemas/new-notices';
 
 const STORAGE_KEY = 'artnote:seen-notices';
 

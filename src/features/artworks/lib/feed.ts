@@ -1,5 +1,6 @@
-import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { artistFullName } from '@/features/artists/lib/artist-name';
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+
 import { artistNames, mainImage } from './artwork-display';
 import { noticeSummary } from './notice-description';
 import { noticePath } from './notice-slug';

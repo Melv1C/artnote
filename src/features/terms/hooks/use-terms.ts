@@ -1,6 +1,7 @@
-import type { TermFilters } from '@/schemas/term/filters';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+
 import { fetchTerms } from '@/features/terms/actions/term-queries';
+import type { TermFilters } from '@/schemas/term/filters';
 
 /** React Query keys for term reads. Invalidate `termKeys.all` after any term mutation. */
 export const termKeys = {

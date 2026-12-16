@@ -1,4 +1,5 @@
 import type { VariantProps } from 'class-variance-authority';
+
 import { Avatar, AvatarFallback, AvatarImage, type avatarVariants } from '@/components/ui/avatar';
 import { initials } from '@/lib/text/initials';
 

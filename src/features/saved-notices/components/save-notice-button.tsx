@@ -1,10 +1,10 @@
-import { Button } from '@/components/ui/button';
-import { AuthDialog } from '@/features/auth/components/auth-dialog';
-import { useAuth } from '@/features/auth/hooks/use-auth';
-import { runMutation } from '@/lib/run-mutation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { AuthDialog } from '@/features/auth/components/auth-dialog';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import {
   saveArtwork,
   unsaveArtwork,
@@ -13,6 +13,7 @@ import {
   savedArtworkKeys,
   useIsArtworkSaved,
 } from '@/features/saved-notices/hooks/use-saved-artwork';
+import { runMutation } from '@/lib/run-mutation';
 
 /** Save the notice for the signed-in account, or remove it. Signed out, it opens the sign-in. */
 export function SaveNoticeButton({ artworkId }: { artworkId: string }) {

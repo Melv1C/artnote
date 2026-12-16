@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,7 +13,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDuration } from '@/lib/text/plural';
 import { BanUserSchema, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
-import { useId } from 'react';
 
 /** Asks for the reason of a suspension, which the writer may leave empty, then suspends. */
 export function BanDialog({

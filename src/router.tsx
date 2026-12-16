@@ -1,9 +1,11 @@
-import { NotFound } from '@/components/layout/not-found';
-import { PageLoading } from '@/components/layout/page-loading';
-import { RouteError } from '@/components/layout/route-error';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 import { getGlobalStartContext } from '@tanstack/react-start';
+
+import { NotFound } from '@/components/layout/not-found';
+import { PageLoading } from '@/components/layout/page-loading';
+import { RouteError } from '@/components/layout/route-error';
+
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {

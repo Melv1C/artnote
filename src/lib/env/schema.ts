@@ -1,4 +1,5 @@
 import { z } from '@/lib/zod';
+
 import { DEFAULT_BASE_URL } from './base-url';
 
 const DEV_AUTH_SECRET = 'dev-only-better-auth-secret';

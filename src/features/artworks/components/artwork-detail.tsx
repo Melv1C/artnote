@@ -1,18 +1,20 @@
-import { Button } from '@/components/ui/button';
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
-import { NoticeTextViewer } from './notice-text-viewer';
-import { UserAvatar } from '@/components/user-avatar';
-import { WebLinkSchema } from '@/schemas/common';
-import { cn } from '@/lib/utils';
-import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
 import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { placeLocality, placeMapUrl } from '@/features/places/lib/place-display';
+
+import { Button } from '@/components/ui/button';
+import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { UserAvatar } from '@/components/user-avatar';
 import { artistNames, galleryOrder } from '@/features/artworks/lib/artwork-display';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
+import { placeLocality, placeMapUrl } from '@/features/places/lib/place-display';
+import { cn } from '@/lib/utils';
+import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
+import { WebLinkSchema } from '@/schemas/common';
+
 import { ArtworkGallery } from './artwork-gallery';
 import { ArtworkImageViewer } from './artwork-image-viewer';
+import { NoticeTextViewer } from './notice-text-viewer';
 import { ShareButton } from './share-button';
 
 interface ArtworkDetailProps {

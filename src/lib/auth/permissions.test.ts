@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { DASHBOARD_PERMISSIONS, canViewDashboard, hasRolePermission } from './permissions';
 
 describe(hasRolePermission, () => {

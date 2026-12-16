@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { contentSecurityPolicy } from './content-security-policy';
 
 const sources = (policy: string, directive: string) =>

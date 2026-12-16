@@ -1,5 +1,6 @@
-import { expect, PIXEL, test } from './fixtures';
 import type { Page } from '@playwright/test';
+
+import { expect, PIXEL, test } from './fixtures';
 
 async function setRole(page: Page, email: string, roleLabel: string) {
   await page.goto('/dashboard/users');

@@ -1,6 +1,8 @@
+import { Link } from '@tanstack/react-router';
+
 import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { cn } from '@/lib/utils';
-import { Link } from '@tanstack/react-router';
+
 import { SITE_NAV } from './site-navigation';
 
 /**

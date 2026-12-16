@@ -1,3 +1,6 @@
+import { ChevronRight, Download, MapPin, Maximize, Share, SquarePlus, X } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -6,11 +9,9 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { cn } from '@/lib/utils';
-import { ChevronRight, Download, MapPin, Maximize, Share, SquarePlus, X } from 'lucide-react';
-import { useState } from 'react';
 import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
 import type { InstallPlatform } from '@/features/install/lib/install-prompt';
+import { cn } from '@/lib/utils';
 
 function AppIcon({ className }: { className?: string }) {
   return (

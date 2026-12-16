@@ -1,4 +1,3 @@
-import { DASHBOARD_PERMISSIONS, type PermissionCheck } from '@/lib/auth/permissions';
 import {
   BookOpen,
   FileText,
@@ -8,6 +7,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+
+import { DASHBOARD_PERMISSIONS, type PermissionCheck } from '@/lib/auth/permissions';
 
 export interface DashboardNavItem {
   label: string;

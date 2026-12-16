@@ -1,4 +1,5 @@
 import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
+
 import { ARTWORK_STATUS } from './artwork-status';
 
 interface StatusView {

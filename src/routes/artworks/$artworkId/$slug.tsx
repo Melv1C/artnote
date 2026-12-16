@@ -1,17 +1,18 @@
+import { createFileRoute, redirect } from '@tanstack/react-router';
+
 import { NotFound } from '@/components/layout/not-found';
-import { fetchPublishedArtwork } from '@/features/artworks/actions/artwork-queries';
 import { useNoticeReading } from '@/features/analytics/hooks/use-notice-reading';
-import { useRecordNoticeView } from '@/features/artworks/hooks/use-record-notice-view';
-import { useMarkNoticeOpened } from '@/features/new-notices/hooks/use-new-notices';
+import { fetchPublishedArtwork } from '@/features/artworks/actions/artwork-queries';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
-import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
+import { useRecordNoticeView } from '@/features/artworks/hooks/use-record-notice-view';
 import { artistNames, mainImage } from '@/features/artworks/lib/artwork-display';
-import { ogImageMeta, pageMeta } from '@/lib/seo';
-import { DEFAULT_OG_IMAGE, pageTitle } from '@/lib/site';
 import { noticeSummary } from '@/features/artworks/lib/notice-description';
 import { noticeParams, noticePath } from '@/features/artworks/lib/notice-slug';
 import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { useMarkNoticeOpened } from '@/features/new-notices/hooks/use-new-notices';
+import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
+import { ogImageMeta, pageMeta } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/artworks/$artworkId/$slug')({
   loader: async ({ params }) => {

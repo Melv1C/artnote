@@ -1,8 +1,9 @@
+import { createMiddleware, createStart } from '@tanstack/react-start';
+import { setResponseHeader } from '@tanstack/react-start/server';
+
 import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { env } from '@/lib/env/env';
 import { robotsTag } from '@/lib/search-indexing';
-import { createMiddleware, createStart } from '@tanstack/react-start';
-import { setResponseHeader } from '@tanstack/react-start/server';
 
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',

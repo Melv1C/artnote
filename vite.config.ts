@@ -48,6 +48,7 @@ export default defineConfig(({ mode }) => {
       trailingComma: 'all',
       arrowParens: 'avoid',
       sortPackageJson: false,
+      sortImports: true,
       ignorePatterns: [...GENERATED, ...BUILD_OUTPUT, 'bun.lock'],
     },
 

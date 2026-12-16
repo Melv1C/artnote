@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { installPlatform, installPromptView } from './install-prompt';
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;

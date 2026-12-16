@@ -1,7 +1,8 @@
 import '@tanstack/react-start/server-only';
 import { Prisma } from '@/generated/prisma/client';
-import { prisma } from './prisma';
 import { searchWords } from '@/lib/text/search-words';
+
+import { prisma } from './prisma';
 
 /** The text columns each table can search, as Postgres names them. */
 interface SearchableColumns {

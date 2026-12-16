@@ -1,3 +1,7 @@
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { Copy, Eye, Pencil } from 'lucide-react';
+import { useTransition } from 'react';
+
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import { Painting } from '@/components/painting';
@@ -8,15 +12,6 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatAgo, formatCount, formatLongDate } from '@/lib/text/format';
-import { plural } from '@/lib/text/plural';
-import { runMutation } from '@/lib/run-mutation';
-import { cn } from '@/lib/utils';
-import type { Artwork } from '@/schemas/artwork/artwork';
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
-import { Link, useNavigate, useRouter } from '@tanstack/react-router';
-import { Copy, Eye, Pencil } from 'lucide-react';
-import { useTransition } from 'react';
 import {
   changeArtworkStatus,
   deleteArtwork,
@@ -24,6 +19,13 @@ import {
 } from '@/features/artworks/actions/artwork-mutations';
 import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
 import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+import { runMutation } from '@/lib/run-mutation';
+import { formatAgo, formatCount, formatLongDate } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
+import { cn } from '@/lib/utils';
+import type { Artwork } from '@/schemas/artwork/artwork';
+import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
+
 import { StatusBadge, StatusDot } from './status-badge';
 
 const COLUMNS = '@4xl:grid-cols-notice-row-wide @5xl:grid-cols-notice-row-wider';

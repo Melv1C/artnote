@@ -1,14 +1,16 @@
-import { parse } from 'dotenv';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { basename, join, resolve as resolvePath } from 'node:path';
+
+import { parse } from 'dotenv';
+
 import { assertLocalDatabase } from './assert-local-db';
+import { databaseName, withDatabase, worktreeDatabaseName } from './database-names';
 import { loadEnvFiles } from './env-files';
 import { buildWorktreeEnv } from './worktree-env';
-import { databaseName, withDatabase, worktreeDatabaseName } from './database-names';
 
 const ENV_FILE = '.env';
 const FIRST_DEV_PORT = 3100;

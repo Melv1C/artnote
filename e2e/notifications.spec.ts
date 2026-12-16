@@ -1,7 +1,9 @@
-import type { Page } from '@playwright/test';
 import { createECDH, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
+
+import type { Page } from '@playwright/test';
+
 import { expect, startNotice, test } from './fixtures';
 
 async function stubPushManager(page: Page, endpoint: string) {

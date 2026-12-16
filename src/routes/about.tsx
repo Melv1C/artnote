@@ -1,7 +1,8 @@
-import { pageMeta } from '@/lib/seo';
-import { pageTitle } from '@/lib/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Mail } from 'lucide-react';
+
+import { pageMeta } from '@/lib/seo';
+import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/about')({
   head: () => ({

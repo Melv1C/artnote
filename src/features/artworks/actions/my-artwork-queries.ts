@@ -1,11 +1,13 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import { ownedBy } from '@/features/artworks/lib/artwork-status';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { ArtworkSchema } from '@/schemas/artwork/artwork';
 import { IdSchema } from '@/schemas/common';
 import type { ArtworkStatus } from '@/schemas/enums';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { ownedBy } from '@/features/artworks/lib/artwork-status';
+
 import { artworkInclude } from './artwork-query-shapes';
 
 /** Notices written by the current user, for the dashboard list. */

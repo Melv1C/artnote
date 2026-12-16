@@ -1,4 +1,6 @@
-import { artistFullName } from '@/features/artists/lib/artist-name';
+import { Check, ChevronsUpDown, X } from 'lucide-react';
+import { useState } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,13 +12,12 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useArtistOptions } from '@/features/artists/hooks/use-artists';
+import { artistFullName } from '@/features/artists/lib/artist-name';
 import { useDebounce } from '@/hooks/use-debounce';
 import { plural } from '@/lib/text/plural';
 import { cn } from '@/lib/utils';
 import type { ArtworkEditorValues } from '@/schemas/artwork/form';
-import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { useState } from 'react';
-import { useArtistOptions } from '@/features/artists/hooks/use-artists';
 
 type SelectedArtist = ArtworkEditorValues['artists'][number];
 

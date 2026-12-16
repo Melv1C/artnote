@@ -1,9 +1,3 @@
-import { Badge } from '@/components/ui/badge';
-import { UserAvatar } from '@/components/user-avatar';
-import { formatShortDate } from '@/lib/text/format';
-import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
-import { UserRoleSchema } from '@/schemas/enums';
-import type { User } from '@/schemas/user/user';
 import {
   createPaginatedRowModel,
   createSortedRowModel,
@@ -19,10 +13,18 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { useState } from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { UserAvatar } from '@/components/user-avatar';
 import { ACCOUNT_STATUS_LABELS, accountStatus } from '@/features/user-management/lib/user-accounts';
-import { UserRowActions } from './user-row-actions';
-import { SortableHeader } from './sortable-header';
+import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
+import { formatShortDate } from '@/lib/text/format';
+import { UserRoleSchema } from '@/schemas/enums';
+import type { User } from '@/schemas/user/user';
+
 import { RoleBadge } from './role-badge';
+import { SortableHeader } from './sortable-header';
+import { UserRowActions } from './user-row-actions';
 
 const features = tableFeatures({
   rowPaginationFeature,

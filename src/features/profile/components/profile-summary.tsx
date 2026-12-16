@@ -1,8 +1,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useProfileStats } from '@/features/profile/hooks/use-profile-stats';
 import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 import { formatCount, formatShortDate } from '@/lib/text/format';
 import type { User } from '@/schemas/user/user';
-import { useProfileStats } from '@/features/profile/hooks/use-profile-stats';
+
 import { AvatarUpload } from './avatar-upload';
 
 /** The profile's picture, role and dates, and for a writer their notice figures. */

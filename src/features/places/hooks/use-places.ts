@@ -1,7 +1,8 @@
-import type { PlaceFilters } from '@/schemas/place/filters';
-import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+
 import { fetchPlaces } from '@/features/places/actions/place-queries';
+import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
+import type { PlaceFilters } from '@/schemas/place/filters';
 
 /** React Query keys for place reads. Invalidate `placeKeys.all` after any place mutation. */
 export const placeKeys = {

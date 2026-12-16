@@ -1,11 +1,12 @@
+import { createServerFn } from '@tanstack/react-start';
+
+import { DUPLICATE_TERM_LABEL, sameTermLabel } from '@/features/terms/lib/term-label';
 import { requirePermission } from '@/lib/auth/functions';
-import { prisma } from '@/lib/db/prisma';
 import { orNotFound } from '@/lib/db/errors';
+import { prisma } from '@/lib/db/prisma';
 import { idsContaining } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
 import { TermFormSchema, UpdateTermSchema } from '@/schemas/term/form';
-import { createServerFn } from '@tanstack/react-start';
-import { DUPLICATE_TERM_LABEL, sameTermLabel } from '@/features/terms/lib/term-label';
 
 const requireTermManager = requirePermission({ term: ['manage'] });
 

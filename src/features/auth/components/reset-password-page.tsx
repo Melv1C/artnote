@@ -1,3 +1,9 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+
 import { FullPageMessage } from '@/components/full-page-message';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,11 +16,7 @@ import {
 } from '@/components/ui/form';
 import { resetPassword } from '@/lib/auth/client';
 import { ResetPasswordSchema, type ResetPasswordInput } from '@/schemas/user/password-reset';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+
 import { AuthDialog } from './auth-dialog';
 import { PasswordInput } from './password-input';
 

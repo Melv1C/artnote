@@ -1,9 +1,10 @@
 import { RichTextEditor } from '@/components/ui/rich-text-editor';
-import { TermButton } from '@/features/terms/components/term-palette';
-import { TermMark } from '@/features/terms/components/term-mark';
 import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
-import { PaintingDetailButton } from './painting-detail-button';
+import { TermMark } from '@/features/terms/components/term-mark';
+import { TermButton } from '@/features/terms/components/term-palette';
+
 import { BrokenDetails, type DetailImage } from './broken-details';
+import { PaintingDetailButton } from './painting-detail-button';
 
 const NOTICE_EXTENSIONS = [TermMark, PaintingDetailMark, BrokenDetails];
 

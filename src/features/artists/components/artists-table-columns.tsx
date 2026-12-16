@@ -1,10 +1,12 @@
+import { Link } from '@tanstack/react-router';
+
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
 import { artistFullName } from '@/features/artists/lib/artist-name';
 import { formatShortDate } from '@/lib/text/format';
 import { plural } from '@/lib/text/plural';
 import type { ArtistWithRelations } from '@/schemas/artist/artist';
-import { Link } from '@tanstack/react-router';
+
 import { ArtistRowActions } from './artist-row-actions';
 
 export const columns: PagedColumnDef<ArtistWithRelations>[] = [

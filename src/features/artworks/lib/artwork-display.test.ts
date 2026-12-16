@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { artistNames, cartelLine, galleryOrder, mainImage } from './artwork-display';
 
 const artist = (firstName: string, lastName: string) => ({ artist: { firstName, lastName } });

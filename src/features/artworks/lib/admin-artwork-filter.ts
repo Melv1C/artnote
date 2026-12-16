@@ -1,5 +1,6 @@
 import { matchesWords } from '@/lib/text/search-words';
 import type { ArtworkStatus } from '@/schemas/enums';
+
 import type { SortOrder } from './artwork-sort';
 import { inStatusView, type ArtworkStatusView } from './artwork-status-views';
 

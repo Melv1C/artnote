@@ -1,5 +1,6 @@
-import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
+
+import { Input } from '@/components/ui/input';
 
 /** A table's search box; its placeholder is also its accessible name. */
 export function SearchInput({

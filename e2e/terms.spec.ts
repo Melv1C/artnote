@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+
 import { expect, notices, startNotice, test, users, waitForHydration } from './fixtures';
 
 async function searchTerm(page: Page, label: string) {

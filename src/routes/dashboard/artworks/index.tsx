@@ -1,18 +1,19 @@
-import { pageTitle } from '@/lib/site';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { Plus } from 'lucide-react';
+import { Suspense } from 'react';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
+import {
+  fetchMyArtworks,
+  fetchMyArtworkStats,
+} from '@/features/artworks/actions/my-artwork-queries';
 import {
   ArtworkListAdmin,
   ArtworkListAdminSkeleton,
 } from '@/features/artworks/components/admin/artwork-list-admin';
 import { ArtworkStats } from '@/features/artworks/components/admin/artwork-stats';
-import {
-  fetchMyArtworks,
-  fetchMyArtworkStats,
-} from '@/features/artworks/actions/my-artwork-queries';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { Plus } from 'lucide-react';
-import { Suspense } from 'react';
+import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/dashboard/artworks/')({
   loader: () => ({

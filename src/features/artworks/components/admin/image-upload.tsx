@@ -1,20 +1,12 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
-import { plural } from '@/lib/text/plural';
-import { cn } from '@/lib/utils';
-import {
-  IMAGE_FORMAT_NAMES,
-  IMAGE_FORMATS,
-  MAX_IMAGE_BYTES,
-  MAX_IMAGE_MEGABYTES,
-  MAX_IMAGES_PER_NOTICE,
-} from '@/schemas/image/limits';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import { uploadArtworkImage } from '@/features/artworks/actions/artwork-image-mutations';
 import {
   attachImages,
@@ -24,6 +16,15 @@ import {
   setMainImage,
   type EditorAttachment,
 } from '@/features/artworks/lib/image-attachments';
+import { plural } from '@/lib/text/plural';
+import { cn } from '@/lib/utils';
+import {
+  IMAGE_FORMAT_NAMES,
+  IMAGE_FORMATS,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_MEGABYTES,
+  MAX_IMAGES_PER_NOTICE,
+} from '@/schemas/image/limits';
 
 const ACCEPTED_FORMATS = Object.fromEntries(
   Object.entries(IMAGE_FORMATS).map(([type, format]) => [type, format.extensions]),

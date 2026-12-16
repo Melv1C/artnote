@@ -1,19 +1,20 @@
-import { searchParam } from '@/schemas/common';
-import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { fetchLatestPublishedArtworks } from '@/features/artworks/actions/artwork-queries';
-import { ArtworkCard } from '@/features/artworks/components/artwork-card';
-import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
-import { InstallCard } from '@/features/install/components/install-prompt';
-import { Painting } from '@/components/painting';
-import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
-import type { PublicArtwork } from '@/schemas/artwork/artwork';
-import { z } from '@/lib/zod';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { Suspense, use, useEffect } from 'react';
 import { toast } from 'sonner';
+
+import { Painting } from '@/components/painting';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { fetchLatestPublishedArtworks } from '@/features/artworks/actions/artwork-queries';
+import { ArtworkCard } from '@/features/artworks/components/artwork-card';
+import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
+import { noticeParams } from '@/features/artworks/lib/notice-slug';
+import { InstallCard } from '@/features/install/components/install-prompt';
+import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
+import { z } from '@/lib/zod';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
+import { searchParam } from '@/schemas/common';
 
 const HomeSearchSchema = z.object({
   confirmation: searchParam(z.literal('email')),

@@ -1,6 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router';
+
 import { env } from '@/lib/env/env';
 import { robotsTxt } from '@/lib/search-indexing';
-import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/robots.txt')({
   server: {

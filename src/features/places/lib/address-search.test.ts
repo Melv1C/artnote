@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { applyAddressResult, NominatimPlaceSchema, toAddressResults } from './address-search';
 import sample from './nominatim-sample.json';
 

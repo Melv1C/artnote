@@ -1,5 +1,6 @@
 import { z } from '@/lib/zod';
 import { ImageSchema } from '@/schemas/image/image';
+
 import { PublicPlaceSchema } from './place';
 
 const MapNoticeSchema = z.object({

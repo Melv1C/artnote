@@ -1,17 +1,18 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import { useValidatedForm } from '@/components/validated-form';
-import { runMutation } from '@/lib/run-mutation';
-import type { Artist } from '@/schemas/artist/artist';
-import { ArtistFormSchema } from '@/schemas/artist/form';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
 import { createArtist, updateArtist } from '@/features/artists/actions/artist-mutations';
 import { artistKeys } from '@/features/artists/hooks/use-artists';
 import { biographyHtml } from '@/features/artists/lib/biography';
+import { runMutation } from '@/lib/run-mutation';
+import type { Artist } from '@/schemas/artist/artist';
+import { ArtistFormSchema } from '@/schemas/artist/form';
 
 interface ArtistFormProps {
   /** The artist to edit; omit to create one. */

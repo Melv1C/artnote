@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { drawnRegion, fitDetail, formatDetailRegion, parseDetailRegion } from './painting-detail';
 
 describe(parseDetailRegion, () => {

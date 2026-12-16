@@ -1,12 +1,13 @@
 import { createIsomorphicFn, createMiddleware, createServerFn } from '@tanstack/react-start';
 import { setResponseStatus } from '@tanstack/react-start/server';
-import { getUser } from './session';
+
 import {
   DASHBOARD_PERMISSIONS,
   canViewDashboard,
   hasRolePermission,
   type PermissionCheck,
 } from './permissions';
+import { getUser } from './session';
 
 export const UNAUTHORIZED_ERROR = 'UNAUTHORIZED';
 

@@ -1,16 +1,17 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useValidatedForm } from '@/components/validated-form';
-import { runMutation } from '@/lib/run-mutation';
-import type { Term } from '@/schemas/term/term';
-import { TermFormSchema } from '@/schemas/term/form';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
 import { createTerm, updateTerm } from '@/features/terms/actions/term-mutations';
 import { termKeys } from '@/features/terms/hooks/use-terms';
 import { DUPLICATE_TERM_LABEL } from '@/features/terms/lib/term-label';
+import { runMutation } from '@/lib/run-mutation';
+import { TermFormSchema } from '@/schemas/term/form';
+import type { Term } from '@/schemas/term/term';
 
 interface TermFormProps {
   /** The term to edit; omit to create one. */

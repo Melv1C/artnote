@@ -1,13 +1,14 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
 import { idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
-import { TermSchema, TermWithUsageSchema } from '@/schemas/term/term';
 import { TermFiltersSchema } from '@/schemas/term/filters';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
+import { TermSchema, TermWithUsageSchema } from '@/schemas/term/term';
 
 const usage = { _count: { select: { artworks: true } } } as const;
 

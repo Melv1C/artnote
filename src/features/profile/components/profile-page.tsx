@@ -1,23 +1,25 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+
 import { FullPageMessage } from '@/components/full-page-message';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RichTextEditor, RichTextViewer } from '@/components/ui/rich-text-editor';
-import { ProfileSummary } from './profile-summary';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { updateProfile } from '@/features/profile/actions/profile-mutations';
 import { runMutation } from '@/lib/run-mutation';
-import type { User } from '@/schemas/user/user';
 import {
   CvLinkSchema,
   UserProfileFormSchema,
   type UserProfileForm,
 } from '@/schemas/user/profile-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
-import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import type { User } from '@/schemas/user/user';
+
+import { ProfileSummary } from './profile-summary';
 
 const profileValues = (user: User) => ({
   name: user.name,

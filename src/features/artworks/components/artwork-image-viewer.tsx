@@ -1,3 +1,11 @@
+import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  type ReactZoomPanPinchContentRef,
+  TransformComponent,
+  TransformWrapper,
+} from 'react-zoom-pan-pinch';
+
 import { Button } from '@/components/ui/button';
 import {
   Carousel,
@@ -8,16 +16,10 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import type { ArtworkImage } from '@/schemas/artwork-image';
 import { fitDetail, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
-import { viewerLayout } from './viewer-layout';
-import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import {
-  type ReactZoomPanPinchContentRef,
-  TransformComponent,
-  TransformWrapper,
-} from 'react-zoom-pan-pinch';
+import type { ArtworkImage } from '@/schemas/artwork-image';
+
+import { MAX_SCALE, maxScaleOf, viewerLayout } from './viewer-layout';
 import { ZoomControls } from './zoom-controls';
 
 interface ArtworkImageViewerProps {
@@ -29,11 +31,6 @@ interface ArtworkImageViewerProps {
   /** A detail of the image at `startIndex` to open zoomed on, with its passage as caption */
   detail?: PaintingDetail;
 }
-
-const MAX_SCALE = 6;
-
-const maxScaleOf = (image: HTMLImageElement) =>
-  Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);
 
 /**
  * Full-screen viewer: the paintings on black, pinch or double-tap to zoom, swipe between images.

@@ -40,3 +40,10 @@ export function viewerLayout(screen: HTMLElement, image: Element, controls: Cont
     frame: size,
   };
 }
+
+/** The viewer's zoom limit until an image's own resolution allows more. */
+export const MAX_SCALE = 6;
+
+/** How far the viewer zooms an image: 6×, or further to show its full resolution. */
+export const maxScaleOf = (image: HTMLImageElement) =>
+  Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);

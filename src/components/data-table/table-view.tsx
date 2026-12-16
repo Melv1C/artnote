@@ -1,4 +1,12 @@
-import { skeletonKeys } from '@/lib/skeleton-keys';
+import {
+  flexRender,
+  type CellData,
+  type Column,
+  type RowData,
+  type Table as TanStackTable,
+  type TableFeatures,
+} from '@tanstack/react-table';
+
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -10,15 +18,8 @@ import {
   TableRow,
   type ColumnLayout,
 } from '@/components/ui/table';
+import { skeletonKeys } from '@/lib/skeleton-keys';
 import { plural } from '@/lib/text/plural';
-import {
-  flexRender,
-  type CellData,
-  type Column,
-  type RowData,
-  type Table as TanStackTable,
-  type TableFeatures,
-} from '@tanstack/react-table';
 
 declare module '@tanstack/react-table' {
   interface ColumnMeta<

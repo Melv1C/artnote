@@ -1,3 +1,7 @@
+import { type Editor, useEditorState } from '@tiptap/react';
+import { Pencil, Trash2, ZoomIn } from 'lucide-react';
+import { type PointerEvent, useEffect, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,18 +17,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
-import { TermMark } from '@/features/terms/components/term-mark';
 import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
-import { type Editor, useEditorState } from '@tiptap/react';
-import { Pencil, Trash2, ZoomIn } from 'lucide-react';
-import { type PointerEvent, useEffect, useState } from 'react';
 import {
   type DetailRegion,
   drawnRegion,
   formatDetailRegion,
   parseDetailRegion,
 } from '@/features/artworks/lib/painting-detail';
+import { TermMark } from '@/features/terms/components/term-mark';
+import { cn } from '@/lib/utils';
+
 import { type DetailImage, detailImagesKey } from './broken-details';
 
 declare module 'react' {

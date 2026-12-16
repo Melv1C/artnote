@@ -1,6 +1,7 @@
 import type { ArtworkStatus } from '@/schemas/enums';
-import { seedPlaces } from './places';
+
 import { seedArtists } from './artists';
+import { seedPlaces } from './places';
 import { seedTerms } from './terms';
 
 const LAMB_IMAGE_ID = 'seed-image-lamb';

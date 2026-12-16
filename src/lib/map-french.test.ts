@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vite-plus/test';
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import { describe, expect, it } from 'vite-plus/test';
+
 import { withFrenchLabels } from './map-french';
 
 const OPENFREEMAP_NAME: ExpressionSpecification = [

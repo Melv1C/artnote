@@ -1,13 +1,14 @@
-import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import { plural } from '@/lib/text/plural';
-import { Painting } from '@/components/painting';
-import { cn } from '@/lib/utils';
-import type { MapPlace } from '@/schemas/place/map-place';
 import { Link } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import { useId, type Ref } from 'react';
+
+import { Painting } from '@/components/painting';
+import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import { moreNoticesLabel } from '@/features/places/lib/place-map';
 import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
+import { plural } from '@/lib/text/plural';
+import { cn } from '@/lib/utils';
+import type { MapPlace } from '@/schemas/place/map-place';
 
 interface PlaceDetailsProps {
   place: MapPlace;

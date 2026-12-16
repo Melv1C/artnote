@@ -1,7 +1,9 @@
-import { Button } from '@/components/ui/button';
-import type { User } from '@/schemas/user/user';
 import type { Column } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import type { User } from '@/schemas/user/user';
+
 import type { Features } from './users-table';
 
 export function SortableHeader({

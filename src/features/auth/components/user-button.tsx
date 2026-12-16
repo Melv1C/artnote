@@ -1,3 +1,6 @@
+import { Link } from '@tanstack/react-router';
+import { Bookmark, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -8,11 +11,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { UserAvatar } from '@/components/user-avatar';
-import { Bookmark, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
-import { Link } from '@tanstack/react-router';
+import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { DASHBOARD_PERMISSIONS } from '@/lib/auth/permissions';
 import type { User } from '@/schemas/user/user';
-import { useSignOut } from '@/features/auth/hooks/use-sign-out';
+
 import { PermissionGate } from './permission-gate';
 
 export function UserButton({ user }: { user: Pick<User, 'name' | 'email' | 'image'> }) {

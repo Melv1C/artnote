@@ -1,4 +1,5 @@
-import { pageTitle } from '@/lib/site';
+import { Link, Outlet, createFileRoute } from '@tanstack/react-router';
+
 import { DashboardBreadcrumbs } from '@/components/layout/dashboard/breadcrumbs';
 import { DashboardSidebar } from '@/components/layout/dashboard/sidebar';
 import { UnauthorizedOrError } from '@/components/layout/unauthorized';
@@ -11,7 +12,7 @@ import {
   getDashboardAccess,
   setUnauthorizedStatus,
 } from '@/lib/auth/functions';
-import { Link, Outlet, createFileRoute } from '@tanstack/react-router';
+import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/dashboard')({
   beforeLoad: async () => {

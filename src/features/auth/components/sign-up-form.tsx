@@ -1,3 +1,8 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,14 +14,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from './password-input';
-import { signUp } from '@/lib/auth/client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
 import { confirmationSent } from '@/features/auth/lib/confirmation';
+import { signUp } from '@/lib/auth/client';
+import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
+
+import { PasswordInput } from './password-input';
 
 export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);

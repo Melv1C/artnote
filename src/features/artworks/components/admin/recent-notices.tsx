@@ -1,13 +1,15 @@
-import { skeletonKeys } from '@/lib/skeleton-keys';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Painting } from '@/components/painting';
-import { formatAgo } from '@/lib/text/format';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { use } from 'react';
+
+import { Painting } from '@/components/painting';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { fetchMyArtworks } from '@/features/artworks/actions/my-artwork-queries';
 import { mainImage } from '@/features/artworks/lib/artwork-display';
+import { skeletonKeys } from '@/lib/skeleton-keys';
+import { formatAgo } from '@/lib/text/format';
+
 import { StatusBadge } from './status-badge';
 
 /** The writer's most recently changed notices: where to pick the writing back up. */
