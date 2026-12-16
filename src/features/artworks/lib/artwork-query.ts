@@ -1,4 +1,3 @@
-import { artistFullName } from '@/features/artists/lib/artist-name';
 import type { Prisma } from '@/generated/prisma/client';
 import type { z } from '@/lib/zod';
 
@@ -83,12 +82,12 @@ interface WithArtists {
   artists: { artist: { firstName: string; lastName: string } }[];
 }
 
-/** Sort notices by their first artist's full name, French collation. Stable for ties. */
+/** Sort notices by the first artist's surname, then first name. Stable for ties. */
 export function sortByFirstArtist<T extends WithArtists>(artworks: T[], order: SortOrder) {
   const name = (artwork: T) => {
     const first = artwork.artists.at(0)?.artist;
 
-    return first ? artistFullName(first) : '';
+    return first ? [first.lastName, first.firstName].filter(Boolean).join(' ') : '';
   };
 
   const direction = order === 'desc' ? -1 : 1;

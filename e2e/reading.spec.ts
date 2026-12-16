@@ -11,6 +11,20 @@ test.describe('a reader', () => {
     await expect(page.getByText(notices.empire.title)).toHaveCount(0);
   });
 
+  test('sorts the notices by artist surname, not first name', async ({ page }) => {
+    await page.goto('/artworks?sort=artist&order=asc');
+
+    await expect(page.getByRole('heading', { name: notices.lamb.title })).toBeVisible();
+
+    const titles = await page.getByRole('heading', { level: 2 }).allInnerTexts();
+
+    expect(
+      titles.filter(title =>
+        [notices.census.title, notices.icarus.title, notices.lamb.title].includes(title),
+      ),
+    ).toStrictEqual([notices.census.title, notices.icarus.title, notices.lamb.title]);
+  });
+
   test('sees every notice, newest first, from the home page', async ({ page }) => {
     await page.goto('/');
 
