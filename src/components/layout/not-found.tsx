@@ -7,10 +7,10 @@ export function NotFound() {
     <FullPageMessage
       illustration={
         <div
-          className="mx-auto mb-8 flex aspect-[4/3] w-40 items-center justify-center rounded-xl bg-wall"
+          className="mx-auto mb-8 flex aspect-4/3 w-40 items-center justify-center rounded-xl bg-wall"
           aria-hidden="true"
         >
-          <div className="h-16 w-20 rounded-[3px] border-2 border-dashed border-muted-foreground/40" />
+          <div className="h-16 w-20 rounded-xs border-2 border-dashed border-muted-foreground/40" />
         </div>
       }
       title="Page introuvable"

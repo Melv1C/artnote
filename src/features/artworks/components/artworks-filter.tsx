@@ -98,7 +98,7 @@ export function ArtworksFilter() {
               Rechercher une notice
             </label>
             <Search
-              className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -110,7 +110,7 @@ export function ArtworksFilter() {
               placeholder="Œuvre, artiste, musée…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="h-12 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base shadow-xs transition-[box-shadow,border-color] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
+              className="h-12 w-full rounded-full border border-input bg-card pr-12 pl-11 text-base shadow-xs transition outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
@@ -139,7 +139,8 @@ export function ArtworksFilter() {
         >
           <SelectTrigger
             aria-label="Trier les notices"
-            className="h-12 w-12 shrink-0 justify-center rounded-full bg-card px-0 max-sm:[&>svg:last-child]:hidden sm:w-60 sm:justify-between sm:px-4 md:h-12"
+            shape="pill"
+            className="h-12 w-12 shrink-0 justify-center px-0 max-sm:[&>svg:last-child]:hidden sm:w-60 sm:justify-between sm:px-4 md:h-12"
           >
             <ArrowDownUp className="size-4" aria-hidden="true" />
             <span className="flex-1 text-left max-sm:sr-only">

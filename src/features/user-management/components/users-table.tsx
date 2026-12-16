@@ -43,7 +43,7 @@ const columns: ColumnDef<Features, User>[] = [
   {
     accessorKey: 'name',
     header: ({ column }) => <SortableHeader column={column} label="Nom" />,
-    meta: { className: 'whitespace-normal' },
+    meta: { layout: { wrap: true } },
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
         <UserAvatar user={row.original} />
@@ -69,19 +69,19 @@ const columns: ColumnDef<Features, User>[] = [
   {
     accessorKey: 'email',
     header: ({ column }) => <SortableHeader column={column} label="Email" />,
-    meta: { className: 'hidden @4xl:table-cell' },
+    meta: { layout: { from: '4xl' } },
     cell: ({ row }) => <div className="lowercase">{row.original.email}</div>,
   },
   {
     id: 'role',
     header: 'Rôle',
-    meta: { className: 'hidden @lg:table-cell' },
+    meta: { layout: { from: 'lg' } },
     cell: ({ row }) => <RoleBadge role={row.original.role} />,
   },
   {
     id: 'emailVerified',
     header: 'Email vérifié',
-    meta: { className: 'hidden @5xl:table-cell' },
+    meta: { layout: { from: '5xl' } },
     cell: ({ row }) =>
       row.original.emailVerified ? (
         <span className="text-sm">Vérifié</span>
@@ -92,7 +92,7 @@ const columns: ColumnDef<Features, User>[] = [
   {
     id: 'status',
     header: 'Statut',
-    meta: { className: 'hidden @4xl:table-cell' },
+    meta: { layout: { from: '4xl' } },
     cell: ({ row }) => {
       const status = accountStatus(row.original);
 
@@ -106,13 +106,13 @@ const columns: ColumnDef<Features, User>[] = [
   {
     accessorKey: 'createdAt',
     header: ({ column }) => <SortableHeader column={column} label="Date d’inscription" />,
-    meta: { className: 'hidden @2xl:table-cell' },
+    meta: { layout: { from: '2xl' } },
     cell: ({ row }) => formatShortDate(row.original.createdAt),
   },
   {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { className: 'w-14 text-right' },
+    meta: { layout: { actions: true } },
     cell: ({ row }) => <UserRowActions user={row.original} />,
   },
 ];

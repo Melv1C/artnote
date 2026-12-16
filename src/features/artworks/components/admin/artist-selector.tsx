@@ -87,9 +87,9 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
             <Badge key={artist.id} variant="secondary" className="pr-1">
               {artistFullName(artist)}
               <Button
-                variant="ghost"
+                variant="ghost-muted"
                 size="sm"
-                className="ml-1 h-auto p-0 text-muted-foreground hover:text-foreground"
+                className="ml-1 h-auto p-0"
                 onClick={() => remove(artist.id)}
               >
                 <X className="h-3 w-3" />

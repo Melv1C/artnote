@@ -61,7 +61,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           {options && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">{options.title}</DialogTitle>
+                <DialogTitle size="sm">{options.title}</DialogTitle>
                 <DialogDescription>{options.description}</DialogDescription>
               </DialogHeader>
               <DialogFooter className="gap-2">

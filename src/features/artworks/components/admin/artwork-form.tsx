@@ -99,7 +99,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
           void form.handleSubmit(handleSubmit)(event);
         }}
       >
-        <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid items-start gap-6 @4xl:grid-cols-editor">
           <div className="space-y-6">
             <FormSection title="Notice">
               <FormField
@@ -109,11 +109,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                   <FormItem>
                     <FormLabel>Titre *</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Titre de l’œuvre"
-                        className="h-12 font-serif text-xl italic md:h-12 md:text-xl"
-                        {...field}
-                      />
+                      <Input placeholder="Titre de l’œuvre" variant="title" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

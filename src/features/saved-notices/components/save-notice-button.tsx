@@ -46,7 +46,7 @@ export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
     <>
       <Button
         variant="outline"
-        className="rounded-full"
+        shape="pill"
         onClick={() => {
           void toggle();
         }}

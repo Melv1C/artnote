@@ -13,15 +13,16 @@ function ZoomButton({
 }) {
   return (
     <Button
-      variant="ghost"
+      variant="overlay"
       size="icon"
+      shape="pill"
       type="button"
       onClick={event => {
         event.stopPropagation();
 
         onClick();
       }}
-      className="size-11 rounded-full text-white hover:bg-white/20 hover:text-white md:size-11"
+      className="size-11 md:size-11"
       aria-label={label}
     >
       {children}

@@ -95,7 +95,7 @@ function ResetPasswordForm({
   };
 
   return (
-    <div className="page-width flex min-h-[60svh] items-center justify-center py-16">
+    <div className="page-width flex min-h-page items-center justify-center py-16">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-2 text-center">
           <h1 className="font-serif text-3xl font-medium tracking-tight">Nouveau mot de passe</h1>

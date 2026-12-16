@@ -43,7 +43,7 @@ export function BanDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle className="text-xl">Suspendre {userName} ?</DialogTitle>
+            <DialogTitle size="sm">Suspendre {userName} ?</DialogTitle>
             <DialogDescription>
               Le compte ne pourra plus se connecter pendant{' '}
               {formatDuration(SUSPENSION_SECONDS * 1000)}.

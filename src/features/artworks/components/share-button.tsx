@@ -35,7 +35,7 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
   return (
     <Button
       variant="outline"
-      className="rounded-full"
+      shape="pill"
       onClick={() => {
         void share();
       }}

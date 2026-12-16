@@ -78,7 +78,12 @@ export function NoticeTextViewer({
           event.preventDefault();
       }}
     >
-      <RichTextViewer content={content} extensions={extensions} className={className} />
+      <RichTextViewer
+        content={content}
+        extensions={extensions}
+        variant="reading"
+        className={className}
+      />
       {opened && (
         <Popover
           open

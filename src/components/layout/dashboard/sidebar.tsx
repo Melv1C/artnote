@@ -97,12 +97,8 @@ export function DashboardSidebar({ user }: { user: User }) {
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  tooltip={user.name}
-                  className="data-[state=open]:bg-sidebar-accent"
-                >
-                  <UserAvatar user={user} className="rounded-lg *:rounded-lg" />
+                <SidebarMenuButton size="lg" tooltip={user.name}>
+                  <UserAvatar user={user} shape="square" />
                   <span className="grid min-w-0 flex-1 leading-tight">
                     <span className="truncate text-sm font-medium">{user.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{user.email}</span>
@@ -115,8 +111,8 @@ export function DashboardSidebar({ user }: { user: User }) {
                 align="start"
                 className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
               >
-                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                  {user.email}
+                <DropdownMenuLabel>
+                  <p className="text-xs font-normal text-muted-foreground">{user.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuItem asChild>
                   <Link to="/profile">

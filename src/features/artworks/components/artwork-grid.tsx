@@ -34,7 +34,7 @@ export function ArtworkGridSkeleton() {
       <div className={GRID}>
         {skeletonKeys(6).map(key => (
           <div key={key}>
-            <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
+            <Skeleton className="aspect-4/3 w-full rounded-2xl" />
             <div className="space-y-2 px-1 pt-4">
               <Skeleton className="h-4 w-1/3" />
               <Skeleton className="h-6 w-3/4" />

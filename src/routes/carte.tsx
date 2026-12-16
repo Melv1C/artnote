@@ -31,7 +31,7 @@ function MapPage() {
   const { place } = Route.useSearch();
 
   return (
-    <div className="relative h-[calc(100dvh-var(--header-total)-1px-var(--tabbar-height)-env(safe-area-inset-bottom))] md:h-[calc(100dvh-var(--header-total)-1px)]">
+    <div className="relative h-map md:h-map-desktop">
       <h1 className="sr-only">Carte des lieux</h1>
       <MapSlot unavailable="La carte ne peut pas s’afficher sur cet appareil." className="h-full">
         <PlacesMap places={places} initialPlaceId={place} />

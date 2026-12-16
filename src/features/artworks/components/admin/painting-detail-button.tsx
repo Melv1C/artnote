@@ -27,6 +27,15 @@ import {
 } from '../../lib/painting-detail';
 import { type DetailImage, detailImagesKey } from './broken-details';
 
+declare module 'react' {
+  interface CSSProperties {
+    '--region-x'?: string;
+    '--region-y'?: string;
+    '--region-w'?: string;
+    '--region-h'?: string;
+  }
+}
+
 /**
  * The notice editor's "Détail" button: it marks the selected words as a detail, a rectangle the
  * writer draws on one of the notice's images. On a detail mark, it edits or removes it.
@@ -227,16 +236,16 @@ function DetailDrawing({
           src={image.url}
           alt={image.alt || `Image ${imageIndex + 1} sur ${images.length}`}
           draggable={false}
-          className="block max-h-[60vh] w-auto max-w-full"
+          className="block max-h-stage w-auto max-w-full"
         />
         {region && (
           <div
-            className="pointer-events-none absolute border-2 border-primary bg-primary/15 shadow-[0_0_0_9999px_rgb(0_0_0/0.4)]"
+            className="pointer-events-none absolute top-(--region-y) left-(--region-x) h-(--region-h) w-(--region-w) border-2 border-primary bg-primary/15 shadow-scrim"
             style={{
-              left: `${region.x * 100}%`,
-              top: `${region.y * 100}%`,
-              width: `${region.w * 100}%`,
-              height: `${region.h * 100}%`,
+              '--region-x': `${region.x * 100}%`,
+              '--region-y': `${region.y * 100}%`,
+              '--region-w': `${region.w * 100}%`,
+              '--region-h': `${region.h * 100}%`,
             }}
           />
         )}

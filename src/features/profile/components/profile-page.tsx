@@ -64,7 +64,7 @@ export function ProfilePage() {
 
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-[60svh] items-center justify-center" aria-busy="true">
+      <div className="flex min-h-page items-center justify-center" aria-busy="true">
         <div className="text-center">
           <p className="text-muted-foreground">Chargement du profil…</p>
         </div>
@@ -99,7 +99,7 @@ export function ProfilePage() {
           className={
             canViewDashboard
               ? 'grid grid-cols-1 lg:grid-cols-3 gap-8'
-              : 'flex items-center justify-center min-h-[60vh]'
+              : 'flex items-center justify-center min-h-page'
           }
         >
           <ProfileSummary user={user} showStats={canViewDashboard} />
@@ -177,14 +177,14 @@ export function ProfilePage() {
                               })
                             }
                             placeholder="Décrivez votre parcours, vos spécialisations, votre passion pour l’art…"
-                            className="min-h-[200px]"
+                            className="min-h-50"
                           />
                           {errors.bio && (
                             <p className="text-sm text-destructive mt-1">{errors.bio.message}</p>
                           )}
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50 min-h-[100px]">
+                        <div className="py-2 px-3 border rounded-md bg-muted/50 min-h-25">
                           {user.bio ? (
                             <RichTextViewer content={user.bio} />
                           ) : (

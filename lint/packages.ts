@@ -75,7 +75,13 @@ export const PACKAGE_RULES: Rules = {
     'error',
     { ignore: ['^work-title$', '^reading(-sm)?$', '^no-scrollbar$'] },
   ],
-  'shadcn/no-restyle': ['error', { allow: ['layout', 'spacing'] }],
+  'shadcn/no-restyle': [
+    'error',
+    {
+      allow: ['layout', 'spacing'],
+      contracts: [{ pattern: '^Skeleton$', allow: ['layout', 'spacing', 'shape'] }],
+    },
+  ],
   'prisma/no-unsafe': 'error',
 };
 

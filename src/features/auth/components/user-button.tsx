@@ -23,17 +23,18 @@ export function UserButton({ user }: { user: Pick<User, 'name' | 'email' | 'imag
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="relative size-9 rounded-full p-0"
+          shape="pill"
+          className="relative size-9 p-0"
           aria-label={`Compte de ${user.name}`}
         >
-          <UserAvatar user={user} className="size-9 ring-1 ring-border" />
+          <UserAvatar user={user} ring className="size-9" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-64" align="end">
-        <DropdownMenuLabel className="font-normal">
+        <DropdownMenuLabel>
           <div className="flex flex-col gap-1">
             <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

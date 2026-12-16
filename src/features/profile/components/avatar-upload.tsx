@@ -42,7 +42,7 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
 
   return (
     <div className="flex flex-col items-center space-y-4">
-      <UserAvatar user={user} src={preview} className="size-24 *:text-lg" />
+      <UserAvatar user={user} src={preview} size="lg" />
       <input
         type="file"
         accept={Object.keys(IMAGE_FORMATS).join(',')}

@@ -49,7 +49,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
             <Filter className="h-4 w-4" />
             Filtres et tri
             {activeCount > 0 && (
-              <Badge variant="secondary" className="ml-1 h-5 w-5 rounded-full p-0 text-xs">
+              <Badge variant="secondary" shape="pill" className="ml-1 h-5 w-5 p-0">
                 {activeCount}
               </Badge>
             )}
@@ -112,14 +112,14 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
                 aria-label="Créée à partir du"
                 value={filters.createdAfter ?? ''}
                 onChange={e => set({ createdAfter: e.target.value || undefined })}
-                className="text-xs"
+                variant="compact"
               />
               <Input
                 type="date"
                 aria-label="Créée jusqu’au"
                 value={filters.createdBefore ?? ''}
                 onChange={e => set({ createdBefore: e.target.value || undefined })}
-                className="text-xs"
+                variant="compact"
               />
             </div>
           </div>
@@ -129,7 +129,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
               <DropdownMenuSeparator />
               <div className="p-3">
                 <Button
-                  variant="ghost"
+                  variant="ghost-muted"
                   size="sm"
                   onClick={() =>
                     onChange({
@@ -138,7 +138,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
                       search: filters.search,
                     })
                   }
-                  className="w-full gap-2 text-muted-foreground"
+                  className="w-full gap-2"
                 >
                   <X className="h-4 w-4" />
                   Effacer tous les filtres

@@ -61,9 +61,10 @@ function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
 
   return (
     <Button
-      variant="ghost"
+      variant="ghost-muted"
       size="sm"
-      className="mt-2 rounded-full text-muted-foreground"
+      shape="pill"
+      className="mt-2"
       aria-label={`Retirer ${artwork.title}`}
       onClick={() => {
         void remove();
@@ -85,7 +86,7 @@ function EmptySavedNotices() {
       <p className="mt-2 text-muted-foreground">
         Sur une notice, le bouton « Enregistrer » la garde ici.
       </p>
-      <Button asChild variant="outline" className="mt-6 rounded-full">
+      <Button asChild variant="outline" shape="pill" className="mt-6">
         <Link to="/artworks" search={{}}>
           Voir les notices
         </Link>

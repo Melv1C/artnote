@@ -108,9 +108,9 @@ export function SignInForm({
                 <FormLabel>Mot de passe</FormLabel>
                 <Button
                   type="button"
-                  variant="link"
+                  variant="link-muted"
                   onClick={onForgotPassword}
-                  className="h-auto p-0 text-sm font-normal text-muted-foreground"
+                  className="h-auto p-0"
                 >
                   Mot de passe oublié ?
                 </Button>

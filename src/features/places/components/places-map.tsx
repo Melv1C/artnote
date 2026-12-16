@@ -95,7 +95,7 @@ export function PlacesMap({
           ref={panelRef}
           place={selected}
           onClose={close}
-          className="absolute inset-x-0 bottom-0 z-10 max-h-[70%] overflow-y-auto rounded-t-xl border-t bg-popover text-popover-foreground shadow-[0_-8px_24px_-12px_oklch(0.2_0.02_288/0.35)] animate-in fade-in-0 slide-in-from-bottom-4"
+          className="absolute inset-x-0 bottom-0 z-10 max-h-7/10 overflow-y-auto rounded-t-xl border-t bg-popover text-popover-foreground shadow-sheet animate-in fade-in-0 slide-in-from-bottom-4"
         />
       )}
     </div>

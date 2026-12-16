@@ -132,7 +132,7 @@ export function ArtworkImageViewer({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-none bg-black p-0 text-white sm:max-w-none"
+        fullscreen
         showCloseButton={false}
         aria-describedby={undefined}
         onOpenAutoFocus={() => {
@@ -167,11 +167,7 @@ export function ArtworkImageViewer({
                 </span>
               )}
               <DialogClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-white hover:bg-white/15 hover:text-white"
-                >
+                <Button variant="overlay" size="icon" shape="pill">
                   <X className="size-6" />
                   <span className="sr-only">Fermer</span>
                 </Button>
@@ -223,7 +219,7 @@ export function ArtworkImageViewer({
                         <img
                           src={attachment.image.url}
                           alt={attachment.image.alt || title}
-                          className="max-h-[calc(100dvh-8rem)] max-w-full object-contain"
+                          className="max-h-viewer max-w-full object-contain"
                           loading={i === startIndex ? 'eager' : 'lazy'}
                           draggable={false}
                           decoding="async"
@@ -252,17 +248,12 @@ export function ArtworkImageViewer({
           {caption && (
             <div
               ref={captionBox}
-              className="absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 text-center"
+              className="absolute inset-x-0 bottom-viewer-controls z-50 flex flex-col items-center gap-2 px-4 text-center"
             >
               <p className="max-w-prose rounded-lg bg-black/60 px-3 py-1.5 text-sm text-white backdrop-blur-md">
                 Détail : {caption}
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={showWholeWork}
-                className="rounded-full border-white/30 bg-black/60 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
-              >
+              <Button variant="overlay-outline" size="sm" shape="pill" onClick={showWholeWork}>
                 Voir l’œuvre entière
               </Button>
             </div>
@@ -272,11 +263,13 @@ export function ArtworkImageViewer({
             <>
               <CarouselPrevious
                 ref={previous}
-                className="left-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:left-4"
+                variant="overlay-filled"
+                className="left-2 size-11 md:left-4"
               />
               <CarouselNext
                 ref={next}
-                className="right-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:right-4"
+                variant="overlay-filled"
+                className="right-2 size-11 md:right-4"
               />
             </>
           )}

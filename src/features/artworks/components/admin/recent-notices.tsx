@@ -20,7 +20,7 @@ export function RecentNotices({ artworks }: { artworks: ReturnType<typeof fetchM
         <h2 id="recent-notices" className="font-semibold">
           Reprendre l’écriture
         </h2>
-        <Button asChild variant="ghost" size="sm" className="-mr-2 text-primary">
+        <Button asChild variant="ghost-primary" size="sm" className="-mr-2">
           <Link to="/dashboard/artworks">
             Toutes mes notices
             <ArrowRight aria-hidden="true" className="hidden sm:block" />

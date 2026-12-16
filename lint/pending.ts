@@ -5,11 +5,6 @@ export const PENDING = Object.fromEntries(
     'better-tailwindcss/enforce-consistent-class-order',
     'eslint/curly',
     'import/no-relative-parent-imports',
-    'shadcn/no-arbitrary-values',
-    'shadcn/no-inline-styles',
-    'shadcn/no-raw-colors',
-    'shadcn/no-restyle',
-    'shadcn/require-static-classes',
     'vitest/prefer-strict-equal',
   ].map(rule => [rule, 'off' as const]),
 );

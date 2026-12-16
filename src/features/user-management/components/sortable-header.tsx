@@ -13,9 +13,9 @@ export function SortableHeader({
 }) {
   return (
     <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-3 h-8 text-xs font-medium text-muted-foreground"
+      variant="ghost-muted"
+      size="xs"
+      className="-ml-3"
       onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
     >
       {label}

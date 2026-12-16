@@ -63,7 +63,7 @@ export function UserFilters({
           <Filter className="h-4 w-4" />
           Filtres
           {activeCount > 0 && (
-            <Badge variant="secondary" className="ml-1 h-5 w-5 rounded-full p-0 text-xs">
+            <Badge variant="secondary" shape="pill" className="ml-1 h-5 w-5 p-0">
               {activeCount}
             </Badge>
           )}

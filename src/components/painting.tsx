@@ -43,9 +43,7 @@ export function Painting({
           decoding="async"
           className={cn(
             'h-auto max-h-full w-auto max-w-full object-contain',
-            thumbnail
-              ? 'shadow-sm'
-              : 'shadow-[0_10px_24px_-8px_oklch(0.2_0.02_288/0.45),0_2px_6px_oklch(0.2_0.02_288/0.2)]',
+            thumbnail ? 'shadow-sm' : 'shadow-painting',
             imgClassName,
           )}
         />

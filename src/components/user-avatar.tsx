@@ -1,24 +1,23 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { VariantProps } from 'class-variance-authority';
+import { Avatar, AvatarFallback, AvatarImage, type avatarVariants } from '@/components/ui/avatar';
 import { initials } from '@/lib/text/initials';
-import { cn } from '@/lib/utils';
 
 /** A person's picture, or their initials without one. */
 export function UserAvatar({
   user,
   src,
   className,
-}: {
+  ...variants
+}: VariantProps<typeof avatarVariants> & {
   user: { name: string; image?: string | null };
   /** Shown instead of the saved picture, such as a new one before it is uploaded */
   src?: string | null;
   className?: string;
 }) {
   return (
-    <Avatar className={cn('size-8', className)}>
+    <Avatar {...variants} className={className}>
       <AvatarImage src={(src ?? user.image) || undefined} alt="" />
-      <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
-        {initials(user.name)}
-      </AvatarFallback>
+      <AvatarFallback>{initials(user.name)}</AvatarFallback>
     </Avatar>
   );
 }

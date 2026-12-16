@@ -62,7 +62,7 @@ function AboutPage() {
           alt="Elise Poot et Melvyn Claes"
           width={1536}
           height={2048}
-          className="aspect-[4/5] w-full object-cover sm:aspect-[16/9] sm:rounded-3xl"
+          className="aspect-4/5 w-full object-cover sm:aspect-video sm:rounded-3xl"
           decoding="async"
         />
       </figure>

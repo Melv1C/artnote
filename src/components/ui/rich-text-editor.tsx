@@ -460,15 +460,27 @@ export function RichTextEditor({
  * Rich text to read. `extensions` add a field's own marks, such as marks that open something:
  * the viewer is rebuilt when their identity changes, so a caller memoizes them.
  */
+const VIEWER_VARIANTS = {
+  default: '',
+  reading: 'reading',
+  'reading-sm': 'reading-sm',
+  notes: 'reading reading-sm text-muted-foreground',
+  caption: 'text-xs',
+};
+
 export function RichTextViewer({
   content,
   extensions = NO_EXTENSIONS,
-  className,
+  variant = 'default',
+  className: callerClassName,
 }: {
   content: string | null;
   extensions?: readonly AnyExtension[];
+  /** The text's typography: `reading` for a notice, `notes` for its bibliography */
+  variant?: keyof typeof VIEWER_VARIANTS;
   className?: string;
 }) {
+  const className = cn(VIEWER_VARIANTS[variant], callerClassName);
   const html = content ? shortenAddressLinks(content) : '';
   const editor = useEditor(
     {

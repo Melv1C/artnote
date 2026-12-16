@@ -8,9 +8,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  type ColumnLayout,
 } from '@/components/ui/table';
 import { plural } from '@/lib/text/plural';
-import { cn } from '@/lib/utils';
 import {
   flexRender,
   type CellData,
@@ -26,22 +26,20 @@ declare module '@tanstack/react-table' {
     TData extends RowData,
     TValue extends CellData = CellData,
   > {
-    /**
-     * Classes for the column's header and cells. `hidden @2xl:table-cell` shows the column only
-     * once the table is 42rem wide: container queries, since the sidebar takes part of the screen.
-     */
-    className?: string;
+    /** Where the column's header and cells show and how they lay out */
+    layout?: ColumnLayout;
   }
 }
 
-function columnClass<TFeatures extends TableFeatures, TRow extends RowData>(
+const isColumnLayout = (value: unknown): value is ColumnLayout =>
+  typeof value === 'object' && value !== null;
+
+function columnLayout<TFeatures extends TableFeatures, TRow extends RowData>(
   column: Column<TFeatures, TRow>,
 ) {
   const { meta } = column.columnDef;
 
-  return meta && 'className' in meta && typeof meta.className === 'string'
-    ? meta.className
-    : undefined;
+  return meta && 'layout' in meta && isColumnLayout(meta.layout) ? meta.layout : undefined;
 }
 
 interface TableViewProps<TFeatures extends TableFeatures, TRow extends RowData> {
@@ -81,16 +79,14 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
       aria-busy={isLoading}
     >
       <Table aria-label={label}>
-        <TableHeader className="bg-muted/40">
+        <TableHeader>
           {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+            <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
                 <TableHead
                   key={header.id}
-                  className={cn(
-                    'h-10 px-4 text-xs font-medium text-muted-foreground',
-                    columnClass(header.column),
-                  )}
+                  layout={columnLayout(header.column)}
+                  className="h-10 px-4"
                 >
                   {header.isPlaceholder
                     ? null
@@ -103,9 +99,9 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
         <TableBody>
           {isLoading &&
             skeletonKeys(5).map(key => (
-              <TableRow key={key} className="hover:bg-transparent">
+              <TableRow key={key} interactive={false}>
                 {columns.map(column => (
-                  <TableCell key={column.id} className={cn('h-14 px-4', columnClass(column))}>
+                  <TableCell key={column.id} layout={columnLayout(column)} className="h-14 px-4">
                     <Skeleton className="h-4 w-3/4" />
                   </TableCell>
                 ))}
@@ -115,7 +111,7 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
             table.getRowModel().rows.map(row => (
               <TableRow key={row.id}>
                 {row.getAllCells().map(cell => (
-                  <TableCell key={cell.id} className={cn('h-14 px-4', columnClass(cell.column))}>
+                  <TableCell key={cell.id} layout={columnLayout(cell.column)} className="h-14 px-4">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
@@ -123,11 +119,8 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
             ))}
           {!isLoading && table.getRowModel().rows.length === 0 && (
             <TableRow>
-              <TableCell
-                colSpan={columns.length}
-                className="h-32 text-center text-muted-foreground"
-              >
-                {messages.empty}
+              <TableCell colSpan={columns.length} className="h-32 text-center">
+                <span className="text-muted-foreground">{messages.empty}</span>
               </TableCell>
             </TableRow>
           )}

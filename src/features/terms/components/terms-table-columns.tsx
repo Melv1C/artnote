@@ -21,7 +21,7 @@ export const columns: PagedColumnDef<TermWithUsage>[] = [
   {
     id: 'definition',
     header: 'Définition',
-    meta: { className: 'hidden @2xl:table-cell whitespace-normal' },
+    meta: { layout: { from: '2xl', wrap: true } },
     cell: ({ row }) => (
       <p className="line-clamp-2 text-muted-foreground">{row.original.definition}</p>
     ),
@@ -34,7 +34,7 @@ export const columns: PagedColumnDef<TermWithUsage>[] = [
   {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { className: 'w-14 text-right' },
+    meta: { layout: { actions: true } },
     cell: ({ row }) => <TermRowActions term={row.original} />,
   },
 ];

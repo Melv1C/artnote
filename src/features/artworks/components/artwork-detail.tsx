@@ -62,7 +62,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     <article>
       <BackLink />
 
-      <div className="page-width lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] [&>*]:min-w-0 lg:gap-12 lg:pt-4 xl:gap-16">
+      <div className="page-width lg:grid lg:grid-cols-notice [&>*]:min-w-0 lg:gap-12 lg:pt-4 xl:gap-16">
         <GalleryColumn onReopen={images.length > 0 ? () => openViewer(0) : undefined}>
           {galleryRef => (
             <div ref={galleryRef}>
@@ -70,7 +70,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
                 title={title}
                 images={images}
                 onOpen={openViewer}
-                className="-mx-4 sm:mx-0 lg:h-[calc(100svh-var(--header-total)-6rem)]"
+                className="-mx-4 sm:mx-0 lg:h-below-header"
               />
             </div>
           )}
@@ -79,7 +79,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
         <div className="pt-8 lg:pt-2">
           <header className="space-y-3">
             {artist && <p className="text-base font-semibold">{artist}</p>}
-            <h1 className="work-title text-[2.1rem] leading-[1.1] tracking-tight sm:text-5xl">
+            <h1 className="work-title text-title leading-display tracking-tight sm:text-5xl">
               {title}
             </h1>
             {creationYear && <p className="text-lg text-muted-foreground">{creationYear}</p>}
@@ -94,7 +94,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
 
           <div className="mt-5 flex flex-wrap gap-2">
             {images.length > 1 && (
-              <Button variant="outline" className="rounded-full" onClick={() => openViewer(0)}>
+              <Button variant="outline" shape="pill" onClick={() => openViewer(0)}>
                 <Images />
                 Voir les {images.length} images
               </Button>
@@ -115,7 +115,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
                 terms={terms}
                 imageIds={images.map(({ imageId }) => imageId)}
                 onOpenDetail={openDetail}
-                className="reading max-w-[65ch]"
+                className="max-w-prose"
               />
             </section>
           )}
@@ -139,21 +139,21 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
                 </p>
               )}
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button asChild size="sm" className="rounded-full">
+                <Button asChild size="sm" shape="pill">
                   <a href={placeMapUrl(place)} target="_blank" rel="noopener noreferrer">
                     <Navigation />
                     Itinéraire
                     <span className="sr-only">(nouvel onglet)</span>
                   </a>
                 </Button>
-                <Button asChild size="sm" variant="outline" className="rounded-full">
+                <Button asChild size="sm" variant="outline" shape="pill">
                   <Link to="/carte" search={{ place: place.id }}>
                     <MapIcon />
                     Voir sur la carte
                   </Link>
                 </Button>
                 {isWebLink(place.website) && (
-                  <Button asChild size="sm" variant="outline" className="rounded-full">
+                  <Button asChild size="sm" variant="outline" shape="pill">
                     <a href={place.website} target="_blank" rel="noopener noreferrer">
                       <ExternalLink />
                       Site du lieu
@@ -170,10 +170,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
               <h2 id="sources-heading" className="font-serif text-xl font-medium">
                 Bibliographie
               </h2>
-              <RichTextViewer
-                content={sources}
-                className="reading reading-sm mt-3 max-w-[65ch] text-muted-foreground"
-              />
+              <RichTextViewer content={sources} variant="notes" className="mt-3 max-w-prose" />
             </section>
           )}
 
@@ -261,7 +258,7 @@ function GalleryColumn({
   }, []);
 
   return (
-    <div className="lg:sticky lg:top-[calc(var(--header-total)+1.5rem)] lg:self-start">
+    <div className="lg:sticky lg:top-below-header lg:self-start">
       {children(ref)}
       {onReopen && (
         <button
@@ -270,7 +267,7 @@ function GalleryColumn({
           tabIndex={outOfView ? 0 : -1}
           aria-hidden={!outOfView}
           className={cn(
-            'fixed right-4 bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom)+1rem)] z-30 md:bottom-6 flex h-11 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden',
+            'fixed right-4 bottom-above-tabbar z-30 md:bottom-6 flex h-11 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden',
             outOfView ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
           )}
         >

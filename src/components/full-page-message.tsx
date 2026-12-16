@@ -14,7 +14,7 @@ export function FullPageMessage({
   actions?: ReactNode;
 }) {
   return (
-    <div className="page-width flex min-h-[60svh] items-center justify-center py-16">
+    <div className="page-width flex min-h-page items-center justify-center py-16">
       <div className="max-w-md text-center">
         {illustration}
         <h1 className="font-serif text-3xl font-medium tracking-tight">{title}</h1>

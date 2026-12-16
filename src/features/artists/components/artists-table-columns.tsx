@@ -11,7 +11,7 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
   {
     id: 'name',
     header: 'Nom',
-    meta: { className: 'whitespace-normal' },
+    meta: { layout: { wrap: true } },
     cell: ({ row }) => (
       <div>
         <Link
@@ -35,19 +35,19 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
   {
     id: 'birthDate',
     header: 'Date de naissance',
-    meta: { className: 'hidden @2xl:table-cell' },
+    meta: { layout: { from: '2xl' } },
     cell: ({ row }) => row.original.birthDate ?? '—',
   },
   {
     id: 'deathDate',
     header: 'Date de décès',
-    meta: { className: 'hidden @2xl:table-cell' },
+    meta: { layout: { from: '2xl' } },
     cell: ({ row }) => row.original.deathDate ?? '—',
   },
   {
     id: 'artworks',
     header: 'Œuvres',
-    meta: { className: 'hidden @3xl:table-cell whitespace-normal' },
+    meta: { layout: { from: '3xl', wrap: true } },
     cell: ({ row }) => {
       const { artworks } = row.original;
 
@@ -57,15 +57,11 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
           {artworks.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {artworks.slice(0, 3).map(artwork => (
-                <Badge key={artwork.artwork.id} variant="outline" className="text-xs">
+                <Badge key={artwork.artwork.id} variant="outline">
                   {artwork.artwork.title}
                 </Badge>
               ))}
-              {artworks.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{artworks.length - 3}
-                </Badge>
-              )}
+              {artworks.length > 3 && <Badge variant="outline">+{artworks.length - 3}</Badge>}
             </div>
           )}
         </div>
@@ -75,13 +71,13 @@ export const columns: PagedColumnDef<ArtistWithRelations>[] = [
   {
     id: 'createdAt',
     header: 'Créé le',
-    meta: { className: 'hidden @4xl:table-cell' },
+    meta: { layout: { from: '4xl' } },
     cell: ({ row }) => formatShortDate(row.original.createdAt),
   },
   {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { className: 'w-14 text-right' },
+    meta: { layout: { actions: true } },
     cell: ({ row }) => <ArtistRowActions artist={row.original} />,
   },
 ];

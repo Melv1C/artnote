@@ -44,7 +44,7 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
 }
 
 const link = (to: number, label: string) => (
-  <Button asChild variant="outline" className="rounded-full">
+  <Button asChild variant="outline" shape="pill">
     <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
       {label}
     </Link>
@@ -57,7 +57,7 @@ function Pager({ page, totalPages, hasMore }: PageInfo) {
   return (
     <nav
       aria-label="Pages des notices"
-      className="mt-12 grid grid-cols-[1fr_auto_1fr] items-center gap-4"
+      className="mt-12 grid grid-cols-centered items-center gap-4"
     >
       <div>{page > 1 && link(page - 1, 'Précédent')}</div>
       <p className="text-sm text-muted-foreground tabular-nums">
@@ -83,7 +83,7 @@ function EmptyResults({ isFiltered }: { isFiltered: boolean }) {
           : 'Les premières notices arrivent bientôt.'}
       </p>
       {isFiltered && (
-        <Button asChild variant="outline" className="mt-6 rounded-full">
+        <Button asChild variant="outline" shape="pill" className="mt-6">
           <Link to="/artworks" search={{}}>
             Voir toutes les notices
           </Link>

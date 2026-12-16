@@ -11,12 +11,7 @@ export function AuthButton({ onSignInClick }: AuthButtonProps) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <Skeleton
-        className="h-10 w-[7.25rem] rounded-full md:h-9"
-        aria-label="Chargement du compte"
-      />
-    );
+    return <Skeleton className="h-10 w-29 rounded-full md:h-9" aria-label="Chargement du compte" />;
   }
 
   if (user) {
@@ -24,7 +19,7 @@ export function AuthButton({ onSignInClick }: AuthButtonProps) {
   }
 
   return (
-    <Button onClick={onSignInClick} variant="outline" className="rounded-full">
+    <Button onClick={onSignInClick} variant="outline" shape="pill">
       Se connecter
     </Button>
   );

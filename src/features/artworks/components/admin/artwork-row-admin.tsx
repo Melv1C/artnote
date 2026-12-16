@@ -26,8 +26,7 @@ import { cartelLine, mainImage } from '../../lib/artwork-display';
 import { ARTWORK_STATUS } from '../../lib/artwork-status';
 import { StatusBadge, StatusDot } from './status-badge';
 
-const COLUMNS =
-  '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_9rem_4rem_4.5rem] @5xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_9rem_4rem_10.5rem]';
+const COLUMNS = '@4xl:grid-cols-notice-row-wide @5xl:grid-cols-notice-row-wider';
 
 /** The column headers of the writer's notices list; a narrow list shows none. */
 export function ArtworkTableHeader() {
@@ -95,7 +94,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
     <div
       role="row"
       className={cn(
-        'group grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 transition-colors hover:bg-muted/50',
+        'group grid grid-cols-notice-row items-center gap-x-4 px-4 py-3 transition-colors hover:bg-muted/50',
         COLUMNS,
         isPending && 'pointer-events-none opacity-60',
       )}
@@ -192,8 +191,8 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
             <Copy />
             Dupliquer
           </DropdownMenuItem>
-          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-            Statut
+          <DropdownMenuLabel>
+            <p className="text-xs text-muted-foreground">Statut</p>
           </DropdownMenuLabel>
           {ArtworkStatusSchema.options
             .filter(s => s !== status)

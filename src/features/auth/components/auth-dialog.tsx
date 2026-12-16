@@ -21,7 +21,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         sheetOnMobile
-        className="gap-6 sm:max-w-[420px]"
+        className="gap-6 sm:max-w-105"
         onOpenAutoFocus={event => {
           if (!globalThis.matchMedia('(pointer: coarse)').matches) return;
 
@@ -80,9 +80,9 @@ function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
         {mode === 'signin' && 'Pas encore de compte ? '}
         {mode === 'signup' && 'Déjà un compte ? '}
         <Button
-          variant="link"
+          variant="link-strong"
           onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-          className="h-auto p-0 text-sm font-semibold"
+          className="h-auto p-0"
         >
           {SWITCH_LABELS[mode]}
         </Button>

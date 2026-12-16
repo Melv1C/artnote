@@ -7,7 +7,7 @@ export function Logo({ className }: { className?: string }) {
     <Link
       to="/"
       className={cn(
-        'inline-flex h-11 items-center rounded-lg font-serif text-[1.6rem] leading-none font-medium tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex h-11 items-center rounded-lg font-serif text-logo leading-none font-medium tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
       aria-label="ArtNote, accueil"

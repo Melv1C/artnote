@@ -136,10 +136,8 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                       <Card
                         ref={draggable.innerRef}
                         {...draggable.draggableProps}
-                        className={cn(
-                          snapshot.isDragging && 'shadow-lg',
-                          attachment.isMain && 'ring-2 ring-primary',
-                        )}
+                        data-dragging={snapshot.isDragging}
+                        data-selected={attachment.isMain}
                       >
                         <CardContent className="space-y-3 p-4">
                           <div className="flex items-center gap-4">
@@ -166,7 +164,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                                 className="h-8 px-2"
                               >
                                 {attachment.isMain ? (
-                                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                                  <Star className="h-4 w-4 fill-star text-star" />
                                 ) : (
                                   <StarOff className="h-4 w-4" />
                                 )}
@@ -178,10 +176,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
 
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="ghost-destructive"
                               size="sm"
                               onClick={() => onChange(detachImage(images, attachment.imageId))}
-                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                              className="h-8 w-8 p-0"
                               aria-label={`Retirer l’image ${index + 1}`}
                             >
                               <X className="h-4 w-4" />

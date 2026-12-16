@@ -57,8 +57,7 @@ function StatCardFrame({
           className={cn(
             'flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground',
             tone === 'success' && 'bg-success/12 text-success',
-            tone === 'warning' &&
-              'bg-warning/15 text-[color-mix(in_oklab,var(--warning)_70%,var(--foreground))]',
+            tone === 'warning' && 'bg-warning/15 text-warning-strong',
           )}
         >
           <Icon className="size-4" aria-hidden="true" />

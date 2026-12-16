@@ -128,8 +128,7 @@ export function PullToRefresh() {
     <div
       ref={indicatorRef}
       aria-hidden
-      className="pointer-events-none fixed top-[env(safe-area-inset-top)] left-1/2 z-50 flex size-9 items-center justify-center rounded-full border bg-background text-foreground opacity-0 shadow-md"
-      style={{ transform: 'translate(-50%, -48px)' }}
+      className="pointer-events-none fixed top-safe left-1/2 z-50 flex size-9 items-center justify-center rounded-full border bg-background text-foreground opacity-0 shadow-md pull-hidden"
     >
       <RefreshCw ref={iconRef} className="size-4" />
     </div>

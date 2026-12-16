@@ -44,7 +44,7 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
     <div>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="w-full justify-between font-normal">
+          <Button variant="field" className="w-full justify-between">
             <span className="truncate">
               {selectedPlace ? placeLabel(selectedPlace) : 'Sélectionner un lieu…'}
             </span>

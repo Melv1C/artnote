@@ -40,7 +40,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
       <Painting
         image={undefined}
         title={title}
-        className="-mx-4 aspect-[4/3] min-w-0 sm:mx-0 sm:rounded-2xl"
+        className="-mx-4 aspect-4/3 min-w-0 sm:mx-0 sm:rounded-2xl"
       />
     );
   }
@@ -70,7 +70,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
                 title={title}
                 priority={i === 0}
                 className="h-full w-full bg-transparent"
-                imgClassName="max-h-[60svh] lg:max-h-full"
+                imgClassName="max-h-stage lg:max-h-full"
               />
             </button>
           ))}
@@ -113,11 +113,11 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
               Image {index + 1} sur {images.length}
             </p>
           )}
-          {current?.legend && <RichTextViewer content={current.legend} className="reading-sm" />}
+          {current?.legend && <RichTextViewer content={current.legend} variant="reading-sm" />}
           {current?.source && (
             <div className="text-xs [&_div]:inline [&_p]:inline">
               <span className="font-medium text-foreground/80">Source : </span>
-              <RichTextViewer content={current.source} className="text-xs" />
+              <RichTextViewer content={current.source} variant="caption" />
             </div>
           )}
         </figcaption>

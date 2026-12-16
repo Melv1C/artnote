@@ -33,9 +33,9 @@ function HomePage() {
 
   return (
     <div className="page-width pt-6 pb-6 md:pt-16">
-      <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <section className="grid items-center gap-8 lg:grid-cols-hero lg:gap-16">
         <div className="animate-rise">
-          <h1 className="font-serif text-[2.35rem] leading-[1.02] font-medium tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="font-serif text-hero leading-hero font-medium tracking-tight sm:text-6xl lg:text-7xl">
             La peinture dans tout son art
           </h1>
           <p className="mt-4 max-w-xl text-muted-foreground sm:mt-5 sm:text-xl">
@@ -43,7 +43,7 @@ function HomePage() {
             les musées belges autrement.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8">
-            <Button size="lg" asChild className="rounded-full">
+            <Button size="lg" asChild shape="pill">
               <Link to="/artworks">Parcourir les notices</Link>
             </Button>
             <Link
@@ -93,8 +93,8 @@ function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
         title={artwork.title}
         priority
         decorative
-        className="aspect-[4/3] p-6 sm:aspect-[5/4] sm:rounded-3xl sm:p-12"
-        imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+        className="aspect-4/3 p-6 sm:aspect-5/4 sm:rounded-3xl sm:p-12"
+        imgClassName="transition-transform duration-700 ease-out group-hover:scale-102"
       />
       <div className="flex items-end justify-between gap-4 px-4 pt-4 sm:px-1">
         <div className="min-w-0">
@@ -133,7 +133,7 @@ function useEmailConfirmationToast() {
 function FeaturedSkeleton() {
   return (
     <div className="-mx-4 sm:mx-0">
-      <Skeleton className="aspect-[5/4] rounded-none sm:rounded-3xl" />
+      <Skeleton className="aspect-5/4 rounded-none sm:rounded-3xl" />
       <div className="space-y-2 px-4 pt-4 sm:px-1">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-7 w-2/3" />
@@ -163,7 +163,7 @@ function Recent({ latest }: { latest: Latest }) {
       </div>
       <ul className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 max-sm:page-bleed sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible lg:grid-cols-3">
         {recent.map(artwork => (
-          <li key={artwork.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
+          <li key={artwork.id} className="w-4/5 shrink-0 snap-start sm:w-auto">
             <ArtworkCard artwork={artwork} headingLevel={3} />
           </li>
         ))}

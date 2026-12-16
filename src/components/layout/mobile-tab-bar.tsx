@@ -20,7 +20,7 @@ export function MobileTabBar() {
               to={item.to}
               activeOptions={{ exact: item.exact }}
               className={cn(
-                'group flex flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground transition-colors outline-none',
+                'group flex flex-1 flex-col items-center justify-center gap-1 text-2xs font-medium text-muted-foreground transition-colors outline-none',
                 'focus-visible:text-foreground data-[status=active]:text-primary',
               )}
             >
