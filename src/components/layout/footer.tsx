@@ -1,10 +1,12 @@
+import { Link } from '@tanstack/react-router';
+
 import { Logo } from '@/components/brand/logo';
 import { cn } from '@/lib/utils';
-import { Link } from '@tanstack/react-router';
+
 import { SITE_NAV } from './site-navigation';
 
 const FOOTER_LINKS = [
-  ...SITE_NAV.filter(item => !item.tabBarOnly),
+  ...SITE_NAV.filter(item => item.tabBarOnly !== true),
   { label: 'Confidentialité', to: '/confidentialite' } as const,
 ];
 

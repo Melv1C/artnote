@@ -1,9 +1,14 @@
-import { cn } from '@/lib/utils';
-import { Map, MapMarker, MarkerContent, useMap } from '@/components/ui/map';
 import { MapPin } from 'lucide-react';
 import type { MapMouseEvent } from 'maplibre-gl';
 import { useEffect } from 'react';
-import { BELGIUM_VIEW, POSITION_ZOOM, type PlacePosition } from '../lib/place-position';
+
+import { Map, MapMarker, MarkerContent, useMap } from '@/components/ui/map';
+import {
+  BELGIUM_VIEW,
+  POSITION_ZOOM,
+  type PlacePosition,
+} from '@/features/places/lib/place-position';
+import { cn } from '@/lib/utils';
 
 interface PlacePositionMapProps {
   /** The position the latitude and longitude fields hold, or null when they hold none. */
@@ -25,12 +30,7 @@ const FOLLOW_ZOOM = 10;
  * clicks the map) to move. Without a position it opens on Belgium and shows no marker until the
  * writer clicks. Loaded on demand and in the browser only (`place-form.tsx`), as MapLibre is.
  */
-export default function PlacePositionMap({
-  position,
-  onChange,
-  focus,
-  className,
-}: PlacePositionMapProps) {
+export function PlacePositionMap({ position, onChange, focus, className }: PlacePositionMapProps) {
   return (
     <Map
       className={cn('overflow-hidden', className)}
@@ -66,14 +66,17 @@ function ClickToPlace({ onChange }: Pick<PlacePositionMapProps, 'onChange'>) {
   const { map } = useMap();
 
   useEffect(() => {
-    if (!map) return;
+    if (!map) {
+      return;
+    }
 
     const handleClick = ({ lngLat, originalEvent }: MapMouseEvent) => {
       if (
         originalEvent.target instanceof Element &&
         originalEvent.target.closest('.maplibregl-marker')
-      )
+      ) {
         return;
+      }
 
       onChange({ latitude: lngLat.lat, longitude: lngLat.lng });
     };
@@ -94,12 +97,16 @@ function FollowPosition({ position }: Pick<PlacePositionMapProps, 'position'>) {
   const longitude = position?.longitude;
 
   useEffect(() => {
-    if (!map || latitude === undefined || longitude === undefined) return;
+    if (!map || latitude === undefined || longitude === undefined) {
+      return;
+    }
 
     const { x, y } = map.project([longitude, latitude]);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
 
-    if (x >= EDGE && x <= width - EDGE && y >= PIN_HEIGHT + EDGE && y <= height - EDGE) return;
+    if (x >= EDGE && x <= width - EDGE && y >= PIN_HEIGHT + EDGE && y <= height - EDGE) {
+      return;
+    }
 
     map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), FOLLOW_ZOOM) });
   }, [map, latitude, longitude]);
@@ -111,7 +118,9 @@ function FlyToFocus({ focus }: Pick<PlacePositionMapProps, 'focus'>) {
   const { map } = useMap();
 
   useEffect(() => {
-    if (!map || !focus) return;
+    if (!map || !focus) {
+      return;
+    }
 
     map.flyTo({ center: [focus.longitude, focus.latitude], zoom: POSITION_ZOOM });
   }, [map, focus]);

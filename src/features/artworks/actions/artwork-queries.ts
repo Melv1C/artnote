@@ -1,18 +1,24 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import {
+  buildArtworkOrderBy,
+  buildArtworkWhere,
+  sortByFirstArtist,
+} from '@/features/artworks/lib/artwork-query';
+import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '@/features/artworks/lib/artwork-search';
+import type { SortOrder } from '@/features/artworks/lib/artwork-sort';
+import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
-import { searchWords } from '@/lib/text/search-words';
 import { idsMatching } from '@/lib/db/text-search';
+import { searchWords } from '@/lib/text/search-words';
+import { z } from '@/lib/zod';
 import { PublicArtworkDetailSchema, PublicArtworkSchema } from '@/schemas/artwork/artwork';
 import { IdSchema } from '@/schemas/common';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { z } from '@/lib/zod';
-import { publishedWhere } from '../lib/artwork-status';
-import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '../lib/artwork-search';
-import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from '../lib/artwork-query';
-import { type SortOrder } from '../lib/artwork-sort';
+
 import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
 
 const artworkDetailInclude = {
@@ -43,7 +49,7 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
     const [totalCount, found] = await Promise.all([
       prisma.artwork.count({ where }),
       filters.sort === 'artist'
-        ? findPageByArtist(where, orderBy, filters.order, window)
+        ? findPageByArtist({ where, orderBy }, filters.order, window)
         : prisma.artwork.findMany({ where, include: publicArtworkInclude, orderBy, ...window }),
     ]);
 
@@ -54,8 +60,10 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
   });
 
 async function findPageByArtist(
-  where: Prisma.ArtworkWhereInput,
-  orderBy: Prisma.ArtworkOrderByWithRelationInput[],
+  {
+    where,
+    orderBy,
+  }: { where: Prisma.ArtworkWhereInput; orderBy: Prisma.ArtworkOrderByWithRelationInput[] },
   order: SortOrder,
   { skip, take }: ReturnType<typeof pageWindow>,
 ) {
@@ -111,7 +119,9 @@ export const fetchPublishedArtwork = createServerFn({ method: 'GET' })
       include: artworkDetailInclude,
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     return PublicArtworkDetailSchema.parse(artwork);
   });
@@ -126,7 +136,9 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
       include: artworkDetailInclude,
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     return PublicArtworkDetailSchema.parse(artwork);
   });
@@ -134,4 +146,4 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
 /** Published notices, all writers. */
 export const fetchPublishedArtworkCount = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
-  .handler(() => prisma.artwork.count({ where: publishedWhere }));
+  .handler(async () => prisma.artwork.count({ where: publishedWhere }));

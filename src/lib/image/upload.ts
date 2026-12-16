@@ -1,6 +1,8 @@
 import '@tanstack/react-start/server-only';
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
+
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+
 import { env } from '@/lib/env/env';
 import { imageHeader } from '@/lib/image/header';
 import { imageKey } from '@/lib/image/key';
@@ -14,7 +16,7 @@ import {
 
 const ImageUploadSchema = z.object({
   file: z
-    .instanceof(File, { message: 'Aucun fichier fourni' })
+    .instanceof(File, { error: 'Aucun fichier fourni' })
     .refine(file => file.size > 0, { message: 'Le fichier est vide' })
     .refine(file => file.size <= MAX_IMAGE_BYTES, {
       message: `Le fichier est trop volumineux (max ${MAX_IMAGE_MEGABYTES} Mo)`,
@@ -27,13 +29,17 @@ export async function readImageUpload(formData: FormData) {
     file: formData.get('file'),
   });
 
-  if (!result.success) throw new Error(result.error.issues[0]?.message ?? 'Image invalide');
+  if (!result.success) {
+    throw new Error(result.error.issues[0]?.message ?? 'Image invalide');
+  }
 
   const bytes = new Uint8Array(await result.data.file.arrayBuffer());
 
   const header = imageHeader(bytes);
 
-  if (!header) throw new Error(`Formats acceptés : ${IMAGE_FORMAT_NAMES}`);
+  if (!header) {
+    throw new Error(`Formats acceptés : ${IMAGE_FORMAT_NAMES}`);
+  }
 
   return { bytes, size: bytes.byteLength, ...header };
 }
@@ -56,7 +62,9 @@ const s3 =
  * not used. The bucket is publicly readable, so the returned URL is a plain link.
  */
 export async function uploadPublicImage(prefix: string, image: ImageUpload) {
-  if (!storage || !s3) throw new Error("Le stockage des images n'est pas configuré");
+  if (!storage || !s3) {
+    throw new Error("Le stockage des images n'est pas configuré");
+  }
 
   const extension = IMAGE_FORMATS[image.mimeType]?.extensions[0] ?? '.img';
   const key = `${prefix}${randomUUID()}${extension}`;
@@ -82,7 +90,9 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
 export async function deletePublicImage(prefix: string, url: string | null) {
   const key = storage && imageKey(url, storage.publicUrl, prefix);
 
-  if (!key || !s3) return true;
+  if (!key || !s3) {
+    return true;
+  }
 
   try {
     await s3.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));

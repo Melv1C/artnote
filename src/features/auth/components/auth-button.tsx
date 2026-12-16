@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+
 import { UserButton } from './user-button';
 
 interface AuthButtonProps {
@@ -11,12 +12,7 @@ export function AuthButton({ onSignInClick }: AuthButtonProps) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <Skeleton
-        className="h-10 w-[7.25rem] rounded-full md:h-9"
-        aria-label="Chargement du compte"
-      />
-    );
+    return <Skeleton className="h-10 w-29 rounded-full md:h-9" aria-label="Chargement du compte" />;
   }
 
   if (user) {
@@ -24,7 +20,7 @@ export function AuthButton({ onSignInClick }: AuthButtonProps) {
   }
 
   return (
-    <Button onClick={onSignInClick} variant="outline" className="rounded-full">
+    <Button onClick={onSignInClick} variant="outline" shape="pill">
       Se connecter
     </Button>
   );

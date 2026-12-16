@@ -1,3 +1,9 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,15 +15,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from './password-input';
-import { confirmationSent } from './sign-up-form';
+import { confirmationSent } from '@/features/auth/lib/confirmation';
 import { signIn } from '@/lib/auth/client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2 } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { SignInSchema, type SignInInput } from '@/schemas/user/sign-in';
+
+import { PasswordInput } from './password-input';
 
 export function SignInForm({
   onSuccess,
@@ -26,7 +28,6 @@ export function SignInForm({
   onSuccess: () => void;
   onForgotPassword: () => void;
 }) {
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<SignInInput>({
@@ -34,9 +35,9 @@ export function SignInForm({
     defaultValues: { email: '', password: '' },
   });
 
-  const onSubmit = async (data: SignInInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async (data: SignInInput) => {
     setError(null);
 
     try {
@@ -55,21 +56,24 @@ export function SignInForm({
       toast.success('Connexion réussie !');
 
       onSuccess();
-    } catch (err) {
-      console.error('Sign in error:', err);
+    } catch (error_) {
+      console.error('Sign in error:', error_);
 
       setError('Une erreur est survenue lors de la connexion');
-    } finally {
-      setIsLoading(false);
     }
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={event => {
+          void form.handleSubmit(onSubmit)(event);
+        }}
+        className="space-y-4"
+      >
         {error && (
           <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
+            <AlertCircle className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -106,9 +110,9 @@ export function SignInForm({
                 <FormLabel>Mot de passe</FormLabel>
                 <Button
                   type="button"
-                  variant="link"
+                  variant="link-muted"
                   onClick={onForgotPassword}
-                  className="h-auto p-0 text-sm font-normal text-muted-foreground"
+                  className="h-auto p-0"
                 >
                   Mot de passe oublié ?
                 </Button>
@@ -124,7 +128,7 @@ export function SignInForm({
         <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
           {isLoading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="mr-2 size-4 animate-spin" />
               Connexion…
             </>
           ) : (

@@ -1,3 +1,9 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+
 import { FullPageMessage } from '@/components/full-page-message';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,11 +16,7 @@ import {
 } from '@/components/ui/form';
 import { resetPassword } from '@/lib/auth/client';
 import { ResetPasswordSchema, type ResetPasswordInput } from '@/schemas/user/password-reset';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+
 import { AuthDialog } from './auth-dialog';
 import { PasswordInput } from './password-input';
 
@@ -63,16 +65,14 @@ function ResetPasswordForm({
   onInvalidToken: () => void;
   onSuccess: () => void;
 }) {
-  const [isLoading, setIsLoading] = useState(false);
-
   const form = useForm<ResetPasswordInput>({
     resolver: zodResolver(ResetPasswordSchema),
     defaultValues: { password: '', confirmPassword: '' },
   });
 
-  const onSubmit = async ({ password }: ResetPasswordInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async ({ password }: ResetPasswordInput) => {
     try {
       const result = await resetPassword({ newPassword: password, token });
 
@@ -89,24 +89,27 @@ function ResetPasswordForm({
       }
 
       onSuccess();
-    } catch (err) {
-      console.error('Password reset error:', err);
+    } catch (error) {
+      console.error('Password reset error:', error);
 
       toast.error('Une erreur est survenue lors du changement de mot de passe');
-    } finally {
-      setIsLoading(false);
     }
   };
 
   return (
-    <div className="page-width flex min-h-[60svh] items-center justify-center py-16">
+    <div className="page-width flex min-h-page items-center justify-center py-16">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-2 text-center">
           <h1 className="font-serif text-3xl font-medium tracking-tight">Nouveau mot de passe</h1>
           <p className="text-muted-foreground">Choisissez le mot de passe de votre compte.</p>
         </div>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            onSubmit={event => {
+              void form.handleSubmit(onSubmit)(event);
+            }}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="password"
@@ -136,7 +139,7 @@ function ResetPasswordForm({
             <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 size-4 animate-spin" />
                   Changement…
                 </>
               ) : (

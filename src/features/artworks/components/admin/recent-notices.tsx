@@ -1,12 +1,15 @@
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Painting } from '@/components/painting';
-import { formatAgo } from '@/lib/text/format';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { use } from 'react';
-import type { fetchMyArtworks } from '../../actions/my-artwork-queries';
-import { mainImage } from '../../lib/artwork-display';
+
+import { Painting } from '@/components/painting';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { fetchMyArtworks } from '@/features/artworks/actions/my-artwork-queries';
+import { mainImage } from '@/features/artworks/lib/artwork-display';
+import { skeletonKeys } from '@/lib/skeleton-keys';
+import { formatAgo } from '@/lib/text/format';
+
 import { StatusBadge } from './status-badge';
 
 /** The writer's most recently changed notices: where to pick the writing back up. */
@@ -19,7 +22,7 @@ export function RecentNotices({ artworks }: { artworks: ReturnType<typeof fetchM
         <h2 id="recent-notices" className="font-semibold">
           Reprendre l’écriture
         </h2>
-        <Button asChild variant="ghost" size="sm" className="-mr-2 text-primary">
+        <Button asChild variant="ghost-primary" size="sm" className="-mr-2">
           <Link to="/dashboard/artworks">
             Toutes mes notices
             <ArrowRight aria-hidden="true" className="hidden sm:block" />
@@ -52,7 +55,7 @@ export function RecentNotices({ artworks }: { artworks: ReturnType<typeof fetchM
                   thumbnail
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="work-title text-base leading-snug break-words">{artwork.title}</p>
+                  <p className="work-title text-base/snug wrap-break-word">{artwork.title}</p>
                   <p className="text-xs text-muted-foreground" suppressHydrationWarning>
                     Modifiée {formatAgo(artwork.updatedAt)}
                   </p>
@@ -71,8 +74,8 @@ export function RecentNoticesSkeleton() {
   return (
     <div className="rounded-xl border bg-card p-5" aria-busy="true">
       <Skeleton className="mb-4 h-5 w-40" />
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 py-3">
+      {skeletonKeys(3).map(key => (
+        <div key={key} className="flex items-center gap-4 py-3">
           <Skeleton className="size-11 rounded-md" />
           <Skeleton className="h-4 flex-1" />
         </div>

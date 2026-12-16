@@ -1,19 +1,23 @@
-import type { Page } from '@playwright/test';
 import { createECDH, randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { createServer } from 'node:net';
+
+import type { Page } from '@playwright/test';
+
 import { expect, startNotice, test } from './fixtures';
 
-function stubPushManager(page: Page, endpoint: string) {
-  return page.addInitScript(endpoint => {
+async function stubPushManager(page: Page, endpoint: string) {
+  return page.addInitScript(stubEndpoint => {
     let current: PushSubscription | null = null;
 
     const subscription = {
-      endpoint,
+      endpoint: stubEndpoint,
       toJSON: () => ({
-        endpoint,
+        endpoint: stubEndpoint,
         expirationTime: null,
         keys: { p256dh: `B${'a'.repeat(86)}`, auth: 'b'.repeat(22) },
       }),
+      // oxlint-disable-next-line typescript/require-await
       unsubscribe: async () => {
         current = null;
 
@@ -21,7 +25,9 @@ function stubPushManager(page: Page, endpoint: string) {
       },
     } as unknown as PushSubscription;
 
+    // oxlint-disable-next-line typescript/require-await
     PushManager.prototype.subscribe = async () => (current = subscription);
+    // oxlint-disable-next-line typescript/require-await
     PushManager.prototype.getSubscription = async () => current;
 
     Object.defineProperty(Notification, 'permission', { get: () => 'default' });
@@ -36,7 +42,7 @@ test('a reader subscribes this device to notifications, once, and unsubscribes i
 
   await stubPushManager(page, endpoint);
 
-  const rows = () => db.pushSubscription.count({ where: { endpoint } });
+  const rows = async () => db.pushSubscription.count({ where: { endpoint } });
 
   await page.goto('/artworks');
 
@@ -81,7 +87,9 @@ test('a device whose push service is unknown is not subscribed', async ({ page, 
 
   await expect(page.getByRole('button', { name: 'Me prévenir' })).toBeVisible();
 
-  expect(await db.pushSubscription.count({ where: { endpoint } })).toBe(0);
+  const remaining = await db.pushSubscription.findFirst({ where: { endpoint } });
+
+  expect(remaining).toBeNull();
 });
 
 test('a writer publishes without waiting for a push service that does not answer', async ({
@@ -90,9 +98,14 @@ test('a writer publishes without waiting for a push service that does not answer
   db,
 }) => {
   let connections = 0;
-  const stalled = createServer(() => connections++);
 
-  await new Promise<void>(resolve => stalled.listen(0, '127.0.0.1', resolve));
+  const stalled = createServer(() => {
+    connections += 1;
+  });
+
+  stalled.listen(0, '127.0.0.1');
+
+  await once(stalled, 'listening');
 
   const { port } = stalled.address() as { port: number };
   const endpoint = `https://127.0.0.1:${port}/e2e-${Date.now()}`;
@@ -112,7 +125,7 @@ test('a writer publishes without waiting for a push service that does not answer
 
     await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-    await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5000 });
 
     await expect.poll(() => connections).toBe(1);
   } finally {
@@ -142,7 +155,7 @@ test('a reader hides the invitation for good and keeps the bell', async ({ page 
 
 test('a browser without the Push API gets no invitation and no bell', async ({ page }) => {
   await page.addInitScript(() => {
-    Reflect.deleteProperty(window, 'PushManager');
+    Reflect.deleteProperty(globalThis, 'PushManager');
   });
 
   await page.goto('/artworks');
@@ -189,7 +202,7 @@ test('a reader who blocked notifications reads why in the bell, not in the list'
 
   await page.getByRole('button', { name: 'Notifications' }).click();
 
-  await expect(page.getByText(/Vous avez bloqué les notifications d’ArtNote/)).toBeVisible();
+  await expect(page.getByText(/Vous avez bloqué les notifications d’ArtNote/u)).toBeVisible();
 
   await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
 

@@ -1,4 +1,4 @@
-import type * as GeoJSON from 'geojson';
+import type { FeatureCollection, Point } from 'geojson';
 
 /** What the map needs of a place: where it is and how many published notices it has. */
 export interface MapPoint {
@@ -28,12 +28,14 @@ export function placesToGeoJSON(places: MapPoint[]) {
       geometry: { type: 'Point', coordinates: [place.longitude, place.latitude] },
       properties: { placeId: place.id, noticeCount: place.noticeCount },
     })),
-  } satisfies GeoJSON.FeatureCollection<GeoJSON.Point, { placeId: string; noticeCount: number }>;
+  } satisfies FeatureCollection<Point, { placeId: string; noticeCount: number }>;
 }
 
 /** The smallest box holding every place, as `[[west, south], [east, north]]`; null without places. */
 export function placesBounds(places: Pick<MapPoint, 'latitude' | 'longitude'>[]) {
-  if (places.length === 0) return null;
+  if (places.length === 0) {
+    return null;
+  }
 
   const longitudes = places.map(place => place.longitude);
   const latitudes = places.map(place => place.latitude);

@@ -1,6 +1,7 @@
+import { Frame } from 'lucide-react';
+
 import { cn } from '@/lib/utils';
 import type { ArtworkImage } from '@/schemas/artwork-image';
-import { Frame } from 'lucide-react';
 
 interface PaintingProps {
   image: ArtworkImage['image'] | undefined;
@@ -38,14 +39,12 @@ export function Painting({
           alt={decorative || thumbnail ? '' : image.alt || title}
           width={image.width ?? undefined}
           height={image.height ?? undefined}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'auto'}
+          loading={priority === true ? 'eager' : 'lazy'}
+          fetchPriority={priority === true ? 'high' : 'auto'}
           decoding="async"
           className={cn(
-            'h-auto max-h-full w-auto max-w-full object-contain',
-            thumbnail
-              ? 'shadow-sm'
-              : 'shadow-[0_10px_24px_-8px_oklch(0.2_0.02_288/0.45),0_2px_6px_oklch(0.2_0.02_288/0.2)]',
+            'size-auto max-h-full max-w-full object-contain',
+            thumbnail ? 'shadow-sm' : 'shadow-painting',
             imgClassName,
           )}
         />

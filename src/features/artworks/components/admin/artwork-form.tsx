@@ -1,4 +1,8 @@
-import { useConfirm } from '@/components/confirm-dialog';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
+import { useRef } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -10,7 +14,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
-import { NoticeTextEditor } from './notice-text-editor';
 import {
   Select,
   SelectContent,
@@ -18,37 +21,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useConfirm } from '@/components/use-confirm';
+import { createArtwork, updateArtwork } from '@/features/artworks/actions/artwork-mutations';
+import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+import { editorValues } from '@/features/artworks/lib/editor-values';
 import { runMutation } from '@/lib/run-mutation';
-import { type Artwork } from '@/schemas/artwork/artwork';
+import type { Artwork } from '@/schemas/artwork/artwork';
 import {
   ArtworkEditorSchema,
   type ArtworkEditorValues,
   toArtworkForm,
 } from '@/schemas/artwork/form';
 import { ArtworkStatusSchema } from '@/schemas/enums';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
-import { useRef } from 'react';
-import { useForm, useWatch, type Control } from 'react-hook-form';
-import { createArtwork, updateArtwork } from '../../actions/artwork-mutations';
-import { ARTWORK_STATUS } from '../../lib/artwork-status';
-import { ArtistSelector } from './artist-selector';
-import { ImageUpload } from './image-upload';
-import { PlaceSelector } from './place-selector';
 
-const editorValues = (artwork?: Artwork) =>
-  ({
-    title: artwork?.title ?? '',
-    creationYear: artwork?.creationYear ?? null,
-    medium: artwork?.medium ?? null,
-    dimensions: artwork?.dimensions ?? null,
-    notice: artwork?.notice ?? null,
-    sources: artwork?.sources ?? null,
-    status: artwork?.status ?? ArtworkStatusSchema.enum.DRAFT,
-    images: artwork?.images ?? [],
-    artists: artwork?.artists.map(credit => credit.artist) ?? [],
-    place: artwork?.place ?? null,
-  }) satisfies ArtworkEditorValues;
+import { ArtistSelector } from './artist-selector';
+import { OptionalTextField, FormSection } from './form-fields';
+import { ImageUpload } from './image-upload';
+import { NoticeTextEditor } from './notice-text-editor';
+import { PlaceSelector } from './place-selector';
 
 /** The notice editor; without `artwork`, it creates a new notice. */
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
@@ -68,7 +58,9 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
 
   useBlocker({
     shouldBlockFn: async () => {
-      if (saved.current || !form.formState.isDirty) return false;
+      if (saved.current || !form.formState.isDirty) {
+        return false;
+      }
 
       const leave = await confirm({
         title: 'Quitter sans enregistrer ?',
@@ -99,13 +91,21 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
       },
     );
 
-    if (saved.current) await navigate({ to: '/dashboard/artworks' });
+    if (saved.current) {
+      await navigate({ to: '/dashboard/artworks' });
+    }
   };
+
+  const submitLabel = artwork ? 'Mettre à jour' : 'Créer la notice';
 
   return (
     <Form {...form}>
-      <form onSubmit={event => void form.handleSubmit(handleSubmit)(event)}>
-        <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <form
+        onSubmit={event => {
+          void form.handleSubmit(handleSubmit)(event);
+        }}
+      >
+        <div className="grid items-start gap-6 @4xl:grid-cols-editor">
           <div className="space-y-6">
             <FormSection title="Notice">
               <FormField
@@ -115,11 +115,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                   <FormItem>
                     <FormLabel>Titre *</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Titre de l’œuvre"
-                        className="h-12 font-serif text-xl italic md:h-12 md:text-xl"
-                        {...field}
-                      />
+                      <Input placeholder="Titre de l’œuvre" variant="title" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -268,70 +264,19 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => void navigate({ to: '/dashboard/artworks' })}
+              onClick={() => {
+                void navigate({ to: '/dashboard/artworks' });
+              }}
               disabled={isSubmitting}
             >
               Annuler
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Enregistrement…' : artwork ? 'Mettre à jour' : 'Créer la notice'}
+              {isSubmitting ? 'Enregistrement…' : submitLabel}
             </Button>
           </div>
         </div>
       </form>
     </Form>
-  );
-}
-
-function OptionalTextField({
-  control,
-  name,
-  label,
-  placeholder,
-}: {
-  control: Control<ArtworkEditorValues>;
-  name: 'creationYear' | 'medium' | 'dimensions';
-  label: string;
-  placeholder: string;
-}) {
-  return (
-    <FormField
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <FormControl>
-            <Input
-              placeholder={placeholder}
-              {...field}
-              value={field.value ?? ''}
-              onChange={event => field.onChange(event.target.value || null)}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-function FormSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="space-y-5 rounded-xl border bg-card p-5 shadow-xs sm:p-6">
-      <div>
-        <h2 className="font-semibold">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {children}
-    </section>
   );
 }

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -6,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useState } from 'react';
+
 import { ForgotPasswordForm } from './forgot-password-form';
 import { SignInForm } from './sign-in-form';
 import { SignUpForm } from './sign-up-form';
@@ -21,13 +23,17 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         sheetOnMobile
-        className="gap-6 sm:max-w-[420px]"
+        className="gap-6 sm:max-w-105"
         onOpenAutoFocus={event => {
-          if (!window.matchMedia('(pointer: coarse)').matches) return;
+          if (!globalThis.matchMedia('(pointer: coarse)').matches) {
+            return;
+          }
 
           event.preventDefault();
 
-          (event.currentTarget as HTMLElement).focus();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
         }}
       >
         <AuthDialogBody onSuccess={() => onOpenChange(false)} />
@@ -37,6 +43,12 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
 }
 
 type Mode = 'signin' | 'signup' | 'forgot';
+
+const SWITCH_LABELS: Record<Mode, string> = {
+  signin: 'Créer un compte',
+  signup: 'Se connecter',
+  forgot: 'Retour à la connexion',
+};
 
 const headings: Record<Mode, { title: string; description: string }> = {
   signin: { title: 'Se connecter', description: 'Retrouvez votre compte ArtNote.' },
@@ -74,15 +86,11 @@ function AuthDialogBody({ onSuccess }: { onSuccess: () => void }) {
         {mode === 'signin' && 'Pas encore de compte ? '}
         {mode === 'signup' && 'Déjà un compte ? '}
         <Button
-          variant="link"
+          variant="link-strong"
           onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-          className="h-auto p-0 text-sm font-semibold"
+          className="h-auto p-0"
         >
-          {mode === 'signin'
-            ? 'Créer un compte'
-            : mode === 'signup'
-              ? 'Se connecter'
-              : 'Retour à la connexion'}
+          {SWITCH_LABELS[mode]}
         </Button>
       </p>
     </>

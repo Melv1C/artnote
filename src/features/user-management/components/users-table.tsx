@@ -1,26 +1,29 @@
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { UserAvatar } from '@/components/user-avatar';
-import { formatShortDate } from '@/lib/text/format';
-import { cn } from '@/lib/utils';
-import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
-import { UserRoleSchema } from '@/schemas/enums';
-import type { User } from '@/schemas/user/user';
 import {
   createPaginatedRowModel,
   createSortedRowModel,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
   useTable,
-  type Column,
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
 import { useState } from 'react';
-import { ACCOUNT_STATUS_LABELS, accountStatus, USER_ROLE_LABELS } from '../lib/user-accounts';
+
+import { Badge } from '@/components/ui/badge';
+import { UserAvatar } from '@/components/user-avatar';
+import { ACCOUNT_STATUS_LABELS, accountStatus } from '@/features/user-management/lib/user-accounts';
+import { DASHBOARD_PAGE_SIZE } from '@/lib/db/pagination';
+import { formatShortDate } from '@/lib/text/format';
+import { UserRoleSchema } from '@/schemas/enums';
+import type { User } from '@/schemas/user/user';
+
+import { RoleBadge } from './role-badge';
+import { SortableHeader } from './sortable-header';
 import { UserRowActions } from './user-row-actions';
 
 const features = tableFeatures({
@@ -28,44 +31,21 @@ const features = tableFeatures({
   rowSortingFeature,
   paginatedRowModel: createPaginatedRowModel(),
   sortedRowModel: createSortedRowModel(),
-  sortFns,
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    basic: sortFn_basic,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 });
 
-type Features = typeof features;
-
-function SortableHeader({ column, label }: { column: Column<Features, User>; label: string }) {
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-3 h-8 text-xs font-medium text-muted-foreground"
-      onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-    >
-      {label}
-      <ArrowUpDown className="size-3.5" />
-    </Button>
-  );
-}
-
-function RoleBadge({ role, className }: { role: User['role']; className?: string }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        role === UserRoleSchema.enum.admin && 'border-primary/30 text-primary',
-        className,
-      )}
-    >
-      {USER_ROLE_LABELS[role]}
-    </Badge>
-  );
-}
+export type Features = typeof features;
 
 const columns: ColumnDef<Features, User>[] = [
   {
     accessorKey: 'name',
     header: ({ column }) => <SortableHeader column={column} label="Nom" />,
-    meta: { className: 'whitespace-normal' },
+    meta: { layout: { wrap: true } },
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
         <UserAvatar user={row.original} />
@@ -91,19 +71,19 @@ const columns: ColumnDef<Features, User>[] = [
   {
     accessorKey: 'email',
     header: ({ column }) => <SortableHeader column={column} label="Email" />,
-    meta: { className: 'hidden @4xl:table-cell' },
+    meta: { layout: { from: '4xl' } },
     cell: ({ row }) => <div className="lowercase">{row.original.email}</div>,
   },
   {
     id: 'role',
     header: 'Rôle',
-    meta: { className: 'hidden @lg:table-cell' },
+    meta: { layout: { from: 'lg' } },
     cell: ({ row }) => <RoleBadge role={row.original.role} />,
   },
   {
     id: 'emailVerified',
     header: 'Email vérifié',
-    meta: { className: 'hidden @5xl:table-cell' },
+    meta: { layout: { from: '5xl' } },
     cell: ({ row }) =>
       row.original.emailVerified ? (
         <span className="text-sm">Vérifié</span>
@@ -114,7 +94,7 @@ const columns: ColumnDef<Features, User>[] = [
   {
     id: 'status',
     header: 'Statut',
-    meta: { className: 'hidden @4xl:table-cell' },
+    meta: { layout: { from: '4xl' } },
     cell: ({ row }) => {
       const status = accountStatus(row.original);
 
@@ -128,13 +108,13 @@ const columns: ColumnDef<Features, User>[] = [
   {
     accessorKey: 'createdAt',
     header: ({ column }) => <SortableHeader column={column} label="Date d’inscription" />,
-    meta: { className: 'hidden @2xl:table-cell' },
+    meta: { layout: { from: '2xl' } },
     cell: ({ row }) => formatShortDate(row.original.createdAt),
   },
   {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { className: 'w-14 text-right' },
+    meta: { layout: { actions: true } },
     cell: ({ row }) => <UserRowActions user={row.original} />,
   },
 ];

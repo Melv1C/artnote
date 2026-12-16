@@ -1,8 +1,10 @@
 import { createEmailVerificationToken } from 'better-auth/api';
-import { E2E_SERVER_ENV } from '../scripts/e2e-env';
+
+import { E2E_SERVER_ENV } from '~/scripts/e2e-env';
+
 import { expect, PASSWORD, test, users } from './fixtures';
 
-const SENT = (email: string) =>
+const sentMessage = (email: string) =>
   `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
 
 async function confirmationLink(
@@ -38,7 +40,7 @@ test('a new reader confirms their address before signing in', async ({ page, db 
 
   await dialog.getByRole('button', { name: 'Créer le compte' }).click();
 
-  await expect(dialog.getByText(SENT(email))).toBeVisible();
+  await expect(dialog.getByText(sentMessage(email))).toBeVisible();
 
   const session = await page.request.get('/api/auth/get-session');
 
@@ -52,7 +54,7 @@ test('a new reader confirms their address before signing in', async ({ page, db 
 
   await dialog.getByRole('button', { name: 'Se connecter' }).click();
 
-  await expect(dialog.getByText(SENT(email))).toBeVisible();
+  await expect(dialog.getByText(sentMessage(email))).toBeVisible();
 
   const user = await db.user.findUniqueOrThrow({ where: { email } });
 
@@ -60,11 +62,13 @@ test('a new reader confirms their address before signing in', async ({ page, db 
 
   await expect(page.getByText('Adresse email confirmée')).toBeVisible();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/$/u);
 
   await expect(page.getByRole('button', { name: 'Compte de Lectrice à confirmer' })).toBeVisible();
 
-  expect((await db.user.findUniqueOrThrow({ where: { email } })).emailVerified).toBe(true);
+  const { emailVerified } = await db.user.findUniqueOrThrow({ where: { email } });
+
+  expect(emailVerified).toBe(true);
 });
 
 test('a wrong or expired confirmation link tells the reader to sign in', async ({ page }) => {
@@ -76,7 +80,7 @@ test('a wrong or expired confirmation link tells the reader to sign in', async (
 
   await expect(page.getByText(expired)).toBeVisible();
 
-  const user = users.user;
+  const { user } = users;
 
   await page.goto(await confirmationLink(E2E_SERVER_ENV.BETTER_AUTH_SECRET, user, -60));
 

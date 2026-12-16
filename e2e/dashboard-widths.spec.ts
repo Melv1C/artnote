@@ -1,5 +1,6 @@
-import { expect, notices, places, startNotice, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
+
+import { expect, notices, places, startNotice, test } from './fixtures';
 
 async function expectNoSidewaysScroll(page: Page) {
   const overflows = await page.evaluate(() =>
@@ -20,7 +21,9 @@ const LISTS = [
 ];
 
 async function widthOf(locator: Locator) {
-  return (await locator.boundingBox())?.width ?? 0;
+  const box = await locator.boundingBox();
+
+  return box?.width ?? 0;
 }
 
 for (const { label, viewport, phone } of [
@@ -61,7 +64,7 @@ for (const { label, viewport, phone } of [
         await expectNoSidewaysScroll(page);
 
         await expect
-          .poll(() => widthOf(page.getByRole('textbox', { name: search })))
+          .poll(async () => widthOf(page.getByRole('textbox', { name: search })))
           .toBeGreaterThanOrEqual(200);
       });
     }
@@ -108,7 +111,7 @@ test('an admin reads a long notice title in full, with its date, on every width 
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   try {
     const list = page.getByRole('table', { name: 'Mes notices' });
@@ -117,7 +120,7 @@ test('an admin reads a long notice title in full, with its date, on every width 
     for (const width of [390, 768, 1024, 1100, 1180, 1226, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
 
-      await expect(row.getByText(/il y a/).filter({ visible: true }), `${width}px`).toHaveCount(1);
+      await expect(row.getByText(/il y a/u).filter({ visible: true }), `${width}px`).toHaveCount(1);
 
       const cut = await list
         .locator('a.work-title')
@@ -141,7 +144,7 @@ test('an admin reads a long notice title in full, with its date, on every width 
 
     const cutOnHome = await recent
       .locator('.work-title')
-      .evaluateAll(titles => titles.filter(title => title.scrollWidth > title.clientWidth).length);
+      .evaluateAll(titles => titles.filter(cut => cut.scrollWidth > cut.clientWidth).length);
 
     expect(cutOnHome, 'titles cut on the dashboard home').toBe(0);
   } finally {

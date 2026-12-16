@@ -1,10 +1,11 @@
-import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { artistFullName } from '@/features/artists/lib/artist-name';
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+
 import { artistNames, mainImage } from './artwork-display';
 import { noticeSummary } from './notice-description';
 import { noticePath } from './notice-slug';
 
-type FeedNotice = {
+interface FeedNotice {
   id: string;
   title: string;
   notice: string | null;
@@ -14,7 +15,7 @@ type FeedNotice = {
     isMain: boolean;
     image: { url: string; size: number | null; mimeType: string | null };
   }[];
-};
+}
 
 const XML_ENTITIES: Record<string, string> = {
   '&': '&amp;',
@@ -23,7 +24,7 @@ const XML_ENTITIES: Record<string, string> = {
   '"': '&quot;',
 };
 
-const escapeXml = (text: string) => text.replace(/[&<>"]/g, char => XML_ENTITIES[char]!);
+const escapeXml = (text: string) => text.replaceAll(/[&<>"]/gu, char => XML_ENTITIES[char]);
 const tag = (name: string, text: string) => `<${name}>${escapeXml(text)}</${name}>`;
 
 function itemXml(siteUrl: string, notice: FeedNotice) {
@@ -53,7 +54,7 @@ export function feedXml(siteUrl: string, notices: FeedNotice[]) {
     tag('link', new URL('/', siteUrl).toString()),
     tag('description', SITE_DESCRIPTION),
     tag('language', 'fr-BE'),
-    ...(notices[0] ? [tag('lastBuildDate', notices[0].publishedAt.toUTCString())] : []),
+    ...notices.slice(0, 1).map(latest => tag('lastBuildDate', latest.publishedAt.toUTCString())),
     ...notices.map(notice => itemXml(siteUrl, notice)),
   ];
 

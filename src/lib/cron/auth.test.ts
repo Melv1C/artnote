@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { isAuthorizedCronRequest } from './auth';
 
 const request = (authorization?: string) =>
@@ -6,7 +7,7 @@ const request = (authorization?: string) =>
     headers: authorization ? { authorization } : {},
   });
 
-describe('isAuthorizedCronRequest', () => {
+describe(isAuthorizedCronRequest, () => {
   it('accepts the configured bearer token', () => {
     expect(
       isAuthorizedCronRequest(request('Bearer s3cret-token-value'), 's3cret-token-value'),

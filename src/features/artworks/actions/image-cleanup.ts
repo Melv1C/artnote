@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only';
-import { deletePublicImage } from '@/lib/image/upload';
+import { ARTWORK_IMAGE_FOLDER } from '@/features/artworks/lib/image-folder';
 import { prisma } from '@/lib/db/prisma';
-import { ARTWORK_IMAGE_FOLDER } from '../lib/image-folder';
+import { deletePublicImage } from '@/lib/image/upload';
 
 const UNUSED_IMAGE_GRACE_MS = 24 * 60 * 60 * 1000;
 
@@ -17,13 +17,21 @@ export async function deleteUnusedImages() {
 
   const images = await prisma.image.findMany({ where: unused, select: { id: true, url: true } });
 
+  const counts = await Promise.all(
+    images.map(async image => {
+      if (!(await deletePublicImage(ARTWORK_IMAGE_FOLDER, image.url))) {
+        return 0;
+      }
+
+      const { count } = await prisma.image.deleteMany({ where: { id: image.id, ...unused } });
+
+      return count;
+    }),
+  );
+
   let deleted = 0;
 
-  for (const image of images) {
-    if (!(await deletePublicImage(ARTWORK_IMAGE_FOLDER, image.url))) continue;
-
-    const { count } = await prisma.image.deleteMany({ where: { id: image.id, ...unused } });
-
+  for (const count of counts) {
     deleted += count;
   }
 

@@ -1,11 +1,12 @@
-import { IMAGE_FORMATS } from '@/schemas/image/limits';
+import { Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { uploadAvatar } from '@/features/profile/actions/profile-mutations';
 import { runMutation } from '@/lib/run-mutation';
-import { uploadAvatar } from '../actions/profile-mutations';
-import { Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { IMAGE_FORMATS } from '@/schemas/image/limits';
 
 export function AvatarUpload({ user }: { user: { name: string; image?: string | null } }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -16,7 +17,9 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
-    if (!file) return;
+    if (!file) {
+      return;
+    }
 
     const formData = new FormData();
 
@@ -37,17 +40,21 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
 
     setIsUploading(false);
 
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   return (
     <div className="flex flex-col items-center space-y-4">
-      <UserAvatar user={user} src={preview} className="size-24 *:text-lg" />
+      <UserAvatar user={user} src={preview} size="lg" />
       <input
         type="file"
         accept={Object.keys(IMAGE_FORMATS).join(',')}
         ref={fileInputRef}
-        onChange={handleFileChange}
+        onChange={event => {
+          void handleFileChange(event);
+        }}
         className="hidden"
       />
       <Button
@@ -56,7 +63,7 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
       >
-        <Upload className="mr-2 h-4 w-4" />
+        <Upload className="mr-2 size-4" />
         {isUploading ? 'Envoi…' : 'Changer'}
       </Button>
     </div>

@@ -17,7 +17,7 @@ test('a writer leaving an unsaved notice is asked first', async ({ page, signIn 
 
   await dialog.getByRole('button', { name: 'Annuler' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/u);
 
   await expect(page.getByLabel('Titre *', { exact: true })).toHaveValue(
     'Brouillon jamais enregistré',
@@ -27,5 +27,5 @@ test('a writer leaving an unsaved notice is asked first', async ({ page, signIn 
 
   await dialog.getByRole('button', { name: 'Quitter sans enregistrer' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 });

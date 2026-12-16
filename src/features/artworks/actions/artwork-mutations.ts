@@ -1,19 +1,21 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+import { getRequestHeader } from '@tanstack/react-start/server';
+
+import { nextPublishedAt, ownedBy } from '@/features/artworks/lib/artwork-status';
+import { clientIpFrom } from '@/features/artworks/lib/view-count';
 import { notifySubscribers } from '@/features/notifications/actions/notify-subscribers';
 import { isNewPublication } from '@/features/notifications/lib/notice-notification';
 import { termIdsIn } from '@/features/terms/lib/term-ids';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
-import { env } from '@/lib/env/env';
 import { prisma } from '@/lib/db/prisma';
+import { env } from '@/lib/env/env';
+import { z } from '@/lib/zod';
 import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork/form';
 import { emptyToNull, IdSchema } from '@/schemas/common';
 import { type ArtworkStatus, ArtworkStatusSchema } from '@/schemas/enums';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { getRequestHeader } from '@tanstack/react-start/server';
-import { z } from '@/lib/zod';
-import { nextPublishedAt, ownedBy } from '../lib/artwork-status';
-import { clientIpFrom } from '../lib/view-count';
+
 import { recordView } from './view-count';
 
 async function findOwnArtwork(artworkId: string, userId: string) {
@@ -22,7 +24,9 @@ async function findOwnArtwork(artworkId: string, userId: string) {
     select: { id: true, publishedAt: true },
   });
 
-  if (!artwork) throw notFound();
+  if (!artwork) {
+    throw notFound();
+  }
 
   return artwork;
 }
@@ -57,7 +61,9 @@ function publication(status: ArtworkStatus, previous: Date | null) {
   return {
     publishedAt,
     notify: (artworkId: string) => {
-      if (isNewPublication(previous, publishedAt)) void notifySubscribers(artworkId);
+      if (isNewPublication(previous, publishedAt)) {
+        void notifySubscribers(artworkId);
+      }
     },
   };
 }
@@ -150,7 +156,9 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
       include: { artists: true, images: true },
     });
 
-    if (!original) throw notFound();
+    if (!original) {
+      throw notFound();
+    }
 
     return prisma.$transaction(async tx => {
       const copy = await tx.artwork.create({

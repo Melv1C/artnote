@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { recordNoticeView } from '../actions/artwork-mutations';
-import { VIEW_DEDUPLICATION_WINDOW_MS } from '../lib/view-count';
+
+import { recordNoticeView } from '@/features/artworks/actions/artwork-mutations';
+import { VIEW_DEDUPLICATION_WINDOW_MS } from '@/features/artworks/lib/view-count';
 
 const lastRecordedAt = new Map<string, number>();
 
@@ -9,14 +10,22 @@ export function useRecordNoticeView(artworkId: string) {
   useEffect(() => {
     const now = Date.now();
 
-    if (now - (lastRecordedAt.get(artworkId) ?? 0) < VIEW_DEDUPLICATION_WINDOW_MS) return;
+    if (now - (lastRecordedAt.get(artworkId) ?? 0) < VIEW_DEDUPLICATION_WINDOW_MS) {
+      return;
+    }
 
     lastRecordedAt.set(artworkId, now);
 
-    recordNoticeView({ data: artworkId }).catch(error => {
-      lastRecordedAt.delete(artworkId);
-
-      console.error('Recording notice view failed:', error);
-    });
+    void record(artworkId);
   }, [artworkId]);
+}
+
+async function record(artworkId: string) {
+  try {
+    await recordNoticeView({ data: artworkId });
+  } catch (error) {
+    lastRecordedAt.delete(artworkId);
+
+    console.error('Recording notice view failed:', error);
+  }
 }

@@ -1,21 +1,22 @@
 import { test as base, expect, type APIResponse, type Page } from '@playwright/test';
-import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data/users';
-import type { E2eEnv } from '../scripts/e2e-env';
-import { createPrismaClient } from '../src/lib/db/client';
 
-export { seedArtists as artists } from '../prisma/seed-data/artists';
+import { createPrismaClient } from '@/lib/db/client';
+import { SEED_PASSWORD, seedUsers } from '~/prisma/seed-data/users';
+import type { E2eEnv } from '~/scripts/e2e-env';
+
+export { seedArtists as artists } from '~/prisma/seed-data/artists';
 
 export {
   seedNotices as notices,
   seedImages as images,
   seedLambDetail as lambDetail,
-} from '../prisma/seed-data/notices';
+} from '~/prisma/seed-data/notices';
 
-export { seedPlaces as places } from '../prisma/seed-data/places';
+export { seedPlaces as places } from '~/prisma/seed-data/places';
 
-export { seedTerms as terms } from '../prisma/seed-data/terms';
+export { seedTerms as terms } from '~/prisma/seed-data/terms';
 
-export { SEED_PASSWORD as PASSWORD, seedUsers as users } from '../prisma/seed-data/users';
+export { SEED_PASSWORD as PASSWORD, seedUsers as users } from '~/prisma/seed-data/users';
 
 /** A 3×2 PNG to upload. */
 export const PIXEL = Buffer.from(
@@ -92,7 +93,7 @@ export const test = base.extend<
   },
 
   attemptSignIn: async ({ page, baseURL }, provide) => {
-    await provide(account => {
+    await provide(async account => {
       const { email, password } =
         typeof account === 'string'
           ? { email: accounts[account], password: SEED_PASSWORD }
@@ -149,6 +150,7 @@ export const test = base.extend<
 
 /** Wait until React has hydrated the page: a click or a keystroke before it is lost. */
 export async function waitForHydration(page: Page) {
+  // oxlint-disable-next-line playwright/no-networkidle -- Suspense content streams in after the load event
   await page.waitForLoadState('networkidle');
 
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
@@ -176,4 +178,4 @@ export async function startNotice(page: Page, title: string, { published = false
   }
 }
 
-export { expect };
+export { expect } from '@playwright/test';

@@ -1,3 +1,6 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
@@ -6,11 +9,9 @@ import { idsContainingWords } from '@/lib/db/text-search';
 import { ArtistSchema, ArtistWithRelationsSchema } from '@/schemas/artist/artist';
 import { ArtistFiltersSchema } from '@/schemas/artist/filters';
 import { IdSchema } from '@/schemas/common';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
 
 const artistInclude = {
-  artworks: { select: { artwork: { select: { title: true } } } },
+  artworks: { select: { artwork: { select: { id: true, title: true } } } },
 } satisfies Prisma.ArtistInclude;
 
 export const fetchArtists = createServerFn({ method: 'GET' })
@@ -47,7 +48,9 @@ export const fetchArtist = createServerFn({ method: 'GET' })
   .handler(async ({ data: artistId }) => {
     const artist = await prisma.artist.findUnique({ where: { id: artistId } });
 
-    if (!artist) throw notFound();
+    if (!artist) {
+      throw notFound();
+    }
 
     return ArtistSchema.parse(artist);
   });

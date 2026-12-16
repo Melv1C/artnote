@@ -1,18 +1,26 @@
-import { Button } from '@/components/ui/button';
-import { AuthDialog } from '@/features/auth/components/auth-dialog';
-import { useAuth } from '@/features/auth/hooks/use-auth';
-import { runMutation } from '@/lib/run-mutation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 import { useState } from 'react';
-import { saveArtwork, unsaveArtwork } from '../actions/saved-artwork-mutations';
-import { savedArtworkKeys, useIsArtworkSaved } from '../hooks/use-saved-artwork';
+
+import { Button } from '@/components/ui/button';
+import { AuthDialog } from '@/features/auth/components/auth-dialog';
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import {
+  saveArtwork,
+  unsaveArtwork,
+} from '@/features/saved-notices/actions/saved-artwork-mutations';
+import {
+  savedArtworkKeys,
+  useIsArtworkSaved,
+} from '@/features/saved-notices/hooks/use-saved-artwork';
+import { runMutation } from '@/lib/run-mutation';
 
 /** Save the notice for the signed-in account, or remove it. Signed out, it opens the sign-in. */
 export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
   const { user, isLoading } = useAuth();
   const queryClient = useQueryClient();
-  const { data: isSaved, isPending } = useIsArtworkSaved(user?.id, artworkId);
+  const { data: saved, isPending } = useIsArtworkSaved(user?.id, artworkId);
+  const isSaved = saved === true;
   const [isSaving, setIsSaving] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
@@ -45,9 +53,11 @@ export function SaveNoticeButton({ artworkId }: { artworkId: string }) {
     <>
       <Button
         variant="outline"
-        className="rounded-full"
-        onClick={toggle}
-        disabled={isLoading || (!!user && isPending) || isSaving}
+        shape="pill"
+        onClick={() => {
+          void toggle();
+        }}
+        disabled={isLoading || (Boolean(user) && isPending) || isSaving}
       >
         {isSaved ? <BookmarkCheck /> : <Bookmark />}
         {isSaved ? 'Enregistrée' : 'Enregistrer'}

@@ -1,3 +1,6 @@
+import { Check, ChevronsUpDown } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Command,
@@ -8,13 +11,11 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { usePlaceOptions } from '@/features/places/hooks/use-places';
 import { placeLocality } from '@/features/places/lib/place-display';
 import { useDebounce } from '@/hooks/use-debounce';
 import { cn } from '@/lib/utils';
 import type { ArtworkEditorValues } from '@/schemas/artwork/form';
-import { Check, ChevronsUpDown } from 'lucide-react';
-import { useState } from 'react';
-import { usePlaceOptions } from '@/features/places/hooks/use-places';
 
 type SelectedPlace = ArtworkEditorValues['place'];
 
@@ -44,16 +45,11 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
     <div>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full justify-between font-normal"
-          >
+          <Button variant="field" className="w-full justify-between">
             <span className="truncate">
               {selectedPlace ? placeLabel(selectedPlace) : 'Sélectionner un lieu…'}
             </span>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">
@@ -74,7 +70,7 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
                   >
                     <Check
                       className={cn(
-                        'mr-2 h-4 w-4',
+                        'mr-2 size-4',
                         selectedPlace?.id === place.id ? 'opacity-100' : 'opacity-0',
                       )}
                     />

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { linkHref, shortenAddressLinks } from './rich-text-links';
 
-describe('shortenAddressLinks', () => {
+describe(shortenAddressLinks, () => {
   it('shows a link whose text is its address as the site it points to', () => {
     const html =
       '<p>Maison des Géants, [<a target="_blank" href="https://maisondesgeants.lescollections.be/index.php/Detail/objects/286">https://maisondesgeants.lescollections.be/index.php/Detail/objects/286</a>].</p>';
@@ -32,7 +33,7 @@ describe('shortenAddressLinks', () => {
   });
 });
 
-describe('linkHref', () => {
+describe(linkHref, () => {
   it('opens an address typed without its protocol over https', () => {
     expect(linkHref('  kikirpa.be/fr ')).toBe('https://kikirpa.be/fr');
   });

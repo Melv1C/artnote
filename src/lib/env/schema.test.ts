@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { parseEnv } from './schema';
 
 const DATABASE = { PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote' };
 
-describe('parseEnv', () => {
+describe(parseEnv, () => {
   it('fills development defaults', () => {
     const env = parseEnv(DATABASE);
 
     expect(env.BASE_URL).toBe('http://localhost:3000');
-    expect(env.BETTER_AUTH_SECRET).toBeTruthy();
+    expect(env.BETTER_AUTH_SECRET.length).toBeGreaterThan(0);
     expect(env.CRON_SECRET).toBeUndefined();
   });
 
   it('refuses a production server without an auth secret', () => {
-    expect(() => parseEnv({ ...DATABASE, NODE_ENV: 'production' })).toThrow(/BETTER_AUTH_SECRET/);
+    expect(() => parseEnv({ ...DATABASE, NODE_ENV: 'production' })).toThrow(/BETTER_AUTH_SECRET/u);
 
     expect(
       parseEnv({ ...DATABASE, NODE_ENV: 'production', BETTER_AUTH_SECRET: 'a-real-secret' }),
@@ -38,7 +39,7 @@ describe('parseEnv', () => {
     );
 
     expect(() => parseEnv({ ...DATABASE, CLIENT_IP_HEADER: 'not a header' })).toThrow(
-      /CLIENT_IP_HEADER/,
+      /CLIENT_IP_HEADER/u,
     );
   });
 
@@ -54,7 +55,7 @@ describe('parseEnv', () => {
       S3_PUBLIC_URL: 'https://files.artnote.melvyn.be/artnote/',
     });
 
-    expect(env.storage).toEqual({
+    expect(env.storage).toStrictEqual({
       endpoint: 'http://artnote-minio:9000',
       bucket: 'artnote',
       accessKeyId: 'artnote-app',
@@ -62,7 +63,7 @@ describe('parseEnv', () => {
       publicUrl: 'https://files.artnote.melvyn.be/artnote',
     });
 
-    expect(() => parseEnv({ ...DATABASE, S3_BUCKET: 'artnote' })).toThrow(/S3_ENDPOINT/);
+    expect(() => parseEnv({ ...DATABASE, S3_BUCKET: 'artnote' })).toThrow(/S3_ENDPOINT/u);
   });
 
   it('turns push on with all three VAPID variables, and off without them or on a preview', () => {
@@ -74,7 +75,7 @@ describe('parseEnv', () => {
 
     expect(parseEnv(DATABASE).push).toBeNull();
 
-    expect(parseEnv({ ...DATABASE, ...vapid }).push).toEqual({
+    expect(parseEnv({ ...DATABASE, ...vapid }).push).toStrictEqual({
       publicKey: 'a-public-key',
       privateKey: 'a-private-key',
       subject: 'mailto:contact@example.com',
@@ -85,11 +86,11 @@ describe('parseEnv', () => {
     ).toBeNull();
 
     expect(() => parseEnv({ ...DATABASE, VAPID_PUBLIC_KEY: 'a-public-key' })).toThrow(
-      /VAPID_PRIVATE_KEY/,
+      /VAPID_PRIVATE_KEY/u,
     );
 
     expect(() => parseEnv({ ...DATABASE, ...vapid, VAPID_SUBJECT: 'contact' })).toThrow(
-      /VAPID_SUBJECT/,
+      /VAPID_SUBJECT/u,
     );
   });
 
@@ -97,6 +98,9 @@ describe('parseEnv', () => {
     expect(parseEnv(DATABASE).ALLOW_INDEXING).toBe(false);
     expect(parseEnv({ ...DATABASE, ALLOW_INDEXING: 'true' }).ALLOW_INDEXING).toBe(true);
     expect(parseEnv({ ...DATABASE, ALLOW_INDEXING: 'false' }).ALLOW_INDEXING).toBe(false);
-    expect(() => parseEnv({ ...DATABASE, ALLOW_INDEXING: 'yes please' })).toThrow(/ALLOW_INDEXING/);
+
+    expect(() => parseEnv({ ...DATABASE, ALLOW_INDEXING: 'yes please' })).toThrow(
+      /ALLOW_INDEXING/u,
+    );
   });
 });

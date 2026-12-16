@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { robotsTag, robotsTxt } from './search-indexing';
 
 describe('search indexing', () => {

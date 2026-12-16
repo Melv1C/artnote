@@ -13,7 +13,9 @@ export async function runMutation(
   try {
     await mutate();
 
-    if (success) toast.success(success);
+    if (success) {
+      toast.success(success);
+    }
 
     return true;
   } catch (error) {

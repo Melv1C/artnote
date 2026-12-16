@@ -187,13 +187,28 @@ Read configuration from `env` (`src/lib/env/env.ts`), never from `process.env`. 
 
 ## Lint
 
-`vp check` runs Oxlint as `vite.config.ts` sets it up; CI fails on any diagnostic.
+`vp check` runs Oxlint as `lint.config.ts` sets it up, type-aware; CI fails on any diagnostic. The rules come in three layers, each in its own file in `lint/`:
 
-- Oxlint's `correctness` category, with the `typescript`, `react`, `unicorn`, `oxc`, `vitest`, `import` and `promise` plugins, type-aware. `vite-plus/prefer-vite-plus-imports` makes tests import from `vite-plus/test`.
-- The pedantic, style and restriction configs of `@interfere/landmines`, every rule an error except `no-scripts-directory` and `package-scripts`, which are off. `test-file-names` is off for `e2e/`.
-- The landmines rules shape the code: no comments except a one-line `// WARNING: …` for a real footgun (put the rationale in the PR), no explicit return types (use `satisfies` for a contract), at most six exports per module, few files per folder and no shared file-name prefix (make a folder), tests beside their module, a blank line between statements. `vp run fix` applies the fixable ones.
-- `src/components/ui/` (shadcn, the map, the rich text editor) is not linted or type-checked by `vp check`; `vp build` still bundles it, without a type check. knip skips it too, because shadcn components export variants the app may not use yet.
-- Lint enforces no boundaries. Keep them by hand: pages, components, hooks and feature `lib/` code never import `@/lib/db/prisma`, `@/lib/auth/server-auth`, `@/lib/auth/session` or `@/lib/env/env`; they reach the server through server functions. Modules that must stay on the server import `@tanstack/react-start/server-only`, so the build fails if one reaches the browser bundle. Type-only imports use `import type`.
+- **Oxlint** (`lint/oxlint.ts`): every category but nursery (correctness, suspicious, pedantic, perf, style, restriction), with the `eslint`, `typescript`, `react`, `unicorn`, `oxc`, `import`, `promise`, `vitest`, `jsx-a11y` and `node` plugins. `OXLINT_OFF` lists the rules that are off: each one contradicts the code style (`func-style`, `no-ternary`, `no-null`, `sort-imports`, which Oxfmt does), or the stack (`react-in-jsx-scope`, `no-nodejs-modules`). `OXLINT_SETTINGS` holds the rule options, such as `max-lines-per-function` at 50 lines and `strict-boolean-expressions` with nullable strings allowed.
+- **Package plugins** (`lint/packages.ts`): the recommended rules of the TanStack Router and Query, Zod and Playwright plugins, `vite-plus/prefer-vite-plus-imports`, better-tailwindcss, `@shadcn/lint`, the leaked-resource rules of `@eslint-react` and `prisma/no-unsafe`.
+- **Landmines** (`lint/landmines.ts`): the `@interfere/landmines` rules that the first two layers do not cover.
+
+Overrides in `lint.config.ts`: tests and `e2e/` relax the unsafe-type rules and the function length; `e2e/` adds the Playwright rules and drops their vitest twins; `public/` (the service worker, no types) drops the unsafe-type rules; `e2e/`, `prisma/` and `scripts/` may `await` in a loop.
+
+What the rules ask of the code:
+
+- No comments except a one-line `// WARNING: …` for a real footgun (put the rationale in the PR) and JSDoc on exports. No explicit return types (use `satisfies` for a contract). At most six exports per module, few files per folder, tests beside their module, a blank line between statements, braces on every `if` and loop.
+- Import across folders through an alias, never `../`: `@/` for `src/`, `~/` for the repository root (`~/prisma/seed-data/users` from `e2e/`). Oxfmt sorts the imports.
+- Restyle a shadcn component through its variants, never its `className`: `<Button variant="ghost-muted" shape="pill">`. `className` may set layout and spacing only. When no variant fits, add one in `src/components/ui/`. A `Skeleton` may also set its shape.
+- No arbitrary Tailwind values (`text-[2.1rem]`) or raw palette colours: use the scale, or a token or utility in `src/styles.css` (`text-title`, `h-map`). No inline styles but CSS custom properties, read by a class (`left-(--region-x)`).
+- Dashboard table columns set their layout in `meta.layout` (`{ from: '2xl' }` shows the column from a 42rem-wide table), not in classes.
+- In unit tests, `describe(fn, …)` names the tested function, and `toStrictEqual` compares objects.
+
+`vp run fix` applies the fixable rules. `src/components/ui/` (shadcn, the map, the rich text editor) is not linted or type-checked by `vp check`; `vp build` still bundles it, without a type check. knip skips it too, because shadcn components export variants the app may not use yet.
+
+Lint enforces no boundaries. Keep them by hand: pages, components, hooks and feature `lib/` code never import `@/lib/db/prisma`, `@/lib/auth/server-auth`, `@/lib/auth/session` or `@/lib/env/env`; they reach the server through server functions. Modules that must stay on the server import `@tanstack/react-start/server-only`, so the build fails if one reaches the browser bundle. Type-only imports use `import type`.
+
+The mass style commits are listed in `.git-blame-ignore-revs`: run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once to skip them in `git blame`.
 
 ## Conventions
 

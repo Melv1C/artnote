@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { biographyHtml } from './biography';
 
-describe('biographyHtml', () => {
+describe(biographyHtml, () => {
   it('keeps a biography already written as rich text', () => {
     expect(biographyHtml('<p>Peintre <strong>surréaliste</strong> belge.</p>')).toBe(
       '<p>Peintre <strong>surréaliste</strong> belge.</p>',

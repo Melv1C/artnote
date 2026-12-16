@@ -1,17 +1,20 @@
-import { trackEvent } from '@/features/analytics/hooks/track-event';
-import { readStorage, writeStorage } from '@/lib/browser-storage';
-import { isStandalone } from '@/lib/standalone';
 import { useSyncExternalStore } from 'react';
+
+import { trackEvent } from '@/features/analytics/hooks/track-event';
 import {
   installPlatform,
   installPromptView,
   type InstallPlatform,
   type InstallPromptView,
-} from '../lib/install-prompt';
+} from '@/features/install/lib/install-prompt';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
+import { isStandalone } from '@/lib/standalone';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<unknown>;
 }
+
+const isInstallPromptEvent = (event: Event): event is BeforeInstallPromptEvent => 'prompt' in event;
 
 interface InstallState {
   platform: InstallPlatform | null;
@@ -23,8 +26,8 @@ const SERVER_STATE: InstallState = { platform: null, view: null };
 
 let installEvent: BeforeInstallPromptEvent | null = null;
 let installed = false;
-let dismissedAt: number | null | undefined;
-let state: InstallState | undefined;
+let dismissedAt: number | null = null;
+let state: InstallState | null = null;
 const listeners = new Set<() => void>();
 
 function readDismissedAt() {
@@ -61,9 +64,11 @@ function getState() {
 }
 
 function changed() {
-  state = undefined;
+  state = null;
 
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 function subscribe(listener: () => void) {
@@ -75,20 +80,26 @@ function subscribe(listener: () => void) {
 type InstallPromptEvent = 'install_prompt_opened' | 'install_prompt_dismissed' | 'app_installed';
 
 function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
-  if (platform) trackEvent({ name, data: { platform } });
+  if (platform) {
+    trackEvent({ name, data: { platform } });
+  }
 }
 
 // WARNING: listen as the bundle loads: the browser can fire these before React hydrates
 if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', event => {
+  globalThis.addEventListener('beforeinstallprompt', event => {
+    if (!isInstallPromptEvent(event)) {
+      return;
+    }
+
     event.preventDefault();
 
-    installEvent = event as BeforeInstallPromptEvent;
+    installEvent = event;
 
     changed();
   });
 
-  window.addEventListener('appinstalled', () => {
+  globalThis.addEventListener('appinstalled', () => {
     track('app_installed', 'android');
 
     installed = true;

@@ -12,13 +12,13 @@ test.describe('a reader on a phone', () => {
 
     await tabs.getByRole('link', { name: 'Notices' }).click();
 
-    await expect(page).toHaveURL(/\/artworks$/);
+    await expect(page).toHaveURL(/\/artworks$/u);
 
     await expect(page.getByRole('heading', { level: 1, name: 'Notices' })).toBeVisible();
 
     await tabs.getByRole('link', { name: 'Carte' }).click();
 
-    await expect(page).toHaveURL(/\/carte$/);
+    await expect(page).toHaveURL(/\/carte$/u);
   });
 
   test('searches the notices and clears a search that finds nothing', async ({ page }) => {
@@ -42,9 +42,9 @@ test.describe('a reader on a phone', () => {
 
     await expect(place.getByText(places.fineArts.name)).toBeVisible();
 
-    await expect(place.getByRole('link', { name: /Itinéraire/ })).toHaveAttribute(
+    await expect(place.getByRole('link', { name: /Itinéraire/u })).toHaveAttribute(
       'href',
-      /google\.com\/maps/,
+      /google\.com\/maps/u,
     );
   });
 });

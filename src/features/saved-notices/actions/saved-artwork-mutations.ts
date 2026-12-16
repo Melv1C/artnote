@@ -1,9 +1,10 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import { requireAuth } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { IdSchema } from '@/schemas/common';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
 
 /** Save a published notice for the signed-in account. Saving it again changes nothing. */
 export const saveArtwork = createServerFn({ method: 'POST' })
@@ -15,7 +16,9 @@ export const saveArtwork = createServerFn({ method: 'POST' })
       select: { id: true },
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     await prisma.savedArtwork.createMany({
       data: [{ userId: user.id, artworkId }],

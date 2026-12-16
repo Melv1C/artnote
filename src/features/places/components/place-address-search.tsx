@@ -1,9 +1,10 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { AddressResult } from '@/schemas/place/address-search';
 import { Loader2, MapPin, Search } from 'lucide-react';
 import { useState, useTransition, type KeyboardEvent } from 'react';
-import { searchAddress } from '../actions/address-search';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { searchAddress } from '@/features/places/actions/address-search';
+import type { AddressResult } from '@/schemas/place/address-search';
 
 interface PlaceAddressSearchProps {
   onPick: (result: AddressResult) => void;
@@ -28,7 +29,9 @@ export function PlaceAddressSearch({ onPick }: PlaceAddressSearchProps) {
   const search = () => {
     const text = query.trim();
 
-    if (text === '' || isSearching) return;
+    if (text === '' || isSearching) {
+      return;
+    }
 
     startSearch(async () => {
       try {
@@ -44,7 +47,9 @@ export function PlaceAddressSearch({ onPick }: PlaceAddressSearchProps) {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter') {
+      return;
+    }
 
     event.preventDefault();
 

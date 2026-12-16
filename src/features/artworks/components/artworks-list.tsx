@@ -1,10 +1,12 @@
-import { Button } from '@/components/ui/button';
-import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { plural } from '@/lib/text/plural';
-import type { PageInfo } from '@/lib/db/pagination';
 import { Link } from '@tanstack/react-router';
 import { SearchX } from 'lucide-react';
 import { use, useDeferredValue, useMemo } from 'react';
+
+import { Button } from '@/components/ui/button';
+import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
+import type { PageInfo } from '@/lib/db/pagination';
+import { plural } from '@/lib/text/plural';
+
 import { ArtworkGrid } from './artwork-grid';
 
 interface ArtworksListProps {
@@ -22,9 +24,7 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
 
   return (
     <>
-      <p className="sr-only" role="status">
-        {count}
-      </p>
+      <output className="sr-only">{count}</output>
       <div
         aria-busy={isUpdating}
         className={isUpdating ? 'opacity-60 transition-opacity' : 'transition-opacity'}
@@ -45,21 +45,23 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
   );
 }
 
-function Pager({ page, totalPages, hasMore }: PageInfo) {
-  if (totalPages <= 1) return null;
+const link = (to: number, label: string) => (
+  <Button asChild variant="outline" shape="pill">
+    <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
+      {label}
+    </Link>
+  </Button>
+);
 
-  const link = (to: number, label: string) => (
-    <Button asChild variant="outline" className="rounded-full">
-      <Link to="/artworks" search={prev => ({ ...prev, page: to > 1 ? to : undefined })}>
-        {label}
-      </Link>
-    </Button>
-  );
+function Pager({ page, totalPages, hasMore }: PageInfo) {
+  if (totalPages <= 1) {
+    return null;
+  }
 
   return (
     <nav
       aria-label="Pages des notices"
-      className="mt-12 grid grid-cols-[1fr_auto_1fr] items-center gap-4"
+      className="mt-12 grid grid-cols-centered items-center gap-4"
     >
       <div>{page > 1 && link(page - 1, 'Précédent')}</div>
       <p className="text-sm text-muted-foreground tabular-nums">
@@ -85,7 +87,7 @@ function EmptyResults({ isFiltered }: { isFiltered: boolean }) {
           : 'Les premières notices arrivent bientôt.'}
       </p>
       {isFiltered && (
-        <Button asChild variant="outline" className="mt-6 rounded-full">
+        <Button asChild variant="outline" shape="pill" className="mt-6">
           <Link to="/artworks" search={{}}>
             Voir toutes les notices
           </Link>

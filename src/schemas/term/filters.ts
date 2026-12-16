@@ -1,5 +1,5 @@
-import { z } from '@/lib/zod';
-import { SearchPageSchema } from '../common';
+import type { z } from '@/lib/zod';
+import { SearchPageSchema } from '@/schemas/common';
 
 export const TermFiltersSchema = SearchPageSchema;
 

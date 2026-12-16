@@ -1,7 +1,12 @@
 import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
+
 import { ARTWORK_STATUS } from './artwork-status';
 
-type StatusView = { id: 'current' | ArtworkStatus; label: string; statuses: ArtworkStatus[] };
+interface StatusView {
+  id: 'current' | ArtworkStatus;
+  label: string;
+  statuses: ArtworkStatus[];
+}
 
 /**
  * The status tabs above the list: what the writer is working on (the default, archives set aside

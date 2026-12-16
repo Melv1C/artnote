@@ -1,3 +1,6 @@
+import { ChevronRight, Download, MapPin, Maximize, Share, SquarePlus, X } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -6,18 +9,16 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
+import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 import { cn } from '@/lib/utils';
-import { ChevronRight, Download, MapPin, Maximize, Share, SquarePlus, X } from 'lucide-react';
-import { useState } from 'react';
-import { useInstallPrompt } from '../hooks/use-install-prompt';
-import type { InstallPlatform } from '../lib/install-prompt';
 
 function AppIcon({ className }: { className?: string }) {
   return (
     <img
       src="/icon-192.png"
       alt=""
-      className={cn('shrink-0 rounded-[22%] shadow-sm ring-1 ring-border/60', className)}
+      className={cn('shrink-0 rounded-app-icon shadow-sm ring-1 ring-border/60', className)}
     />
   );
 }
@@ -27,7 +28,7 @@ function IosSteps({ className }: { className?: string }) {
     <ol className={cn('space-y-2 text-sm', className)}>
       <li className="flex items-center gap-3">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
-          <Share className="size-4 text-[#007aff]" />
+          <Share className="size-4 text-ios-blue" />
         </span>
         <span>
           Touchez <strong>Partager</strong> (parfois sous <strong>⋯</strong>).
@@ -48,16 +49,20 @@ function IosSteps({ className }: { className?: string }) {
 function InstallAction({
   platform,
   install,
+  boxed = false,
   className,
 }: {
   platform: InstallPlatform;
   install: () => void;
+  boxed?: boolean;
   className?: string;
 }) {
-  if (platform === 'ios') return <IosSteps className={className} />;
+  if (platform === 'ios') {
+    return <IosSteps className={cn(boxed && 'rounded-2xl bg-muted/60 p-4', className)} />;
+  }
 
   return (
-    <Button size="lg" className={cn('w-full rounded-full', className)} onClick={install}>
+    <Button size="lg" shape="pill" className={cn('w-full', className)} onClick={install}>
       <Download /> Installer l’application
     </Button>
   );
@@ -79,16 +84,16 @@ export function InstallSheet({
 }) {
   const { platform, install } = useInstallPrompt();
 
-  if (!platform) return null;
+  if (!platform) {
+    return null;
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="pb-safe gap-0 rounded-t-3xl px-6 pt-8">
+      <SheetContent side="bottom" className="gap-0 px-6 pt-8 pb-safe">
         <div className="flex flex-col items-center text-center">
           <AppIcon className="size-16" />
-          <SheetTitle className="mt-4 font-serif text-2xl font-medium tracking-tight">
-            Emportez ArtNote au musée
-          </SheetTitle>
+          <SheetTitle className="mt-4">Emportez ArtNote au musée</SheetTitle>
           <SheetDescription className="mt-1">
             Une icône sur votre écran d’accueil, et les notices s’ouvrent en plein écran.
           </SheetDescription>
@@ -107,7 +112,7 @@ export function InstallSheet({
 
             install();
           }}
-          className={platform === 'ios' ? 'rounded-2xl bg-muted/60 p-4' : undefined}
+          boxed
         />
         <SheetClose asChild>
           <Button variant="ghost" className="mt-2 mb-3 w-full">
@@ -127,10 +132,12 @@ export function InstallStrip() {
   const { platform, view, opened, dismiss } = useInstallPrompt();
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  if (!platform || view !== 'strip') return null;
+  if (!platform || view !== 'strip') {
+    return null;
+  }
 
   return (
-    <div className="flex items-center border-b border-border/60 bg-accent/80 backdrop-blur md:hidden">
+    <div className="flex items-center border-b border-border/60 bg-accent/80 backdrop-blur-sm md:hidden">
       <button
         type="button"
         onClick={() => {
@@ -165,7 +172,9 @@ export function InstallStrip() {
 export function InstallCard({ className }: { className?: string }) {
   const { platform, view, install } = useInstallPrompt();
 
-  if (!platform || view !== 'card') return null;
+  if (!platform || view !== 'card') {
+    return null;
+  }
 
   return (
     <aside
@@ -175,7 +184,7 @@ export function InstallCard({ className }: { className?: string }) {
       <div className="flex items-start gap-4">
         <AppIcon className="size-12" />
         <div className="min-w-0">
-          <h2 id="install-card-title" className="font-serif text-xl leading-tight font-medium">
+          <h2 id="install-card-title" className="font-serif text-xl/tight font-medium">
             ArtNote, comme une application
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

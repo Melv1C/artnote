@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { isGoneSubscription, isNewPublication, noticeNotification } from './notice-notification';
 
-describe('isNewPublication', () => {
+describe(isNewPublication, () => {
   const date = new Date('2026-12-08');
 
   it('is true when a notice gets its first publication date', () => {
@@ -15,9 +16,9 @@ describe('isNewPublication', () => {
   });
 });
 
-describe('noticeNotification', () => {
-  const vanEyck = (firstName: string) => ({ artist: { firstName, lastName: 'van Eyck' } });
+const vanEyck = (firstName: string) => ({ artist: { firstName, lastName: 'van Eyck' } });
 
+describe(noticeNotification, () => {
   it('names the notice and its artists, shows the main image and links to the notice', () => {
     expect(
       noticeNotification({
@@ -29,7 +30,7 @@ describe('noticeNotification', () => {
           { isMain: true, image: { url: 'https://example.com/main.jpg' } },
         ],
       }),
-    ).toEqual({
+    ).toStrictEqual({
       title: 'Nouvelle notice',
       body: 'L’Adoration de l’Agneau mystique\nHubert van Eyck et Jan van Eyck',
       image: 'https://example.com/main.jpg',
@@ -38,7 +39,9 @@ describe('noticeNotification', () => {
   });
 
   it('leaves out the artists and the image a notice does not have', () => {
-    expect(noticeNotification({ id: 'n', title: 'Sans titre', artists: [], images: [] })).toEqual({
+    expect(
+      noticeNotification({ id: 'n', title: 'Sans titre', artists: [], images: [] }),
+    ).toStrictEqual({
       title: 'Nouvelle notice',
       body: 'Sans titre',
       image: undefined,
@@ -47,7 +50,7 @@ describe('noticeNotification', () => {
   });
 });
 
-describe('isGoneSubscription', () => {
+describe(isGoneSubscription, () => {
   it('is true for the statuses a push service gives an expired subscription', () => {
     expect(isGoneSubscription(404)).toBe(true);
     expect(isGoneSubscription(410)).toBe(true);

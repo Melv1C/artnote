@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { artistFullName } from './artist-name';
 
-describe('artistFullName', () => {
+describe(artistFullName, () => {
   it('joins the first and last name', () => {
     expect(artistFullName({ firstName: 'René', lastName: 'Magritte' })).toBe('René Magritte');
   });

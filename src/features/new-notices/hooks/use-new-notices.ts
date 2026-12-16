@@ -1,7 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/use-auth';
-import { readStorage, writeStorage } from '@/lib/browser-storage';
-import { SeenNoticesSchema } from '@/schemas/new-notices';
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   createContext,
   useContext,
@@ -10,9 +7,17 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { syncSeenNotices } from '../actions/new-notice-mutations';
-import { fetchNoticesPublishedSince } from '../actions/new-notice-queries';
-import { isNewNotice, mergeSeenNotices, type SeenNotices } from '../lib/new-notices';
+
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { syncSeenNotices } from '@/features/new-notices/actions/new-notice-mutations';
+import { fetchNoticesPublishedSince } from '@/features/new-notices/actions/new-notice-queries';
+import {
+  isNewNotice,
+  mergeSeenNotices,
+  type SeenNotices,
+} from '@/features/new-notices/lib/new-notices';
+import { readStorage, writeStorage } from '@/lib/browser-storage';
+import { SeenNoticesSchema } from '@/schemas/new-notices';
 
 const STORAGE_KEY = 'artnote:seen-notices';
 
@@ -39,17 +44,29 @@ function store(next: SeenNotices) {
 
   writeStorage(STORAGE_KEY, JSON.stringify(next));
 
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 function record(change: SeenNotices) {
   store(mergeSeenNotices(current(), change));
 
-  if (!accountId) return;
+  if (!accountId) {
+    return;
+  }
 
-  syncSeenNotices({ data: current() })
-    .then(account => store(mergeSeenNotices(current(), account)))
-    .catch(error => console.error('Syncing the seen notices failed:', error));
+  void sync();
+}
+
+async function sync() {
+  try {
+    const account = await syncSeenNotices({ data: current() });
+
+    store(mergeSeenNotices(current(), account));
+  } catch (error) {
+    console.error('Syncing the seen notices failed:', error);
+  }
 }
 
 function subscribe(listener: () => void) {
@@ -75,7 +92,9 @@ export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | nu
   const publishedAt = notice.publishedAt?.getTime() ?? 0;
 
   useEffect(() => {
-    if (publishedAt <= current().seenAt) return;
+    if (publishedAt <= current().seenAt) {
+      return;
+    }
 
     record({ seenAt: 0, opened: { [notice.id]: Math.max(Date.now(), publishedAt) } });
   }, [notice.id, publishedAt]);
@@ -90,7 +109,9 @@ export function useOpenNoticesList() {
   const opened = useRef(false);
 
   useEffect(() => {
-    if (opened.current) return;
+    if (opened.current) {
+      return;
+    }
 
     opened.current = true;
 
@@ -126,9 +147,10 @@ export function useHasNewNotices() {
 
   const { data } = useQuery({
     queryKey: ['new-notices', 'published-since', seenNotices?.seenAt],
-    queryFn: () => fetchNoticesPublishedSince({ data: seenNotices!.seenAt }),
-    enabled: !!seenNotices,
+    queryFn: seenNotices
+      ? async () => fetchNoticesPublishedSince({ data: seenNotices.seenAt })
+      : skipToken,
   });
 
-  return !!data?.some(notice => isNewNotice(notice, seenNotices));
+  return data?.some(notice => isNewNotice(notice, seenNotices)) === true;
 }

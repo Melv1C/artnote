@@ -1,21 +1,20 @@
-import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
+import { Link } from '@tanstack/react-router';
+
 import type { PagedColumnDef } from '@/components/data-table/paged-table';
 import { Badge } from '@/components/ui/badge';
+import { placeLocality } from '@/features/places/lib/place-display';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
 import { formatShortDate } from '@/lib/text/format';
-import { isPlural, plural } from '@/lib/text/plural';
+import { plural } from '@/lib/text/plural';
 import type { PlaceWithRelations } from '@/schemas/place/place';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import { deletePlace } from '../actions/place-mutations';
-import { placeKeys } from '../hooks/use-places';
-import { placeLocality } from '../lib/place-display';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
+
+import { PlaceRowActions } from './place-row-actions';
 
 export const columns: PagedColumnDef<PlaceWithRelations>[] = [
   {
     id: 'name',
     header: 'Nom',
-    meta: { className: 'whitespace-normal' },
+    meta: { layout: { wrap: true } },
     cell: ({ row }) => (
       <div>
         <Link
@@ -40,13 +39,13 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
   {
     id: 'type',
     header: 'Type',
-    meta: { className: 'hidden @3xl:table-cell' },
+    meta: { layout: { from: '3xl' } },
     cell: ({ row }) => <Badge variant="outline">{PLACE_TYPE_LABELS[row.original.type]}</Badge>,
   },
   {
     id: 'city',
     header: 'Ville',
-    meta: { className: 'hidden @3xl:table-cell' },
+    meta: { layout: { from: '3xl' } },
     cell: ({ row }) => (
       <>
         <span className="@4xl:hidden">{placeLocality(row.original) || '—'}</span>
@@ -57,13 +56,13 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
   {
     id: 'country',
     header: 'Pays',
-    meta: { className: 'hidden @4xl:table-cell' },
+    meta: { layout: { from: '4xl' } },
     cell: ({ row }) => row.original.country || '—',
   },
   {
     id: 'artworks',
     header: 'Œuvres',
-    meta: { className: 'hidden @3xl:table-cell' },
+    meta: { layout: { from: '3xl' } },
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
         {plural(row.original.noticeCount, 'œuvre')}
@@ -73,35 +72,13 @@ export const columns: PagedColumnDef<PlaceWithRelations>[] = [
   {
     id: 'createdAt',
     header: 'Créé le',
-    meta: { className: 'hidden @5xl:table-cell' },
+    meta: { layout: { from: '5xl' } },
     cell: ({ row }) => formatShortDate(row.original.createdAt),
   },
   {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { className: 'w-14 text-right' },
+    meta: { layout: { actions: true } },
     cell: ({ row }) => <PlaceRowActions place={row.original} />,
   },
 ];
-
-function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
-  const queryClient = useQueryClient();
-
-  return (
-    <RowMenu>
-      <EditMenuItem
-        link={<Link to="/dashboard/places/$placeId" params={{ placeId: place.id }} />}
-      />
-      <DeleteMenuItem
-        title={`Supprimer ${place.name} ?`}
-        consequence={`Ce lieu conserve ${plural(place.noticeCount, 'notice')}, qui ${isPlural(place.noticeCount) ? 'n’auront' : 'n’aura'} plus de lieu.`}
-        onDelete={async () => {
-          await deletePlace({ data: place.id });
-
-          await queryClient.invalidateQueries({ queryKey: placeKeys.all });
-        }}
-        messages={{ deleted: 'Lieu supprimé', failed: 'Le lieu n’a pas pu être supprimé.' }}
-      />
-    </RowMenu>
-  );
-}

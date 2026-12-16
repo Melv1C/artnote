@@ -7,6 +7,6 @@ export const foldText = (text: string) =>
     .toLowerCase()
     .replaceAll('œ', 'oe')
     .replaceAll('æ', 'ae')
-    .replace(/[’‘ʼ]/g, "'")
+    .replaceAll(/[’‘ʼ]/gu, "'")
     .normalize('NFD')
-    .replace(/\p{M}/gu, '');
+    .replaceAll(/\p{M}/gu, '');

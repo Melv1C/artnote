@@ -1,6 +1,8 @@
+import { Link } from '@tanstack/react-router';
+
 import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { cn } from '@/lib/utils';
-import { Link } from '@tanstack/react-router';
+
 import { SITE_NAV } from './site-navigation';
 
 /**
@@ -11,7 +13,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="pb-safe px-safe fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background px-safe pb-safe md:hidden"
     >
       <ul className="mx-auto flex h-(--tabbar-height) max-w-md">
         {SITE_NAV.map(item => (
@@ -20,7 +22,7 @@ export function MobileTabBar() {
               to={item.to}
               activeOptions={{ exact: item.exact }}
               className={cn(
-                'group flex flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground transition-colors outline-none',
+                'group flex flex-1 flex-col items-center justify-center gap-1 text-2xs font-medium text-muted-foreground transition-colors outline-none',
                 'focus-visible:text-foreground data-[status=active]:text-primary',
               )}
             >

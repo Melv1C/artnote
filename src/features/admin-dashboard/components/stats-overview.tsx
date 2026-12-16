@@ -1,7 +1,9 @@
-import { StatCard } from '@/components/stat-card';
 import { NotebookPen, Users } from 'lucide-react';
+
+import { StatCard } from '@/components/stat-card';
 import type { fetchPublishedArtworkCount } from '@/features/artworks/actions/artwork-queries';
 import type { fetchUserStats } from '@/features/user-management/actions/user-queries';
+
 import { AudienceLinkCard } from './audience-link-card';
 
 export function StatsOverview({

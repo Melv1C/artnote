@@ -1,12 +1,12 @@
+import { Bell, BellOff, BellRing, X } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { InstallSheet } from '@/features/install/components/install-prompt';
 import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
+import { usePushSubscription } from '@/features/notifications/hooks/use-push-subscription';
 import { readStorage, writeStorage } from '@/lib/browser-storage';
-import { cn } from '@/lib/utils';
-import { Bell, BellOff, BellRing, X } from 'lucide-react';
-import { useState } from 'react';
-import { usePushSubscription } from '../hooks/use-push-subscription';
 
 const PRIVACY =
   'ArtNote garde seulement l’adresse d’envoi de cet appareil, sans lien avec un compte.';
@@ -22,7 +22,8 @@ function InstallFirstButton({ children, className }: { children: string; classNa
   return (
     <>
       <Button
-        className={cn('rounded-full', className)}
+        shape="pill"
+        className={className}
         onClick={() => {
           setOpen(true);
 
@@ -47,7 +48,9 @@ export function NotificationsInvitation() {
   const invite =
     availability === 'install-first' || (availability === 'available' && subscribed === false);
 
-  if (!invite || dismissed) return null;
+  if (!invite || dismissed) {
+    return null;
+  }
 
   function dismiss() {
     setDismissed(true);
@@ -72,11 +75,18 @@ export function NotificationsInvitation() {
       {availability === 'install-first' ? (
         <InstallFirstButton>Comment faire ?</InstallFirstButton>
       ) : (
-        <Button className="rounded-full" disabled={pending} onClick={() => void toggle()}>
+        <Button
+          shape="pill"
+          disabled={pending}
+          onClick={() => {
+            void toggle();
+          }}
+        >
           <Bell /> Me prévenir
         </Button>
       )}
       <button
+        type="button"
         aria-label="Masquer"
         className="absolute top-3 right-3 rounded-full p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         onClick={dismiss}
@@ -91,18 +101,21 @@ export function NotificationsInvitation() {
 export function NotificationsBell() {
   const { availability, subscribed, pending, toggle } = usePushSubscription();
 
-  if (availability === null || availability === 'unsupported') return null;
+  if (availability === null || availability === 'unsupported') {
+    return null;
+  }
 
-  const Icon = subscribed ? BellRing : availability === 'blocked' ? BellOff : Bell;
+  const idleIcon = availability === 'blocked' ? BellOff : Bell;
+  const Icon = subscribed === true ? BellRing : idleIcon;
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant="ghost"
+          variant={subscribed === true ? 'ghost-primary' : 'ghost'}
           size="icon"
+          shape="pill"
           aria-label="Notifications"
-          className={cn('rounded-full', subscribed && 'text-primary')}
         >
           <Icon />
         </Button>
@@ -133,9 +146,12 @@ export function NotificationsBell() {
             </p>
             <Button
               variant={subscribed ? 'outline' : 'default'}
-              className="w-full rounded-full"
+              shape="pill"
+              className="w-full"
               disabled={pending}
-              onClick={() => void toggle()}
+              onClick={() => {
+                void toggle();
+              }}
             >
               {subscribed ? 'Ne plus me prévenir' : 'Me prévenir'}
             </Button>

@@ -1,12 +1,16 @@
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+globalThis.addEventListener('activate', event => {
+  event.waitUntil(globalThis.clients.claim());
+});
 
-self.addEventListener('push', event => {
+globalThis.addEventListener('push', event => {
   const { title, body, image, url } = event.data?.json() ?? {};
 
-  if (!title) return;
+  if (!title) {
+    return;
+  }
 
   event.waitUntil(
-    self.registration.showNotification(title, {
+    globalThis.registration.showNotification(title, {
       body,
       image,
       icon: '/icon-192.png',
@@ -15,16 +19,21 @@ self.addEventListener('push', event => {
   );
 });
 
-self.addEventListener('notificationclick', event => {
+globalThis.addEventListener('notificationclick', event => {
   event.notification.close();
 
-  const url = new URL(event.notification.data?.url ?? '/', self.location.origin).href;
+  const url = new URL(event.notification.data?.url ?? '/', globalThis.location.origin).href;
 
   event.waitUntil(
     (async () => {
-      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const windows = await globalThis.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
 
-      const open = windows.find(client => new URL(client.url).origin === self.location.origin);
+      const open = windows.find(
+        client => new URL(client.url).origin === globalThis.location.origin,
+      );
 
       if (open) {
         try {
@@ -33,10 +42,12 @@ self.addEventListener('notificationclick', event => {
           await open.navigate(url);
 
           return;
-        } catch {}
+        } catch (error) {
+          console.warn('Focusing the open window failed:', error);
+        }
       }
 
-      await self.clients.openWindow(url);
+      await globalThis.clients.openWindow(url);
     })(),
   );
 });

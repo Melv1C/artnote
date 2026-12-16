@@ -5,7 +5,7 @@ test('a reader on an iPhone reads how to install ArtNote, dismisses the strip an
 }) => {
   await page.goto('/artworks');
 
-  const strip = page.getByRole('button', { name: /Installez ArtNote/ });
+  const strip = page.getByRole('button', { name: /Installez ArtNote/u });
 
   await strip.click();
 

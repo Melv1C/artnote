@@ -1,9 +1,13 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env/env';
-import { prisma } from '@/lib/db/prisma';
 import { createHash } from 'node:crypto';
-import { publishedWhere } from '../lib/artwork-status';
-import { VIEW_DEDUPLICATION_WINDOW_MS, viewRecordsExpireBefore } from '../lib/view-count';
+
+import { publishedWhere } from '@/features/artworks/lib/artwork-status';
+import {
+  VIEW_DEDUPLICATION_WINDOW_MS,
+  viewRecordsExpireBefore,
+} from '@/features/artworks/lib/view-count';
+import { prisma } from '@/lib/db/prisma';
+import { env } from '@/lib/env/env';
 
 const hashIp = (ip: string) =>
   createHash('sha256').update(`${env.BETTER_AUTH_SECRET}:${ip}`).digest('hex');
@@ -20,7 +24,9 @@ export async function recordView({
   artworkId: string;
   clientIp: string | null;
 }) {
-  if (!clientIp) return;
+  if (!clientIp) {
+    return;
+  }
 
   try {
     const ipHash = hashIp(clientIp);
@@ -34,7 +40,9 @@ export async function recordView({
       select: { id: true },
     });
 
-    if (recentView) return;
+    if (recentView) {
+      return;
+    }
 
     await prisma.$transaction(async tx => {
       const artwork = await tx.artwork.findFirst({
@@ -42,7 +50,9 @@ export async function recordView({
         select: { updatedAt: true },
       });
 
-      if (!artwork) return;
+      if (!artwork) {
+        return;
+      }
 
       // WARNING: a view is not an edit: keep the modified date that `@updatedAt` would move
       const { count } = await tx.artwork.updateMany({
@@ -54,7 +64,9 @@ export async function recordView({
         },
       });
 
-      if (count) await tx.viewRecord.create({ data: { artworkId, ipAddress: ipHash } });
+      if (count) {
+        await tx.viewRecord.create({ data: { artworkId, ipAddress: ipHash } });
+      }
     });
   } catch (error) {
     console.error('Recording artwork view failed:', error);

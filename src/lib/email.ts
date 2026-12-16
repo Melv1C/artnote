@@ -1,5 +1,6 @@
 import '@tanstack/react-start/server-only';
 import { Resend } from 'resend';
+
 import { env } from './env/env';
 
 const FROM = 'ArtNote <noreply@artnote.melvyn.be>';
@@ -16,8 +17,7 @@ interface LinkEmail {
   outro: string;
 }
 
-/** Send the email through Resend; without `RESEND_API_KEY`, log its link instead. */
-export async function sendLinkEmail({ to, subject, intro, action, url, outro }: LinkEmail) {
+async function sendLinkEmail({ to, subject, intro, action, url, outro }: LinkEmail) {
   if (!resend) {
     console.info(`« ${subject} » for ${to}: ${url}`);
 
@@ -42,5 +42,16 @@ ${outro}`,
 <p>${outro}</p>`,
   });
 
-  if (error) throw new Error(`Resend refused « ${subject} »: ${error.message}`);
+  if (error) {
+    throw new Error(`Resend refused « ${subject} »: ${error.message}`);
+  }
+}
+
+/** Send the email through Resend, or log its link without `RESEND_API_KEY`. Log a failure, never throw it. */
+export async function trySendLinkEmail(email: LinkEmail) {
+  try {
+    await sendLinkEmail(email);
+  } catch (error) {
+    console.error(error);
+  }
 }

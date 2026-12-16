@@ -1,6 +1,6 @@
-const LINK = /<a\b([^>]*)>([^<]*)<\/a>/g;
-const HREF = /\bhref="([^"]*)"/;
-const ADDRESS = /^\s*https?:\/\//i;
+const LINK = /<a\b(?<attributes>[^>]*)>(?<text>[^<]*)<\/a>/gu;
+const HREF = /\bhref="(?<href>[^"]*)"/u;
+const ADDRESS = /^\s*https?:\/\//iu;
 
 /**
  * A link whose text is a raw address shows only the site it points to: a long address would
@@ -8,18 +8,20 @@ const ADDRESS = /^\s*https?:\/\//i;
  * words the writer chose keeps them.
  */
 export function shortenAddressLinks(html: string) {
-  return html.replace(LINK, (link, attributes: string, text: string) => {
-    const href = HREF.exec(attributes)?.[1];
+  return html.replaceAll(LINK, (link, attributes: string, text: string) => {
+    const href = HREF.exec(attributes)?.groups?.href;
 
-    if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) return link;
+    if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) {
+      return link;
+    }
 
-    const site = new URL(href.replaceAll('&amp;', '&')).hostname.replace(/^www\./, '');
+    const site = new URL(href.replaceAll('&amp;', '&')).hostname.replace(/^www\./u, '');
 
     return `<a${attributes}>${site}</a>`;
   });
 }
 
-const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
+const SCHEME = /^(?<scheme>[a-z][a-z0-9+.-]*):/iu;
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 
 /**
@@ -30,11 +32,15 @@ const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 export function linkHref(typed: string) {
   const address = typed.trim();
 
-  if (!address) return null;
+  if (!address) {
+    return null;
+  }
 
-  const scheme = SCHEME.exec(address)?.[1];
+  const scheme = SCHEME.exec(address)?.groups?.scheme;
 
-  if (!scheme) return `https://${address}`;
+  if (!scheme) {
+    return `https://${address}`;
+  }
 
   return SAFE_SCHEMES.has(scheme.toLowerCase()) ? address : null;
 }

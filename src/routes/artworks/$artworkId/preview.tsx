@@ -1,16 +1,17 @@
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { EyeOff, Pencil } from 'lucide-react';
+
 import { NotFound } from '@/components/layout/not-found';
 import { UnauthorizedOrError } from '@/components/layout/unauthorized';
 import { Button } from '@/components/ui/button';
 import { fetchArtworkPreview } from '@/features/artworks/actions/artwork-queries';
-import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ArtworkDetail } from '@/features/artworks/components/artwork-detail';
 import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ArtworkStatusSchema } from '@/schemas/enums';
-import { Link, createFileRoute } from '@tanstack/react-router';
-import { EyeOff, Pencil } from 'lucide-react';
 
 export const Route = createFileRoute('/artworks/$artworkId/preview')({
-  loader: ({ params }) => fetchArtworkPreview({ data: params.artworkId }),
+  loader: async ({ params }) => fetchArtworkPreview({ data: params.artworkId }),
   staticData: { measured: false },
   component: ArtworkPreviewPage,
   errorComponent: UnauthorizedOrError,
@@ -25,7 +26,7 @@ function ArtworkPreviewPage() {
 
   return (
     <>
-      <div className="border-b border-warning/40 bg-[color-mix(in_oklab,var(--warning)_16%,var(--background))]">
+      <div className="border-b border-warning/40 bg-warning-soft">
         <div className="page-width flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
           <p className="flex items-center gap-2 text-sm">
             <EyeOff className="size-4 shrink-0" aria-hidden="true" />
@@ -39,7 +40,7 @@ function ArtworkPreviewPage() {
             </span>
           </p>
           {isOwn && (
-            <Button asChild size="sm" variant="outline" className="rounded-full">
+            <Button asChild size="sm" variant="outline" shape="pill">
               <Link to="/dashboard/artworks/$artworkId/edit" params={{ artworkId: artwork.id }}>
                 <Pencil />
                 Modifier

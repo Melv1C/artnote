@@ -1,11 +1,13 @@
+import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+
 import { Logo } from '@/components/brand/logo';
 import { ModeToggle } from '@/components/theme/theme-toggle';
 import { AuthButton } from '@/features/auth/components/auth-button';
 import { AuthDialog } from '@/features/auth/components/auth-dialog';
-import { NotificationsBell } from '@/features/notifications/components/notifications';
 import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
-import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { NotificationsBell } from '@/features/notifications/components/notifications';
+
 import { SITE_NAV } from './site-navigation';
 
 export function Header() {
@@ -13,13 +15,13 @@ export function Header() {
 
   return (
     <>
-      <header className="pt-safe sticky top-0 z-40 w-full border-b border-border/60 bg-background">
+      <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background pt-safe">
         <div className="page-width flex h-(--header-height) items-center justify-between gap-4">
           <Logo />
 
           <nav aria-label="Navigation principale" className="hidden md:block">
             <ul className="flex items-center gap-1">
-              {SITE_NAV.filter(item => !item.tabBarOnly).map(item => (
+              {SITE_NAV.filter(item => item.tabBarOnly !== true).map(item => (
                 <li key={item.to}>
                   <Link
                     to={item.to}

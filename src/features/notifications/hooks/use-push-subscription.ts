@@ -1,24 +1,30 @@
-import { trackEvent } from '@/features/analytics/hooks/track-event';
-import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
-import { isStandalone } from '@/lib/standalone';
-import { runMutation } from '@/lib/run-mutation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+
+import { trackEvent } from '@/features/analytics/hooks/track-event';
+import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
 import {
   getPushPublicKey,
   subscribeToNotices,
   unsubscribeFromNotices,
-} from '../actions/push-subscriptions';
-import { pushAvailability, type PushAvailability } from '../lib/push-availability';
+} from '@/features/notifications/actions/push-subscriptions';
+import {
+  pushAvailability,
+  type PushAvailability,
+} from '@/features/notifications/lib/push-availability';
+import { runMutation } from '@/lib/run-mutation';
+import { isStandalone } from '@/lib/standalone';
 
 const SERVICE_WORKER_URL = '/sw.js';
 
 function isPushSupported() {
-  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  return (
+    'serviceWorker' in navigator && 'PushManager' in globalThis && 'Notification' in globalThis
+  );
 }
 
 function permission() {
-  return 'Notification' in window ? Notification.permission : 'default';
+  return 'Notification' in globalThis ? Notification.permission : 'default';
 }
 
 async function currentSubscription() {
@@ -56,7 +62,9 @@ async function subscribe(publicKey: string) {
 async function unsubscribe() {
   const subscription = await currentSubscription();
 
-  if (!subscription) return;
+  if (!subscription) {
+    return;
+  }
 
   await unsubscribeFromNotices({ data: { endpoint: subscription.endpoint } });
 
@@ -76,7 +84,7 @@ export function usePushSubscription() {
 
   const { data: publicKey } = useQuery({
     queryKey: ['push-public-key'],
-    queryFn: () => getPushPublicKey(),
+    queryFn: async () => getPushPublicKey(),
     staleTime: Infinity,
   });
 
@@ -106,7 +114,9 @@ export function usePushSubscription() {
   const subscribed = device?.subscribed ?? null;
 
   async function toggle() {
-    if (!publicKey || subscribed === null) return;
+    if (!publicKey || subscribed === null) {
+      return;
+    }
 
     setPending(true);
 
@@ -115,12 +125,14 @@ export function usePushSubscription() {
           success: 'Notifications désactivées sur cet appareil',
           failure: 'Impossible de désactiver les notifications',
         })
-      : await runMutation(() => subscribe(publicKey), {
+      : await runMutation(async () => subscribe(publicKey), {
           success: 'Notifications activées sur cet appareil',
           failure: 'Impossible d’activer les notifications',
         });
 
-    if (done) trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
+    if (done) {
+      trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
+    }
 
     await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
 

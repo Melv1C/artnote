@@ -1,5 +1,6 @@
-import { expect, PIXEL, test } from './fixtures';
 import type { Page } from '@playwright/test';
+
+import { expect, PIXEL, test } from './fixtures';
 
 async function setRole(page: Page, email: string, roleLabel: string) {
   await page.goto('/dashboard/users');
@@ -86,16 +87,23 @@ test('an admin deletes a reader’s account, and their avatar file goes with it'
 
   await page.getByRole('button', { name: 'Changer' }).click();
 
-  await (await fileChooser).setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+  const chooser = await fileChooser;
 
-  const avatarUrl = async () =>
-    (await db.user.findUniqueOrThrow({ where: { email: newReader.email } })).image ?? '';
+  await chooser.setFiles({ name: 'moi.png', mimeType: 'image/png', buffer: PIXEL });
+
+  const avatarUrl = async () => {
+    const { image } = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
+
+    return image ?? '';
+  };
 
   await expect.poll(avatarUrl).not.toBe('');
 
   const avatar = await avatarUrl();
 
-  expect((await page.request.get(avatar)).ok()).toBe(true);
+  const avatarFile = await page.request.get(avatar);
+
+  expect(avatarFile.ok()).toBe(true);
 
   await signIn('admin');
 
@@ -111,5 +119,40 @@ test('an admin deletes a reader’s account, and their avatar file goes with it'
 
   await expect(page.getByText('Utilisateur supprimé')).toBeVisible();
 
-  expect((await page.request.get(avatar)).status()).toBe(404);
+  const avatarFileAfter = await page.request.get(avatar);
+
+  expect(avatarFileAfter.status()).toBe(404);
+});
+
+test('an admin suspends a reader with the reason they give', async ({
+  page,
+  signIn,
+  newReader,
+  db,
+}) => {
+  await signIn('admin');
+
+  await page.goto('/dashboard/users');
+
+  const row = page.getByRole('row').filter({ hasText: newReader.email });
+
+  await row.getByRole('button', { name: 'Plus d’actions' }).click();
+
+  await page.getByRole('menuitem', { name: 'Suspendre l’utilisateur' }).click();
+
+  const dialog = page.getByRole('dialog', { name: /^Suspendre /u });
+
+  await dialog.getByLabel('Raison (optionnel)').fill('Messages abusifs');
+
+  await dialog.getByRole('button', { name: 'Suspendre' }).click();
+
+  await expect(page.getByText('Utilisateur suspendu')).toBeVisible();
+
+  await expect(dialog).toBeHidden();
+
+  const banned = await db.user.findUniqueOrThrow({ where: { email: newReader.email } });
+
+  expect(banned.banned).toBe(true);
+
+  expect(banned.banReason).toBe('Messages abusifs');
 });

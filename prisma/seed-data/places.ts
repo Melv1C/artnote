@@ -1,4 +1,4 @@
-import type { PlaceType } from '../../src/schemas/enums';
+import type { PlaceType } from '@/schemas/enums';
 
 export const seedPlaces = {
   fineArts: {

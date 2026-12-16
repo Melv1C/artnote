@@ -14,13 +14,13 @@ export function FullPageMessage({
   actions?: ReactNode;
 }) {
   return (
-    <div className="page-width flex min-h-[60svh] items-center justify-center py-16">
+    <div className="page-width flex min-h-page items-center justify-center py-16">
       <div className="max-w-md text-center">
         {illustration}
         <h1 className="font-serif text-3xl font-medium tracking-tight">{title}</h1>
         <p className="mt-3 text-muted-foreground">{children}</p>
-        {actions && (
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row [&>*]:rounded-full">
+        {actions !== undefined && (
+          <div className="mt-8 flex flex-col justify-center gap-3 *:rounded-full sm:flex-row">
             {actions}
           </div>
         )}

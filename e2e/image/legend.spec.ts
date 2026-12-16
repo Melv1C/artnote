@@ -1,4 +1,4 @@
-import { expect, images, PIXEL, startNotice, test, users, waitForHydration } from '../fixtures';
+import { expect, images, PIXEL, startNotice, test, users, waitForHydration } from '~/e2e/fixtures';
 
 test('a writer sets an image legend in italics and links its source, and readers see both', async ({
   page,
@@ -15,7 +15,9 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await page.getByText('cliquez pour parcourir').click();
 
-  await (await fileChooser).setFiles({ name: 'icare.png', mimeType: 'image/png', buffer: PIXEL });
+  const chooser = await fileChooser;
+
+  await chooser.setFiles({ name: 'icare.png', mimeType: 'image/png', buffer: PIXEL });
 
   const bubble = (field: string) => page.getByRole('toolbar', { name: `Mise en forme : ${field}` });
   const legend = page.getByRole('textbox', { name: 'Légende de l’image 1' });
@@ -28,9 +30,13 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await legend.pressSequentially(', vers 1560');
 
-  for (const _ of ', vers 1560') await legend.press('ArrowLeft');
+  for (const _ of ', vers 1560') {
+    await legend.press('ArrowLeft');
+  }
 
-  for (const _ of 'Paysage avec la chute d’Icare') await legend.press('Shift+ArrowLeft');
+  for (const _ of 'Paysage avec la chute d’Icare') {
+    await legend.press('Shift+ArrowLeft');
+  }
 
   await bubble('Légende de l’image 1')
     .getByRole('button', { name: 'Italique', exact: true })
@@ -42,7 +48,9 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await source.pressSequentially('KIK-IRPA, Bruxelles');
 
-  for (const _ of 'KIK-IRPA, Bruxelles') await source.press('Shift+ArrowLeft');
+  for (const _ of 'KIK-IRPA, Bruxelles') {
+    await source.press('Shift+ArrowLeft');
+  }
 
   await bubble('Source de l’image 1').getByRole('button', { name: 'Lien', exact: true }).click();
 
@@ -52,7 +60,7 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await address.press('Enter');
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/u);
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
@@ -93,7 +101,7 @@ test('a writer sets an image legend in italics and links its source, and readers
 });
 
 test('after a reload, the gallery shows the legend of the image in view', async ({ page, db }) => {
-  const admin = users.admin;
+  const { admin } = users;
 
   const second = await db.image.create({ data: { url: images.lamb.url, alt: 'Le retable fermé' } });
 

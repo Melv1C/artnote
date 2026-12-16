@@ -1,3 +1,8 @@
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { Copy, Eye, Pencil } from 'lucide-react';
+import { useTransition } from 'react';
+
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import { Painting } from '@/components/painting';
 import { Button } from '@/components/ui/button';
@@ -7,26 +12,23 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatAgo, formatCount, formatLongDate } from '@/lib/text/format';
-import { plural } from '@/lib/text/plural';
-import { runMutation } from '@/lib/run-mutation';
-import { cn } from '@/lib/utils';
-import type { Artwork } from '@/schemas/artwork/artwork';
-import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
-import { Link, useNavigate, useRouter } from '@tanstack/react-router';
-import { Copy, Eye, Pencil } from 'lucide-react';
-import { useTransition } from 'react';
 import {
   changeArtworkStatus,
   deleteArtwork,
   duplicateArtwork,
-} from '../../actions/artwork-mutations';
-import { cartelLine, mainImage } from '../../lib/artwork-display';
-import { ARTWORK_STATUS } from '../../lib/artwork-status';
+} from '@/features/artworks/actions/artwork-mutations';
+import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
+import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
+import { runMutation } from '@/lib/run-mutation';
+import { formatAgo, formatCount, formatLongDate } from '@/lib/text/format';
+import { plural } from '@/lib/text/plural';
+import { cn } from '@/lib/utils';
+import type { Artwork } from '@/schemas/artwork/artwork';
+import { ArtworkStatusSchema, type ArtworkStatus } from '@/schemas/enums';
+
 import { StatusBadge, StatusDot } from './status-badge';
 
-const COLUMNS =
-  '@4xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_9rem_4rem_4.5rem] @5xl:grid-cols-[3.5rem_minmax(0,1fr)_7rem_9rem_4rem_10.5rem]';
+const COLUMNS = '@4xl:grid-cols-notice-row-wide @5xl:grid-cols-notice-row-wider';
 
 /** The column headers of the writer's notices list; a narrow list shows none. */
 export function ArtworkTableHeader() {
@@ -94,7 +96,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
     <div
       role="row"
       className={cn(
-        'group grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 transition-colors hover:bg-muted/50',
+        'group grid grid-cols-notice-row items-center gap-x-4 px-4 py-3 transition-colors hover:bg-muted/50',
         COLUMNS,
         isPending && 'pointer-events-none opacity-60',
       )}
@@ -113,7 +115,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
         <Link
           to="/dashboard/artworks/$artworkId/edit"
           params={{ artworkId: id }}
-          className="work-title block text-lg leading-snug break-words outline-none hover:text-primary focus-visible:underline"
+          className="work-title block text-lg/snug wrap-break-word outline-none hover:text-primary focus-visible:underline"
         >
           {title}
         </Link>
@@ -151,7 +153,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
 
       <div
         role="cell"
-        className="hidden text-right text-sm tabular-nums text-muted-foreground @4xl:block"
+        className="hidden text-right text-sm text-muted-foreground tabular-nums @4xl:block"
       >
         {status === ArtworkStatusSchema.enum.DRAFT ? (
           <>
@@ -185,14 +187,14 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
         </Tooltip>
         <RowMenu disabled={isPending}>
           <EditMenuItem
-            link={<Link to="/dashboard/artworks/$artworkId/edit" params={{ artworkId: id }} />}
+            link={{ to: '/dashboard/artworks/$artworkId/edit', params: { artworkId: id } }}
           />
           <DropdownMenuItem onClick={handleDuplicate}>
             <Copy />
             Dupliquer
           </DropdownMenuItem>
-          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-            Statut
+          <DropdownMenuLabel>
+            <p className="text-xs text-muted-foreground">Statut</p>
           </DropdownMenuLabel>
           {ArtworkStatusSchema.options
             .filter(s => s !== status)

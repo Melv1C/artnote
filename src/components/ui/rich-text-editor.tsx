@@ -1,10 +1,4 @@
 import './rich-text-editor.css';
-
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { linkHref, shortenAddressLinks } from '@/lib/text/rich-text-links';
-import { cn } from '@/lib/utils';
 import Document from '@tiptap/extension-document';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Superscript } from '@tiptap/extension-superscript';
@@ -36,6 +30,12 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect } from 'react';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
+
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { linkHref, shortenAddressLinks } from '@/lib/text/rich-text-links';
+import { cn } from '@/lib/utils';
 
 /**
  * The formatting a rich text field keeps. Every editor loads all of it, so saving never drops
@@ -460,15 +460,27 @@ export function RichTextEditor({
  * Rich text to read. `extensions` add a field's own marks, such as marks that open something:
  * the viewer is rebuilt when their identity changes, so a caller memoizes them.
  */
+const VIEWER_VARIANTS = {
+  default: '',
+  reading: 'reading',
+  'reading-sm': 'reading-sm',
+  notes: 'reading reading-sm text-muted-foreground',
+  caption: 'text-xs',
+};
+
 export function RichTextViewer({
   content,
   extensions = NO_EXTENSIONS,
-  className,
+  variant = 'default',
+  className: callerClassName,
 }: {
   content: string | null;
   extensions?: readonly AnyExtension[];
+  /** The text's typography: `reading` for a notice, `notes` for its bibliography */
+  variant?: keyof typeof VIEWER_VARIANTS;
   className?: string;
 }) {
+  const className = cn(VIEWER_VARIANTS[variant], callerClassName);
   const html = content ? shortenAddressLinks(content) : '';
   const editor = useEditor(
     {

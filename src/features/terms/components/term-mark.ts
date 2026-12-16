@@ -1,5 +1,6 @@
 import { mergeAttributes, Mark } from '@tiptap/react';
-import { TERM_ID_ATTRIBUTE } from '../lib/term-ids';
+
+import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
 
 export const termMarkClass =
   'underline decoration-dotted decoration-primary decoration-2 underline-offset-4';
@@ -12,7 +13,9 @@ export const TermMark = Mark.create({
     termId: {
       default: null,
       parseHTML: element => element.getAttribute(TERM_ID_ATTRIBUTE),
-      renderHTML: attributes => ({ [TERM_ID_ATTRIBUTE]: attributes.termId as string }),
+      renderHTML: (attributes: Record<string, unknown>) => ({
+        [TERM_ID_ATTRIBUTE]: attributes.termId,
+      }),
     },
   }),
   parseHTML: () => [{ tag: `span[${TERM_ID_ATTRIBUTE}]` }],

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { moreNoticesLabel, placesBounds, placesToGeoJSON } from './place-map';
+
 import { hiddenInGroup, mapMarkers, type MapMarker } from './map-markers';
+import { moreNoticesLabel, placesBounds, placesToGeoJSON } from './place-map';
 
 const brussels = { id: 'brussels', latitude: 50.8417, longitude: 4.3579, noticeCount: 2 };
 const ghent = { id: 'ghent', latitude: 51.0531, longitude: 3.7272, noticeCount: 1 };
 
-describe('moreNoticesLabel', () => {
+describe(moreNoticesLabel, () => {
   it('links to every notice only above the three the details list', () => {
     expect(moreNoticesLabel(1)).toBeNull();
     expect(moreNoticesLabel(3)).toBeNull();
@@ -13,9 +14,9 @@ describe('moreNoticesLabel', () => {
   });
 });
 
-describe('placesToGeoJSON', () => {
+describe(placesToGeoJSON, () => {
   it('puts each place at its position with its number of notices', () => {
-    expect(placesToGeoJSON([brussels])).toEqual({
+    expect(placesToGeoJSON([brussels])).toStrictEqual({
       type: 'FeatureCollection',
       features: [
         {
@@ -28,16 +29,16 @@ describe('placesToGeoJSON', () => {
   });
 });
 
-describe('placesBounds', () => {
+describe(placesBounds, () => {
   it('spans every place, west-south to east-north', () => {
-    expect(placesBounds([brussels, ghent])).toEqual([
+    expect(placesBounds([brussels, ghent])).toStrictEqual([
       [3.7272, 50.8417],
       [4.3579, 51.0531],
     ]);
   });
 
   it('is a single point for one place', () => {
-    expect(placesBounds([ghent])).toEqual([
+    expect(placesBounds([ghent])).toStrictEqual([
       [3.7272, 51.0531],
       [3.7272, 51.0531],
     ]);
@@ -48,12 +49,12 @@ describe('placesBounds', () => {
   });
 });
 
-describe('mapMarkers', () => {
-  const point = (coordinates: [number, number], properties: Record<string, unknown>) => ({
-    geometry: { type: 'Point' as const, coordinates },
-    properties,
-  });
+const point = (coordinates: [number, number], properties: Record<string, unknown>) => ({
+  geometry: { type: 'Point' as const, coordinates },
+  properties,
+});
 
+describe(mapMarkers, () => {
   it('turns places and groups into markers, a group carrying the total of its notices', () => {
     expect(
       mapMarkers([
@@ -83,21 +84,21 @@ describe('mapMarkers', () => {
   });
 });
 
-describe('hiddenInGroup', () => {
+const placeMarker = (placeId: string) =>
+  ({
+    key: `place-${placeId}`,
+    kind: 'place',
+    placeId,
+    noticeCount: 1,
+    longitude: 0,
+    latitude: 0,
+  }) satisfies MapMarker;
+
+describe(hiddenInGroup, () => {
   const view: [[number, number], [number, number]] = [
     [2.5, 49.5],
     [6.4, 51.5],
   ];
-
-  const placeMarker = (placeId: string) =>
-    ({
-      key: `place-${placeId}`,
-      kind: 'place',
-      placeId,
-      noticeCount: 1,
-      longitude: 0,
-      latitude: 0,
-    }) satisfies MapMarker;
 
   const group: MapMarker = {
     key: 'cluster-1',

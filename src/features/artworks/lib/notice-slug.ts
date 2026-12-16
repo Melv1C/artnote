@@ -6,8 +6,8 @@ import { foldText } from '@/lib/text/fold';
  */
 export function noticeSlug(title: string) {
   const slug = foldText(title)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replaceAll(/[^a-z0-9]+/gu, '-')
+    .replaceAll(/^-|-$/gu, '');
 
   return slug || 'notice';
 }

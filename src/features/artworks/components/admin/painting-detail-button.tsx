@@ -1,3 +1,7 @@
+import { type Editor, useEditorState } from '@tiptap/react';
+import { Pencil, Trash2, ZoomIn } from 'lucide-react';
+import { type PointerEvent, useEffect, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,59 +17,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
-import type { Image } from '@/schemas/image/image';
-import { TermMark } from '@/features/terms/components/term-mark';
-import { PaintingDetailMark } from '../notice-marks';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { type Editor, Extension, useEditorState } from '@tiptap/react';
-import { Pencil, Trash2, ZoomIn } from 'lucide-react';
-import { type PointerEvent, useEffect, useState } from 'react';
+import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
 import {
   type DetailRegion,
   drawnRegion,
   formatDetailRegion,
   parseDetailRegion,
-} from '../../lib/painting-detail';
+} from '@/features/artworks/lib/painting-detail';
+import { TermMark } from '@/features/terms/components/term-mark';
+import { cn } from '@/lib/utils';
 
-export type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;
+import { type DetailImage, detailImagesKey } from './broken-details';
 
-const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
-
-/** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
-export const BrokenDetails = Extension.create({
-  name: 'brokenDetails',
-  addProseMirrorPlugins: () => [
-    new Plugin<ReadonlySet<string>>({
-      key: detailImagesKey,
-      state: {
-        init: () => new Set(),
-        apply: (tr, imageIds) => tr.getMeta(detailImagesKey) ?? imageIds,
-      },
-      props: {
-        decorations: state => {
-          const imageIds = detailImagesKey.getState(state);
-          const broken: Decoration[] = [];
-
-          state.doc.descendants((node, pos) => {
-            const mark = node.marks.find(({ type }) => type.name === PaintingDetailMark.name);
-
-            if (mark && !imageIds?.has(mark.attrs.imageId as string))
-              broken.push(
-                Decoration.inline(pos, pos + node.nodeSize, {
-                  class: 'text-destructive line-through',
-                  title: 'Image retirée de la notice : modifiez ou retirez ce détail',
-                }),
-              );
-          });
-
-          return DecorationSet.create(state.doc, broken);
-        },
-      },
-    }),
-  ],
-});
+declare module 'react' {
+  interface CSSProperties {
+    '--region-x'?: string;
+    '--region-y'?: string;
+    '--region-w'?: string;
+    '--region-h'?: string;
+  }
+}
 
 /**
  * The notice editor's "Détail" button: it marks the selected words as a detail, a rectangle the
@@ -79,32 +50,34 @@ export function PaintingDetailButton({
   images: readonly DetailImage[];
 }) {
   const [open, setOpen] = useState(false);
-  const imageIds = images.map(({ id }) => id).join();
+  const imageIds = images.map(({ id }) => id).join(',');
 
   useEffect(() => {
-    editor.view.dispatch(editor.state.tr.setMeta(detailImagesKey, new Set(imageIds.split(','))));
+    const ids = new Set(imageIds.split(','));
+
+    editor.view.dispatch(editor.state.tr.setMeta(detailImagesKey, ids));
   }, [editor, imageIds]);
 
   const { active, overlaps, empty } = useEditorState({
     editor,
-    selector: ({ editor }) => {
-      const { from, to, empty } = editor.state.selection;
-      const { term, paintingDetail } = editor.schema.marks;
-      const active = editor.isActive(PaintingDetailMark.name);
+    selector: ({ editor: current }) => {
+      const { from, to, empty: isEmpty } = current.state.selection;
+      const { term, paintingDetail } = current.schema.marks;
+      const onDetail = current.isActive(PaintingDetailMark.name);
 
       return {
-        active,
+        active: onDetail,
         overlaps:
-          editor.isActive(TermMark.name) ||
-          editor.state.doc.rangeHasMark(from, to, term) ||
-          (!active && editor.state.doc.rangeHasMark(from, to, paintingDetail)),
-        empty,
+          current.isActive(TermMark.name) ||
+          current.state.doc.rangeHasMark(from, to, term) ||
+          (!onDetail && current.state.doc.rangeHasMark(from, to, paintingDetail)),
+        empty: isEmpty,
       };
     },
   });
 
-  const current = active
-    ? (editor.getAttributes(PaintingDetailMark.name) as { imageId: string; region: string })
+  const current: Record<string, unknown> | undefined = active
+    ? editor.getAttributes(PaintingDetailMark.name)
     : undefined;
 
   const save = (imageId: string, region: DetailRegion) => {
@@ -150,7 +123,11 @@ export function PaintingDetailButton({
             <DropdownMenuItem disabled={images.length === 0} onSelect={() => setOpen(true)}>
               <Pencil /> Modifier le détail
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={remove}>
+            <DropdownMenuItem
+              onSelect={() => {
+                void remove();
+              }}
+            >
               <Trash2 /> Retirer le détail
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -180,6 +157,12 @@ export function PaintingDetailButton({
   );
 }
 
+const point = (event: PointerEvent<HTMLElement>) => {
+  const box = event.currentTarget.getBoundingClientRect();
+
+  return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
+};
+
 function DetailDrawing({
   images,
   initial,
@@ -187,7 +170,7 @@ function DetailDrawing({
   onCancel,
 }: {
   images: readonly DetailImage[];
-  initial?: { imageId: string; region: string };
+  initial?: Record<string, unknown>;
   onSave: (imageId: string, region: DetailRegion) => void;
   onCancel: () => void;
 }) {
@@ -202,12 +185,6 @@ function DetailDrawing({
   );
 
   const image = images[imageIndex];
-
-  const point = (event: PointerEvent<HTMLElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-
-    return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
-  };
 
   return (
     <div className="min-w-0 space-y-4">
@@ -239,7 +216,7 @@ function DetailDrawing({
         ))}
       </div>
       <div
-        className="relative mx-auto w-fit cursor-crosshair overflow-hidden touch-none select-none"
+        className="relative mx-auto w-fit cursor-crosshair touch-none overflow-hidden select-none"
         onPointerDown={event => {
           event.preventDefault();
 
@@ -249,7 +226,11 @@ function DetailDrawing({
 
           setRegion(null);
         }}
-        onPointerMove={event => start && setRegion(drawnRegion(start, point(event)))}
+        onPointerMove={event => {
+          if (start) {
+            setRegion(drawnRegion(start, point(event)));
+          }
+        }}
         onPointerUp={() => setStart(null)}
         onPointerCancel={() => setStart(null)}
       >
@@ -257,16 +238,16 @@ function DetailDrawing({
           src={image.url}
           alt={image.alt || `Image ${imageIndex + 1} sur ${images.length}`}
           draggable={false}
-          className="block max-h-[60vh] w-auto max-w-full"
+          className="block max-h-stage w-auto max-w-full"
         />
         {region && (
           <div
-            className="pointer-events-none absolute border-2 border-primary bg-primary/15 shadow-[0_0_0_9999px_rgb(0_0_0/0.4)]"
+            className="pointer-events-none absolute top-(--region-y) left-(--region-x) h-(--region-h) w-(--region-w) border-2 border-primary bg-primary/15 shadow-scrim"
             style={{
-              left: `${region.x * 100}%`,
-              top: `${region.y * 100}%`,
-              width: `${region.w * 100}%`,
-              height: `${region.h * 100}%`,
+              '--region-x': `${region.x * 100}%`,
+              '--region-y': `${region.y * 100}%`,
+              '--region-w': `${region.w * 100}%`,
+              '--region-h': `${region.h * 100}%`,
             }}
           />
         )}
@@ -278,7 +259,11 @@ function DetailDrawing({
         <Button
           type="button"
           disabled={!region || region.w === 0 || region.h === 0 || start !== null}
-          onClick={() => region && onSave(image.id, region)}
+          onClick={() => {
+            if (region) {
+              onSave(image.id, region);
+            }
+          }}
         >
           Enregistrer le détail
         </Button>

@@ -1,3 +1,5 @@
+import { Calendar, Filter, SortAsc, X } from 'lucide-react';
+
 import { SearchInput } from '@/components/data-table/search-input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,14 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Calendar, Filter, SortAsc, X } from 'lucide-react';
 import {
   ADMIN_ARTWORK_SORT_LABELS,
   ADMIN_ARTWORK_SORTS,
   countActiveFilters,
   DEFAULT_ADMIN_ARTWORK_FILTER,
   type AdminArtworkFilter,
-} from '../../lib/admin-artwork-filter';
+} from '@/features/artworks/lib/admin-artwork-filter';
 
 interface ArtworkFiltersProps {
   filters: AdminArtworkFilter;
@@ -46,10 +47,10 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" className="gap-2">
-            <Filter className="h-4 w-4" />
+            <Filter className="size-4" />
             Filtres et tri
             {activeCount > 0 && (
-              <Badge variant="secondary" className="ml-1 h-5 w-5 rounded-full p-0 text-xs">
+              <Badge variant="secondary" shape="pill" className="ml-1 size-5 p-0">
                 {activeCount}
               </Badge>
             )}
@@ -60,17 +61,19 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
           <DropdownMenuSeparator />
 
           <div className="space-y-2 p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <SortAsc className="h-3 w-3" />
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <SortAsc className="size-3" />
               Trier par
-            </label>
+            </p>
             <div className="grid grid-cols-1 gap-2">
               <Select
                 value={filters.sortBy}
                 onValueChange={value => {
                   const sortBy = ADMIN_ARTWORK_SORTS.find(sort => sort === value);
 
-                  if (sortBy) set({ sortBy });
+                  if (sortBy) {
+                    set({ sortBy });
+                  }
                 }}
               >
                 <SelectTrigger className="w-full">
@@ -102,24 +105,24 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
           <DropdownMenuSeparator />
 
           <div className="space-y-2 p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <Calendar className="h-3 w-3" />
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <Calendar className="size-3" />
               Période de création
-            </label>
+            </p>
             <div className="grid grid-cols-2 gap-2">
               <Input
                 type="date"
                 aria-label="Créée à partir du"
                 value={filters.createdAfter ?? ''}
                 onChange={e => set({ createdAfter: e.target.value || undefined })}
-                className="text-xs"
+                variant="compact"
               />
               <Input
                 type="date"
                 aria-label="Créée jusqu’au"
                 value={filters.createdBefore ?? ''}
                 onChange={e => set({ createdBefore: e.target.value || undefined })}
-                className="text-xs"
+                variant="compact"
               />
             </div>
           </div>
@@ -129,7 +132,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
               <DropdownMenuSeparator />
               <div className="p-3">
                 <Button
-                  variant="ghost"
+                  variant="ghost-muted"
                   size="sm"
                   onClick={() =>
                     onChange({
@@ -138,9 +141,9 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
                       search: filters.search,
                     })
                   }
-                  className="w-full gap-2 text-muted-foreground"
+                  className="w-full gap-2"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="size-4" />
                   Effacer tous les filtres
                 </Button>
               </div>

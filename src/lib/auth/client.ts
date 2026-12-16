@@ -1,7 +1,8 @@
 import { adminClient, inferAdditionalFields } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
-import type { auth } from './server-auth';
+
 import { ac, roles } from './permissions';
+import type { auth } from './server-auth';
 
 const authClient = createAuthClient({
   plugins: [

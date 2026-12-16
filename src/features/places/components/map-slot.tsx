@@ -1,6 +1,30 @@
-import { cn } from '@/lib/utils';
 import { ClientOnly } from '@tanstack/react-router';
 import { Component, Suspense, type ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
+
+class MapErrorBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
+  public constructor(props: { children: ReactNode; fallback: ReactNode }) {
+    super(props);
+
+    this.state = { failed: false };
+  }
+
+  public static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  public componentDidCatch(error: unknown) {
+    console.error('Loading the map failed:', error);
+  }
+
+  public render() {
+    return <>{this.state.failed ? this.props.fallback : this.props.children}</>;
+  }
+}
 
 /**
  * Where a map goes. MapLibre runs in the browser only and is heavy, so the map is a `lazy`
@@ -36,23 +60,4 @@ export function MapSlot({
       </MapErrorBoundary>
     </ClientOnly>
   );
-}
-
-class MapErrorBoundary extends Component<
-  { children: ReactNode; fallback: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: unknown) {
-    console.error('Loading the map failed:', error);
-  }
-
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
 }

@@ -12,7 +12,7 @@ test('a writer reopens a notice they just edited and finds the saved values', as
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   const row = page.getByRole('row').filter({ hasText: title });
   const titleField = page.getByLabel('Titre *', { exact: true });
@@ -20,7 +20,7 @@ test('a writer reopens a notice they just edited and finds the saved values', as
   const openEditor = async () => {
     await row.getByRole('link', { name: title }).click();
 
-    await expect(page).toHaveURL(/\/dashboard\/artworks\/[^/]+\/edit$/);
+    await expect(page).toHaveURL(/\/dashboard\/artworks\/[^/]+\/edit$/u);
   };
 
   await openEditor();
@@ -31,7 +31,7 @@ test('a writer reopens a notice they just edited and finds the saved values', as
 
   await page.getByRole('button', { name: 'Mettre à jour' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   await expect(row).toContainText(`${title} révisée`);
 

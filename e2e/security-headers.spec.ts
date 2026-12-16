@@ -16,14 +16,14 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
 
   await page.exposeFunction('reportViolation', (violation: string) => violations.push(violation));
 
-  await page.addInitScript(() =>
-    document.addEventListener('securitypolicyviolation', event =>
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', event => {
       // @ts-expect-error exposed above
-      window.reportViolation(`${event.violatedDirective} ${event.blockedURI}`),
-    ),
-  );
+      globalThis.reportViolation(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
 
-  await page.route('https://tiles.openfreemap.org/**', route =>
+  await page.route('https://tiles.openfreemap.org/**', async route =>
     route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
   );
 

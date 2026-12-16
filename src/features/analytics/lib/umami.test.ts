@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { measuredPagePath, noticeReadingEvent, readingTimeBracket } from './umami';
 
-describe('measuredPagePath', () => {
-  const page = (
-    path: string,
-    resolvedPath: string | undefined,
-    measured?: boolean,
-    searchStr = '',
-  ) => ({
-    location: { pathname: path, searchStr },
-    resolvedLocation: resolvedPath === undefined ? undefined : { pathname: resolvedPath },
-    matches: [{ staticData: {} }, { staticData: { measured } }],
-  });
+const page = (
+  path: string,
+  resolvedPath: string | undefined,
+  { measured, searchStr = '' }: { measured?: boolean; searchStr?: string } = {},
+) => ({
+  location: { pathname: path, searchStr },
+  resolvedLocation: resolvedPath === undefined ? undefined : { pathname: resolvedPath },
+  matches: [{ staticData: {} }, { staticData: { measured } }],
+});
 
+describe(measuredPagePath, () => {
   it('is the path of a loaded page', () => {
     expect(measuredPagePath(page('/artworks/abc123', '/artworks/abc123'))).toBe('/artworks/abc123');
   });
 
   it('keeps the utm parameters, and only them', () => {
     expect(
-      measuredPagePath(page('/artworks/a', '/artworks/a', undefined, '?utm_source=push&q=x')),
+      measuredPagePath(page('/artworks/a', '/artworks/a', { searchStr: '?utm_source=push&q=x' })),
     ).toBe('/artworks/a?utm_source=push');
   });
 
@@ -30,11 +30,11 @@ describe('measuredPagePath', () => {
   });
 
   it('leaves out a page one of whose routes is not measured', () => {
-    expect(measuredPagePath(page('/dashboard', '/dashboard', false))).toBeUndefined();
+    expect(measuredPagePath(page('/dashboard', '/dashboard', { measured: false }))).toBeUndefined();
   });
 });
 
-describe('readingTimeBracket', () => {
+describe(readingTimeBracket, () => {
   it.each([
     [0, '<30s'],
     [29_999, '<30s'],
@@ -49,11 +49,14 @@ describe('readingTimeBracket', () => {
   });
 });
 
-describe('noticeReadingEvent', () => {
+describe(noticeReadingEvent, () => {
   it('names the notice, its title and the reading-time bracket', () => {
-    expect(noticeReadingEvent({ noticeId: 'n1', title: 'La Joconde', durationMs: 45_000 })).toEqual(
-      { name: 'notice_read', data: { noticeId: 'n1', title: 'La Joconde', bracket: '30s–2min' } },
-    );
+    expect(
+      noticeReadingEvent({ noticeId: 'n1', title: 'La Joconde', durationMs: 45_000 }),
+    ).toStrictEqual({
+      name: 'notice_read',
+      data: { noticeId: 'n1', title: 'La Joconde', bracket: '30s–2min' },
+    });
   });
 
   it('cuts long titles', () => {

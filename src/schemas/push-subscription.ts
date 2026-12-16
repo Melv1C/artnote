@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
 
-const EndpointSchema = z.url({ protocol: /^https$/ }).max(999);
+const EndpointSchema = z.url({ protocol: /^https$/u }).max(999);
 
 const PUSH_SERVICE_HOSTS = [
   'fcm.googleapis.com',
@@ -20,8 +20,8 @@ export const PushSubscriptionSchema = z.object({
   // WARNING: any other host would let a client make the server send requests where it names
   endpoint: EndpointSchema.refine(isPushServiceHost, 'Service de notification inconnu'),
   keys: z.object({
-    p256dh: z.string().regex(/^[\w-]{87}$/),
-    auth: z.string().regex(/^[\w-]{22}$/),
+    p256dh: z.string().regex(/^[\w-]{87}$/u),
+    auth: z.string().regex(/^[\w-]{22}$/u),
   }),
 });
 

@@ -1,7 +1,8 @@
 import { PagedTable } from '@/components/data-table/paged-table';
 import { SearchInput } from '@/components/data-table/search-input';
 import { useTableFilters } from '@/components/data-table/use-table-filters';
-import { useTerms } from '../hooks/use-terms';
+import { useTerms } from '@/features/terms/hooks/use-terms';
+
 import { columns } from './terms-table-columns';
 
 export function TermsTable() {

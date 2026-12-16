@@ -1,4 +1,5 @@
-import { E2E_SERVER_ENV } from '../scripts/e2e-env';
+import { E2E_SERVER_ENV } from '~/scripts/e2e-env';
+
 import { artists, expect, notices, places, test, users } from './fixtures';
 
 test.describe('a reader', () => {
@@ -15,7 +16,7 @@ test.describe('a reader', () => {
 
     await page.getByRole('link', { name: 'Tout voir' }).click();
 
-    await expect(page).toHaveURL(/\/artworks\?sort=published&order=desc$/);
+    await expect(page).toHaveURL(/\/artworks\?sort=published&order=desc$/u);
 
     await expect(page.getByRole('combobox', { name: 'Trier les notices' })).toHaveText(
       'Dernières publiées',
@@ -32,7 +33,7 @@ test.describe('a reader', () => {
 
   test('describes the painting to search engines, escaping its text', async ({ page, db }) => {
     const title = `Icare ${Date.now()} </script><script>alert(1)</script>`;
-    const admin = users.admin;
+    const { admin } = users;
 
     const artwork = await db.artwork.create({
       data: {
@@ -48,11 +49,13 @@ test.describe('a reader', () => {
     });
 
     try {
-      const html = await (await page.request.get(`/artworks/${artwork.id}`)).text();
+      const response = await page.request.get(`/artworks/${artwork.id}`);
+
+      const html = await response.text();
 
       const scripts = [
-        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs),
-      ].map(match => JSON.parse(match[1]));
+        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(?<json>.*?)<\/script>/gsu),
+      ].map(match => JSON.parse(match.groups?.json ?? ''));
 
       expect(scripts).toHaveLength(1);
 
@@ -70,7 +73,7 @@ test.describe('a reader', () => {
   });
 
   test('lands on the URL with the slug from an old or outdated link', async ({ page }) => {
-    const url = new RegExp(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare$`);
+    const url = new RegExp(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare$`, 'u');
 
     for (const link of [`/artworks/${notices.icarus.id}`, `/artworks/${notices.icarus.id}/old`]) {
       const response = await page.request.get(link, { maxRedirects: 0 });
@@ -98,7 +101,11 @@ test.describe('a reader', () => {
       await page.goto(`/artworks/${notices.icarus.id}`);
 
       await expect
-        .poll(async () => (await db.artwork.findUniqueOrThrow({ where })).viewCount)
+        .poll(async () => {
+          const { viewCount } = await db.artwork.findUniqueOrThrow({ where });
+
+          return viewCount;
+        })
         .toBe(before.viewCount + 1);
 
       const after = await db.artwork.findUniqueOrThrow({ where });
@@ -149,7 +156,7 @@ test.describe('the notices list filtered by a place', () => {
 
     await filter.click();
 
-    await expect(page).toHaveURL(/\/artworks$/);
+    await expect(page).toHaveURL(/\/artworks$/u);
 
     await expect(filter).toHaveCount(0);
 

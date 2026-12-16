@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import {
   countActiveFilters,
   DEFAULT_ADMIN_ARTWORK_FILTER,
@@ -36,24 +37,25 @@ const filter = (changes: Partial<typeof DEFAULT_ADMIN_ARTWORK_FILTER>) => ({
   ...changes,
 });
 
-describe('filterAdminArtworks', () => {
+const filteredTitles = (
+  changes: Partial<typeof DEFAULT_ADMIN_ARTWORK_FILTER>,
+  list: Parameters<typeof filterAdminArtworks>[0] = artworks,
+) => titles(filterAdminArtworks(list, filter(changes)));
+
+describe(filterAdminArtworks, () => {
   it('hides archived notices by default, most recently updated first', () => {
-    expect(titles(filterAdminArtworks(artworks, DEFAULT_ADMIN_ARTWORK_FILTER))).toEqual([
+    expect(titles(filterAdminArtworks(artworks, DEFAULT_ADMIN_ARTWORK_FILTER))).toStrictEqual([
       'La Mort de Marat',
       "L'Intrigue",
     ]);
   });
 
   it('shows one status under its tab', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ view: 'ARCHIVED' })))).toEqual([
-      'Vieux tableau',
-    ]);
+    expect(filteredTitles({ view: 'ARCHIVED' })).toStrictEqual(['Vieux tableau']);
   });
 
   it('searches title, medium and year case-insensitively', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ search: 'HUILE' })))).toEqual([
-      "L'Intrigue",
-    ]);
+    expect(filteredTitles({ search: 'HUILE' })).toStrictEqual(["L'Intrigue"]);
   });
 
   it('ignores accents both ways', () => {
@@ -62,14 +64,12 @@ describe('filterAdminArtworks', () => {
     const search = (text: string) =>
       titles(filterAdminArtworks(accented, filter({ search: text })));
 
-    expect(search('denombrement')).toEqual(['Le Dénombrement de Bethléem']);
-    expect(search('ÉGLISE')).toEqual(['Eglise de village']);
+    expect(search('denombrement')).toStrictEqual(['Le Dénombrement de Bethléem']);
+    expect(search('ÉGLISE')).toStrictEqual(['Eglise de village']);
   });
 
   it('matches each search word on its own', () => {
-    expect(titles(filterAdminArtworks(artworks, filter({ search: 'toile intrigue' })))).toEqual([
-      "L'Intrigue",
-    ]);
+    expect(filteredTitles({ search: 'toile intrigue' })).toStrictEqual(["L'Intrigue"]);
   });
 
   it('filters by creation date, inclusive of the whole end day', () => {
@@ -80,13 +80,8 @@ describe('filterAdminArtworks', () => {
     ];
 
     expect(
-      titles(
-        filterAdminArtworks(
-          dated,
-          filter({ createdAfter: '2026-01-10', createdBefore: '2026-01-10' }),
-        ),
-      ),
-    ).toEqual(['Le jour même']);
+      filteredTitles({ createdAfter: '2026-01-10', createdBefore: '2026-01-10' }, dated),
+    ).toStrictEqual(['Le jour même']);
   });
 
   it('counts the whole start day in the writer’s time zone', () => {
@@ -103,17 +98,16 @@ describe('filterAdminArtworks', () => {
       artwork('Ancienne, très lue', { updatedAt: new Date('2026-01-01'), viewCount: 50 }),
     ];
 
-    expect(titles(filterAdminArtworks(viewed, filter({ sortBy: 'viewCount' })))[0]).toBe(
-      'Ancienne, très lue',
-    );
+    expect(filteredTitles({ sortBy: 'viewCount' }, viewed)[0]).toBe('Ancienne, très lue');
 
-    expect(
-      titles(filterAdminArtworks(artworks, filter({ sortBy: 'title', sortOrder: 'asc' }))),
-    ).toEqual(["L'Intrigue", 'La Mort de Marat']);
+    expect(filteredTitles({ sortBy: 'title', sortOrder: 'asc' })).toStrictEqual([
+      "L'Intrigue",
+      'La Mort de Marat',
+    ]);
   });
 });
 
-describe('countActiveFilters', () => {
+describe(countActiveFilters, () => {
   it('counts the sort and dates that differ from the defaults, not the tab or the search', () => {
     expect(countActiveFilters(filter({ view: 'ARCHIVED', search: 'x' }))).toBe(0);
     expect(countActiveFilters(filter({ sortBy: 'title', createdAfter: '2026-01-01' }))).toBe(2);

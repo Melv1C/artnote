@@ -1,9 +1,10 @@
-import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { Link } from '@tanstack/react-router';
-import { artistNames, cartelLine, mainImage } from '../lib/artwork-display';
+
 import { Painting } from '@/components/painting';
+import { artistNames, cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
+import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
+import type { PublicArtwork } from '@/schemas/artwork/artwork';
 
 interface ArtworkCardProps {
   artwork: PublicArtwork;
@@ -34,13 +35,13 @@ export function ArtworkCard({ artwork, priority, headingLevel = 2 }: ArtworkCard
         title={title}
         priority={priority}
         decorative
-        className="aspect-[4/3] rounded-2xl p-5 transition-colors duration-300 group-hover:bg-accent sm:p-8"
-        imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        className="aspect-4/3 rounded-2xl p-5 transition-colors duration-300 group-hover:bg-accent sm:p-8"
+        imgClassName="transition-transform duration-500 ease-out group-hover:scale-102"
       />
       <div className="space-y-1 px-1 pt-4">
         <NewNoticeTag notice={artwork} />
         {artist && <p className="text-sm font-semibold text-foreground">{artist}</p>}
-        <Heading className="work-title text-[1.375rem] leading-snug text-foreground decoration-primary/40 decoration-1 underline-offset-4 group-hover:underline">
+        <Heading className="work-title text-card-title/snug text-foreground decoration-primary/40 decoration-1 underline-offset-4 group-hover:underline">
           {title}
         </Heading>
         {dateAndPlace && <p className="text-sm text-muted-foreground">{dateAndPlace}</p>}

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { DASHBOARD_PERMISSIONS, canViewDashboard, hasRolePermission } from './permissions';
 
-describe('hasRolePermission', () => {
+describe(hasRolePermission, () => {
   it('lets admins into the dashboard and user administration', () => {
     expect(hasRolePermission('admin', DASHBOARD_PERMISSIONS)).toBe(true);
     expect(hasRolePermission('admin', { artist: ['manage'], place: ['manage'] })).toBe(true);
@@ -16,7 +17,7 @@ describe('hasRolePermission', () => {
   });
 });
 
-describe('canViewDashboard', () => {
+describe(canViewDashboard, () => {
   it('needs a signed-in admin', () => {
     expect(canViewDashboard(null)).toBe(false);
     expect(canViewDashboard({ role: 'user' })).toBe(false);

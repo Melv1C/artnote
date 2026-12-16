@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { noticeSlug } from './notice-slug';
 
-describe('noticeSlug', () => {
+describe(noticeSlug, () => {
   it('drops accents and punctuation', () => {
     expect(noticeSlug('Église Saint-Martin')).toBe('eglise-saint-martin');
     expect(noticeSlug('Paysage avec la chute d’Icare')).toBe('paysage-avec-la-chute-d-icare');

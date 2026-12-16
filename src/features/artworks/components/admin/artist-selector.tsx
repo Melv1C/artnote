@@ -1,4 +1,6 @@
-import { artistFullName } from '@/features/artists/lib/artist-name';
+import { Check, ChevronsUpDown, X } from 'lucide-react';
+import { useState } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,13 +12,12 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useArtistOptions } from '@/features/artists/hooks/use-artists';
+import { artistFullName } from '@/features/artists/lib/artist-name';
 import { useDebounce } from '@/hooks/use-debounce';
 import { plural } from '@/lib/text/plural';
 import { cn } from '@/lib/utils';
 import type { ArtworkEditorValues } from '@/schemas/artwork/form';
-import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { useState } from 'react';
-import { useArtistOptions } from '@/features/artists/hooks/use-artists';
 
 type SelectedArtist = ArtworkEditorValues['artists'][number];
 
@@ -43,16 +44,11 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
     <div className="space-y-2">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full justify-between"
-          >
+          <Button variant="outline" className="w-full justify-between">
             {selectedArtists.length > 0
               ? plural(selectedArtists.length, 'artiste')
               : 'Sélectionner des artistes…'}
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-full p-0">
@@ -73,7 +69,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
                   >
                     <Check
                       className={cn(
-                        'mr-2 h-4 w-4',
+                        'mr-2 size-4',
                         isSelected(artist.id) ? 'opacity-100' : 'opacity-0',
                       )}
                     />
@@ -92,12 +88,12 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
             <Badge key={artist.id} variant="secondary" className="pr-1">
               {artistFullName(artist)}
               <Button
-                variant="ghost"
+                variant="ghost-muted"
                 size="sm"
-                className="ml-1 h-auto p-0 text-muted-foreground hover:text-foreground"
+                className="ml-1 h-auto p-0"
                 onClick={() => remove(artist.id)}
               >
-                <X className="h-3 w-3" />
+                <X className="size-3" />
                 <span className="sr-only">Supprimer {artistFullName(artist)}</span>
               </Button>
             </Badge>

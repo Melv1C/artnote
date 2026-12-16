@@ -1,3 +1,11 @@
+import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  type ReactZoomPanPinchContentRef,
+  TransformComponent,
+  TransformWrapper,
+} from 'react-zoom-pan-pinch';
+
 import { Button } from '@/components/ui/button';
 import {
   Carousel,
@@ -8,15 +16,11 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { fitDetail, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import type { ArtworkImage } from '@/schemas/artwork-image';
-import { fitDetail, type PaintingDetail } from '../lib/painting-detail';
-import { Minus, Plus, RotateCcw, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import {
-  type ReactZoomPanPinchContentRef,
-  TransformComponent,
-  TransformWrapper,
-} from 'react-zoom-pan-pinch';
+
+import { MAX_SCALE, maxScaleOf, viewerLayout } from './viewer-layout';
+import { ZoomControls } from './zoom-controls';
 
 interface ArtworkImageViewerProps {
   title: string;
@@ -27,13 +31,6 @@ interface ArtworkImageViewerProps {
   /** A detail of the image at `startIndex` to open zoomed on, with its passage as caption */
   detail?: PaintingDetail;
 }
-
-const MAX_SCALE = 6;
-
-const maxScaleOf = (image: HTMLImageElement) =>
-  Math.max(MAX_SCALE, image.naturalWidth / image.offsetWidth);
-
-const GAP = 8;
 
 /**
  * Full-screen viewer: the paintings on black, pinch or double-tap to zoom, swipe between images.
@@ -66,50 +63,35 @@ export function ArtworkImageViewer({
   if (shown.open !== open || shown.startIndex !== startIndex) {
     setShown({ open, startIndex });
 
-    if (open) setIndex(startIndex);
+    if (open) {
+      setIndex(startIndex);
+    }
 
     setCaptionClosed(false);
   }
 
   useEffect(() => {
-    if (!open) detailScale.current = 0;
+    if (!open) {
+      detailScale.current = 0;
+    }
   }, [open]);
 
   const fitToDetail = (i: number, image: HTMLImageElement, maxScale: number) => {
     const zoomer = zoomers.current[i];
     const screen = zoomer?.instance.wrapperComponent;
 
-    if (!detail || i !== startIndex || !zoomer || !screen) return;
+    if (!detail || i !== startIndex || !zoomer || !screen) {
+      return;
+    }
 
-    const frame = screen.getBoundingClientRect();
-    const k = frame.width / screen.offsetWidth;
+    const layout = viewerLayout(screen, image, {
+      previous: previous.current,
+      next: next.current,
+      topBar: topBar.current,
+      captionBox: captionBox.current,
+    });
 
-    const local = (element: Element) => {
-      const rect = element.getBoundingClientRect();
-
-      return {
-        left: (rect.left - frame.left) / k,
-        top: (rect.top - frame.top) / k,
-        right: (rect.right - frame.left) / k,
-        bottom: (rect.bottom - frame.top) / k,
-        width: rect.width / k,
-        height: rect.height / k,
-      };
-    };
-
-    const size = { width: screen.offsetWidth, height: screen.offsetHeight };
-    const left = previous.current ? local(previous.current).right + GAP : 0;
-    const right = next.current ? local(next.current).left - GAP : size.width;
-    const top = (topBar.current ? local(topBar.current).bottom : 0) + GAP;
-    const bottom = (captionBox.current ? local(captionBox.current).top : size.height) - GAP;
-
-    const fit = fitDetail(
-      detail.region,
-      local(image),
-      { left, top, width: right - left, height: bottom - top },
-      size,
-      maxScale,
-    );
+    const fit = fitDetail(detail.region, { ...layout, maxScale });
 
     detailScale.current = fit.scale;
 
@@ -127,7 +109,9 @@ export function ArtworkImageViewer({
   }, [api, panning]);
 
   useEffect(() => {
-    if (!api) return;
+    if (!api) {
+      return;
+    }
 
     const onSelect = () => {
       const selected = api.selectedScrollSnap();
@@ -138,9 +122,11 @@ export function ArtworkImageViewer({
 
       setCaptionClosed(true);
 
-      zoomers.current.forEach((zoomer, i) => {
-        if (i !== selected) void zoomer?.resetTransform(0);
-      });
+      for (const [i, zoomer] of zoomers.current.entries()) {
+        if (i !== selected) {
+          void zoomer?.resetTransform(0);
+        }
+      }
     };
 
     api.on('select', onSelect);
@@ -153,11 +139,12 @@ export function ArtworkImageViewer({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-none bg-black p-0 text-white sm:max-w-none"
+        fullscreen
         showCloseButton={false}
         aria-describedby={undefined}
         onOpenAutoFocus={() => {
-          opener.current = document.activeElement as HTMLElement | null;
+          opener.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
         }}
         onCloseAutoFocus={event => {
           event.preventDefault();
@@ -165,18 +152,24 @@ export function ArtworkImageViewer({
           opener.current?.focus();
         }}
         onKeyDown={event => {
-          if (panning) return;
+          if (panning) {
+            return;
+          }
 
-          if (event.key === 'ArrowLeft') api?.scrollPrev();
+          if (event.key === 'ArrowLeft') {
+            api?.scrollPrev();
+          }
 
-          if (event.key === 'ArrowRight') api?.scrollNext();
+          if (event.key === 'ArrowRight') {
+            api?.scrollNext();
+          }
         }}
       >
         <DialogTitle className="sr-only">Images de {title}</DialogTitle>
 
         <div
           ref={topBar}
-          className="pt-safe px-safe absolute inset-x-0 top-0 z-50 bg-gradient-to-b from-black/70 to-transparent"
+          className="absolute inset-x-0 top-0 z-50 bg-linear-to-b from-black/70 to-transparent pt-safe px-safe"
         >
           <div className="flex h-14 items-center justify-between px-3">
             <p className="work-title truncate pl-1 text-base text-white/90">{title}</p>
@@ -187,11 +180,7 @@ export function ArtworkImageViewer({
                 </span>
               )}
               <DialogClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-white hover:bg-white/15 hover:text-white"
-                >
+                <Button variant="overlay" size="icon" shape="pill">
                   <X className="size-6" />
                   <span className="sr-only">Fermer</span>
                 </Button>
@@ -202,7 +191,7 @@ export function ArtworkImageViewer({
 
         <Carousel
           setApi={setApi}
-          className="h-full w-full"
+          className="size-full"
           opts={{ align: 'center', loop: images.length > 1, startIndex }}
         >
           <CarouselContent className="ml-0 h-dvh">
@@ -220,16 +209,19 @@ export function ArtworkImageViewer({
                   }}
                   panning={{ disabled: !panning }}
                   onTransform={(_, state) => {
-                    if (i !== index) return;
+                    if (i !== index) {
+                      return;
+                    }
 
                     setZoomed(state.scale > 1.01);
 
-                    if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01)
+                    if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01) {
                       setCaptionClosed(true);
+                    }
                   }}
                 >
                   {({ zoomIn, zoomOut, resetTransform }) => (
-                    <div className="relative flex h-full w-full flex-col">
+                    <div className="relative flex size-full flex-col">
                       <TransformComponent
                         wrapperStyle={{ width: '100%', height: '100%', touchAction: 'none' }}
                         contentStyle={{
@@ -243,7 +235,7 @@ export function ArtworkImageViewer({
                         <img
                           src={attachment.image.url}
                           alt={attachment.image.alt || title}
-                          className="max-h-[calc(100dvh-8rem)] max-w-full object-contain"
+                          className="max-h-viewer max-w-full object-contain"
                           loading={i === startIndex ? 'eager' : 'lazy'}
                           draggable={false}
                           decoding="async"
@@ -257,19 +249,11 @@ export function ArtworkImageViewer({
                         />
                       </TransformComponent>
 
-                      <div className="pb-safe absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent pt-10">
-                        <div className="mb-4 flex gap-1 rounded-full bg-white/10 p-1 backdrop-blur-md">
-                          <ZoomButton label="Dézoomer" onClick={() => zoomOut()}>
-                            <Minus className="size-5" />
-                          </ZoomButton>
-                          <ZoomButton label="Ajuster à l’écran" onClick={() => resetTransform()}>
-                            <RotateCcw className="size-5" />
-                          </ZoomButton>
-                          <ZoomButton label="Zoomer" onClick={() => zoomIn()}>
-                            <Plus className="size-5" />
-                          </ZoomButton>
-                        </div>
-                      </div>
+                      <ZoomControls
+                        zoomIn={zoomIn}
+                        zoomOut={zoomOut}
+                        resetTransform={resetTransform}
+                      />
                     </div>
                   )}
                 </TransformWrapper>
@@ -280,17 +264,12 @@ export function ArtworkImageViewer({
           {caption && (
             <div
               ref={captionBox}
-              className="absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 text-center"
+              className="absolute inset-x-0 bottom-viewer-controls z-50 flex flex-col items-center gap-2 px-4 text-center"
             >
               <p className="max-w-prose rounded-lg bg-black/60 px-3 py-1.5 text-sm text-white backdrop-blur-md">
                 Détail : {caption}
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={showWholeWork}
-                className="rounded-full border-white/30 bg-black/60 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
-              >
+              <Button variant="overlay-outline" size="sm" shape="pill" onClick={showWholeWork}>
                 Voir l’œuvre entière
               </Button>
             </div>
@@ -300,43 +279,18 @@ export function ArtworkImageViewer({
             <>
               <CarouselPrevious
                 ref={previous}
-                className="left-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:left-4"
+                variant="overlay-filled"
+                className="left-2 size-11 md:left-4"
               />
               <CarouselNext
                 ref={next}
-                className="right-2 size-11 border-none bg-white/15 text-white hover:bg-white/30 hover:text-white md:right-4"
+                variant="overlay-filled"
+                className="right-2 size-11 md:right-4"
               />
             </>
           )}
         </Carousel>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ZoomButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      type="button"
-      onClick={event => {
-        event.stopPropagation();
-
-        onClick();
-      }}
-      className="size-11 rounded-full text-white hover:bg-white/20 hover:text-white md:size-11"
-      aria-label={label}
-    >
-      {children}
-    </Button>
   );
 }

@@ -1,3 +1,5 @@
+import { useCallback, useRef, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -7,18 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { createContext, use, useCallback, useRef, useState } from 'react';
-
-interface ConfirmOptions {
-  title: string;
-  description: string;
-  confirmLabel: string;
-  destructive?: boolean;
-}
-
-type Confirm = (options: ConfirmOptions) => Promise<boolean>;
-
-const ConfirmContext = createContext<Confirm | null>(null);
+import { type Confirm, type ConfirmOptions, ConfirmContext } from '@/components/use-confirm';
 
 /**
  * In-page confirmation, in place of the browser's `confirm()`: styled, French, keyboard and screen
@@ -29,14 +20,15 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const resolver = useRef<(value: boolean) => void>(null);
 
-  const confirm = useCallback<Confirm>(next => {
+  const confirm = useCallback<Confirm>(async next => {
     resolver.current?.(false);
 
     setOptions(next);
 
     setOpen(true);
 
-    return new Promise(resolve => {
+    // oxlint-disable-next-line promise/avoid-new -- Promise.withResolvers needs Safari 17.4, above the build target
+    return new Promise<boolean>(resolve => {
       resolver.current = resolve;
     });
   }, []);
@@ -52,7 +44,14 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   return (
     <ConfirmContext value={confirm}>
       {children}
-      <Dialog open={open} onOpenChange={next => !next && settle(false)}>
+      <Dialog
+        open={open}
+        onOpenChange={next => {
+          if (!next) {
+            settle(false);
+          }
+        }}
+      >
         <DialogContent
           sheetOnMobile
           showCloseButton={false}
@@ -62,7 +61,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           {options && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">{options.title}</DialogTitle>
+                <DialogTitle size="sm">{options.title}</DialogTitle>
                 <DialogDescription>{options.description}</DialogDescription>
               </DialogHeader>
               <DialogFooter className="gap-2">
@@ -70,14 +69,16 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                   // WARNING: a destructive action never has focus first: Enter must not delete
                   variant="outline"
                   onClick={() => settle(false)}
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus
                   autoFocus={options.destructive}
                 >
                   Annuler
                 </Button>
                 <Button
-                  variant={options.destructive ? 'destructive' : 'default'}
+                  variant={options.destructive === true ? 'destructive' : 'default'}
                   onClick={() => settle(true)}
-                  autoFocus={!options.destructive}
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus={options.destructive !== true}
                 >
                   {options.confirmLabel}
                 </Button>
@@ -88,12 +89,4 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       </Dialog>
     </ConfirmContext>
   );
-}
-
-export function useConfirm() {
-  const confirm = use(ConfirmContext);
-
-  if (!confirm) throw new Error('useConfirm must be used within a ConfirmProvider');
-
-  return confirm;
 }

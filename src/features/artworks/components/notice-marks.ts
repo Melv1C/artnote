@@ -1,7 +1,9 @@
+import { Mark, mergeAttributes } from '@tiptap/react';
+
+import { parseDetailRegion } from '@/features/artworks/lib/painting-detail';
 import { TermMark, termMarkClass } from '@/features/terms/components/term-mark';
 import { cn } from '@/lib/utils';
-import { Mark, mergeAttributes } from '@tiptap/react';
-import { parseDetailRegion } from '../lib/painting-detail';
+
 import './notice-marks.css';
 
 const detailMarkClass =
@@ -18,13 +20,17 @@ export const PaintingDetailMark = Mark.create({
   addAttributes: () => ({
     imageId: {
       default: null,
-      parseHTML: element => element.getAttribute('data-detail-image'),
-      renderHTML: attributes => ({ 'data-detail-image': attributes.imageId as string }),
+      parseHTML: element => element.dataset.detailImage,
+      renderHTML: (attributes: Record<string, unknown>) => ({
+        'data-detail-image': attributes.imageId,
+      }),
     },
     region: {
       default: null,
-      parseHTML: element => element.getAttribute('data-detail-region'),
-      renderHTML: attributes => ({ 'data-detail-region': attributes.region as string }),
+      parseHTML: element => element.dataset.detailRegion,
+      renderHTML: (attributes: Record<string, unknown>) => ({
+        'data-detail-region': attributes.region,
+      }),
     },
   }),
   parseHTML: () => [{ tag: 'span[data-detail-image]' }],
@@ -60,13 +66,18 @@ export function readerNoticeMarks(termIds: ReadonlySet<string>, imageIds: Readon
   return [
     TermMark.extend({
       renderHTML: ({ mark, HTMLAttributes }) =>
-        openable(termIds.has(mark.attrs.termId as string), HTMLAttributes, termMarkClass),
+        openable(
+          typeof mark.attrs.termId === 'string' && termIds.has(mark.attrs.termId),
+          HTMLAttributes,
+          termMarkClass,
+        ),
     }),
     PaintingDetailMark.extend({
       renderHTML: ({ mark, HTMLAttributes }) =>
         openable(
-          imageIds.has(mark.attrs.imageId as string) &&
-            parseDetailRegion(mark.attrs.region as string) !== null,
+          typeof mark.attrs.imageId === 'string' &&
+            imageIds.has(mark.attrs.imageId) &&
+            parseDetailRegion(mark.attrs.region) !== null,
           HTMLAttributes,
           detailMarkClass,
         ),

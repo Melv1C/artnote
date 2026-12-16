@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { ArtworkFiltersSchema, ArtworksSearchSchema, toArtworkFilters } from './artwork-search';
+
 import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from './artwork-query';
+import { ArtworkFiltersSchema, ArtworksSearchSchema, toArtworkFilters } from './artwork-search';
 
 const filters = (input: Parameters<typeof ArtworkFiltersSchema.parse>[0]) =>
   ArtworkFiltersSchema.parse(input);
+
+const artwork = (firstName: string, lastName: string) => ({
+  artists: [{ artist: { firstName, lastName } }],
+});
 
 describe('public notice search', () => {
   it('keeps numeric URL params and turns them into string filters', () => {
@@ -14,7 +19,7 @@ describe('public notice search', () => {
       page: 2,
     });
 
-    expect(search).toEqual({ search: 1890, sort: 'year', order: undefined, page: 2 });
+    expect(search).toStrictEqual({ search: 1890, sort: 'year', order: undefined, page: 2 });
     expect(toArtworkFilters(search)).toMatchObject({ search: '1890', sort: 'year', page: 2 });
   });
 
@@ -38,7 +43,7 @@ describe('public notice search', () => {
       { artworks: ['icarus'], artists: [], places: [] },
     ]);
 
-    expect(where.AND).toEqual([
+    expect(where.AND).toStrictEqual([
       {
         OR: [
           { id: { in: [] } },
@@ -65,9 +70,9 @@ describe('public notice search', () => {
   });
 
   it('orders by title by default and breaks ties by title, then id, so pages never overlap', () => {
-    expect(buildArtworkOrderBy(filters({}))).toEqual([{ title: 'asc' }, { id: 'asc' }]);
+    expect(buildArtworkOrderBy(filters({}))).toStrictEqual([{ title: 'asc' }, { id: 'asc' }]);
 
-    expect(buildArtworkOrderBy(filters({ sort: 'year', order: 'desc' }))).toEqual([
+    expect(buildArtworkOrderBy(filters({ sort: 'year', order: 'desc' }))).toStrictEqual([
       { creationYear: 'desc' },
       { title: 'asc' },
       { id: 'asc' },
@@ -75,15 +80,15 @@ describe('public notice search', () => {
   });
 
   it('sorts by first artist with French collation', () => {
-    const artwork = (firstName: string, lastName: string) => ({
-      artists: [{ artist: { firstName, lastName } }],
-    });
-
     const sorted = sortByFirstArtist(
       [artwork('Rik', 'Wouters'), artwork('Émile', 'Claus'), artwork('James', 'Ensor')],
       'asc',
     );
 
-    expect(sorted.map(a => a.artists[0]?.artist.lastName)).toEqual(['Claus', 'Ensor', 'Wouters']);
+    expect(sorted.map(a => a.artists[0]?.artist.lastName)).toStrictEqual([
+      'Claus',
+      'Ensor',
+      'Wouters',
+    ]);
   });
 });

@@ -1,3 +1,6 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Suspense } from 'react';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { QuickActions } from '@/features/admin-dashboard/components/quick-actions';
 import { StatsOverview } from '@/features/admin-dashboard/components/stats-overview';
@@ -8,8 +11,6 @@ import {
   RecentNoticesSkeleton,
 } from '@/features/artworks/components/admin/recent-notices';
 import { fetchUserStats } from '@/features/user-management/actions/user-queries';
-import { createFileRoute } from '@tanstack/react-router';
-import { Suspense } from 'react';
 
 export const Route = createFileRoute('/dashboard/')({
   loader: () => ({
@@ -31,7 +32,7 @@ function DashboardHome() {
         description={`Bonjour ${user.name.split(' ')[0]}, voici où en est ArtNote.`}
       />
       <StatsOverview userStats={userStats} publishedCount={publishedCount} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-dashboard">
         <Suspense fallback={<RecentNoticesSkeleton />}>
           <RecentNotices artworks={myArtworks} />
         </Suspense>

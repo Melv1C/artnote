@@ -1,6 +1,8 @@
 import { useRouterState } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { measuredPagePath } from '../lib/umami';
+
+import { measuredPagePath } from '@/features/analytics/lib/umami';
+
 import { trackEvent } from './track-event';
 
 /**
@@ -13,8 +15,10 @@ export function useUmamiPageViews() {
   const path = useRouterState({ select: measuredPagePath });
 
   useEffect(() => {
-    if (!path) return;
+    if (!path) {
+      return;
+    }
 
-    return trackEvent({ url: new URL(path, window.location.origin).href });
+    return trackEvent({ url: new URL(path, globalThis.location.origin).href });
   }, [path]);
 }

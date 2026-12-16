@@ -1,6 +1,7 @@
-import type { UserRole } from '@/schemas/enums';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
+
+import type { UserRole } from '@/schemas/enums';
 
 const statement = {
   ...defaultStatements,
@@ -43,4 +44,4 @@ export const DASHBOARD_PERMISSIONS = { artwork: ['manage'] } satisfies Permissio
 
 /** Whether `user` is signed in and may use the dashboard. */
 export const canViewDashboard = (user: { role: UserRole } | null) =>
-  !!user && hasRolePermission(user.role, DASHBOARD_PERMISSIONS);
+  user !== null && hasRolePermission(user.role, DASHBOARD_PERMISSIONS);

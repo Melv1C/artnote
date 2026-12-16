@@ -1,17 +1,20 @@
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useDebounce } from '@/hooks/use-debounce';
-import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
 import { FileText, PlusIcon } from 'lucide-react';
 import { use, useMemo, useState } from 'react';
-import type { fetchMyArtworks } from '../../actions/my-artwork-queries';
+
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { fetchMyArtworks } from '@/features/artworks/actions/my-artwork-queries';
 import {
   countActiveFilters,
   DEFAULT_ADMIN_ARTWORK_FILTER,
   filterAdminArtworks,
-} from '../../lib/admin-artwork-filter';
-import { ARTWORK_STATUS_VIEWS, inStatusView } from '../../lib/artwork-status-views';
+} from '@/features/artworks/lib/admin-artwork-filter';
+import { ARTWORK_STATUS_VIEWS, inStatusView } from '@/features/artworks/lib/artwork-status-views';
+import { useDebounce } from '@/hooks/use-debounce';
+import { skeletonKeys } from '@/lib/skeleton-keys';
+import { cn } from '@/lib/utils';
+
 import { ArtworkFilters } from './artwork-filters';
 import { ArtworkRowAdmin, ArtworkTableHeader } from './artwork-row-admin';
 
@@ -51,9 +54,8 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 @4xl:flex-row @4xl:items-center @4xl:justify-between">
-        <div
+        <fieldset
           className="inline-flex w-fit flex-wrap rounded-lg bg-muted p-1"
-          role="group"
           aria-label="Statut des notices"
         >
           {ARTWORK_STATUS_VIEWS.map(view => {
@@ -72,11 +74,11 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
                 )}
               >
                 {view.label}
-                <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
               </button>
             );
           })}
-        </div>
+        </fieldset>
         <ArtworkFilters filters={filters} onChange={setFilters} />
       </div>
 
@@ -92,12 +94,14 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
         />
       ) : (
         <div
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="table"
           aria-label="Mes notices"
           aria-rowcount={shown.length + 1}
           className="@container overflow-hidden rounded-xl border bg-card shadow-xs"
         >
           <ArtworkTableHeader />
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
           <div role="rowgroup" className="divide-y">
             {shown.map(artwork => (
               <ArtworkRowAdmin key={artwork.id} artwork={artwork} />
@@ -140,8 +144,8 @@ export function ArtworkListAdminSkeleton() {
     <div className="space-y-4" aria-busy="true" aria-label="Chargement des notices">
       <Skeleton className="h-10 w-80" />
       <div className="divide-y rounded-xl border bg-card">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="flex items-center gap-4 px-4 py-3">
+        {skeletonKeys(4).map(key => (
+          <div key={key} className="flex items-center gap-4 px-4 py-3">
             <Skeleton className="size-14 rounded-lg" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-5 w-1/3" />

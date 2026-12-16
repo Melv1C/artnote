@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { sameTermLabel } from './term-label';
 
-describe('sameTermLabel', () => {
+describe(sameTermLabel, () => {
   it('ignores case and accents', () => {
     expect(sameTermLabel('Empâtement', 'empatement')).toBe(true);
     expect(sameTermLabel('GLACIS', 'glacis')).toBe(true);

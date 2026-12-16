@@ -1,13 +1,16 @@
-import { parse } from 'dotenv';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, resolve as resolvePath } from 'node:path';
+
+import { parse } from 'dotenv';
+
 import { assertLocalDatabase } from './assert-local-db';
+import { databaseName, withDatabase, worktreeDatabaseName } from './database-names';
 import { loadEnvFiles } from './env-files';
 import { buildWorktreeEnv } from './worktree-env';
-import { databaseName, withDatabase, worktreeDatabaseName } from './database-names';
 
 const ENV_FILE = '.env';
 const FIRST_DEV_PORT = 3100;
@@ -24,29 +27,38 @@ const read = (command: string, ...args: string[]) =>
 function worktreeSlug() {
   return basename(read('git', 'rev-parse', '--show-toplevel').trim())
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_|_$/g, '');
+    .replaceAll(/[^a-z0-9]+/gu, '_')
+    .replaceAll(/^_|_$/gu, '');
 }
 
-function isPortFree(port: number) {
-  return new Promise<boolean>(resolve => {
-    const server = createServer()
-      .once('error', () => resolve(false))
-      .once('listening', () => server.close(() => resolve(true)))
-      .listen(port);
-  });
+async function isPortFree(port: number) {
+  const server = createServer().listen(port);
+
+  try {
+    await once(server, 'listening');
+  } catch {
+    return false;
+  }
+
+  server.close();
+
+  await once(server, 'close');
+
+  return true;
 }
 
 async function pickDevPort(slug: string) {
-  const offset = Array.from(slug, char => char.charCodeAt(0)).reduce(
-    (hash, code) => (hash * 31 + code) >>> 0,
+  const offset = Array.from(slug, char => char.codePointAt(0) ?? 0).reduce(
+    (hash, code) => (hash * 31 + code) % 2 ** 32,
     0,
   );
 
-  for (let i = 0; i < DEV_PORT_RANGE; i++) {
+  for (let i = 0; i < DEV_PORT_RANGE; i += 1) {
     const port = FIRST_DEV_PORT + ((offset + i) % DEV_PORT_RANGE);
 
-    if (await isPortFree(port)) return port;
+    if (await isPortFree(port)) {
+      return port;
+    }
   }
 
   throw new Error(
@@ -55,9 +67,12 @@ async function pickDevPort(slug: string) {
 }
 
 function readMainEnv() {
-  const main = read('git', 'worktree', 'list', '--porcelain').match(/^worktree (.+)$/m)?.[1];
+  const main = /^worktree (?<path>.+)$/mu.exec(read('git', 'worktree', 'list', '--porcelain'))
+    ?.groups?.path;
 
-  if (!main || resolve(main) === resolve('.')) return null;
+  if (!main || resolvePath(main) === resolvePath('.')) {
+    return null;
+  }
 
   const file = join(main, ENV_FILE);
 
@@ -94,7 +109,9 @@ async function writeWorktreeEnv() {
   );
 }
 
-if (!existsSync(ENV_FILE)) await writeWorktreeEnv();
+if (!existsSync(ENV_FILE)) {
+  await writeWorktreeEnv();
+}
 
 loadEnvFiles();
 

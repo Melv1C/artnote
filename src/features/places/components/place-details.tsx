@@ -1,13 +1,14 @@
-import { noticeParams } from '@/features/artworks/lib/notice-slug';
-import { plural } from '@/lib/text/plural';
-import { Painting } from '@/components/painting';
-import { cn } from '@/lib/utils';
-import type { MapPlace } from '@/schemas/place/map-place';
 import { Link } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import { useId, type Ref } from 'react';
-import { moreNoticesLabel } from '../lib/place-map';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
+
+import { Painting } from '@/components/painting';
+import { noticeParams } from '@/features/artworks/lib/notice-slug';
+import { moreNoticesLabel } from '@/features/places/lib/place-map';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
+import { plural } from '@/lib/text/plural';
+import { cn } from '@/lib/utils';
+import type { MapPlace } from '@/schemas/place/map-place';
 
 interface PlaceDetailsProps {
   place: MapPlace;
@@ -40,7 +41,7 @@ export function PlaceDetails({ place, onClose, className, ref }: PlaceDetailsPro
       >
         <X className="size-4" aria-hidden="true" />
       </button>
-      <h2 id={headingId} className="pr-8 font-serif text-lg leading-tight font-medium">
+      <h2 id={headingId} className="pr-8 font-serif text-lg/tight font-medium">
         {place.name}
       </h2>
       <p className="mt-0.5 text-sm text-muted-foreground">

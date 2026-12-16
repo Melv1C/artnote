@@ -1,8 +1,9 @@
+import { createMiddleware, createStart } from '@tanstack/react-start';
+import { setResponseHeader } from '@tanstack/react-start/server';
+
 import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { env } from '@/lib/env/env';
 import { robotsTag } from '@/lib/search-indexing';
-import { createMiddleware, createStart } from '@tanstack/react-start';
-import { setResponseHeader } from '@tanstack/react-start/server';
 
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',
@@ -12,12 +13,16 @@ const SECURITY_HEADERS = {
 };
 
 // WARNING: the Content-Security-Policy only reports its violations until staging shows none (#294)
-const responseHeadersMiddleware = createMiddleware().server(({ next }) => {
-  for (const [name, value] of Object.entries(SECURITY_HEADERS)) setResponseHeader(name, value);
+const responseHeadersMiddleware = createMiddleware().server(async ({ next }) => {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    setResponseHeader(name, value);
+  }
 
   const tag = robotsTag(env.ALLOW_INDEXING);
 
-  if (tag) setResponseHeader('X-Robots-Tag', tag);
+  if (tag) {
+    setResponseHeader('X-Robots-Tag', tag);
+  }
 
   const nonce = crypto.randomUUID();
 

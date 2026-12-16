@@ -1,6 +1,6 @@
-import { z } from '@/lib/zod';
-import { SearchPageSchema, SearchTextSchema } from '../common';
-import { PlaceTypeSchema } from '../enums';
+import type { z } from '@/lib/zod';
+import { SearchPageSchema, SearchTextSchema } from '@/schemas/common';
+import { PlaceTypeSchema } from '@/schemas/enums';
 
 export const PlaceFiltersSchema = SearchPageSchema.extend({
   type: PlaceTypeSchema.optional(),

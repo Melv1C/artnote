@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { initials } from './initials';
 
-describe('initials', () => {
+describe(initials, () => {
   it('takes the first letter of each of two names', () => {
     expect(initials('Elise Poot')).toBe('EP');
   });

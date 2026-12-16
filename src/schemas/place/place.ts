@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { PlaceTypeSchema } from '../enums';
+import { PlaceTypeSchema } from '@/schemas/enums';
 
 export const PlaceSchema = z.object({
   id: z.string(),

@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
-import { noticeReadingEvent } from '../lib/umami';
+
+import { noticeReadingEvent } from '@/features/analytics/lib/umami';
+
 import { trackEvent } from './track-event';
 
 /**
@@ -12,12 +14,14 @@ export function useNoticeReading(noticeId: string, title: string) {
 
   useEffect(() => {
     const noticeTitle = readTitle();
-    const url = new URL(window.location.pathname, window.location.origin).href;
+    const url = new URL(globalThis.location.pathname, globalThis.location.origin).href;
     const startedAt = Date.now();
     let ended = false;
 
     const finish = () => {
-      if (ended) return;
+      if (ended) {
+        return;
+      }
 
       ended = true;
 
@@ -31,7 +35,9 @@ export function useNoticeReading(noticeId: string, title: string) {
     };
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') finish();
+      if (document.visibilityState === 'hidden') {
+        finish();
+      }
     };
 
     document.addEventListener('visibilitychange', onVisibilityChange);

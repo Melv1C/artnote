@@ -1,4 +1,3 @@
-import type { PageInfo } from '@/lib/db/pagination';
 import {
   rowPaginationFeature,
   tableFeatures,
@@ -7,6 +6,9 @@ import {
   type RowData,
 } from '@tanstack/react-table';
 import { useEffect } from 'react';
+
+import type { PageInfo } from '@/lib/db/pagination';
+
 import { TablePager, TableView } from './table-view';
 
 const pagedTableFeatures = tableFeatures({ rowPaginationFeature });
@@ -40,7 +42,9 @@ export function PagedTable<TRow extends RowData>({
   ...view
 }: PagedTableProps<TRow>) {
   useEffect(() => {
-    if (page && page.totalPages > 0 && page.page > page.totalPages) onPageChange(page.totalPages);
+    if (page && page.totalPages > 0 && page.page > page.totalPages) {
+      onPageChange(page.totalPages);
+    }
   }, [page, onPageChange]);
 
   const table = useTable({

@@ -1,5 +1,5 @@
+import { Link, useRouter } from '@tanstack/react-router';
 import { ChevronsUpDown, Globe, LogOut, UserRound } from 'lucide-react';
-import { Link, useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 import {
@@ -28,16 +28,23 @@ import { UserAvatar } from '@/components/user-avatar';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { hasRolePermission } from '@/lib/auth/permissions';
 import type { User } from '@/schemas/user/user';
+
 import { DASHBOARD_HOME, DASHBOARD_NAV } from './navigation';
 
 export function DashboardSidebar({ user }: { user: User }) {
-  const pathname = useLocation({ select: location => location.pathname });
+  const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const signOut = useSignOut();
 
-  useEffect(() => {
-    setOpenMobile(false);
-  }, [pathname, setOpenMobile]);
+  useEffect(
+    () =>
+      router.subscribe('onResolved', ({ pathChanged }) => {
+        if (pathChanged) {
+          setOpenMobile(false);
+        }
+      }),
+    [router, setOpenMobile],
+  );
 
   return (
     <Sidebar variant="inset" collapsible="icon">
@@ -96,12 +103,8 @@ export function DashboardSidebar({ user }: { user: User }) {
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  tooltip={user.name}
-                  className="data-[state=open]:bg-sidebar-accent"
-                >
-                  <UserAvatar user={user} className="rounded-lg *:rounded-lg" />
+                <SidebarMenuButton size="lg" tooltip={user.name}>
+                  <UserAvatar user={user} shape="square" />
                   <span className="grid min-w-0 flex-1 leading-tight">
                     <span className="truncate text-sm font-medium">{user.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{user.email}</span>
@@ -114,8 +117,8 @@ export function DashboardSidebar({ user }: { user: User }) {
                 align="start"
                 className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
               >
-                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                  {user.email}
+                <DropdownMenuLabel>
+                  <p className="text-xs font-normal text-muted-foreground">{user.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuItem asChild>
                   <Link to="/profile">
@@ -130,7 +133,12 @@ export function DashboardSidebar({ user }: { user: User }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={signOut}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => {
+                    void signOut();
+                  }}
+                >
                   <LogOut />
                   Se déconnecter
                 </DropdownMenuItem>

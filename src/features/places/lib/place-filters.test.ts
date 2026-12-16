@@ -1,7 +1,9 @@
-import type { Prisma } from '@/generated/prisma/client';
-import { type Place } from '@/schemas/place/place';
-import { PlaceFiltersSchema } from '@/schemas/place/filters';
 import { describe, expect, it } from 'vite-plus/test';
+
+import type { Prisma } from '@/generated/prisma/client';
+import { PlaceFiltersSchema } from '@/schemas/place/filters';
+import type { Place } from '@/schemas/place/place';
+
 import { buildPlaceWhere } from './place-filters';
 
 type Row = Pick<Place, 'id' | 'name' | 'type' | 'address' | 'city' | 'country'>;
@@ -14,9 +16,13 @@ function matches(row: Row, where: Prisma.PlaceWhereInput): boolean {
 
     const value = row[key as keyof Row];
 
-    if (condition === null || typeof condition !== 'object') return value === condition;
+    if (condition === null || typeof condition !== 'object') {
+      return value === condition;
+    }
 
-    if ('in' in condition && Array.isArray(condition.in)) return condition.in.includes(value);
+    if ('in' in condition && Array.isArray(condition.in)) {
+      return condition.in.includes(value);
+    }
 
     throw new Error(`Unsupported condition on ${key}: ${JSON.stringify(condition)}`);
   });
@@ -47,7 +53,7 @@ const found = (
   return places.filter(row => matches(row, where)).map(row => row.name);
 };
 
-describe('buildPlaceWhere', () => {
+describe(buildPlaceWhere, () => {
   it('keeps every place without filters', () => {
     expect(found({}, [undefined, undefined])).toHaveLength(places.length);
   });
@@ -56,7 +62,11 @@ describe('buildPlaceWhere', () => {
     const search = ['MSK Gent', 'Cathédrale Saint-Bavon', 'Rijksmuseum'];
     const city = ['MSK Gent', 'Cathédrale Saint-Bavon', 'Église Saint-Michel'];
 
-    expect(found({ type: 'MUSEUM' }, [search, city])).toEqual(['MSK Gent']);
-    expect(found({}, [search, undefined, city])).toEqual(['MSK Gent', 'Cathédrale Saint-Bavon']);
+    expect(found({ type: 'MUSEUM' }, [search, city])).toStrictEqual(['MSK Gent']);
+
+    expect(found({}, [search, undefined, city])).toStrictEqual([
+      'MSK Gent',
+      'Cathédrale Saint-Bavon',
+    ]);
   });
 });

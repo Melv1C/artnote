@@ -6,7 +6,7 @@ test('a writer duplicates a published notice as a draft of their own', async ({
   db,
 }) => {
   const original = notices.icarus;
-  const admin = users.admin;
+  const { admin } = users;
 
   const image = await db.image.create({ data: { url: 'https://example.com/icare.png' } });
 
@@ -32,7 +32,9 @@ test('a writer duplicates a published notice as a draft of their own', async ({
 
     await page.getByRole('menuitem', { name: 'Dupliquer' }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`));
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`, 'u'),
+    );
 
     const copyTitle = `${original.title} (copie)`;
 

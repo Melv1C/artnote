@@ -1,11 +1,13 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import { ownedBy } from '@/features/artworks/lib/artwork-status';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { ArtworkSchema } from '@/schemas/artwork/artwork';
 import { IdSchema } from '@/schemas/common';
-import { type ArtworkStatus } from '@/schemas/enums';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { ownedBy } from '../lib/artwork-status';
+import type { ArtworkStatus } from '@/schemas/enums';
+
 import { artworkInclude } from './artwork-query-shapes';
 
 /** Notices written by the current user, for the dashboard list. */
@@ -31,7 +33,9 @@ export const fetchMyArtworkForEdit = createServerFn({ method: 'GET' })
       include: artworkInclude,
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     return ArtworkSchema.parse(artwork);
   });

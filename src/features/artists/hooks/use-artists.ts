@@ -1,7 +1,8 @@
-import type { ArtistFilters } from '@/schemas/artist/filters';
-import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { fetchArtists } from '../actions/artist-queries';
+
+import { fetchArtists } from '@/features/artists/actions/artist-queries';
+import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
+import type { ArtistFilters } from '@/schemas/artist/filters';
 
 /** React Query keys for artist reads. Invalidate `artistKeys.all` after any artist mutation. */
 export const artistKeys = {
@@ -13,7 +14,7 @@ export const artistKeys = {
 export function useArtists(filters: ArtistFilters) {
   return useQuery({
     queryKey: artistKeys.list(filters),
-    queryFn: () => fetchArtists({ data: filters }),
+    queryFn: async () => fetchArtists({ data: filters }),
     staleTime: 30 * 1000,
     placeholderData: keepPreviousData,
   });
@@ -23,7 +24,11 @@ export function useArtists(filters: ArtistFilters) {
 export function useArtistOptions(search?: string) {
   return useQuery({
     queryKey: artistKeys.options(search),
-    queryFn: async () => (await fetchArtists({ data: { search, limit: MAX_PAGE_SIZE } })).artists,
+    queryFn: async () => {
+      const { artists } = await fetchArtists({ data: { search, limit: MAX_PAGE_SIZE } });
+
+      return artists;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }

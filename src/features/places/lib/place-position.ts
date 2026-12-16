@@ -13,7 +13,9 @@ export const BELGIUM_VIEW = { center: [4.47, 50.5] as [number, number], zoom: 6.
 export const POSITION_ZOOM = 15;
 
 function parseCoordinate(value: string, name: keyof typeof COORDINATE_LIMITS) {
-  if (value.trim() === '') return null;
+  if (value.trim() === '') {
+    return null;
+  }
 
   const coordinate = Number(value);
 

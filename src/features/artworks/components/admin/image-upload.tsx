@@ -1,6 +1,21 @@
+import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
+import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
+import { useState } from 'react';
+import { useDropzone } from 'react-dropzone';
+import { toast } from 'sonner';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
+import { uploadArtworkImage } from '@/features/artworks/actions/artwork-image-mutations';
+import {
+  attachImages,
+  detachImage,
+  editAttachment,
+  moveAttachment,
+  setMainImage,
+  type EditorAttachment,
+} from '@/features/artworks/lib/image-attachments';
 import { plural } from '@/lib/text/plural';
 import { cn } from '@/lib/utils';
 import {
@@ -10,20 +25,6 @@ import {
   MAX_IMAGE_MEGABYTES,
   MAX_IMAGES_PER_NOTICE,
 } from '@/schemas/image/limits';
-import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
-import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
-import { useState } from 'react';
-import { useDropzone } from 'react-dropzone';
-import { toast } from 'sonner';
-import { uploadArtworkImage } from '../../actions/artwork-image-mutations';
-import {
-  attachImages,
-  detachImage,
-  editAttachment,
-  moveAttachment,
-  setMainImage,
-  type EditorAttachment,
-} from '../../lib/image-attachments';
 
 const ACCEPTED_FORMATS = Object.fromEntries(
   Object.entries(IMAGE_FORMATS).map(([type, format]) => [type, format.extensions]),
@@ -48,7 +49,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
     setIsUploading(true);
 
     const results = await Promise.allSettled(
-      files.map(file => {
+      files.map(async file => {
         const formData = new FormData();
 
         formData.append('file', file);
@@ -63,7 +64,9 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
       result.status === 'fulfilled' ? [result.value] : [],
     );
 
-    const failed = results.flatMap(result => (result.status === 'rejected' ? [result.reason] : []));
+    const failed = results.flatMap(result =>
+      result.status === 'rejected' ? [result.reason as unknown] : [],
+    );
 
     if (uploaded.length > 0) {
       onChange(attachImages(images, uploaded));
@@ -79,14 +82,18 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: handleFileUpload,
+    onDrop: files => {
+      void handleFileUpload(files);
+    },
     accept: ACCEPTED_FORMATS,
     maxSize: MAX_IMAGE_BYTES,
     disabled: isUploading,
   });
 
   const handleDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
+    if (!result.destination) {
+      return;
+    }
 
     onChange(moveAttachment(images, result.source.index, result.destination.index));
   };
@@ -102,7 +109,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
         )}
       >
         <input {...getInputProps()} />
-        <Upload className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+        <Upload className="mx-auto mb-4 size-12 text-muted-foreground" />
         <div className="space-y-2">
           <p className="text-sm font-medium">
             {isDragActive ? 'Déposez les images ici' : 'Glissez-déposez vos images ici'}
@@ -128,26 +135,24 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                     draggableId={attachment.imageId}
                     index={index}
                   >
-                    {(provided, snapshot) => (
+                    {(draggable, snapshot) => (
                       <Card
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        className={cn(
-                          snapshot.isDragging && 'shadow-lg',
-                          attachment.isMain && 'ring-2 ring-primary',
-                        )}
+                        ref={draggable.innerRef}
+                        {...draggable.draggableProps}
+                        data-dragging={snapshot.isDragging}
+                        data-selected={attachment.isMain}
                       >
                         <CardContent className="space-y-3 p-4">
                           <div className="flex items-center gap-4">
-                            <div {...provided.dragHandleProps} className="cursor-grab">
-                              <GripVertical className="h-5 w-5 text-muted-foreground" />
+                            <div {...draggable.dragHandleProps} className="cursor-grab">
+                              <GripVertical className="size-5 text-muted-foreground" />
                             </div>
 
-                            <div className="relative h-16 w-16 overflow-hidden rounded-md bg-muted">
+                            <div className="relative size-16 overflow-hidden rounded-md bg-muted">
                               <img
                                 src={attachment.image.url}
                                 alt={attachment.image.alt || 'Image'}
-                                className="absolute inset-0 h-full w-full object-cover"
+                                className="absolute inset-0 size-full object-cover"
                                 loading="lazy"
                                 decoding="async"
                               />
@@ -162,9 +167,9 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                                 className="h-8 px-2"
                               >
                                 {attachment.isMain ? (
-                                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                                  <Star className="size-4 fill-star text-star" />
                                 ) : (
-                                  <StarOff className="h-4 w-4" />
+                                  <StarOff className="size-4" />
                                 )}
                                 <span className="ml-1 text-xs">
                                   {attachment.isMain ? 'Principale' : 'Définir comme principale'}
@@ -174,13 +179,13 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
 
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="ghost-destructive"
                               size="sm"
                               onClick={() => onChange(detachImage(images, attachment.imageId))}
-                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                              className="size-8 p-0"
                               aria-label={`Retirer l’image ${index + 1}`}
                             >
-                              <X className="h-4 w-4" />
+                              <X className="size-4" />
                             </Button>
                           </div>
 
@@ -193,7 +198,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                               value={attachment.legend}
                               onChange={value =>
                                 onChange(
-                                  editAttachment(images, attachment.imageId, 'legend', value),
+                                  editAttachment(images, attachment.imageId, {
+                                    field: 'legend',
+                                    text: value,
+                                  }),
                                 )
                               }
                               placeholder="Ajouter une légende (optionnel)"
@@ -208,7 +216,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                               value={attachment.source}
                               onChange={value =>
                                 onChange(
-                                  editAttachment(images, attachment.imageId, 'source', value),
+                                  editAttachment(images, attachment.imageId, {
+                                    field: 'source',
+                                    text: value,
+                                  }),
                                 )
                               }
                               placeholder="Ajouter une source (optionnel)"

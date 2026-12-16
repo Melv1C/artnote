@@ -9,13 +9,13 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
 
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
 
-  await page.evaluate(() => Object.assign(window, { beforeReload: true }));
+  await page.evaluate(() => Object.assign(globalThis, { beforeReload: true }));
 
   const reloaded = page.waitForEvent('load');
 
   const cdp = await page.context().newCDPSession(page);
 
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: y === undefined ? [] : [{ x: 195, y }],
@@ -23,11 +23,13 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
 
   await touch('touchStart', 200);
 
-  for (let y = 220; y <= 400; y += 20) await touch('touchMove', y);
+  for (let y = 220; y <= 400; y += 20) {
+    await touch('touchMove', y);
+  }
 
   await touch('touchEnd');
 
   await reloaded;
 
-  expect(await page.evaluate(() => 'beforeReload' in window)).toBe(false);
+  expect(await page.evaluate(() => 'beforeReload' in globalThis)).toBe(false);
 });

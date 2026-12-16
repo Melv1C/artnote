@@ -16,9 +16,14 @@ export function installPlatform({
   /** Whether the browser fired `beforeinstallprompt` */
   canPrompt: boolean;
 }) {
-  if (canPrompt) return 'android';
+  if (canPrompt) {
+    return 'android';
+  }
 
-  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) {
+  if (
+    /iPhone|iPad|iPod/u.test(userAgent) ||
+    (userAgent.includes('Macintosh') && maxTouchPoints > 1)
+  ) {
     return 'ios';
   }
 
@@ -38,7 +43,9 @@ export function installPromptView({
   dismissedAt: number | null;
   now: number;
 }) {
-  if (!platform || installed) return null;
+  if (!platform || installed) {
+    return null;
+  }
 
   return dismissedAt !== null && now - dismissedAt < DISMISS_FOR_MS ? 'card' : 'strip';
 }

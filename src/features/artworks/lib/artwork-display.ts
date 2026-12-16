@@ -9,14 +9,16 @@ interface NamedArtist {
 export function artistNames(artists: NamedArtist[]) {
   const names = artists.map(({ artist }) => artistFullName(artist));
 
-  if (names.length <= 1) return names[0] ?? '';
+  if (names.length <= 1) {
+    return names[0] ?? '';
+  }
 
-  return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
 }
 
 /** The image that stands for a notice: the one marked main, else the first. */
 export function mainImage<T extends Pick<ArtworkImage, 'isMain'>>(images: T[]) {
-  return images.find(image => image.isMain) ?? images[0];
+  return images.find(image => image.isMain) ?? images.at(0);
 }
 
 /** The notice page's gallery: the main image first, then the others in the writer's order. */

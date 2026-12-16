@@ -1,6 +1,7 @@
-import { isStandalone } from '@/lib/standalone';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+
+import { isStandalone } from '@/lib/standalone';
 
 const THRESHOLD = 70;
 const MAX_PULL = 110;
@@ -9,10 +10,14 @@ const RESISTANCE = 0.5;
 const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
 
 function isAtTop(target: Element | null) {
-  if (window.scrollY > 0) return false;
+  if (globalThis.scrollY > 0) {
+    return false;
+  }
 
   for (let el = target; el && el !== document.body; el = el.parentElement) {
-    if (el.scrollTop > 0) return false;
+    if (el.scrollTop > 0) {
+      return false;
+    }
   }
 
   return true;
@@ -27,7 +32,9 @@ export function PullToRefresh() {
     const indicator = indicatorRef.current;
     const icon = iconRef.current;
 
-    if (!isStandalone() || !indicator || !icon) return;
+    if (!isStandalone() || !indicator || !icon) {
+      return;
+    }
 
     let startX = 0;
     let startY = 0;
@@ -44,7 +51,7 @@ export function PullToRefresh() {
     };
 
     const onStart = (e: TouchEvent) => {
-      const target = e.target as Element | null;
+      const target = e.target instanceof Element ? e.target : null;
 
       tracking =
         !refreshing &&
@@ -52,7 +59,9 @@ export function PullToRefresh() {
         !target?.closest(IGNORE_SELECTOR) &&
         isAtTop(target);
 
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
 
       startX = e.touches[0].clientX;
 
@@ -62,7 +71,9 @@ export function PullToRefresh() {
     };
 
     const onMove = (e: TouchEvent) => {
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
 
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
@@ -79,7 +90,9 @@ export function PullToRefresh() {
     };
 
     const onEnd = () => {
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
 
       tracking = false;
 
@@ -95,7 +108,7 @@ export function PullToRefresh() {
 
         icon.classList.add('animate-spin');
 
-        window.location.reload();
+        globalThis.location.reload();
 
         return;
       }
@@ -105,22 +118,22 @@ export function PullToRefresh() {
       render(true);
     };
 
-    window.addEventListener('touchstart', onStart, { passive: true });
+    globalThis.addEventListener('touchstart', onStart, { passive: true });
 
-    window.addEventListener('touchmove', onMove, { passive: true });
+    globalThis.addEventListener('touchmove', onMove, { passive: true });
 
-    window.addEventListener('touchend', onEnd);
+    globalThis.addEventListener('touchend', onEnd);
 
-    window.addEventListener('touchcancel', onEnd);
+    globalThis.addEventListener('touchcancel', onEnd);
 
     return () => {
-      window.removeEventListener('touchstart', onStart);
+      globalThis.removeEventListener('touchstart', onStart);
 
-      window.removeEventListener('touchmove', onMove);
+      globalThis.removeEventListener('touchmove', onMove);
 
-      window.removeEventListener('touchend', onEnd);
+      globalThis.removeEventListener('touchend', onEnd);
 
-      window.removeEventListener('touchcancel', onEnd);
+      globalThis.removeEventListener('touchcancel', onEnd);
     };
   }, []);
 
@@ -128,8 +141,7 @@ export function PullToRefresh() {
     <div
       ref={indicatorRef}
       aria-hidden
-      className="pointer-events-none fixed top-[env(safe-area-inset-top)] left-1/2 z-50 flex size-9 items-center justify-center rounded-full border bg-background text-foreground opacity-0 shadow-md"
-      style={{ transform: 'translate(-50%, -48px)' }}
+      className="pointer-events-none fixed top-safe left-1/2 z-50 flex size-9 pull-hidden items-center justify-center rounded-full border bg-background text-foreground opacity-0 shadow-md"
     >
       <RefreshCw ref={iconRef} className="size-4" />
     </div>

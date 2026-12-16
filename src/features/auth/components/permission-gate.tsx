@@ -1,6 +1,7 @@
-import { hasRolePermission, type PermissionCheck } from '@/lib/auth/permissions';
 import type { ReactNode } from 'react';
-import { useAuth } from '../hooks/use-auth';
+
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { hasRolePermission, type PermissionCheck } from '@/lib/auth/permissions';
 
 interface PermissionGateProps {
   permissions: PermissionCheck;
@@ -15,5 +16,5 @@ interface PermissionGateProps {
 export function PermissionGate({ permissions, children, fallback = null }: PermissionGateProps) {
   const { user } = useAuth();
 
-  return user && hasRolePermission(user.role, permissions) ? children : fallback;
+  return <>{user && hasRolePermission(user.role, permissions) ? children : fallback}</>;
 }

@@ -1,3 +1,6 @@
+import { Filter, X } from 'lucide-react';
+import { useId } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,12 +18,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Filter, X } from 'lucide-react';
-import { useId } from 'react';
-import { ACCOUNT_STATUS_LABELS, USER_ROLE_LABELS } from '../lib/user-accounts';
-import { countActiveUserFilters, type UserFilter } from '../lib/user-filter';
+import {
+  ACCOUNT_STATUS_LABELS,
+  USER_ROLE_LABELS,
+} from '@/features/user-management/lib/user-accounts';
+import {
+  countActiveUserFilters,
+  type UserFilter,
+} from '@/features/user-management/lib/user-filter';
 
 type Choice = Exclude<keyof UserFilter, 'search'>;
+
+const CHOICE_KEYS: Choice[] = ['role', 'emailVerified', 'status'];
 
 const CHOICES: { [K in Choice]: { label: string; options: Record<UserFilter[K], string> } } = {
   role: {
@@ -58,10 +67,10 @@ export function UserFilters({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="gap-2">
-          <Filter className="h-4 w-4" />
+          <Filter className="size-4" />
           Filtres
           {activeCount > 0 && (
-            <Badge variant="secondary" className="ml-1 h-5 w-5 rounded-full p-0 text-xs">
+            <Badge variant="secondary" shape="pill" className="ml-1 size-5 p-0">
               {activeCount}
             </Badge>
           )}
@@ -70,14 +79,22 @@ export function UserFilters({
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>Filtrer par</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {(Object.keys(CHOICES) as Choice[]).map(key => (
+        {CHOICE_KEYS.map(key => (
           <div key={key} className="p-2">
             <Label htmlFor={`${id}-${key}`} className="mb-2">
               {CHOICES[key].label}
             </Label>
             <Select
               value={filter[key]}
-              onValueChange={value => onChange(key, value as UserFilter[typeof key])}
+              onValueChange={value => {
+                const option = Object.keys(CHOICES[key].options).find(
+                  (choice): choice is UserFilter[Choice] => choice === value,
+                );
+
+                if (option) {
+                  onChange(key, option);
+                }
+              }}
             >
               <SelectTrigger id={`${id}-${key}`} className="w-full">
                 <SelectValue />
@@ -97,7 +114,7 @@ export function UserFilters({
             <DropdownMenuSeparator />
             <div className="p-2">
               <Button variant="ghost" size="sm" onClick={onClear} className="w-full gap-2">
-                <X className="h-4 w-4" />
+                <X className="size-4" />
                 Effacer les filtres
               </Button>
             </div>

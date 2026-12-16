@@ -1,5 +1,6 @@
-import { useDebounce } from '@/hooks/use-debounce';
 import { useState } from 'react';
+
+import { useDebounce } from '@/hooks/use-debounce';
 
 /**
  * A dashboard table's filters and page. Changing a filter starts again from the first page;

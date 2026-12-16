@@ -1,11 +1,12 @@
-import { requireAuth } from '@/lib/auth/functions';
-import { deletePublicImage, readImageUpload, uploadPublicImage } from '@/lib/image/upload';
-import { prisma } from '@/lib/db/prisma';
-import { emptyToNull } from '@/schemas/common';
-import { UserSchema } from '@/schemas/user/user';
-import { UserProfileFormSchema } from '@/schemas/user/profile-form';
 import { createServerFn } from '@tanstack/react-start';
+
+import { requireAuth } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
+import { deletePublicImage, readImageUpload, uploadPublicImage } from '@/lib/image/upload';
 import { z } from '@/lib/zod';
+import { emptyToNull } from '@/schemas/common';
+import { UserProfileFormSchema } from '@/schemas/user/profile-form';
+import { UserSchema } from '@/schemas/user/user';
 
 export const updateProfile = createServerFn({ method: 'POST' })
   .middleware([requireAuth])

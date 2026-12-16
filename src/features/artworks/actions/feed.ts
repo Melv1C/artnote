@@ -1,8 +1,9 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env/env';
+import { publishedWhere } from '@/features/artworks/lib/artwork-status';
+import { feedXml } from '@/features/artworks/lib/feed';
 import { prisma } from '@/lib/db/prisma';
-import { publishedWhere } from '../lib/artwork-status';
-import { feedXml } from '../lib/feed';
+import { env } from '@/lib/env/env';
+
 import { artistOrder } from './artwork-query-shapes';
 
 /** The `/feed.xml` body, listing the 20 most recently published notices. */
@@ -29,6 +30,8 @@ export async function buildFeed() {
 
   return feedXml(
     env.BASE_URL,
-    notices.map(notice => ({ ...notice, publishedAt: notice.publishedAt! })),
+    notices.flatMap(notice =>
+      notice.publishedAt ? [Object.assign(notice, { publishedAt: notice.publishedAt })] : [],
+    ),
   );
 }

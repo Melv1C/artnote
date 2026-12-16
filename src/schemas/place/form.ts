@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
-import { WebLinkSchema, IdSchema } from '../common';
-import { PlaceTypeSchema } from '../enums';
+import { WebLinkSchema, IdSchema } from '@/schemas/common';
+import { PlaceTypeSchema } from '@/schemas/enums';
 
 /** The largest latitude and longitude, either side of zero. */
 export const COORDINATE_LIMITS = { latitude: 90, longitude: 180 } as const;
@@ -16,7 +16,9 @@ export const coordinate = (name: keyof typeof COORDINATE_LIMITS) =>
 
 const requiredCoordinate = (name: keyof typeof COORDINATE_LIMITS) =>
   z.preprocess(value => {
-    if (value === '' || value === null) return undefined;
+    if (value === '' || value === null) {
+      return;
+    }
 
     return typeof value === 'string' ? Number(value) : value;
   }, coordinate(name));

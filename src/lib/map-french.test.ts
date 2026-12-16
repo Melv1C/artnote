@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vite-plus/test';
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import { describe, expect, it } from 'vite-plus/test';
+
 import { withFrenchLabels } from './map-french';
 
 const OPENFREEMAP_NAME: ExpressionSpecification = [
@@ -16,7 +17,7 @@ const style = (layers: StyleSpecification['layers']) =>
     layers,
   }) satisfies StyleSpecification;
 
-describe('withFrenchLabels', () => {
+describe(withFrenchLabels, () => {
   it('labels places with their French name, else their local name', () => {
     const result = withFrenchLabels(
       style([
@@ -45,12 +46,12 @@ describe('withFrenchLabels', () => {
       layout: { 'text-field': ['to-string', ['get', 'ref']] },
     };
 
-    expect(withFrenchLabels(style([road])).layers[0]).toEqual(road);
+    expect(withFrenchLabels(style([road])).layers[0]).toStrictEqual(road);
   });
 
   it('leaves layers without labels', () => {
     const water: LayerSpecification = { id: 'water', type: 'fill', source: 'openmaptiles' };
 
-    expect(withFrenchLabels(style([water])).layers[0]).toEqual(water);
+    expect(withFrenchLabels(style([water])).layers[0]).toStrictEqual(water);
   });
 });

@@ -1,6 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Link, useLocation } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+
 import { dashboardTrail } from './trail';
 
 /** Where the admin is in the dashboard; each step but the last links back. */

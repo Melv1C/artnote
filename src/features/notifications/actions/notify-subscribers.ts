@@ -1,8 +1,12 @@
 import '@tanstack/react-start/server-only';
-import { env } from '@/lib/env/env';
-import { prisma } from '@/lib/db/prisma';
 import { sendNotification, WebPushError } from 'web-push';
-import { isGoneSubscription, noticeNotification } from '../lib/notice-notification';
+
+import {
+  isGoneSubscription,
+  noticeNotification,
+} from '@/features/notifications/lib/notice-notification';
+import { prisma } from '@/lib/db/prisma';
+import { env } from '@/lib/env/env';
 
 /**
  * Notify every subscribed device that a notice was published. Deletes the
@@ -12,7 +16,9 @@ import { isGoneSubscription, noticeNotification } from '../lib/notice-notificati
 export async function notifySubscribers(artworkId: string) {
   const { push } = env;
 
-  if (!push) return;
+  if (!push) {
+    return;
+  }
 
   try {
     const notice = await prisma.artwork.findUniqueOrThrow({

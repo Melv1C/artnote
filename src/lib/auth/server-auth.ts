@@ -1,15 +1,17 @@
 import '@tanstack/react-start/server-only';
-import { UserRoleSchema } from '@/schemas/enums';
-import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
-import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
-import { env } from '../env/env';
+
+import { prisma } from '@/lib/db/prisma';
+import { trySendLinkEmail } from '@/lib/email';
+import { env } from '@/lib/env/env';
+import { UserRoleSchema } from '@/schemas/enums';
+import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
+import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
+
 import { ac, roles } from './permissions';
-import { prisma } from '../db/prisma';
-import { sendLinkEmail } from '../email';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -25,8 +27,9 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
     // WARNING: not awaited: a slower answer for an existing account would tell who has one
+    // oxlint-disable-next-line typescript/require-await
     sendResetPassword: async ({ user, url }) => {
-      void sendLinkEmail({
+      void trySendLinkEmail({
         to: user.email,
         subject: 'Réinitialisez votre mot de passe ArtNote',
         intro: 'Vous avez demandé à réinitialiser votre mot de passe ArtNote.',
@@ -34,7 +37,7 @@ export const auth = betterAuth({
         url,
         outro:
           'Le lien est valable une heure. Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
-      }).catch(console.error);
+      });
     },
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
@@ -49,12 +52,13 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
+    // oxlint-disable-next-line typescript/require-await
     sendVerificationEmail: async ({ user, url }) => {
       const link = new URL(url);
 
       link.searchParams.set('callbackURL', '/?confirmation=email');
 
-      void sendLinkEmail({
+      void trySendLinkEmail({
         to: user.email,
         subject: 'Confirmez votre adresse e-mail ArtNote',
         intro: 'Confirmez votre adresse e-mail pour activer votre compte ArtNote.',
@@ -62,7 +66,7 @@ export const auth = betterAuth({
         url: link.href,
         outro:
           'Le lien est valable une heure. Si vous n’avez pas créé de compte ArtNote, ignorez cet e-mail.',
-      }).catch(console.error);
+      });
     },
   },
   user: {

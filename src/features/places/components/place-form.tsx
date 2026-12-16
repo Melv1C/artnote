@@ -1,3 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { lazy, useCallback, useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,24 +13,30 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { PlaceTypeSchema } from '@/schemas/enums';
-import { type Place } from '@/schemas/place/place';
-import { type AddressResult } from '@/schemas/place/address-search';
-import { COORDINATE_LIMITS, PlaceFormSchema } from '@/schemas/place/form';
 import { useValidatedForm } from '@/components/validated-form';
+import { createPlace, updatePlace } from '@/features/places/actions/place-mutations';
+import { placeKeys } from '@/features/places/hooks/use-places';
+import { applyAddressResult, type AddressFields } from '@/features/places/lib/address-search';
+import {
+  formatCoordinate,
+  parsePosition,
+  type PlacePosition,
+} from '@/features/places/lib/place-position';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
 import { runMutation } from '@/lib/run-mutation';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { lazy, useCallback, useState } from 'react';
-import { createPlace, updatePlace } from '../actions/place-mutations';
+import { PlaceTypeSchema } from '@/schemas/enums';
+import type { AddressResult } from '@/schemas/place/address-search';
+import { COORDINATE_LIMITS, PlaceFormSchema } from '@/schemas/place/form';
+import type { Place } from '@/schemas/place/place';
+
 import { MapSlot } from './map-slot';
 import { PlaceAddressSearch } from './place-address-search';
-import { placeKeys } from '../hooks/use-places';
-import { applyAddressResult, type AddressFields } from '../lib/address-search';
-import { formatCoordinate, parsePosition, type PlacePosition } from '../lib/place-position';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
 
-const PlacePositionMap = lazy(() => import('./place-position-map'));
+const PlacePositionMap = lazy(async () => {
+  const { PlacePositionMap: component } = await import('./place-position-map');
+
+  return { default: component };
+});
 
 const POSITION_MAP_BOX = 'h-72 rounded-md border sm:h-80';
 
@@ -83,13 +93,19 @@ export function PlaceForm({ place }: PlaceFormProps) {
         },
       );
 
-      if (saved) await navigate({ to: '/dashboard/places' });
+      if (saved) {
+        await navigate({ to: '/dashboard/places' });
+      }
+
+      return {};
     },
   );
 
+  const placeLabel = place ? 'Modifier' : 'Créer';
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Nom *</Label>
           <Input defaultValue={place?.name} required {...field('name')} />
@@ -156,7 +172,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium leading-none">Position *</legend>
+        <legend className="text-sm leading-none font-medium">Position *</legend>
         <p className="text-sm text-muted-foreground">
           Recherchez une adresse, cliquez sur la carte ou faites glisser le repère, ou saisissez la
           latitude et la longitude.
@@ -212,12 +228,14 @@ export function PlaceForm({ place }: PlaceFormProps) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => navigate({ to: '/dashboard/places' })}
+          onClick={() => {
+            void navigate({ to: '/dashboard/places' });
+          }}
         >
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Enregistrement…' : place ? 'Modifier' : 'Créer'}
+          {isPending ? 'Enregistrement…' : placeLabel}
         </Button>
       </div>
     </form>

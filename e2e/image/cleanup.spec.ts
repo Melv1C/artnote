@@ -1,5 +1,5 @@
-import { E2E_SERVER_ENV } from '../../scripts/e2e-env';
-import { expect, PIXEL, test, users } from '../fixtures';
+import { expect, PIXEL, test, users } from '~/e2e/fixtures';
+import { E2E_SERVER_ENV } from '~/scripts/e2e-env';
 
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 
@@ -16,7 +16,9 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   await page.getByText('cliquez pour parcourir').click();
 
-  await (await fileChooser).setFiles({ name: 'oubli.png', mimeType: 'image/png', buffer: PIXEL });
+  const chooser = await fileChooser;
+
+  await chooser.setFiles({ name: 'oubli.png', mimeType: 'image/png', buffer: PIXEL });
 
   await expect(page.getByText('1 image téléchargée')).toBeVisible();
 
@@ -28,7 +30,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   const recent = await db.image.create({ data: { url: 'https://example.com/recent.png' } });
 
-  const admin = users.admin;
+  const { admin } = users;
 
   const used = await db.image.create({
     data: { url: 'https://example.com/used.png', createdAt: TWO_DAYS_AGO },
@@ -44,7 +46,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   });
 
   const failing = await db.image.create({
-    data: { url: url.replace(/[^/]+$/, `${'a'.repeat(1100)}.png`), createdAt: TWO_DAYS_AGO },
+    data: { url: url.replace(/[^/]+$/u, `${'a'.repeat(1100)}.png`), createdAt: TWO_DAYS_AGO },
   });
 
   const response = await page.request.get('/api/cron/prune-view-records', {
@@ -59,7 +61,9 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   expect(await db.image.findUnique({ where: { id: unused.id } })).toBeNull();
 
-  expect((await page.request.get(url)).status()).toBe(404);
+  const deletedFile = await page.request.get(url);
+
+  expect(deletedFile.status()).toBe(404);
 
   const kept = await db.image.findMany({ where: { id: { in: [recent.id, used.id, failing.id] } } });
 

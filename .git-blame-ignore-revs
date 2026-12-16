@@ -1,2 +1,14 @@
 # style: add a blank line between statements
 2dc8bf52b78d8e75064d72f8371b586146d93615
+# style(lint): add the u flag to every regular expression
+f9c050e82f0923ba8218d7f52ff12285437c9d0b
+# style(lint): brace every if and loop body
+06760b815fc3e6b0837864bcfbe78714ef449d23
+# style(lint): compare with toStrictEqual in unit tests
+b177aa2fce9ca308ddf7f1d50bc62cb7dcb345fb
+# style(lint): write Tailwind classes in canonical form and order
+0d52451762a71338231ec011442d593e9540eddd
+# style(lint): import across folders through aliases, never ../
+3f4630b65eaf9eca5fe99907e36a523bb20278c0
+# style(fmt): sort imports with Oxfmt
+f57cc3827ab9f2dbcddd8fe3334eb0f37d3d388d

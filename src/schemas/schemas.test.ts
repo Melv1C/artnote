@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { ArtistFormSchema } from './artist/form';
 import { PublicArtworkSchema } from './artwork/artwork';
 import { ArtworkFormSchema, toArtworkForm } from './artwork/form';
@@ -14,7 +15,7 @@ const audit = {
   updatedById: 'u1',
 };
 
-describe('PublicArtworkSchema', () => {
+describe('a public notice', () => {
   const row = {
     id: 'a1',
     title: 'La Mort de Marat',
@@ -61,13 +62,16 @@ describe('PublicArtworkSchema', () => {
     writer: { id: 'u1', name: 'Ada', image: null, email: 'ada@example.com', role: 'admin' },
   };
 
-  it('keeps only public fields, at every level', () => {
-    const notice = PublicArtworkSchema.parse(row);
+  const notice = PublicArtworkSchema.parse(row);
 
-    expect(notice.writer).toEqual({ id: 'u1', name: 'Ada', image: null });
+  it('keeps only the public fields of the notice and its writer', () => {
+    expect(notice.writer).toStrictEqual({ id: 'u1', name: 'Ada', image: null });
     expect(notice).not.toHaveProperty('writerId');
     expect(notice).not.toHaveProperty('viewCount');
     expect(notice).not.toHaveProperty('lastViewedAt');
+  });
+
+  it('drops the audit ids of its place and artists', () => {
     expect(notice.place).not.toHaveProperty('createdById');
     expect(notice.place).not.toHaveProperty('updatedById');
     expect(notice.artists[0]?.artist).not.toHaveProperty('createdById');
@@ -75,7 +79,7 @@ describe('PublicArtworkSchema', () => {
   });
 });
 
-describe('ArtworkFormSchema', () => {
+describe('the notice form', () => {
   const form = {
     title: 'Marat',
     creationYear: null,
@@ -90,36 +94,39 @@ describe('ArtworkFormSchema', () => {
 
   const attachment = { imageId: 'img1', sortOrder: 0, isMain: true, legend: null, source: null };
 
+  const images = (count: number) =>
+    Array.from({ length: count }, (_, sortOrder) => ({
+      ...attachment,
+      imageId: `img${sortOrder}`,
+      sortOrder,
+    }));
+
+  const parse = (count: number) =>
+    ArtworkFormSchema.safeParse({ ...form, images: images(count) }).success;
+
+  const parseWith = (values: object) =>
+    ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
+
   it('drops the image details the editor sends along with each attachment', () => {
     const parsed = ArtworkFormSchema.parse({
       ...form,
       images: [{ ...attachment, image: { id: 'img1', url: 'https://evil.example/x.png' } }],
     });
 
-    expect(parsed.images).toEqual([attachment]);
+    expect(parsed.images).toStrictEqual([attachment]);
   });
 
   it('accepts no more images than the editor lets a writer attach', () => {
-    const images = (count: number) =>
-      Array.from({ length: count }, (_, sortOrder) => ({
-        ...attachment,
-        imageId: `img${sortOrder}`,
-        sortOrder,
-      }));
-
-    const parse = (count: number) =>
-      ArtworkFormSchema.safeParse({ ...form, images: images(count) }).success;
-
     expect(parse(MAX_IMAGES_PER_NOTICE)).toBe(true);
     expect(parse(MAX_IMAGES_PER_NOTICE + 1)).toBe(false);
   });
 
   it('rejects an artist or an image given twice', () => {
-    const parse = (values: object) =>
-      ArtworkFormSchema.safeParse({ ...form, images: [], ...values });
+    expect(parseWith({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
 
-    expect(parse({ artistIds: ['ar1', 'ar1'] }).success).toBe(false);
-    expect(parse({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(false);
+    expect(parseWith({ images: [attachment, { ...attachment, sortOrder: 1 }] }).success).toBe(
+      false,
+    );
   });
 
   it('submits the editor’s chosen artists and place as ids', () => {
@@ -146,10 +153,10 @@ describe('ArtworkFormSchema', () => {
   });
 });
 
-describe('UserProfileFormSchema', () => {
-  it('only accepts https links as CV', () => {
-    const profile = (cv: string) => UserProfileFormSchema.safeParse({ name: 'Ada', cv }).success;
+const profile = (cv: string) => UserProfileFormSchema.safeParse({ name: 'Ada', cv }).success;
 
+describe('the profile form', () => {
+  it('only accepts https links as CV', () => {
     expect(profile('https://ada.example/cv.pdf')).toBe(true);
     expect(profile('')).toBe(true);
     expect(profile('javascript:alert(1)')).toBe(false);
@@ -157,7 +164,7 @@ describe('UserProfileFormSchema', () => {
   });
 });
 
-describe('PlaceFormSchema', () => {
+describe('the place form', () => {
   const place = { name: 'MSK Gent', type: 'MUSEUM' };
 
   const issues = (input: object) =>
@@ -171,15 +178,17 @@ describe('PlaceFormSchema', () => {
   });
 
   it('refuses a missing latitude or longitude, saying the position is missing', () => {
-    expect(issues({ latitude: '51.04', longitude: '' })).toEqual([
+    expect(issues({ latitude: '51.04', longitude: '' })).toStrictEqual([
       'Position manquante : indiquez la longitude',
     ]);
 
-    expect(issues({ longitude: '3.72' })).toEqual(['Position manquante : indiquez la latitude']);
+    expect(issues({ longitude: '3.72' })).toStrictEqual([
+      'Position manquante : indiquez la latitude',
+    ]);
   });
 });
 
-describe('ArtistFormSchema', () => {
+describe('the artist form', () => {
   const artist = { firstName: 'Pieter', lastName: 'Bruegel' };
 
   it('trims the spaces around a date', () => {
@@ -192,7 +201,7 @@ describe('ArtistFormSchema', () => {
   });
 });
 
-describe('PushSubscriptionSchema', () => {
+describe('a push subscription', () => {
   const subscription = {
     endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
     expirationTime: null,
@@ -200,7 +209,7 @@ describe('PushSubscriptionSchema', () => {
   };
 
   it('accepts a browser subscription', () => {
-    expect(PushSubscriptionSchema.parse(subscription)).toEqual({
+    expect(PushSubscriptionSchema.parse(subscription)).toStrictEqual({
       endpoint: subscription.endpoint,
       keys: subscription.keys,
     });
@@ -225,9 +234,9 @@ describe('PushSubscriptionSchema', () => {
       'https://fcm.googleapis.com@example.com/fcm/send/abc123',
       'https://localhost/abc123',
     ]) {
-      expect(PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).error?.issues).toEqual(
-        [expect.objectContaining({ message: 'Service de notification inconnu' })],
-      );
+      expect(
+        PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).error?.issues,
+      ).toStrictEqual([expect.objectContaining({ message: 'Service de notification inconnu' })]);
     }
   });
 

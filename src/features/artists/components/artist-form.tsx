@@ -1,17 +1,18 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import { useValidatedForm } from '@/components/validated-form';
+import { createArtist, updateArtist } from '@/features/artists/actions/artist-mutations';
+import { artistKeys } from '@/features/artists/hooks/use-artists';
+import { biographyHtml } from '@/features/artists/lib/biography';
 import { runMutation } from '@/lib/run-mutation';
-import { type Artist } from '@/schemas/artist/artist';
+import type { Artist } from '@/schemas/artist/artist';
 import { ArtistFormSchema } from '@/schemas/artist/form';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
-import { createArtist, updateArtist } from '../actions/artist-mutations';
-import { artistKeys } from '../hooks/use-artists';
-import { biographyHtml } from '../lib/biography';
 
 interface ArtistFormProps {
   /** The artist to edit; omit to create one. */
@@ -40,13 +41,19 @@ export function ArtistForm({ artist }: ArtistFormProps) {
         },
       );
 
-      if (saved) await navigate({ to: '/dashboard/artists' });
+      if (saved) {
+        await navigate({ to: '/dashboard/artists' });
+      }
+
+      return {};
     },
   );
 
+  const artistLabel = artist ? 'Modifier' : 'Créer';
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="firstName">Prénom *</Label>
           <Input defaultValue={artist?.firstName} required {...field('firstName')} />
@@ -97,12 +104,14 @@ export function ArtistForm({ artist }: ArtistFormProps) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => navigate({ to: '/dashboard/artists' })}
+          onClick={() => {
+            void navigate({ to: '/dashboard/artists' });
+          }}
         >
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Enregistrement…' : artist ? 'Modifier' : 'Créer'}
+          {isPending ? 'Enregistrement…' : artistLabel}
         </Button>
       </div>
     </form>

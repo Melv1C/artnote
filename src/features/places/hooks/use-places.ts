@@ -1,7 +1,8 @@
-import type { PlaceFilters } from '@/schemas/place/filters';
-import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { fetchPlaces } from '../actions/place-queries';
+
+import { fetchPlaces } from '@/features/places/actions/place-queries';
+import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
+import type { PlaceFilters } from '@/schemas/place/filters';
 
 /** React Query keys for place reads. Invalidate `placeKeys.all` after any place mutation. */
 export const placeKeys = {
@@ -13,7 +14,7 @@ export const placeKeys = {
 export function usePlaces(filters: PlaceFilters) {
   return useQuery({
     queryKey: placeKeys.list(filters),
-    queryFn: () => fetchPlaces({ data: filters }),
+    queryFn: async () => fetchPlaces({ data: filters }),
     staleTime: 30 * 1000,
     placeholderData: keepPreviousData,
   });
@@ -23,7 +24,11 @@ export function usePlaces(filters: PlaceFilters) {
 export function usePlaceOptions(search?: string) {
   return useQuery({
     queryKey: placeKeys.options(search),
-    queryFn: async () => (await fetchPlaces({ data: { search, limit: MAX_PAGE_SIZE } })).places,
+    queryFn: async () => {
+      const { places } = await fetchPlaces({ data: { search, limit: MAX_PAGE_SIZE } });
+
+      return places;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }

@@ -1,3 +1,8 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,20 +14,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from './password-input';
+import { confirmationSent } from '@/features/auth/lib/confirmation';
 import { signUp } from '@/lib/auth/client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
 
-/** What the dialog shows once a confirmation link went to `email`: on sign-up, or on a refused sign-in. */
-export const confirmationSent = (email: string) =>
-  `Nous avons envoyé un lien de confirmation à ${email}. Ouvrez-le pour activer votre compte.`;
+import { PasswordInput } from './password-input';
 
 export function SignUpForm() {
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -31,9 +29,9 @@ export function SignUpForm() {
     defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
-  const onSubmit = async (data: SignUpInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async (data: SignUpInput) => {
     setError(null);
 
     try {
@@ -51,19 +49,17 @@ export function SignUpForm() {
       }
 
       setSentTo(data.email);
-    } catch (err) {
-      console.error('Sign up error:', err);
+    } catch (error_) {
+      console.error('Sign up error:', error_);
 
       setError('Une erreur est survenue lors de la création du compte');
-    } finally {
-      setIsLoading(false);
     }
   };
 
   if (sentTo) {
     return (
       <Alert>
-        <MailCheck className="h-4 w-4" />
+        <MailCheck className="size-4" />
         <AlertDescription>{confirmationSent(sentTo)}</AlertDescription>
       </Alert>
     );
@@ -71,10 +67,15 @@ export function SignUpForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={event => {
+          void form.handleSubmit(onSubmit)(event);
+        }}
+        className="space-y-4"
+      >
         {error && (
           <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
+            <AlertCircle className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -152,7 +153,7 @@ export function SignUpForm() {
         <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
           {isLoading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="mr-2 size-4 animate-spin" />
               Création…
             </>
           ) : (

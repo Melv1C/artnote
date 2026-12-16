@@ -1,5 +1,6 @@
-import { Prisma } from '@/generated/prisma/client';
 import { notFound } from '@tanstack/react-router';
+
+import { Prisma } from '@/generated/prisma/client';
 
 /** Run a Prisma write on one record and report a missing record as `notFound()`. */
 export async function orNotFound<T>(write: Promise<T>) {

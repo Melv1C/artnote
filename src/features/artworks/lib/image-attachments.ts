@@ -32,9 +32,11 @@ export const attachImages = (attachments: EditorAttachment[], images: Image[]) =
   ]);
 
 export function moveAttachment(attachments: EditorAttachment[], from: number, to: number) {
-  const moved = attachments[from];
+  const moved = attachments.at(from);
 
-  if (!moved) return attachments;
+  if (!moved) {
+    return attachments;
+  }
 
   const rest = attachments.toSpliced(from, 1);
 
@@ -54,8 +56,7 @@ export const setMainImage = (attachments: EditorAttachment[], imageId: string) =
 export const editAttachment = (
   attachments: EditorAttachment[],
   imageId: string,
-  field: 'legend' | 'source',
-  text: string | null,
+  { field, text }: { field: 'legend' | 'source'; text: string | null },
 ) =>
   attachments.map(attachment =>
     attachment.imageId === imageId ? { ...attachment, [field]: text || null } : attachment,

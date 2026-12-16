@@ -1,8 +1,9 @@
+import type { LucideIcon } from 'lucide-react';
+import { Suspense, use, type ReactNode } from 'react';
+
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCount } from '@/lib/text/format';
 import { cn } from '@/lib/utils';
-import type { LucideIcon } from 'lucide-react';
-import { Suspense, use, type ReactNode } from 'react';
 
 interface StatCardProps<T> {
   title: string;
@@ -57,8 +58,7 @@ function StatCardFrame({
           className={cn(
             'flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground',
             tone === 'success' && 'bg-success/12 text-success',
-            tone === 'warning' &&
-              'bg-warning/15 text-[color-mix(in_oklab,var(--warning)_70%,var(--foreground))]',
+            tone === 'warning' && 'bg-warning/15 text-warning-strong',
           )}
         >
           <Icon className="size-4" aria-hidden="true" />

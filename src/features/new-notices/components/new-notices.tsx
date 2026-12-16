@@ -1,10 +1,12 @@
 import { Badge } from '@/components/ui/badge';
+import { useHasNewNotices, useIsNewNotice } from '@/features/new-notices/hooks/use-new-notices';
 import { cn } from '@/lib/utils';
-import { useHasNewNotices, useIsNewNotice } from '../hooks/use-new-notices';
 
 /** A dot on the "Notices" section while a notice is new to the reader; its parent is `relative`. */
 export function NewNoticesDot({ className }: { className?: string }) {
-  if (!useHasNewNotices()) return null;
+  if (!useHasNewNotices()) {
+    return null;
+  }
 
   return (
     <>
@@ -18,7 +20,9 @@ export function NewNoticesDot({ className }: { className?: string }) {
 }
 
 export function NewNoticeTag({ notice }: { notice: { id: string; publishedAt: Date | null } }) {
-  if (!useIsNewNotice(notice)) return null;
+  if (!useIsNewNotice(notice)) {
+    return null;
+  }
 
   return <Badge>Nouveau</Badge>;
 }

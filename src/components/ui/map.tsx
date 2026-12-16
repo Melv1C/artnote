@@ -1,9 +1,12 @@
+import { Minus, Plus } from 'lucide-react';
 import type * as MapLibreGL from 'maplibre-gl';
-import type { PopupOptions, MarkerOptions } from 'maplibre-gl';
+
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { PopupOptions, MarkerOptions } from 'maplibre-gl';
 // MapLibre's worker is served by the app, not unpkg. The file is self-contained
 // (maplibre-gl-shared.mjs is empty), so Vite can emit it alone as an asset.
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { useTheme } from 'next-themes';
 import {
   createContext,
   useContext,
@@ -15,11 +18,9 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { useTheme } from 'next-themes';
-import { Minus, Plus } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
 import { MAPLIBRE_FRENCH_LOCALE, withFrenchLabels } from '@/lib/map-french';
+import { cn } from '@/lib/utils';
 
 // The map primitive of the app, started from mapcn (https://mapcn.dev) and trimmed to what the
 // places map and the position picker use.

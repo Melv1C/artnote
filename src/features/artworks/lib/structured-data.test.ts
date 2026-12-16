@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { visualArtworkJsonLd } from './structured-data';
 
 const notice = {
@@ -21,11 +22,11 @@ const notice = {
   },
 };
 
-describe('visualArtworkJsonLd', () => {
+describe(visualArtworkJsonLd, () => {
   it('describes the painting of a notice as a schema.org VisualArtwork', () => {
     expect(
       JSON.parse(visualArtworkJsonLd(notice, 'https://artnote.example/artworks/n1/icare')),
-    ).toEqual({
+    ).toStrictEqual({
       '@context': 'https://schema.org',
       '@type': 'VisualArtwork',
       name: 'Paysage avec la chute d’Icare',
@@ -60,7 +61,7 @@ describe('visualArtworkJsonLd', () => {
       place: { ...notice.place, address: null, city: null, country: null },
     };
 
-    expect(JSON.parse(visualArtworkJsonLd(bare, 'https://a.example/n'))).toEqual({
+    expect(JSON.parse(visualArtworkJsonLd(bare, 'https://a.example/n'))).toStrictEqual({
       '@context': 'https://schema.org',
       '@type': 'VisualArtwork',
       name: 'Sans titre',

@@ -15,7 +15,13 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-  return <thead data-slot="table-header" className={cn('[&_tr]:border-b', className)} {...props} />;
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn('bg-muted/40 [&_tr]:border-b [&_tr]:hover:bg-transparent', className)}
+      {...props}
+    />
+  );
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
@@ -38,12 +44,17 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
   );
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
+function TableRow({
+  className,
+  interactive = true,
+  ...props
+}: React.ComponentProps<'tr'> & { interactive?: boolean }) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        'hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors',
+        'data-[state=selected]:bg-muted border-b transition-colors',
+        interactive && 'hover:bg-muted/50',
         className,
       )}
       {...props}
@@ -51,12 +62,42 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+const COLUMN_FROM = {
+  lg: 'hidden @lg:table-cell',
+  '2xl': 'hidden @2xl:table-cell',
+  '3xl': 'hidden @3xl:table-cell',
+  '4xl': 'hidden @4xl:table-cell',
+  '5xl': 'hidden @5xl:table-cell',
+};
+
+/**
+ * Where a column shows and how it lays out. `from: '2xl'` shows it once the table is 42rem wide:
+ * container queries, since the sidebar takes part of the screen.
+ */
+type ColumnLayout = {
+  from?: keyof typeof COLUMN_FROM;
+  wrap?: boolean;
+  actions?: boolean;
+};
+
+const columnLayoutClass = (layout?: ColumnLayout) =>
+  cn(
+    layout?.from && COLUMN_FROM[layout.from],
+    layout?.wrap && 'whitespace-normal',
+    layout?.actions && 'w-14 text-right',
+  );
+
+function TableHead({
+  className,
+  layout,
+  ...props
+}: React.ComponentProps<'th'> & { layout?: ColumnLayout }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        'text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        'text-muted-foreground h-10 px-2 text-left align-middle text-xs font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        columnLayoutClass(layout),
         className,
       )}
       {...props}
@@ -64,12 +105,17 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
+function TableCell({
+  className,
+  layout,
+  ...props
+}: React.ComponentProps<'td'> & { layout?: ColumnLayout }) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
         'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        columnLayoutClass(layout),
         className,
       )}
       {...props}
@@ -87,4 +133,5 @@ function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) 
   );
 }
 
+export type { ColumnLayout };
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };

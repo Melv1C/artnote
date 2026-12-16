@@ -1,14 +1,18 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { Bookmark, BookmarkX } from 'lucide-react';
+
 import { FullPageMessage } from '@/components/full-page-message';
 import { Button } from '@/components/ui/button';
 import { ArtworkGrid, ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { unsaveArtwork } from '@/features/saved-notices/actions/saved-artwork-mutations';
+import {
+  savedArtworkKeys,
+  useSavedArtworks,
+} from '@/features/saved-notices/hooks/use-saved-artwork';
 import { runMutation } from '@/lib/run-mutation';
 import type { PublicArtwork } from '@/schemas/artwork/artwork';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import { Bookmark, BookmarkX } from 'lucide-react';
-import { unsaveArtwork } from '../actions/saved-artwork-mutations';
-import { savedArtworkKeys, useSavedArtworks } from '../hooks/use-saved-artwork';
 
 /** The signed-in account's saved notices, each with a way to remove it. */
 export function SavedNoticesPage() {
@@ -34,12 +38,13 @@ export function SavedNoticesPage() {
           Les notices que vous avez gardées pour les retrouver.
         </p>
       </header>
-      {!artworks ? (
-        <ArtworkGridSkeleton />
-      ) : artworks.length === 0 ? (
-        <EmptySavedNotices />
-      ) : (
-        <ArtworkGrid artworks={artworks} action={artwork => <RemoveButton artwork={artwork} />} />
+      {!artworks && <ArtworkGridSkeleton />}
+      {artworks?.length === 0 && <EmptySavedNotices />}
+      {artworks && artworks.length > 0 && (
+        <ArtworkGrid
+          artworks={artworks}
+          renderAction={artwork => <RemoveButton artwork={artwork} />}
+        />
       )}
     </div>
   );
@@ -48,7 +53,7 @@ export function SavedNoticesPage() {
 function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
   const queryClient = useQueryClient();
 
-  const remove = () =>
+  const remove = async () =>
     runMutation(
       async () => {
         await unsaveArtwork({ data: artwork.id });
@@ -60,11 +65,14 @@ function RemoveButton({ artwork }: { artwork: PublicArtwork }) {
 
   return (
     <Button
-      variant="ghost"
+      variant="ghost-muted"
       size="sm"
-      className="mt-2 rounded-full text-muted-foreground"
+      shape="pill"
+      className="mt-2"
       aria-label={`Retirer ${artwork.title}`}
-      onClick={remove}
+      onClick={() => {
+        void remove();
+      }}
     >
       <BookmarkX />
       Retirer
@@ -82,7 +90,7 @@ function EmptySavedNotices() {
       <p className="mt-2 text-muted-foreground">
         Sur une notice, le bouton « Enregistrer » la garde ici.
       </p>
-      <Button asChild variant="outline" className="mt-6 rounded-full">
+      <Button asChild variant="outline" shape="pill" className="mt-6">
         <Link to="/artworks" search={{}}>
           Voir les notices
         </Link>

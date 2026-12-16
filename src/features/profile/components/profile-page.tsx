@@ -1,26 +1,25 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+
 import { FullPageMessage } from '@/components/full-page-message';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RichTextEditor, RichTextViewer } from '@/components/ui/rich-text-editor';
-import { AvatarUpload } from './avatar-upload';
-import { useProfileStats } from '../hooks/use-profile-stats';
 import { useAuth } from '@/features/auth/hooks/use-auth';
-import { USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
-import { updateProfile } from '../actions/profile-mutations';
-import { formatCount, formatShortDate } from '@/lib/text/format';
+import { updateProfile } from '@/features/profile/actions/profile-mutations';
 import { runMutation } from '@/lib/run-mutation';
-import { type User } from '@/schemas/user/user';
 import {
   CvLinkSchema,
   UserProfileFormSchema,
   type UserProfileForm,
 } from '@/schemas/user/profile-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link as LinkIcon, Save, User as UserIcon } from 'lucide-react';
-import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import type { User } from '@/schemas/user/user';
+
+import { ProfileSummary } from './profile-summary';
 
 const profileValues = (user: User) => ({
   name: user.name,
@@ -31,7 +30,6 @@ const profileValues = (user: User) => ({
 export function ProfilePage() {
   const { user, isLoading: isAuthLoading, refetch, canViewDashboard } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const stats = useProfileStats({ enabled: canViewDashboard });
 
   const {
     register,
@@ -57,7 +55,9 @@ export function ProfilePage() {
       { success: 'Profil mis à jour !', failure: 'Erreur lors de la mise à jour du profil' },
     );
 
-    if (saved) setIsEditing(false);
+    if (saved) {
+      setIsEditing(false);
+    }
   };
 
   const handleCancel = () => {
@@ -68,7 +68,7 @@ export function ProfilePage() {
 
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-[60svh] items-center justify-center" aria-busy="true">
+      <div className="flex min-h-page items-center justify-center" aria-busy="true">
         <div className="text-center">
           <p className="text-muted-foreground">Chargement du profil…</p>
         </div>
@@ -92,7 +92,7 @@ export function ProfilePage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-serif text-4xl font-medium tracking-tight">Mon profil</h1>
-              <p className="text-muted-foreground mt-2">
+              <p className="mt-2 text-muted-foreground">
                 Gérez vos informations personnelles et votre profil public
               </p>
             </div>
@@ -102,71 +102,19 @@ export function ProfilePage() {
         <div
           className={
             canViewDashboard
-              ? 'grid grid-cols-1 lg:grid-cols-3 gap-8'
-              : 'flex items-center justify-center min-h-[60vh]'
+              ? 'grid grid-cols-1 gap-8 lg:grid-cols-3'
+              : 'flex min-h-page items-center justify-center'
           }
         >
-          <div
-            className={
-              canViewDashboard
-                ? 'lg:col-span-1'
-                : 'flex items-center justify-center min-h-[60vh] w-full'
-            }
-          >
-            <Card className="w-full max-w-sm">
-              <CardHeader>
-                <CardTitle>Photo de profil</CardTitle>
-                <CardDescription>Votre photo apparaîtra sur vos notices publiées</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <AvatarUpload user={user} />
-
-                <div className="mt-6 space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Rôle</span>
-                    <span className="text-sm font-medium">{USER_ROLE_LABELS[user.role]}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Membre depuis</span>
-                    <span className="text-sm">{formatShortDate(user.createdAt)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Email vérifié</span>
-                    <span className="text-sm">{user.emailVerified ? 'Oui' : 'Non'}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {canViewDashboard && (
-              <Card className="mt-6">
-                <CardHeader>
-                  <CardTitle>Mes statistiques</CardTitle>
-                  <CardDescription>Aperçu de votre activité sur la plateforme</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-primary">
-                        {stats.data ? formatCount(stats.data.published) : '—'}
-                      </div>
-                      <p className="text-sm text-muted-foreground">Notices publiées</p>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-primary">
-                        {stats.data ? formatCount(stats.data.views) : '—'}
-                      </div>
-                      <p className="text-sm text-muted-foreground">Vues totales</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          <ProfileSummary user={user} showStats={canViewDashboard} />
 
           {canViewDashboard && (
             <div className="lg:col-span-2">
-              <form onSubmit={handleSubmit(onSubmit)}>
+              <form
+                onSubmit={event => {
+                  void handleSubmit(onSubmit)(event);
+                }}
+              >
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -176,21 +124,21 @@ export function ProfilePage() {
                           Ces informations seront visibles sur votre profil public
                         </CardDescription>
                       </div>
-                      {!isEditing ? (
-                        <Button type="button" onClick={() => setIsEditing(true)}>
-                          <UserIcon className="mr-2 h-4 w-4" />
-                          Modifier le profil
-                        </Button>
-                      ) : (
+                      {isEditing ? (
                         <div className="flex space-x-2">
                           <Button type="button" variant="outline" onClick={handleCancel}>
                             Annuler
                           </Button>
                           <Button type="submit" disabled={isSubmitting || !isDirty}>
-                            <Save className="mr-2 h-4 w-4" />
+                            <Save className="mr-2 size-4" />
                             {isSubmitting ? 'Enregistrement…' : 'Enregistrer'}
                           </Button>
                         </div>
+                      ) : (
+                        <Button type="button" onClick={() => setIsEditing(true)}>
+                          <UserIcon className="mr-2 size-4" />
+                          Modifier le profil
+                        </Button>
                       )}
                     </div>
                   </CardHeader>
@@ -201,19 +149,19 @@ export function ProfilePage() {
                         <div>
                           <Input id="name" {...register('name')} placeholder="Votre nom complet" />
                           {errors.name && (
-                            <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
+                            <p className="mt-1 text-sm text-destructive">{errors.name.message}</p>
                           )}
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50">{user.name}</div>
+                        <div className="rounded-md border bg-muted/50 px-3 py-2">{user.name}</div>
                       )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="email">Adresse email</Label>
-                      <div className="py-2 px-3 border rounded-md bg-muted/50 text-muted-foreground">
+                      <div className="rounded-md border bg-muted/50 px-3 py-2 text-muted-foreground">
                         {user.email}
-                        <span className="text-xs ml-2">(non modifiable)</span>
+                        <span className="ml-2 text-xs">(non modifiable)</span>
                       </div>
                     </div>
 
@@ -233,14 +181,14 @@ export function ProfilePage() {
                               })
                             }
                             placeholder="Décrivez votre parcours, vos spécialisations, votre passion pour l’art…"
-                            className="min-h-[200px]"
+                            className="min-h-50"
                           />
                           {errors.bio && (
-                            <p className="text-sm text-destructive mt-1">{errors.bio.message}</p>
+                            <p className="mt-1 text-sm text-destructive">{errors.bio.message}</p>
                           )}
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50 min-h-[100px]">
+                        <div className="min-h-25 rounded-md border bg-muted/50 px-3 py-2">
                           {user.bio ? (
                             <RichTextViewer content={user.bio} />
                           ) : (
@@ -267,12 +215,12 @@ export function ProfilePage() {
                               type="url"
                             />
                             {errors.cv && (
-                              <p className="text-sm text-destructive mt-1">{errors.cv.message}</p>
+                              <p className="mt-1 text-sm text-destructive">{errors.cv.message}</p>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50">
+                        <div className="rounded-md border bg-muted/50 px-3 py-2">
                           {
                             // WARNING: check again before it becomes an href: the row may predate the check
                             user.cv && CvLinkSchema.safeParse(user.cv).success ? (
@@ -282,7 +230,7 @@ export function ProfilePage() {
                                 rel="noopener noreferrer"
                                 className="flex items-center text-primary hover:underline"
                               >
-                                <LinkIcon className="mr-2 h-4 w-4" />
+                                <LinkIcon className="mr-2 size-4" />
                                 {user.cv}
                               </a>
                             ) : (

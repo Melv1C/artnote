@@ -1,10 +1,11 @@
-import { dashboardAccessMiddleware } from '@/lib/auth/functions';
-import { readImageUpload, uploadPublicImage } from '@/lib/image/upload';
-import { prisma } from '@/lib/db/prisma';
-import { ImageSchema } from '@/schemas/image/image';
 import { createServerFn } from '@tanstack/react-start';
-import { ARTWORK_IMAGE_FOLDER } from '../lib/image-folder';
+
+import { ARTWORK_IMAGE_FOLDER } from '@/features/artworks/lib/image-folder';
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
+import { readImageUpload, uploadPublicImage } from '@/lib/image/upload';
 import { z } from '@/lib/zod';
+import { ImageSchema } from '@/schemas/image/image';
 
 const ImageUploadSchema = z.instanceof(FormData);
 

@@ -1,13 +1,14 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
 import { idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
-import { TermSchema, TermWithUsageSchema } from '@/schemas/term/term';
 import { TermFiltersSchema } from '@/schemas/term/filters';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
+import { TermSchema, TermWithUsageSchema } from '@/schemas/term/term';
 
 const usage = { _count: { select: { artworks: true } } } as const;
 
@@ -35,7 +36,7 @@ export const fetchTerms = createServerFn({ method: 'GET' })
     ]);
 
     return {
-      terms: TermWithUsageSchema.array().parse(terms.map(withUsage)),
+      terms: TermWithUsageSchema.array().parse(terms.map(term => withUsage(term))),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };
   });
@@ -46,7 +47,9 @@ export const fetchTerm = createServerFn({ method: 'GET' })
   .handler(async ({ data: termId }) => {
     const term = await prisma.term.findUnique({ where: { id: termId } });
 
-    if (!term) throw notFound();
+    if (!term) {
+      throw notFound();
+    }
 
     return TermSchema.parse(term);
   });

@@ -1,7 +1,8 @@
+import { createServerFn } from '@tanstack/react-start';
+
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import { prisma } from '@/lib/db/prisma';
 import { MillisecondsSchema, PublishedSinceSchema } from '@/schemas/new-notices';
-import { createServerFn } from '@tanstack/react-start';
 
 /** The notices published after a moment: the candidates to be new to a reader. */
 export const fetchNoticesPublishedSince = createServerFn({ method: 'GET' })

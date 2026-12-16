@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+
 import { expect, test, users, waitForHydration } from './fixtures';
 
 const noticesLink = (page: Page, isNew: boolean) =>
@@ -10,7 +11,7 @@ const noticesLink = (page: Page, isNew: boolean) =>
     );
 
 const noticeLink = (page: Page, title: string) =>
-  page.getByRole('link', { name: new RegExp(title) }).first();
+  page.getByRole('link', { name: new RegExp(title, 'u') }).first();
 
 test('a reader sees the notices published since their last visit, until they open them or the list', async ({
   page,
@@ -20,7 +21,7 @@ test('a reader sees the notices published since their last visit, until they ope
 
   await expect(noticesLink(page, false)).toBeVisible();
 
-  const admin = users.admin;
+  const { admin } = users;
   const stamp = Date.now();
   const titles = [`Notice nouvelle A ${stamp}`, `Notice nouvelle B ${stamp}`];
   const created = [];
@@ -84,7 +85,9 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
   newReader,
   db,
 }) => {
-  const other = await (await browser.newContext()).newPage();
+  const otherContext = await browser.newContext();
+
+  const other = await otherContext.newPage();
 
   await other.goto('/');
 
@@ -96,7 +99,7 @@ test('a signed-in reader who opened the list on one device sees nothing new on a
 
   await page.goto('/');
 
-  const admin = users.admin;
+  const { admin } = users;
 
   const notice = await db.artwork.create({
     data: {
@@ -141,7 +144,7 @@ test('a reader moves to the second page of the list, where new notices are still
 }) => {
   await page.goto('/');
 
-  const admin = users.admin;
+  const { admin } = users;
   const stamp = Date.now();
   const title = (n: number) => `Notice paginée ${stamp} ${String(n).padStart(2, '0')}`;
 
@@ -165,7 +168,7 @@ test('a reader moves to the second page of the list, where new notices are still
 
     await page.getByRole('link', { name: 'Suivant' }).click();
 
-    await expect(page).toHaveURL(/[?&]page=2/);
+    await expect(page).toHaveURL(/[?&]page=2/u);
 
     await expect(noticeLink(page, title(25)).getByText('Nouveau')).toBeVisible();
 

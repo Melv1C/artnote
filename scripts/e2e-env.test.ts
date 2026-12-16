@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { e2eEnv } from './e2e-env';
 
-describe('e2eEnv', () => {
+describe(e2eEnv, () => {
   it("gives the end-to-end run its own database and port beside the worktree's", () => {
     expect(
       e2eEnv({
         BASE_URL: 'http://localhost:3790',
         PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote_feat_x',
       }),
-    ).toEqual({
+    ).toStrictEqual({
       BASE_URL: 'http://localhost:13160',
       PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote_feat_x_e2e',
     });
@@ -23,7 +24,7 @@ describe('e2eEnv', () => {
         },
         2,
       ),
-    ).toEqual({
+    ).toStrictEqual({
       BASE_URL: 'http://localhost:13162',
       PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote_feat_x_e2e2',
     });
@@ -44,6 +45,6 @@ describe('e2eEnv', () => {
         BASE_URL: 'http://localhost:3100',
         PRISMA_DATABASE_URL: 'postgresql://u:p@db.example.com:5432/artnote',
       }),
-    ).toThrow(/localhost/);
+    ).toThrow(/localhost/u);
   });
 });

@@ -16,14 +16,21 @@ export interface PaintingDetail {
 const EPSILON = 1e-9;
 
 /** Reads `data-detail-region="x,y,w,h"`; null unless it is a rectangle inside the image. */
-export function parseDetailRegion(value: string | null | undefined) {
-  const numbers = value?.split(',').map(part => (part.trim() ? Number(part) : NaN)) ?? [];
+export function parseDetailRegion(value: unknown) {
+  const numbers =
+    typeof value === 'string'
+      ? value.split(',').map(part => (part.trim() ? Number(part) : Number.NaN))
+      : [];
 
-  if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
+  if (numbers.length !== 4 || !numbers.every(number => Number.isFinite(number))) {
+    return null;
+  }
 
   const [x, y, w, h] = numbers;
 
-  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 + EPSILON || y + h > 1 + EPSILON) return null;
+  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 + EPSILON || y + h > 1 + EPSILON) {
+    return null;
+  }
 
   return { x, y, w, h };
 }
@@ -33,8 +40,8 @@ const STEPS = 10_000;
 /** The rectangle a writer drew from `start` to `end`, in fractions of the image, kept inside it. */
 export function drawnRegion(start: { x: number; y: number }, end: { x: number; y: number }) {
   const step = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * STEPS);
-  const [left, right] = [step(start.x), step(end.x)].sort((a, b) => a - b);
-  const [top, bottom] = [step(start.y), step(end.y)].sort((a, b) => a - b);
+  const [left, right] = [step(start.x), step(end.x)].toSorted((a, b) => a - b);
+  const [top, bottom] = [step(start.y), step(end.y)].toSorted((a, b) => a - b);
 
   return {
     x: left / STEPS,
@@ -54,6 +61,11 @@ interface Box {
   height: number;
 }
 
+const AXES = {
+  x: { start: 'left', size: 'width', span: 'w' },
+  y: { start: 'top', size: 'height', span: 'h' },
+} as const;
+
 const clamp = (value: number, min: number, max: number) =>
   min > max ? value : Math.min(Math.max(value, min), max);
 
@@ -65,53 +77,35 @@ const clamp = (value: number, min: number, max: number) =>
  */
 export function fitDetail(
   region: DetailRegion,
-  image: Box,
-  free: Box,
-  frame: { width: number; height: number },
-  maxScale: number,
+  {
+    image,
+    free,
+    frame,
+    maxScale,
+  }: { image: Box; free: Box; frame: { width: number; height: number }; maxScale: number },
 ) {
   const width = region.w * image.width;
   const height = region.h * image.height;
   const scale = Math.min(Math.max(Math.min(free.width / width, free.height / height), 1), maxScale);
 
-  const offset = (
-    start: number,
-    size: number,
-    detailStart: number,
-    detailSize: number,
-    freeStart: number,
-    freeSize: number,
-    frameSize: number,
-  ) => {
-    const centred = freeStart + (freeSize - detailSize * scale) / 2 - detailStart * scale;
-    const covering = clamp(centred, frameSize - (start + size) * scale, -start * scale);
+  const offset = (axis: keyof typeof AXES) => {
+    const { start, size, span } = AXES[axis];
+    const detailStart = image[start] + region[axis] * image[size];
+    const detailSize = region[span] * image[size];
+    const centred = free[start] + (free[size] - detailSize * scale) / 2 - detailStart * scale;
+
+    const covering = clamp(
+      centred,
+      frame[size] - (image[start] + image[size]) * scale,
+      -image[start] * scale,
+    );
 
     return clamp(
       covering,
-      freeStart - detailStart * scale,
-      freeStart + freeSize - (detailStart + detailSize) * scale,
+      free[start] - detailStart * scale,
+      free[start] + free[size] - (detailStart + detailSize) * scale,
     );
   };
 
-  return {
-    scale,
-    x: offset(
-      image.left,
-      image.width,
-      image.left + region.x * image.width,
-      width,
-      free.left,
-      free.width,
-      frame.width,
-    ),
-    y: offset(
-      image.top,
-      image.height,
-      image.top + region.y * image.height,
-      height,
-      free.top,
-      free.height,
-      frame.height,
-    ),
-  };
+  return { scale, x: offset('x'), y: offset('y') };
 }

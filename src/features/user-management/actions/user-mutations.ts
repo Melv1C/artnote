@@ -1,8 +1,11 @@
+import { createServerFn } from '@tanstack/react-start';
+import { getRequestHeaders } from '@tanstack/react-start/server';
+
 import { avatarPrefix } from '@/features/profile/actions/profile-mutations';
-import { auth } from '@/lib/auth/server-auth';
 import { requirePermission } from '@/lib/auth/functions';
-import { deletePublicImage } from '@/lib/image/upload';
+import { auth } from '@/lib/auth/server-auth';
 import { prisma } from '@/lib/db/prisma';
+import { deletePublicImage } from '@/lib/image/upload';
 import { IdSchema } from '@/schemas/common';
 import {
   BanUserSchema,
@@ -10,8 +13,6 @@ import {
   USER_HAS_CONTENT_ERROR,
   UserIdSchema,
 } from '@/schemas/user/admin-inputs';
-import { createServerFn } from '@tanstack/react-start';
-import { getRequestHeaders } from '@tanstack/react-start/server';
 
 function assertNotSelf(currentUserId: string, targetUserId: string) {
   if (currentUserId === targetUserId) {

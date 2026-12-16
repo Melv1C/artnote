@@ -1,5 +1,6 @@
+import { DEFAULT_BASE_URL, portOf } from '@/lib/env/base-url';
+
 import { assertLocalDatabase } from './assert-local-db';
-import { DEFAULT_BASE_URL, portOf } from '../src/lib/env/base-url';
 import { databaseName, e2eDatabaseName, withDatabase } from './database-names';
 
 /** What every end-to-end server gets beside its own database and port (playwright.config.ts). */

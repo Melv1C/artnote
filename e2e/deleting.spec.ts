@@ -9,7 +9,7 @@ test('a writer confirms in the page before a notice is deleted', async ({ page, 
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   const row = page.getByRole('row').filter({ hasText: title });
 

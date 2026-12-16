@@ -1,13 +1,14 @@
-import { createPrismaClient } from '../src/lib/db/client';
+import { createPrismaClient } from '@/lib/db/client';
+
 import { assertLocalDatabase } from './assert-local-db';
-import { E2E_WORKERS } from './e2e-env';
-import { prepareLocalDatabase } from './local-database';
 import {
   databaseName,
   isE2eDatabaseName,
   withDatabase,
   workerDatabaseName,
 } from './database-names';
+import { E2E_WORKERS } from './e2e-env';
+import { prepareLocalDatabase } from './local-database';
 
 const url = assertLocalDatabase(process.env.PRISMA_DATABASE_URL);
 const name = databaseName(url);
@@ -21,7 +22,7 @@ await prepareLocalDatabase({ drop: true });
 const prisma = createPrismaClient(withDatabase(url, 'postgres'));
 
 try {
-  for (let worker = 1; worker < E2E_WORKERS; worker++) {
+  for (let worker = 1; worker < E2E_WORKERS; worker += 1) {
     const copy = workerDatabaseName(name, worker);
 
     await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${copy}" WITH (FORCE)`);

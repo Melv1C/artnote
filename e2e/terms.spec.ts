@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+
 import { expect, notices, startNotice, test, users, waitForHydration } from './fixtures';
 
 async function searchTerm(page: Page, label: string) {
@@ -115,7 +116,9 @@ test('a writer links words of a notice to terms, and the glossary counts the not
   const termButton = page.getByRole('button', { name: 'Terme' });
 
   const selectBack = async (text: string) => {
-    for (const _ of text) await page.keyboard.press('Shift+ArrowLeft');
+    for (const _ of text) {
+      await page.keyboard.press('Shift+ArrowLeft');
+    }
   };
 
   await expect(termButton).toHaveCount(1);
@@ -132,7 +135,7 @@ test('a writer links words of a notice to terms, and the glossary counts the not
 
   await expect(page.getByRole('combobox')).toHaveValue('sfumato');
 
-  await page.getByRole('option', { name: /sfumato.*adoucit les contours/ }).click();
+  await page.getByRole('option', { name: /sfumato.*adoucit les contours/u }).click();
 
   await expect(page.getByRole('dialog')).toBeHidden();
 
@@ -162,7 +165,7 @@ test('a writer links words of a notice to terms, and the glossary counts the not
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   await page.getByRole('row').filter({ hasText: title }).getByRole('link', { name: title }).click();
 
@@ -213,7 +216,7 @@ test('a deleted term reads as plain text in the notices that marked it', async (
   db,
 }) => {
   const label = `Craquelure ${Date.now()}`;
-  const admin = users.admin;
+  const { admin } = users;
   const audit = { createdById: admin.id, updatedById: admin.id };
 
   const term = await db.term.create({

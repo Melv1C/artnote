@@ -1,29 +1,33 @@
 import type { Locator, Page } from '@playwright/test';
-import { MAP_FIT } from '../src/features/places/lib/place-map';
+
+import { MAP_FIT } from '@/features/places/lib/place-map';
+
 import { expect, notices, places, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://tiles.openfreemap.org/**', route =>
+  await page.route('https://tiles.openfreemap.org/**', async route =>
     route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
   );
 });
 
 test.use({ reducedMotion: 'reduce' });
 
-const seedGroup = (page: Page) => page.getByRole('button', { name: /^3 notices dans ce groupe/ });
+const seedGroup = (page: Page) => page.getByRole('button', { name: /^3 notices dans ce groupe/u });
 
 async function zoomOutUntil(page: Page, group: Locator) {
   const zoomOut = page.getByRole('button', { name: 'Dézoomer' });
 
-  for (let click = 0; click < MAP_FIT.maxZoom; click++) {
+  for (let click = 0; click < MAP_FIT.maxZoom; click += 1) {
     await zoomOut.click();
 
-    const shown = await group.waitFor({ timeout: 1_000 }).then(
-      () => true,
-      () => false,
-    );
+    const shown = await group
+      .waitFor({ timeout: 1000 })
+      .then(() => true)
+      .catch(() => false);
 
-    if (shown) return;
+    if (shown) {
+      return;
+    }
   }
 
   await expect(group, `a group after ${MAP_FIT.maxZoom} clicks on "Dézoomer"`).toBeVisible();
@@ -38,7 +42,7 @@ test.describe('the map of places', () => {
       .getByRole('link', { name: 'Carte' })
       .click();
 
-    await expect(page).toHaveURL(/\/carte$/);
+    await expect(page).toHaveURL(/\/carte$/u);
 
     await expect(page.getByRole('heading', { level: 1, name: 'Carte des lieux' })).toBeAttached();
   });
@@ -51,7 +55,7 @@ test.describe('the map of places', () => {
       .getByRole('link', { name: 'Carte' })
       .click();
 
-    await expect(page).toHaveURL(/\/carte$/);
+    await expect(page).toHaveURL(/\/carte$/u);
   });
 
   test('shows each place with published notices and their number', async ({ page }) => {
@@ -123,7 +127,7 @@ test.describe('the map of places', () => {
 
     await page.getByRole('link', { name: 'Voir sur la carte' }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/carte\\?place=${places.saintBavo.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/carte\\?place=${places.saintBavo.id}$`, 'u'));
 
     const details = page.getByRole('region', { name: places.saintBavo.name });
 
@@ -171,12 +175,12 @@ test.describe('the map of places', () => {
 
     await expect(links.nth(1)).toHaveAccessibleName(notices.icarus.title);
 
-    await expect(details.getByRole('link', { name: /^Voir les/ })).toHaveCount(0);
+    await expect(details.getByRole('link', { name: /^Voir les/u })).toHaveCount(0);
 
     await details.getByRole('link', { name: notices.icarus.title }).click();
 
     await expect(page).toHaveURL(
-      new RegExp(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare$`),
+      new RegExp(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare$`, 'u'),
     );
 
     await expect(page.getByRole('heading', { level: 1, name: notices.icarus.title })).toBeVisible();

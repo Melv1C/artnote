@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchIsArtworkSaved, fetchSavedArtworks } from '../actions/saved-artwork-queries';
+
+import {
+  fetchIsArtworkSaved,
+  fetchSavedArtworks,
+} from '@/features/saved-notices/actions/saved-artwork-queries';
 
 /** React Query keys for saved notices. Invalidate `savedArtworkKeys.all` after a save or removal. */
 export const savedArtworkKeys = {
@@ -13,8 +17,8 @@ export const savedArtworkKeys = {
 export function useIsArtworkSaved(userId: string | undefined, artworkId: string) {
   return useQuery({
     queryKey: savedArtworkKeys.isSaved(userId, artworkId),
-    queryFn: () => fetchIsArtworkSaved({ data: artworkId }),
-    enabled: !!userId,
+    queryFn: async () => fetchIsArtworkSaved({ data: artworkId }),
+    enabled: Boolean(userId),
   });
 }
 
@@ -22,7 +26,7 @@ export function useIsArtworkSaved(userId: string | undefined, artworkId: string)
 export function useSavedArtworks(userId: string | undefined) {
   return useQuery({
     queryKey: savedArtworkKeys.list(userId),
-    queryFn: () => fetchSavedArtworks(),
-    enabled: !!userId,
+    queryFn: async () => fetchSavedArtworks(),
+    enabled: Boolean(userId),
   });
 }

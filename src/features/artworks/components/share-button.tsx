@@ -1,19 +1,22 @@
-import { Button } from '@/components/ui/button';
 import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
 
 /**
  * Share this page: the phone's share sheet where there is one, else the link is copied.
  */
 export function ShareButton({ title, text }: { title: string; text: string }) {
   const share = async () => {
-    const url = window.location.href;
+    const url = globalThis.location.href;
 
-    if (navigator.share) {
+    if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, text, url });
       } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
 
         console.error('Sharing failed:', error);
       }
@@ -33,7 +36,13 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
   };
 
   return (
-    <Button variant="outline" className="rounded-full" onClick={share}>
+    <Button
+      variant="outline"
+      shape="pill"
+      onClick={() => {
+        void share();
+      }}
+    >
       <Share2 />
       Partager
     </Button>

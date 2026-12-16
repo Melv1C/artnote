@@ -1,3 +1,7 @@
+import { type Editor, useEditorState } from '@tiptap/react';
+import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Command,
@@ -8,13 +12,11 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
+import { useTerms } from '@/features/terms/hooks/use-terms';
+import { sameTermLabel } from '@/features/terms/lib/term-label';
 import { useDebounce } from '@/hooks/use-debounce';
 import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
-import { type Editor, useEditorState } from '@tiptap/react';
-import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { useTerms } from '../hooks/use-terms';
-import { sameTermLabel } from '../lib/term-label';
+
 import { TermForm } from './term-form';
 import { TermMark } from './term-mark';
 
@@ -27,16 +29,16 @@ export function TermButton({ editor }: { editor: Editor }) {
 
   const { active, onDetail, empty } = useEditorState({
     editor,
-    selector: ({ editor }) => ({
-      active: editor.isActive(TermMark.name),
+    selector: ({ editor: current }) => ({
+      active: current.isActive(TermMark.name),
       onDetail:
-        editor.isActive('paintingDetail') ||
-        editor.state.doc.rangeHasMark(
-          editor.state.selection.from,
-          editor.state.selection.to,
-          editor.schema.marks.paintingDetail,
+        current.isActive('paintingDetail') ||
+        current.state.doc.rangeHasMark(
+          current.state.selection.from,
+          current.state.selection.to,
+          current.schema.marks.paintingDetail,
         ),
-      empty: editor.state.selection.empty,
+      empty: current.state.selection.empty,
     }),
   });
 
@@ -60,6 +62,8 @@ export function TermButton({ editor }: { editor: Editor }) {
     editor.chain().focus().extendMarkRange(TermMark.name).unsetMark(TermMark.name).run();
   };
 
+  const currentTermId: unknown = active ? editor.getAttributes(TermMark.name).termId : undefined;
+
   return (
     <>
       <Button
@@ -76,15 +80,17 @@ export function TermButton({ editor }: { editor: Editor }) {
       </Button>
       <CommandDialog
         open={search !== null}
-        onOpenChange={open => !open && close()}
+        onOpenChange={open => {
+          if (!open) {
+            close();
+          }
+        }}
         title="Expliquer un terme"
         description="Liez les mots sélectionnés à un terme du glossaire."
       >
         <TermPalette
           initialSearch={search ?? ''}
-          currentTermId={
-            active ? (editor.getAttributes(TermMark.name).termId as string) : undefined
-          }
+          currentTermId={typeof currentTermId === 'string' ? currentTermId : undefined}
           onLink={link}
           onUnlink={unlink}
         />
@@ -117,9 +123,9 @@ function TermPalette({
   const label = search.trim();
 
   const canCreate =
-    label &&
+    label !== '' &&
     query === label &&
-    data &&
+    data !== undefined &&
     !isPlaceholderData &&
     !terms.some(term => sameTermLabel(term.label, label));
 

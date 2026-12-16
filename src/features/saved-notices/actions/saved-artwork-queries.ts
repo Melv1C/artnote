@@ -1,10 +1,11 @@
+import { createServerFn } from '@tanstack/react-start';
+
 import { publicArtworkInclude } from '@/features/artworks/actions/artwork-query-shapes';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import { requireAuth } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { PublicArtworkSchema } from '@/schemas/artwork/artwork';
 import { IdSchema } from '@/schemas/common';
-import { createServerFn } from '@tanstack/react-start';
 
 export const fetchIsArtworkSaved = createServerFn({ method: 'GET' })
   .middleware([requireAuth])

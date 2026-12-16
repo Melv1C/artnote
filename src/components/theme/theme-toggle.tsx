@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+// oxlint-disable-next-line eslint/no-empty-function
 const noSubscription = () => () => {};
 
 function useIsHydrated() {
@@ -23,23 +24,20 @@ export function ModeToggle() {
   const isHydrated = useIsHydrated();
   const isDark = resolvedTheme === 'dark';
 
-  const label = !isHydrated
-    ? 'Changer de thème'
-    : isDark
-      ? 'Passer au thème clair'
-      : 'Passer au thème sombre';
+  const nextTheme = isDark ? 'clair' : 'sombre';
+  const label = isHydrated ? `Passer au thème ${nextTheme}` : 'Changer de thème';
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      className="rounded-full"
+      shape="pill"
       aria-label={label}
       title={label}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
-      <Sun className="size-[1.15rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-      <Moon className="absolute size-[1.15rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+      <Sun className="size-4.5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+      <Moon className="absolute size-4.5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
     </Button>
   );
 }

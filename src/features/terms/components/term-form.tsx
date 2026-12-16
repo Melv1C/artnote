@@ -1,16 +1,17 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useValidatedForm } from '@/components/validated-form';
+import { createTerm, updateTerm } from '@/features/terms/actions/term-mutations';
+import { termKeys } from '@/features/terms/hooks/use-terms';
+import { DUPLICATE_TERM_LABEL } from '@/features/terms/lib/term-label';
 import { runMutation } from '@/lib/run-mutation';
-import { type Term } from '@/schemas/term/term';
 import { TermFormSchema } from '@/schemas/term/form';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { createTerm, updateTerm } from '../actions/term-mutations';
-import { termKeys } from '../hooks/use-terms';
-import { DUPLICATE_TERM_LABEL } from '../lib/term-label';
+import type { Term } from '@/schemas/term/term';
 
 interface TermFormProps {
   /** The term to edit; omit to create one. */
@@ -23,7 +24,13 @@ interface TermFormProps {
 
 export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
   const navigate = useNavigate();
-  const done = onDone ?? (() => void navigate({ to: '/dashboard/terms' }));
+
+  const done =
+    onDone ??
+    (() => {
+      void navigate({ to: '/dashboard/terms' });
+    });
+
   const queryClient = useQueryClient();
 
   const { onSubmit, isPending, field, fieldError } = useValidatedForm(
@@ -35,8 +42,11 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
       const saved = await runMutation(
         async () => {
           try {
-            if (term) await updateTerm({ data: { ...data, id: term.id } });
-            else termId = await createTerm({ data });
+            if (term) {
+              await updateTerm({ data: { ...data, id: term.id } });
+            } else {
+              termId = await createTerm({ data });
+            }
           } catch (error) {
             duplicate = error instanceof Error && error.message === DUPLICATE_TERM_LABEL;
 
@@ -51,11 +61,15 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
         },
       );
 
-      if (saved) done(termId);
+      if (saved) {
+        done(termId);
+      }
 
-      if (duplicate) return { label: [DUPLICATE_TERM_LABEL] };
+      return duplicate ? { label: [DUPLICATE_TERM_LABEL] } : {};
     },
   );
+
+  const termLabel = term ? 'Modifier' : 'Créer';
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
@@ -88,7 +102,7 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
           Annuler
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Enregistrement…' : term ? 'Modifier' : 'Créer'}
+          {isPending ? 'Enregistrement…' : termLabel}
         </Button>
       </div>
     </form>

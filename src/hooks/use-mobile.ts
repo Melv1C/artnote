@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 const MOBILE_QUERY = '(width < 48rem)';
 
 function subscribe(onChange: () => void) {
-  const mql = window.matchMedia(MOBILE_QUERY);
+  const mql = globalThis.matchMedia(MOBILE_QUERY);
 
   mql.addEventListener('change', onChange);
 
@@ -14,7 +14,7 @@ function subscribe(onChange: () => void) {
 export function useIsMobile() {
   return useSyncExternalStore(
     subscribe,
-    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => globalThis.matchMedia(MOBILE_QUERY).matches,
     () => false,
   );
 }

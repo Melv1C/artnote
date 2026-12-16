@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { artistNames, cartelLine, galleryOrder, mainImage } from './artwork-display';
 
 const artist = (firstName: string, lastName: string) => ({ artist: { firstName, lastName } });
 
-describe('artistNames', () => {
+describe(artistNames, () => {
   it('joins names the French way', () => {
     expect(artistNames([])).toBe('');
     expect(artistNames([artist('Pieter', 'Bruegel l’Ancien')])).toBe('Pieter Bruegel l’Ancien');
@@ -32,12 +33,12 @@ describe('images', () => {
   });
 
   it('opens the gallery on the main image and keeps the writer’s order after it', () => {
-    expect(galleryOrder(images).map(i => i.id)).toEqual(['main', 'b', 'a']);
-    expect(galleryOrder(images.filter(i => !i.isMain)).map(i => i.id)).toEqual(['b', 'a']);
+    expect(galleryOrder(images).map(i => i.id)).toStrictEqual(['main', 'b', 'a']);
+    expect(galleryOrder(images.filter(i => !i.isMain)).map(i => i.id)).toStrictEqual(['b', 'a']);
   });
 });
 
-describe('cartelLine', () => {
+describe(cartelLine, () => {
   const artwork = {
     artists: [artist('Pieter', 'Bruegel l’Ancien')],
     creationYear: 'vers 1560',

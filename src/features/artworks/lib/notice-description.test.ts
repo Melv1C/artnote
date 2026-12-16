@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+
 import { noticeDescription } from './notice-description';
 
-describe('noticeDescription', () => {
+describe(noticeDescription, () => {
   it('reads a short notice whole, without its markup', () => {
     const html =
       '<p>Le <span data-term-id="t1">polyptyque</span> ouvert présente <span data-detail-image="i1" data-detail-region="0,0,1,1">l’Agneau</span>, <strong>entouré</strong> de fidèles.</p>';

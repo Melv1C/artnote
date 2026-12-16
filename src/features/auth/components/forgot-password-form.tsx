@@ -1,3 +1,8 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,15 +15,10 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { requestPasswordReset } from '@/lib/auth/client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { ForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/user/password-reset';
 
 /** Ask for a reset link. The answer is the same whether or not an account exists. */
 export function ForgotPasswordForm() {
-  const [isLoading, setIsLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,9 +27,9 @@ export function ForgotPasswordForm() {
     defaultValues: { email: '' },
   });
 
-  const onSubmit = async ({ email }: ForgotPasswordInput) => {
-    setIsLoading(true);
+  const isLoading = form.formState.isSubmitting;
 
+  const onSubmit = async ({ email }: ForgotPasswordInput) => {
     setError(null);
 
     try {
@@ -47,19 +47,17 @@ export function ForgotPasswordForm() {
       }
 
       setSent(true);
-    } catch (err) {
-      console.error('Password reset request error:', err);
+    } catch (error_) {
+      console.error('Password reset request error:', error_);
 
       setError('Une erreur est survenue lors de l’envoi du lien');
-    } finally {
-      setIsLoading(false);
     }
   };
 
   if (sent) {
     return (
       <Alert>
-        <MailCheck className="h-4 w-4" />
+        <MailCheck className="size-4" />
         <AlertDescription>
           Si un compte existe pour cette adresse, vous allez recevoir un e-mail.
         </AlertDescription>
@@ -69,10 +67,15 @@ export function ForgotPasswordForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={event => {
+          void form.handleSubmit(onSubmit)(event);
+        }}
+        className="space-y-4"
+      >
         {error && (
           <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
+            <AlertCircle className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -103,7 +106,7 @@ export function ForgotPasswordForm() {
         <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
           {isLoading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="mr-2 size-4 animate-spin" />
               Envoi…
             </>
           ) : (

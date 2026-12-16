@@ -1,13 +1,5 @@
 /// <reference types="vite/client" />
-import { ConfirmProvider } from '@/components/confirm-dialog';
-import { MainLayout } from '@/components/layout/main-layout';
-import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
-import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
-import { NotFound } from '@/components/layout/not-found';
-import { QueryProvider } from '@/lib/query-provider';
-import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
-import { cn } from '@/lib/utils';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
   HeadContent,
   Scripts,
@@ -17,12 +9,20 @@ import {
 } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
 import { type PropsWithChildren, useEffect } from 'react';
-import { Toaster } from '@/components/ui/sonner';
-import { THEME_COLORS, ThemeColor } from '@/components/theme/theme-color';
-import appCss from '../styles.css?url';
 
-/** What the root loads once for every page; child routes' `head` read it from `matches[0]`. */
-export type RootLoaderData = Awaited<ReturnType<typeof loadRoot>>;
+import { ConfirmProvider } from '@/components/confirm-dialog';
+import { MainLayout } from '@/components/layout/main-layout';
+import { NotFound } from '@/components/layout/not-found';
+import { THEME_COLORS } from '@/components/theme/colors';
+import { ThemeColor } from '@/components/theme/theme-color';
+import { Toaster } from '@/components/ui/sonner';
+import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
+import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
+import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
+import { cn } from '@/lib/utils';
+
+import appCss from '@/styles.css?url';
 
 async function loadRoot() {
   const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);
@@ -35,6 +35,7 @@ export const Route = createRootRoute({
   staleTime: Infinity,
   head: ({ loaderData: { siteUrl, umamiWebsiteId } = { siteUrl: '', umamiWebsiteId: null } }) => ({
     meta: [
+      // oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML requires "utf-8"
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { name: 'theme-color', media: '(prefers-color-scheme: light)', content: THEME_COLORS.light },
@@ -92,7 +93,7 @@ function RootDocument({ children }: PropsWithChildren) {
   const nonce = useRouter().options.ssr?.nonce;
 
   const hasOwnLayout = useMatches({
-    select: matches => matches.some(match => match.staticData.hasOwnLayout),
+    select: matches => matches.some(match => match.staticData.hasOwnLayout === true),
   });
 
   return (
@@ -108,17 +109,16 @@ function RootDocument({ children }: PropsWithChildren) {
           disableTransitionOnChange
           nonce={nonce}
         >
-          <QueryProvider>
-            <ConfirmProvider>
-              {hasOwnLayout ? children : <MainLayout>{children}</MainLayout>}
-            </ConfirmProvider>
-            <Toaster
-              mobileOffset={{
-                bottom: 'calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem)',
-              }}
-            />
-            <ThemeColor />
-          </QueryProvider>
+          <ConfirmProvider>
+            {hasOwnLayout ? children : <MainLayout>{children}</MainLayout>}
+          </ConfirmProvider>
+          <Toaster
+            mobileOffset={{
+              bottom: 'calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem)',
+            }}
+          />
+          <ThemeColor />
+          <ReactQueryDevtools initialIsOpen={false} />
         </ThemeProvider>
         <Scripts />
       </body>

@@ -11,7 +11,7 @@ export const SearchTextSchema = z.string().trim().max(200);
  * A web address an admin types, such as a place's website: http(s) only, so it is safe as a link's
  * `href` (no `javascript:`). Pages check stored addresses with it too, as older rows were not.
  */
-export const WebLinkSchema = z.url({ protocol: /^https?$/, message: 'URL invalide' });
+export const WebLinkSchema = z.url({ protocol: /^https?$/u, message: 'URL invalide' });
 
 const PaginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -24,3 +24,9 @@ export const SearchPageSchema = PaginationSchema.extend({
 });
 
 export const emptyToNull = (value: string | null | undefined) => value?.trim() || null;
+
+/** A search param that is dropped when invalid, instead of failing the page. */
+export function searchParam<T extends z.ZodType>(schema: T) {
+  // oxlint-disable-next-line promise/prefer-await-to-then, promise/valid-params -- Zod's catch, not a promise's
+  return schema.optional().catch(undefined);
+}

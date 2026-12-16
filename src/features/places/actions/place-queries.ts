@@ -1,16 +1,17 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import { publishedWhere } from '@/features/artworks/lib/artwork-status';
+import { buildPlaceWhere } from '@/features/places/lib/place-filters';
+import { MAP_NOTICES_SHOWN } from '@/features/places/lib/place-map';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
 import { idsContaining, idsContainingWords } from '@/lib/db/text-search';
 import { IdSchema } from '@/schemas/common';
-import { publishedWhere } from '@/features/artworks/lib/artwork-status';
-import { PlaceSchema, PlaceWithRelationsSchema } from '@/schemas/place/place';
 import { PlaceFiltersSchema } from '@/schemas/place/filters';
 import { MapPlaceSchema } from '@/schemas/place/map-place';
-import { notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { buildPlaceWhere } from '../lib/place-filters';
-import { MAP_NOTICES_SHOWN } from '../lib/place-map';
+import { PlaceSchema, PlaceWithRelationsSchema } from '@/schemas/place/place';
 
 export const fetchPlaces = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])
@@ -36,7 +37,7 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
 
     return {
       places: PlaceWithRelationsSchema.array().parse(
-        places.map(({ _count, ...place }) => ({ ...place, noticeCount: _count.artworks })),
+        places.map(place => Object.assign(place, { noticeCount: place._count.artworks })),
       ),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };
@@ -48,7 +49,9 @@ export const fetchPlace = createServerFn({ method: 'GET' })
   .handler(async ({ data: placeId }) => {
     const place = await prisma.place.findUnique({ where: { id: placeId } });
 
-    if (!place) throw notFound();
+    if (!place) {
+      throw notFound();
+    }
 
     return PlaceSchema.parse(place);
   });
@@ -81,13 +84,13 @@ export const fetchMapPlaces = createServerFn({ method: 'GET' }).handler(async ()
   });
 
   return MapPlaceSchema.array().parse(
-    places.map(({ _count, artworks, ...place }) => ({
-      ...place,
-      noticeCount: _count.artworks,
-      notices: artworks.map(({ images, ...notice }) => ({
-        ...notice,
-        image: images[0]?.image ?? null,
-      })),
-    })),
+    places.map(place =>
+      Object.assign(place, {
+        noticeCount: place._count.artworks,
+        notices: place.artworks.map(notice =>
+          Object.assign(notice, { image: notice.images[0]?.image ?? null }),
+        ),
+      }),
+    ),
   );
 });

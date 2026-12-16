@@ -1,9 +1,10 @@
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { Painting } from '@/components/painting';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { cn } from '@/lib/utils';
 import type { ArtworkImage } from '@/schemas/artwork-image';
-import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Painting } from '@/components/painting';
 
 interface ArtworkGalleryProps {
   title: string;
@@ -24,13 +25,17 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
   useEffect(() => {
     const rail = railRef.current;
 
-    if (rail?.clientWidth) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+    if (rail && rail.clientWidth > 0) {
+      setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+    }
   }, []);
 
   const goTo = (next: number) => {
     const rail = railRef.current;
 
-    if (!rail) return;
+    if (!rail) {
+      return;
+    }
 
     rail.scrollTo({ left: next * rail.clientWidth, behavior: 'smooth' });
   };
@@ -40,7 +45,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
       <Painting
         image={undefined}
         title={title}
-        className="-mx-4 aspect-[4/3] min-w-0 sm:mx-0 sm:rounded-2xl"
+        className="-mx-4 aspect-4/3 min-w-0 sm:mx-0 sm:rounded-2xl"
       />
     );
   }
@@ -62,21 +67,21 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
               key={attachment.imageId}
               type="button"
               onClick={() => onOpen(i)}
-              className="group relative flex h-full w-full shrink-0 snap-center items-center justify-center px-6 py-8 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-10"
+              className="group relative flex size-full shrink-0 snap-center items-center justify-center px-6 py-8 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-10"
               aria-label={`Agrandir l’image ${i + 1} sur ${images.length}`}
             >
               <Painting
                 image={attachment.image}
                 title={title}
                 priority={i === 0}
-                className="h-full w-full bg-transparent"
-                imgClassName="max-h-[60svh] lg:max-h-full"
+                className="size-full bg-transparent"
+                imgClassName="max-h-stage lg:max-h-full"
               />
             </button>
           ))}
         </div>
 
-        <span className="pointer-events-none absolute right-2 bottom-1 flex size-7 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm backdrop-blur sm:right-3 sm:bottom-3 sm:size-9">
+        <span className="pointer-events-none absolute right-2 bottom-1 flex size-7 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm backdrop-blur-sm sm:right-3 sm:bottom-3 sm:size-9">
           <Expand className="size-4" aria-hidden="true" />
         </span>
 
@@ -109,15 +114,15 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
       {(images.length > 1 || current?.legend || current?.source) && (
         <figcaption className="space-y-1 px-4 pt-3 text-sm text-muted-foreground sm:px-0">
           {images.length > 1 && (
-            <p className="font-medium tabular-nums text-foreground" aria-live="polite">
+            <p className="font-medium text-foreground tabular-nums" aria-live="polite">
               Image {index + 1} sur {images.length}
             </p>
           )}
-          {current?.legend && <RichTextViewer content={current.legend} className="reading-sm" />}
+          {current?.legend && <RichTextViewer content={current.legend} variant="reading-sm" />}
           {current?.source && (
             <div className="text-xs [&_div]:inline [&_p]:inline">
               <span className="font-medium text-foreground/80">Source : </span>
-              <RichTextViewer content={current.source} className="text-xs" />
+              <RichTextViewer content={current.source} variant="caption" />
             </div>
           )}
         </figcaption>
@@ -143,7 +148,7 @@ function GalleryArrow({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'absolute top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground shadow-md backdrop-blur transition-opacity hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-0 md:flex',
+        'absolute top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground shadow-md backdrop-blur-sm transition-opacity hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-0 md:flex',
         side === 'left' ? 'left-3' : 'right-3',
       )}
       aria-label={side === 'left' ? 'Image précédente' : 'Image suivante'}

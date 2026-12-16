@@ -1,11 +1,13 @@
 import { hashPassword } from 'better-auth/crypto';
-import { assertLocalDatabase } from '../scripts/assert-local-db';
-import { termIdsIn } from '../src/features/terms/lib/term-ids';
-import { createPrismaClient } from '../src/lib/db/client';
-import { seedImages, seedNotices } from './seed-data/notices';
-import { seedTerms } from './seed-data/terms';
+
+import { termIdsIn } from '@/features/terms/lib/term-ids';
+import { createPrismaClient } from '@/lib/db/client';
+import { assertLocalDatabase } from '~/scripts/assert-local-db';
+
 import { seedArtists } from './seed-data/artists';
+import { seedImages, seedNotices } from './seed-data/notices';
 import { seedPlaces } from './seed-data/places';
+import { seedTerms } from './seed-data/terms';
 import { SEED_PASSWORD, seedUsers } from './seed-data/users';
 
 const prisma = createPrismaClient(assertLocalDatabase(process.env.PRISMA_DATABASE_URL));
@@ -67,6 +69,10 @@ async function seedCatalogue(adminId: string) {
     });
   }
 
+  await seedArtworks(adminId);
+}
+
+async function seedArtworks(adminId: string) {
   for (const { artistId, ...artwork } of Object.values(seedNotices)) {
     await prisma.artwork.upsert({
       where: { id: artwork.id },
@@ -107,10 +113,15 @@ async function main() {
 
   console.log('Seeded local database. Sign in with:');
 
-  for (const user of Object.values(seedUsers))
+  for (const user of Object.values(seedUsers)) {
     console.log(
       `  ${user.role.padEnd(5)}  ${user.email} / ${SEED_PASSWORD}${'banned' in user ? ' (banned)' : ''}`,
     );
+  }
 }
 
-await main().finally(() => prisma.$disconnect());
+try {
+  await main();
+} finally {
+  await prisma.$disconnect();
+}

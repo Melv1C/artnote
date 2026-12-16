@@ -1,7 +1,8 @@
 import { matchesWords } from '@/lib/text/search-words';
-import { type ArtworkStatus } from '@/schemas/enums';
+import type { ArtworkStatus } from '@/schemas/enums';
+
 import type { SortOrder } from './artwork-sort';
-import { ArtworkStatusView, inStatusView } from './artwork-status-views';
+import { inStatusView, type ArtworkStatusView } from './artwork-status-views';
 
 /** The sorts of the dashboard notices list, in the order the menu offers them. */
 export const ADMIN_ARTWORK_SORTS = ['updatedAt', 'createdAt', 'title', 'viewCount'] as const;
@@ -32,7 +33,7 @@ export const ADMIN_ARTWORK_SORT_LABELS: Record<
 };
 
 /** Filters of the dashboard notices list, applied in the browser. */
-export type AdminArtworkFilter = {
+export interface AdminArtworkFilter {
   /** Chosen by the status tabs only */
   view: ArtworkStatusView;
   search: string;
@@ -42,7 +43,7 @@ export type AdminArtworkFilter = {
   createdAfter?: string;
   /** `YYYY-MM-DD`, inclusive */
   createdBefore?: string;
-};
+}
 
 export const DEFAULT_ADMIN_ARTWORK_FILTER: AdminArtworkFilter = {
   view: 'current',
@@ -51,7 +52,7 @@ export const DEFAULT_ADMIN_ARTWORK_FILTER: AdminArtworkFilter = {
   sortOrder: 'desc',
 };
 
-type FilterableArtwork = {
+interface FilterableArtwork {
   title: string;
   medium: string | null;
   creationYear: string | null;
@@ -59,21 +60,25 @@ type FilterableArtwork = {
   createdAt: Date;
   updatedAt: Date;
   viewCount: number;
-};
+}
 
 const startOfDay = (isoDate: string) => new Date(`${isoDate}T00:00:00`);
 const endOfDay = (isoDate: string) => new Date(`${isoDate}T23:59:59.999`);
 
 const sortKey = (artwork: FilterableArtwork, sortBy: AdminArtworkSort) => {
   switch (sortBy) {
-    case 'title':
+    case 'title': {
       return artwork.title.toLowerCase();
-    case 'createdAt':
+    }
+    case 'createdAt': {
       return artwork.createdAt.getTime();
-    case 'updatedAt':
+    }
+    case 'updatedAt': {
       return artwork.updatedAt.getTime();
-    case 'viewCount':
+    }
+    case 'viewCount': {
       return artwork.viewCount;
+    }
     default: {
       const exhaustive: never = sortBy;
 
@@ -101,7 +106,11 @@ export function filterAdminArtworks<T extends FilterableArtwork>(
     .toSorted((a, b) => {
       const [ka, kb] = [sortKey(a, filter.sortBy), sortKey(b, filter.sortBy)];
 
-      return ka < kb ? -direction : ka > kb ? direction : 0;
+      if (ka < kb) {
+        return -direction;
+      }
+
+      return ka > kb ? direction : 0;
     });
 }
 

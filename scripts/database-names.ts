@@ -17,10 +17,12 @@ export const e2eDatabaseName = (name: string, worker = 0) =>
   );
 
 /** One worker's copy of worker 0's end-to-end database `e2eName`. */
-export const workerDatabaseName = (e2eName: string, worker: number) => `${e2eName}${worker || ''}`;
+export function workerDatabaseName(e2eName: string, worker: number) {
+  return `${e2eName}${worker || ''}`;
+}
 
 /** Only an end-to-end database is throwaway. */
-export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/.test(name);
+export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/u.test(name);
 
 /** `url` with its database replaced by `name`: same server, login and options. */
 export function withDatabase(url: string, name: string) {
@@ -35,7 +37,7 @@ export function withDatabase(url: string, name: string) {
 export function databaseName(url: string) {
   const name = decodeURIComponent(new URL(url).pathname.slice(1));
 
-  if (!/^[a-z0-9_]+$/.test(name)) {
+  if (!/^[a-z0-9_]+$/u.test(name)) {
     throw new Error(`Database name "${name}" must be lowercase letters, digits and underscores.`);
   }
 

@@ -1,6 +1,7 @@
-import type { ArtworkStatus } from '../../src/schemas/enums';
-import { seedPlaces } from './places';
+import type { ArtworkStatus } from '@/schemas/enums';
+
 import { seedArtists } from './artists';
+import { seedPlaces } from './places';
 import { seedTerms } from './terms';
 
 const LAMB_IMAGE_ID = 'seed-image-lamb';
@@ -47,7 +48,7 @@ export const seedNotices = {
     artistId: seedArtists.vanEyck.id,
     notice:
       `<p>Le <span data-term-id="${seedTerms.polyptyque.id}">polyptyque</span> ouvert présente ` +
-      `<span data-detail-image="${LAMB_IMAGE_ID}" data-detail-region="${Object.values(seedLambDetail).join()}">l’Agneau sur un autel</span>, ` +
+      `<span data-detail-image="${LAMB_IMAGE_ID}" data-detail-region="${Object.values(seedLambDetail).join(',')}">l’Agneau sur un autel</span>, ` +
       'entouré de groupes de fidèles.</p>',
   },
   empire: {

@@ -1,3 +1,12 @@
+import {
+  flexRender,
+  type CellData,
+  type Column,
+  type RowData,
+  type Table as TanStackTable,
+  type TableFeatures,
+} from '@tanstack/react-table';
+
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -7,18 +16,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  type ColumnLayout,
 } from '@/components/ui/table';
+import { skeletonKeys } from '@/lib/skeleton-keys';
 import { plural } from '@/lib/text/plural';
-import { cn } from '@/lib/utils';
-import {
-  flexRender,
-  type CellData,
-  type Column,
-  type ColumnMeta,
-  type RowData,
-  type Table as TanStackTable,
-  type TableFeatures,
-} from '@tanstack/react-table';
 
 declare module '@tanstack/react-table' {
   interface ColumnMeta<
@@ -26,18 +27,20 @@ declare module '@tanstack/react-table' {
     TData extends RowData,
     TValue extends CellData = CellData,
   > {
-    /**
-     * Classes for the column's header and cells. `hidden @2xl:table-cell` shows the column only
-     * once the table is 42rem wide: container queries, since the sidebar takes part of the screen.
-     */
-    className?: string;
+    /** Where the column's header and cells show and how they lay out */
+    layout?: ColumnLayout;
   }
 }
 
-function columnClass<TFeatures extends TableFeatures, TRow extends RowData>(
+const isColumnLayout = (value: unknown): value is ColumnLayout =>
+  typeof value === 'object' && value !== null;
+
+function columnLayout<TFeatures extends TableFeatures, TRow extends RowData>(
   column: Column<TFeatures, TRow>,
 ) {
-  return (column.columnDef.meta as ColumnMeta<TFeatures, TRow> | undefined)?.className;
+  const { meta } = column.columnDef;
+
+  return meta && 'layout' in meta && isColumnLayout(meta.layout) ? meta.layout : undefined;
 }
 
 interface TableViewProps<TFeatures extends TableFeatures, TRow extends RowData> {
@@ -77,16 +80,14 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
       aria-busy={isLoading}
     >
       <Table aria-label={label}>
-        <TableHeader className="bg-muted/40">
+        <TableHeader>
           {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+            <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
                 <TableHead
                   key={header.id}
-                  className={cn(
-                    'h-10 px-4 text-xs font-medium text-muted-foreground',
-                    columnClass(header.column),
-                  )}
+                  layout={columnLayout(header.column)}
+                  className="h-10 px-4"
                 >
                   {header.isPlaceholder
                     ? null
@@ -97,33 +98,30 @@ export function TableView<TFeatures extends TableFeatures, TRow extends RowData>
           ))}
         </TableHeader>
         <TableBody>
-          {isLoading ? (
-            Array.from({ length: 5 }).map((_, index) => (
-              <TableRow key={index} className="hover:bg-transparent">
+          {isLoading &&
+            skeletonKeys(5).map(key => (
+              <TableRow key={key} interactive={false}>
                 {columns.map(column => (
-                  <TableCell key={column.id} className={cn('h-14 px-4', columnClass(column))}>
+                  <TableCell key={column.id} layout={columnLayout(column)} className="h-14 px-4">
                     <Skeleton className="h-4 w-3/4" />
                   </TableCell>
                 ))}
               </TableRow>
-            ))
-          ) : table.getRowModel().rows.length ? (
+            ))}
+          {!isLoading &&
             table.getRowModel().rows.map(row => (
               <TableRow key={row.id}>
                 {row.getAllCells().map(cell => (
-                  <TableCell key={cell.id} className={cn('h-14 px-4', columnClass(cell.column))}>
+                  <TableCell key={cell.id} layout={columnLayout(cell.column)} className="h-14 px-4">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
               </TableRow>
-            ))
-          ) : (
+            ))}
+          {!isLoading && table.getRowModel().rows.length === 0 && (
             <TableRow>
-              <TableCell
-                colSpan={columns.length}
-                className="h-32 text-center text-muted-foreground"
-              >
-                {messages.empty}
+              <TableCell colSpan={columns.length} className="h-32 text-center">
+                <span className="text-muted-foreground">{messages.empty}</span>
               </TableCell>
             </TableRow>
           )}
@@ -162,7 +160,7 @@ export function TablePager({
   return (
     <div className="flex items-center justify-end gap-2">
       <div className="flex-1 text-sm text-muted-foreground tabular-nums">
-        {totalCount > 0 ? (paged ? `Page ${page} sur ${pageCount} · ${count}` : count) : null}
+        {totalCount > 0 && (paged ? `Page ${page} sur ${pageCount} · ${count}` : count)}
       </div>
       {paged && (
         <div className="flex gap-2">

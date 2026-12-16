@@ -1,4 +1,5 @@
 import { z } from '@/lib/zod';
+
 import { DEFAULT_BASE_URL } from './base-url';
 
 const DEV_AUTH_SECRET = 'dev-only-better-auth-secret';
@@ -24,7 +25,7 @@ const envSchema = z
     // WARNING: name only a header the reverse proxy overwrites: a client can send any header
     CLIENT_IP_HEADER: z
       .string()
-      .regex(/^[A-Za-z0-9-]+$/)
+      .regex(/^[A-Za-z0-9-]+$/u)
       .transform(name => name.toLowerCase())
       .optional(),
     S3_ENDPOINT: z.url().optional(),
@@ -38,7 +39,7 @@ const envSchema = z
     VAPID_PRIVATE_KEY: z.string().min(1).optional(),
     VAPID_SUBJECT: z
       .string()
-      .regex(/^(mailto|https):/)
+      .regex(/^(?:mailto|https):/u)
       .optional(),
     RESEND_API_KEY: z.string().min(1).optional(),
   })
@@ -54,7 +55,7 @@ const envSchema = z
     const storageKeys = STORAGE_KEYS.filter(key => env[key] !== undefined);
 
     if (storageKeys.length > 0 && storageKeys.length < STORAGE_KEYS.length) {
-      for (const key of STORAGE_KEYS.filter(key => env[key] === undefined)) {
+      for (const key of STORAGE_KEYS.filter(name => env[name] === undefined)) {
         ctx.addIssue({ code: 'custom', path: [key], message: 'set all S3_* variables, or none' });
       }
     }
@@ -62,7 +63,7 @@ const envSchema = z
     const vapidKeys = VAPID_KEYS.filter(key => env[key] !== undefined);
 
     if (vapidKeys.length > 0 && vapidKeys.length < VAPID_KEYS.length) {
-      for (const key of VAPID_KEYS.filter(key => env[key] === undefined)) {
+      for (const key of VAPID_KEYS.filter(name => env[name] === undefined)) {
         ctx.addIssue({
           code: 'custom',
           path: [key],
@@ -96,7 +97,7 @@ const envSchema = z
               bucket: S3_BUCKET,
               accessKeyId: S3_ACCESS_KEY_ID,
               secretAccessKey: S3_SECRET_ACCESS_KEY,
-              publicUrl: S3_PUBLIC_URL.replace(/\/+$/, ''),
+              publicUrl: S3_PUBLIC_URL.replace(/\/+$/u, ''),
             }
           : null,
       push:
@@ -107,7 +108,7 @@ const envSchema = z
   );
 
 function withProtocol(url: string) {
-  return /^https?:\/\//.test(url) ? url : `https://${url}`;
+  return /^https?:\/\//u.test(url) ? url : `https://${url}`;
 }
 
 /**

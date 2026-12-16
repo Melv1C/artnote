@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { buildWorktreeEnv } from './worktree-env';
+
 import {
   databaseName,
   e2eDatabaseName,
   isE2eDatabaseName,
   worktreeDatabaseName,
 } from './database-names';
+import { buildWorktreeEnv } from './worktree-env';
 
 const EXAMPLE = `# Public base URL
 BASE_URL="http://localhost:3000"
@@ -14,7 +15,7 @@ BASE_URL="http://localhost:3000"
 S3_BUCKET="artnote"
 `;
 
-describe('buildWorktreeEnv', () => {
+describe(buildWorktreeEnv, () => {
   it("takes the main checkout's values over the example and keeps the variables only it has", () => {
     const main = 'S3_BUCKET="main-bucket"\nQA_ADMIN_PASSWORD="from-main"\n';
 
@@ -71,7 +72,7 @@ describe('database names', () => {
 
   it('reads the database from a URL and refuses a name unsafe to quote into SQL', () => {
     expect(databaseName('postgresql://u:p@localhost:5432/artnote_x')).toBe('artnote_x');
-    expect(() => databaseName('postgresql://u:p@localhost:5432/Artnote')).toThrow(/lowercase/);
-    expect(() => databaseName('postgresql://u:p@localhost:5432/a%22b')).toThrow(/lowercase/);
+    expect(() => databaseName('postgresql://u:p@localhost:5432/Artnote')).toThrow(/lowercase/u);
+    expect(() => databaseName('postgresql://u:p@localhost:5432/a%22b')).toThrow(/lowercase/u);
   });
 });
