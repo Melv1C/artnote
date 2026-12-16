@@ -110,7 +110,7 @@ test('an admin reads a long notice title in full, with its date, on every width 
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   try {
     const list = page.getByRole('table', { name: 'Mes notices' });
@@ -119,7 +119,7 @@ test('an admin reads a long notice title in full, with its date, on every width 
     for (const width of [390, 768, 1024, 1100, 1180, 1226, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
 
-      await expect(row.getByText(/il y a/).filter({ visible: true }), `${width}px`).toHaveCount(1);
+      await expect(row.getByText(/il y a/u).filter({ visible: true }), `${width}px`).toHaveCount(1);
 
       const cut = await list
         .locator('a.work-title')

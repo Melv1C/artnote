@@ -22,7 +22,7 @@ export function workerDatabaseName(e2eName: string, worker: number) {
 }
 
 /** Only an end-to-end database is throwaway. */
-export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/.test(name);
+export const isE2eDatabaseName = (name: string) => /^.+_e2e\d*$/u.test(name);
 
 /** `url` with its database replaced by `name`: same server, login and options. */
 export function withDatabase(url: string, name: string) {
@@ -37,7 +37,7 @@ export function withDatabase(url: string, name: string) {
 export function databaseName(url: string) {
   const name = decodeURIComponent(new URL(url).pathname.slice(1));
 
-  if (!/^[a-z0-9_]+$/.test(name)) {
+  if (!/^[a-z0-9_]+$/u.test(name)) {
     throw new Error(`Database name "${name}" must be lowercase letters, digits and underscores.`);
   }
 

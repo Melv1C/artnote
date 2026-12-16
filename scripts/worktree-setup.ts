@@ -25,8 +25,8 @@ const read = (command: string, ...args: string[]) =>
 function worktreeSlug() {
   return basename(read('git', 'rev-parse', '--show-toplevel').trim())
     .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '_')
-    .replaceAll(/^_|_$/g, '');
+    .replaceAll(/[^a-z0-9]+/gu, '_')
+    .replaceAll(/^_|_$/gu, '');
 }
 
 async function isPortFree(port: number) {
@@ -63,7 +63,7 @@ async function pickDevPort(slug: string) {
 }
 
 function readMainEnv() {
-  const main = /^worktree (?<path>.+)$/m.exec(read('git', 'worktree', 'list', '--porcelain'))
+  const main = /^worktree (?<path>.+)$/mu.exec(read('git', 'worktree', 'list', '--porcelain'))
     ?.groups?.path;
 
   if (!main || resolvePath(main) === resolvePath('.')) return null;

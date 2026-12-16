@@ -25,8 +25,8 @@ describe(feedXml, () => {
   const xml = feedXml(SITE, [icarus]);
 
   it('is an RSS 2.0 document', () => {
-    expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0">/);
-    expect(xml).toMatch(/<\/rss>\n$/);
+    expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0">/u);
+    expect(xml).toMatch(/<\/rss>\n$/u);
   });
 
   it('is a channel about ArtNote, in Belgian French', () => {

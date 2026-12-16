@@ -54,7 +54,7 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await address.press('Enter');
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks\/create$/u);
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 

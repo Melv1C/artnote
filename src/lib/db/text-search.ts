@@ -70,7 +70,7 @@ export async function idsMatching<T extends keyof SearchableColumns>(
   words: string[],
 ) {
   const matches = words.map(word => {
-    const pattern = `%${word.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
+    const pattern = `%${word.replaceAll(/[\\%_]/gu, String.raw`\$&`)}%`;
 
     const inColumns = columns.map(column => {
       const value = Prisma.raw(`"${column}"`);

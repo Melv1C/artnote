@@ -44,6 +44,6 @@ describe(e2eEnv, () => {
         BASE_URL: 'http://localhost:3100',
         PRISMA_DATABASE_URL: 'postgresql://u:p@db.example.com:5432/artnote',
       }),
-    ).toThrow(/localhost/);
+    ).toThrow(/localhost/u);
   });
 });

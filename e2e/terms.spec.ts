@@ -132,7 +132,7 @@ test('a writer links words of a notice to terms, and the glossary counts the not
 
   await expect(page.getByRole('combobox')).toHaveValue('sfumato');
 
-  await page.getByRole('option', { name: /sfumato.*adoucit les contours/ }).click();
+  await page.getByRole('option', { name: /sfumato.*adoucit les contours/u }).click();
 
   await expect(page.getByRole('dialog')).toBeHidden();
 
@@ -162,7 +162,7 @@ test('a writer links words of a notice to terms, and the glossary counts the not
 
   await page.getByRole('button', { name: 'Créer la notice' }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+  await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
   await page.getByRole('row').filter({ hasText: title }).getByRole('link', { name: title }).click();
 

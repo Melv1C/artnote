@@ -48,7 +48,7 @@ test('a detail survives a save, and one whose image left the notice reads as pla
 
     await page.getByRole('button', { name: 'Mettre à jour' }).click();
 
-    await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+    await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
     const saved = await db.artwork.findUniqueOrThrow({ where: { id: artwork.id } });
 
@@ -156,7 +156,7 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
 
     await page.getByRole('button', { name: 'Mettre à jour' }).click();
 
-    await expect(page).toHaveURL(/\/dashboard\/artworks$/);
+    await expect(page).toHaveURL(/\/dashboard\/artworks$/u);
 
     await page.context().clearCookies();
 

@@ -13,7 +13,7 @@ describe(parseEnv, () => {
   });
 
   it('refuses a production server without an auth secret', () => {
-    expect(() => parseEnv({ ...DATABASE, NODE_ENV: 'production' })).toThrow(/BETTER_AUTH_SECRET/);
+    expect(() => parseEnv({ ...DATABASE, NODE_ENV: 'production' })).toThrow(/BETTER_AUTH_SECRET/u);
 
     expect(
       parseEnv({ ...DATABASE, NODE_ENV: 'production', BETTER_AUTH_SECRET: 'a-real-secret' }),
@@ -38,7 +38,7 @@ describe(parseEnv, () => {
     );
 
     expect(() => parseEnv({ ...DATABASE, CLIENT_IP_HEADER: 'not a header' })).toThrow(
-      /CLIENT_IP_HEADER/,
+      /CLIENT_IP_HEADER/u,
     );
   });
 
@@ -62,7 +62,7 @@ describe(parseEnv, () => {
       publicUrl: 'https://files.artnote.melvyn.be/artnote',
     });
 
-    expect(() => parseEnv({ ...DATABASE, S3_BUCKET: 'artnote' })).toThrow(/S3_ENDPOINT/);
+    expect(() => parseEnv({ ...DATABASE, S3_BUCKET: 'artnote' })).toThrow(/S3_ENDPOINT/u);
   });
 
   it('turns push on with all three VAPID variables, and off without them or on a preview', () => {
@@ -85,11 +85,11 @@ describe(parseEnv, () => {
     ).toBeNull();
 
     expect(() => parseEnv({ ...DATABASE, VAPID_PUBLIC_KEY: 'a-public-key' })).toThrow(
-      /VAPID_PRIVATE_KEY/,
+      /VAPID_PRIVATE_KEY/u,
     );
 
     expect(() => parseEnv({ ...DATABASE, ...vapid, VAPID_SUBJECT: 'contact' })).toThrow(
-      /VAPID_SUBJECT/,
+      /VAPID_SUBJECT/u,
     );
   });
 
@@ -97,6 +97,9 @@ describe(parseEnv, () => {
     expect(parseEnv(DATABASE).ALLOW_INDEXING).toBe(false);
     expect(parseEnv({ ...DATABASE, ALLOW_INDEXING: 'true' }).ALLOW_INDEXING).toBe(true);
     expect(parseEnv({ ...DATABASE, ALLOW_INDEXING: 'false' }).ALLOW_INDEXING).toBe(false);
-    expect(() => parseEnv({ ...DATABASE, ALLOW_INDEXING: 'yes please' })).toThrow(/ALLOW_INDEXING/);
+
+    expect(() => parseEnv({ ...DATABASE, ALLOW_INDEXING: 'yes please' })).toThrow(
+      /ALLOW_INDEXING/u,
+    );
   });
 });

@@ -32,7 +32,7 @@ function line(key: string, value: string) {
 }
 
 function linePattern(key: string) {
-  return new RegExp(`^${key}=.*$`, 'm');
+  return new RegExp(`^${key}=.*$`, 'mu');
 }
 
 function hasLine(content: string, key: string) {

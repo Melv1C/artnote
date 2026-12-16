@@ -5,5 +5,5 @@
 export function imageKey(url: string | null | undefined, publicUrl: string, prefix: string) {
   const key = url?.startsWith(`${publicUrl}/`) === true ? url.slice(publicUrl.length + 1) : null;
 
-  return key && /^[\w-]+\/[\w-]+\.\w+$/.test(key) && key.startsWith(prefix) ? key : null;
+  return key && /^[\w-]+\/[\w-]+\.\w+$/u.test(key) && key.startsWith(prefix) ? key : null;
 }

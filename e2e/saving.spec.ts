@@ -43,7 +43,7 @@ test('a reader finds a saved notice on its list and removes it there', async ({
 
   await expect(page.getByRole('button', { name: 'Enregistrée', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: /^Compte de / }).click();
+  await page.getByRole('button', { name: /^Compte de /u }).click();
 
   await page.getByRole('menuitem', { name: 'Notices enregistrées' }).click();
 

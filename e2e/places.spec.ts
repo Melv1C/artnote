@@ -22,7 +22,7 @@ test('a writer moves a place and finds the new position when editing it again', 
 
   await expect(page.getByText('Lieu modifié')).toBeVisible();
 
-  await expect(page).toHaveURL(/\/dashboard\/places$/);
+  await expect(page).toHaveURL(/\/dashboard\/places$/u);
 
   const groeninge = page.getByRole('row').filter({ hasText: places.groeninge.name });
 
@@ -30,7 +30,7 @@ test('a writer moves a place and finds the new position when editing it again', 
 
   await page.getByRole('menuitem', { name: 'Modifier' }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/dashboard/places/${places.groeninge.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/dashboard/places/${places.groeninge.id}$`, 'u'));
 
   await expect(page.getByLabel('Latitude *')).toHaveValue('51.2051');
 

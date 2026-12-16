@@ -139,7 +139,7 @@ test('an admin suspends a reader with the reason they give', async ({
 
   await page.getByRole('menuitem', { name: 'Suspendre l’utilisateur' }).click();
 
-  const dialog = page.getByRole('dialog', { name: /^Suspendre / });
+  const dialog = page.getByRole('dialog', { name: /^Suspendre /u });
 
   await dialog.getByLabel('Raison (optionnel)').fill('Messages abusifs');
 

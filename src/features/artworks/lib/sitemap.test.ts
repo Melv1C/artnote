@@ -24,9 +24,9 @@ describe(sitemapXml, () => {
 
   it('is a sitemaps.org url set', () => {
     expect(xml).toMatch(
-      /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/,
+      /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/u,
     );
 
-    expect(xml).toMatch(/<\/urlset>\n$/);
+    expect(xml).toMatch(/<\/urlset>\n$/u);
   });
 });

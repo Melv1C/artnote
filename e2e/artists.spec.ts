@@ -72,7 +72,7 @@ test('a writer formats an artist’s biography', async ({ page, signIn, db }) =>
 
     await page.getByRole('menuitem', { name: 'Modifier' }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/dashboard/artists/${magritte.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/dashboard/artists/${magritte.id}$`, 'u'));
 
     await expect(biography.locator('strong')).toHaveText('Peintre surréaliste belge.');
   } finally {

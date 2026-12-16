@@ -60,7 +60,7 @@ test('a new reader confirms their address before signing in', async ({ page, db 
 
   await expect(page.getByText('Adresse email confirmée')).toBeVisible();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/$/u);
 
   await expect(page.getByRole('button', { name: 'Compte de Lectrice à confirmer' })).toBeVisible();
 

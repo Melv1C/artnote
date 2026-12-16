@@ -10,7 +10,7 @@ const ACTION_LABELS: Record<string, string> = {
  * ("Nouveau", "Modifier"). Ids in the path are not shown.
  */
 export function dashboardTrail(pathname: string) {
-  const segments = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  const segments = pathname.replace(/\/+$/u, '').split('/').filter(Boolean);
 
   const trail: { label: string; href: string }[] = [
     { label: DASHBOARD_HOME.label, href: DASHBOARD_HOME.to },

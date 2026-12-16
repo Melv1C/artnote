@@ -10,7 +10,7 @@ const noticesLink = (page: Page, isNew: boolean) =>
     );
 
 const noticeLink = (page: Page, title: string) =>
-  page.getByRole('link', { name: new RegExp(title) }).first();
+  page.getByRole('link', { name: new RegExp(title, 'u') }).first();
 
 test('a reader sees the notices published since their last visit, until they open them or the list', async ({
   page,
@@ -167,7 +167,7 @@ test('a reader moves to the second page of the list, where new notices are still
 
     await page.getByRole('link', { name: 'Suivant' }).click();
 
-    await expect(page).toHaveURL(/[?&]page=2/);
+    await expect(page).toHaveURL(/[?&]page=2/u);
 
     await expect(noticeLink(page, title(25)).getByText('Nouveau')).toBeVisible();
 

@@ -32,7 +32,9 @@ test('a writer duplicates a published notice as a draft of their own', async ({
 
     await page.getByRole('menuitem', { name: 'Dupliquer' }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`));
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/artworks/(?!${original.id})[^/]+/edit$`, 'u'),
+    );
 
     const copyTitle = `${original.title} (copie)`;
 

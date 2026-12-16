@@ -15,7 +15,7 @@ test.describe('a reader', () => {
 
     await page.getByRole('link', { name: 'Tout voir' }).click();
 
-    await expect(page).toHaveURL(/\/artworks\?sort=published&order=desc$/);
+    await expect(page).toHaveURL(/\/artworks\?sort=published&order=desc$/u);
 
     await expect(page.getByRole('combobox', { name: 'Trier les notices' })).toHaveText(
       'Dernières publiées',
@@ -53,7 +53,7 @@ test.describe('a reader', () => {
       const html = await response.text();
 
       const scripts = [
-        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(?<json>.*?)<\/script>/gs),
+        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>(?<json>.*?)<\/script>/gsu),
       ].map(match => JSON.parse(match.groups?.json ?? ''));
 
       expect(scripts).toHaveLength(1);
@@ -72,7 +72,7 @@ test.describe('a reader', () => {
   });
 
   test('lands on the URL with the slug from an old or outdated link', async ({ page }) => {
-    const url = new RegExp(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare$`);
+    const url = new RegExp(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare$`, 'u');
 
     for (const link of [`/artworks/${notices.icarus.id}`, `/artworks/${notices.icarus.id}/old`]) {
       const response = await page.request.get(link, { maxRedirects: 0 });
@@ -155,7 +155,7 @@ test.describe('the notices list filtered by a place', () => {
 
     await filter.click();
 
-    await expect(page).toHaveURL(/\/artworks$/);
+    await expect(page).toHaveURL(/\/artworks$/u);
 
     await expect(filter).toHaveCount(0);
 

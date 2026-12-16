@@ -1,6 +1,6 @@
-const LINK = /<a\b(?<attributes>[^>]*)>(?<text>[^<]*)<\/a>/g;
-const HREF = /\bhref="(?<href>[^"]*)"/;
-const ADDRESS = /^\s*https?:\/\//i;
+const LINK = /<a\b(?<attributes>[^>]*)>(?<text>[^<]*)<\/a>/gu;
+const HREF = /\bhref="(?<href>[^"]*)"/u;
+const ADDRESS = /^\s*https?:\/\//iu;
 
 /**
  * A link whose text is a raw address shows only the site it points to: a long address would
@@ -13,13 +13,13 @@ export function shortenAddressLinks(html: string) {
 
     if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) return link;
 
-    const site = new URL(href.replaceAll('&amp;', '&')).hostname.replace(/^www\./, '');
+    const site = new URL(href.replaceAll('&amp;', '&')).hostname.replace(/^www\./u, '');
 
     return `<a${attributes}>${site}</a>`;
   });
 }
 
-const SCHEME = /^(?<scheme>[a-z][a-z0-9+.-]*):/i;
+const SCHEME = /^(?<scheme>[a-z][a-z0-9+.-]*):/iu;
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 
 /**

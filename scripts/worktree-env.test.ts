@@ -71,7 +71,7 @@ describe('database names', () => {
 
   it('reads the database from a URL and refuses a name unsafe to quote into SQL', () => {
     expect(databaseName('postgresql://u:p@localhost:5432/artnote_x')).toBe('artnote_x');
-    expect(() => databaseName('postgresql://u:p@localhost:5432/Artnote')).toThrow(/lowercase/);
-    expect(() => databaseName('postgresql://u:p@localhost:5432/a%22b')).toThrow(/lowercase/);
+    expect(() => databaseName('postgresql://u:p@localhost:5432/Artnote')).toThrow(/lowercase/u);
+    expect(() => databaseName('postgresql://u:p@localhost:5432/a%22b')).toThrow(/lowercase/u);
   });
 });

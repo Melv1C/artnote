@@ -4,7 +4,7 @@ import { contentSecurityPolicy } from './content-security-policy';
 const sources = (policy: string, directive: string) =>
   policy
     .split(';')
-    .map(part => part.trim().split(/\s+/))
+    .map(part => part.trim().split(/\s+/u))
     .find(([name]) => name === directive)
     ?.slice(1);
 

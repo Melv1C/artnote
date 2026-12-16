@@ -19,7 +19,7 @@ export function installPlatform({
   if (canPrompt) return 'android';
 
   if (
-    /iPhone|iPad|iPod/.test(userAgent) ||
+    /iPhone|iPad|iPod/u.test(userAgent) ||
     (userAgent.includes('Macintosh') && maxTouchPoints > 1)
   ) {
     return 'ios';

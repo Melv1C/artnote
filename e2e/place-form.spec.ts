@@ -27,7 +27,7 @@ test('creating a place without a position keeps the typed fields', async ({ page
 
   await expect(latitude).toHaveAccessibleDescription('Position manquante : indiquez la latitude');
 
-  await expect(page).toHaveURL(/\/dashboard\/places\/create$/);
+  await expect(page).toHaveURL(/\/dashboard\/places\/create$/u);
 
   await expect(page.getByLabel('Nom *')).toHaveValue('[QA] Musée sans position');
 
@@ -47,7 +47,7 @@ test('creating a place without a position keeps the typed fields', async ({ page
 
   await expect(page.getByText('Lieu créé')).toBeVisible();
 
-  await expect(page).toHaveURL(/\/dashboard\/places$/);
+  await expect(page).toHaveURL(/\/dashboard\/places$/u);
 });
 
 test('editing a place with an invalid value keeps the unsaved changes', async ({
@@ -78,5 +78,5 @@ test('editing a place with an invalid value keeps the unsaved changes', async ({
 
   await expect(website).toHaveValue('pas une adresse');
 
-  await expect(page).toHaveURL(new RegExp(`/dashboard/places/${places.fineArts.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/dashboard/places/${places.fineArts.id}$`, 'u'));
 });

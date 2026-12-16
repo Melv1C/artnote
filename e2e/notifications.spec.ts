@@ -200,7 +200,7 @@ test('a reader who blocked notifications reads why in the bell, not in the list'
 
   await page.getByRole('button', { name: 'Notifications' }).click();
 
-  await expect(page.getByText(/Vous avez bloqué les notifications d’ArtNote/)).toBeVisible();
+  await expect(page.getByText(/Vous avez bloqué les notifications d’ArtNote/u)).toBeVisible();
 
   await expect(page.getByText('Ne manquez aucune notice')).toHaveCount(0);
 

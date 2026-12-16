@@ -46,7 +46,7 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
   });
 
   const failing = await db.image.create({
-    data: { url: url.replace(/[^/]+$/, `${'a'.repeat(1100)}.png`), createdAt: TWO_DAYS_AGO },
+    data: { url: url.replace(/[^/]+$/u, `${'a'.repeat(1100)}.png`), createdAt: TWO_DAYS_AGO },
   });
 
   const response = await page.request.get('/api/cron/prune-view-records', {

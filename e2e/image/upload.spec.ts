@@ -45,7 +45,7 @@ test('an image is stored in the format of its bytes, not the declared one', asyn
 
   const src = await page.getByRole('img', { name: 'Image' }).getAttribute('src');
 
-  expect(src).toMatch(/\/artworks\/[^/]+\.png$/);
+  expect(src).toMatch(/\/artworks\/[^/]+\.png$/u);
 
   const stored = await page.request.get(src ?? '');
 

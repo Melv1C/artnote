@@ -2,7 +2,7 @@
 export function initials(name: string | null | undefined) {
   const letters = (name ?? '')
     .trim()
-    .split(/[\s-]+/)
+    .split(/[\s-]+/u)
     .filter(Boolean)
     .map(word => word[0]);
 
