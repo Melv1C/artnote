@@ -13,7 +13,9 @@ export function useUmamiPageViews() {
   const path = useRouterState({ select: measuredPagePath });
 
   useEffect(() => {
-    if (!path) return;
+    if (!path) {
+      return;
+    }
 
     return trackEvent({ url: new URL(path, globalThis.location.origin).href });
   }, [path]);

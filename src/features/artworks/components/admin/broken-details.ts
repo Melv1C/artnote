@@ -37,13 +37,14 @@ export const BrokenDetails = Extension.create({
               !(
                 typeof mark.attrs.imageId === 'string' && imageIds?.has(mark.attrs.imageId) === true
               )
-            )
+            ) {
               broken.push(
                 Decoration.inline(pos, pos + node.nodeSize, {
                   class: 'text-destructive line-through',
                   title: 'Image retirée de la notice : modifiez ou retirez ce détail',
                 }),
               );
+            }
           });
 
           return DecorationSet.create(state.doc, broken);

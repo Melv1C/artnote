@@ -83,7 +83,9 @@ export function InstallSheet({
 }) {
   const { platform, install } = useInstallPrompt();
 
-  if (!platform) return null;
+  if (!platform) {
+    return null;
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -129,7 +131,9 @@ export function InstallStrip() {
   const { platform, view, opened, dismiss } = useInstallPrompt();
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  if (!platform || view !== 'strip') return null;
+  if (!platform || view !== 'strip') {
+    return null;
+  }
 
   return (
     <div className="flex items-center border-b border-border/60 bg-accent/80 backdrop-blur-sm md:hidden">
@@ -167,7 +171,9 @@ export function InstallStrip() {
 export function InstallCard({ className }: { className?: string }) {
   const { platform, view, install } = useInstallPrompt();
 
-  if (!platform || view !== 'card') return null;
+  if (!platform || view !== 'card') {
+    return null;
+  }
 
   return (
     <aside

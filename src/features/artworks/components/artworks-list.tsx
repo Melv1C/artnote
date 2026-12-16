@@ -52,7 +52,9 @@ const link = (to: number, label: string) => (
 );
 
 function Pager({ page, totalPages, hasMore }: PageInfo) {
-  if (totalPages <= 1) return null;
+  if (totalPages <= 1) {
+    return null;
+  }
 
   return (
     <nav

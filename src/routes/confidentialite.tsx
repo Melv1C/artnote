@@ -10,7 +10,9 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 
 const readingTimeBrackets = new Intl.ListFormat('fr', { type: 'disjunction' }).format(
   READING_TIME_BRACKETS.map(({ belowMs }, index) => {
-    if (index === 0) return `moins de ${formatDuration(belowMs)}`;
+    if (index === 0) {
+      return `moins de ${formatDuration(belowMs)}`;
+    }
 
     const fromMs = READING_TIME_BRACKETS[index - 1].belowMs;
 

@@ -51,7 +51,9 @@ test('a writer edits and removes a detail, and details and terms never overlap',
 
     await page.keyboard.press('ArrowLeft');
 
-    for (const _ of 'le polyptyque') await page.keyboard.press('Shift+ArrowLeft');
+    for (const _ of 'le polyptyque') {
+      await page.keyboard.press('Shift+ArrowLeft');
+    }
 
     await expect(detailButton).toBeDisabled();
 
@@ -63,7 +65,9 @@ test('a writer edits and removes a detail, and details and terms never overlap',
 
     await page.keyboard.press('Home');
 
-    for (const _ of 'Voyez la') await page.keyboard.press('Shift+ArrowRight');
+    for (const _ of 'Voyez la') {
+      await page.keyboard.press('Shift+ArrowRight');
+    }
 
     await expect(detailButton).toBeDisabled();
 

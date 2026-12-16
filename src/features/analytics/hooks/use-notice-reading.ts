@@ -17,7 +17,9 @@ export function useNoticeReading(noticeId: string, title: string) {
     let ended = false;
 
     const finish = () => {
-      if (ended) return;
+      if (ended) {
+        return;
+      }
 
       ended = true;
 
@@ -31,7 +33,9 @@ export function useNoticeReading(noticeId: string, title: string) {
     };
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') finish();
+      if (document.visibilityState === 'hidden') {
+        finish();
+      }
     };
 
     document.addEventListener('visibilitychange', onVisibilityChange);

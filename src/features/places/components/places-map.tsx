@@ -47,14 +47,20 @@ export function PlacesMap({
   const close = useCallback(() => {
     setSelectedId(null);
 
-    if (selectedId) markerButton(selectedId)?.focus();
+    if (selectedId) {
+      markerButton(selectedId)?.focus();
+    }
   }, [selectedId]);
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedId) {
+      return;
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) close();
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        close();
+      }
     };
 
     document.addEventListener('keydown', onKeyDown);
@@ -63,7 +69,9 @@ export function PlacesMap({
   }, [selectedId, close]);
 
   useEffect(() => {
-    if (selectedId && isMobile) panelRef.current?.focus();
+    if (selectedId && isMobile) {
+      panelRef.current?.focus();
+    }
   }, [selectedId, isMobile]);
 
   return (
@@ -117,7 +125,9 @@ function PlaceMarkers({
   const [markers, setMarkers] = useState<Marker[]>([]);
 
   useEffect(() => {
-    if (!map || !isLoaded) return;
+    if (!map || !isLoaded) {
+      return;
+    }
 
     map.addSource(sourceId, {
       type: 'geojson',
@@ -137,7 +147,9 @@ function PlaceMarkers({
     let shownKey = '';
 
     const update = () => {
-      if (!map.isSourceLoaded(sourceId)) return;
+      if (!map.isSourceLoaded(sourceId)) {
+        return;
+      }
 
       const next = mapMarkers(map.querySourceFeatures(sourceId));
 
@@ -145,7 +157,9 @@ function PlaceMarkers({
         .map(marker => `${marker.key}@${marker.longitude},${marker.latitude}`)
         .join(',');
 
-      if (key === shownKey) return;
+      if (key === shownKey) {
+        return;
+      }
 
       shownKey = key;
 
@@ -164,25 +178,35 @@ function PlaceMarkers({
       const style = map.getStyle() as StyleSpecification | undefined;
 
       if (style) {
-        if (map.getLayer(sourceId)) map.removeLayer(sourceId);
+        if (map.getLayer(sourceId)) {
+          map.removeLayer(sourceId);
+        }
 
-        if (map.getSource(sourceId)) map.removeSource(sourceId);
+        if (map.getSource(sourceId)) {
+          map.removeSource(sourceId);
+        }
       }
     };
   }, [map, isLoaded, sourceId, data]);
 
   useEffect(() => {
-    if (!map || !selected) return;
+    if (!map || !selected) {
+      return;
+    }
 
     const view = map.getBounds().toArray();
 
-    if (hiddenInGroup(selected, markers, view)) onSelect(null);
+    if (hiddenInGroup(selected, markers, view)) {
+      onSelect(null);
+    }
   }, [map, selected, markers, onSelect]);
 
   const zoomIntoGroup = async (marker: Extract<Marker, { kind: 'cluster' }>) => {
     const source = map?.getSource<GeoJSONSource>(sourceId);
 
-    if (!map || !source) return;
+    if (!map || !source) {
+      return;
+    }
 
     const zoom = await source.getClusterExpansionZoom(marker.clusterId);
 

@@ -25,7 +25,9 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const path = join(dir, entry.name);
 
-    if (entry.isDirectory()) return entry.name === 'generated' ? [] : sourceFiles(path);
+    if (entry.isDirectory()) {
+      return entry.name === 'generated' ? [] : sourceFiles(path);
+    }
 
     return /\.tsx?$/u.test(entry.name) && !entry.name.endsWith('.test.ts') ? [path] : [];
   });
@@ -96,6 +98,8 @@ describe('server functions', () => {
   it('lists only public functions that exist', () => {
     const names = new Set(serverFunctions.map(fn => fn.name));
 
-    for (const name of PUBLIC_SERVER_FUNCTIONS) expect(names).toContain(name);
+    for (const name of PUBLIC_SERVER_FUNCTIONS) {
+      expect(names).toContain(name);
+    }
   });
 });

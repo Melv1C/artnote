@@ -24,13 +24,17 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
   useEffect(() => {
     const rail = railRef.current;
 
-    if (rail && rail.clientWidth > 0) setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+    if (rail && rail.clientWidth > 0) {
+      setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+    }
   }, []);
 
   const goTo = (next: number) => {
     const rail = railRef.current;
 
-    if (!rail) return;
+    if (!rail) {
+      return;
+    }
 
     rail.scrollTo({ left: next * rail.clientWidth, behavior: 'smooth' });
   };

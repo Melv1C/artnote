@@ -87,7 +87,9 @@ export function PlaceForm({ place }: PlaceFormProps) {
         },
       );
 
-      if (saved) await navigate({ to: '/dashboard/places' });
+      if (saved) {
+        await navigate({ to: '/dashboard/places' });
+      }
 
       return {};
     },

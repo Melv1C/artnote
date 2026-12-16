@@ -22,11 +22,15 @@ export function parseDetailRegion(value: unknown) {
       ? value.split(',').map(part => (part.trim() ? Number(part) : Number.NaN))
       : [];
 
-  if (numbers.length !== 4 || !numbers.every(number => Number.isFinite(number))) return null;
+  if (numbers.length !== 4 || !numbers.every(number => Number.isFinite(number))) {
+    return null;
+  }
 
   const [x, y, w, h] = numbers;
 
-  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 + EPSILON || y + h > 1 + EPSILON) return null;
+  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 + EPSILON || y + h > 1 + EPSILON) {
+    return null;
+  }
 
   return { x, y, w, h };
 }

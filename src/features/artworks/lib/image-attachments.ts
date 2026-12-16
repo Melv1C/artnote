@@ -34,7 +34,9 @@ export const attachImages = (attachments: EditorAttachment[], images: Image[]) =
 export function moveAttachment(attachments: EditorAttachment[], from: number, to: number) {
   const moved = attachments.at(from);
 
-  if (!moved) return attachments;
+  if (!moved) {
+    return attachments;
+  }
 
   const rest = attachments.toSpliced(from, 1);
 

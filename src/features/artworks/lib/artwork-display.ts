@@ -9,7 +9,9 @@ interface NamedArtist {
 export function artistNames(artists: NamedArtist[]) {
   const names = artists.map(({ artist }) => artistFullName(artist));
 
-  if (names.length <= 1) return names[0] ?? '';
+  if (names.length <= 1) {
+    return names[0] ?? '';
+  }
 
   return `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
 }

@@ -40,7 +40,9 @@ export function ArtistForm({ artist }: ArtistFormProps) {
         },
       );
 
-      if (saved) await navigate({ to: '/dashboard/artists' });
+      if (saved) {
+        await navigate({ to: '/dashboard/artists' });
+      }
 
       return {};
     },

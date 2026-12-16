@@ -41,7 +41,9 @@ ${outro}`,
 <p>${outro}</p>`,
   });
 
-  if (error) throw new Error(`Resend refused « ${subject} »: ${error.message}`);
+  if (error) {
+    throw new Error(`Resend refused « ${subject} »: ${error.message}`);
+  }
 }
 
 /** Send the email through Resend, or log its link without `RESEND_API_KEY`. Log a failure, never throw it. */

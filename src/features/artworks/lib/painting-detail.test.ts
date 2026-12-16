@@ -27,8 +27,9 @@ describe(parseDetailRegion, () => {
       '0.1,0.1,0,0.2',
       '0.9,0.1,0.2,0.2',
       '0.1,0.9,0.2,0.2',
-    ])
+    ]) {
       expect(parseDetailRegion(value), String(value)).toBeNull();
+    }
   });
 });
 

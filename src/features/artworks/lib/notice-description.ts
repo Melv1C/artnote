@@ -4,9 +4,13 @@ const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
 function decodeEntity(entity: string) {
   const body = entity.slice(1, -1);
 
-  if (/^#x/iu.test(body)) return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
+  if (/^#x/iu.test(body)) {
+    return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
+  }
 
-  if (body.startsWith('#')) return String.fromCodePoint(Number(body.slice(1)));
+  if (body.startsWith('#')) {
+    return String.fromCodePoint(Number(body.slice(1)));
+  }
 
   return ENTITIES[body] ?? entity;
 }
@@ -26,7 +30,9 @@ export function noticeDescription(html: string | null) {
     .replaceAll(/\s+/gu, ' ')
     .trim();
 
-  if (text.length <= MAX_LENGTH) return text || null;
+  if (text.length <= MAX_LENGTH) {
+    return text || null;
+  }
 
   const cut = text.slice(0, MAX_LENGTH);
 

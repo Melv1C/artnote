@@ -5,7 +5,9 @@ globalThis.addEventListener('activate', event => {
 globalThis.addEventListener('push', event => {
   const { title, body, image, url } = event.data?.json() ?? {};
 
-  if (!title) return;
+  if (!title) {
+    return;
+  }
 
   event.waitUntil(
     globalThis.registration.showNotification(title, {

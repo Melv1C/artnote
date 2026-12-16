@@ -74,7 +74,9 @@ type Latest = ReturnType<typeof fetchLatestPublishedArtworks>;
 function Featured({ latest }: { latest: Latest }) {
   const artwork = use(latest).at(0);
 
-  if (!artwork) return null;
+  if (!artwork) {
+    return null;
+  }
 
   return <FeaturedNotice artwork={artwork} />;
 }
@@ -118,7 +120,9 @@ function useEmailConfirmationToast() {
   const navigate = Route.useNavigate();
 
   useEffect(() => {
-    if (!confirmation) return;
+    if (!confirmation) {
+      return;
+    }
 
     if (error) {
       toast.error('Ce lien n’est plus valable. Connectez-vous pour en recevoir un nouveau.');
@@ -145,7 +149,9 @@ function FeaturedSkeleton() {
 function Recent({ latest }: { latest: Latest }) {
   const recent = use(latest).slice(1);
 
-  if (recent.length === 0) return null;
+  if (recent.length === 0) {
+    return null;
+  }
 
   return (
     <section aria-labelledby="recent-heading" className="mt-16 md:mt-24">

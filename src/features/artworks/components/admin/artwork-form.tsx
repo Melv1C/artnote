@@ -56,7 +56,9 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
 
   useBlocker({
     shouldBlockFn: async () => {
-      if (saved.current || !form.formState.isDirty) return false;
+      if (saved.current || !form.formState.isDirty) {
+        return false;
+      }
 
       const leave = await confirm({
         title: 'Quitter sans enregistrer ?',
@@ -87,7 +89,9 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
       },
     );
 
-    if (saved.current) await navigate({ to: '/dashboard/artworks' });
+    if (saved.current) {
+      await navigate({ to: '/dashboard/artworks' });
+    }
   };
 
   const submitLabel = artwork ? 'Mettre à jour' : 'Créer la notice';

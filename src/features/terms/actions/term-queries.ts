@@ -46,7 +46,9 @@ export const fetchTerm = createServerFn({ method: 'GET' })
   .handler(async ({ data: termId }) => {
     const term = await prisma.term.findUnique({ where: { id: termId } });
 
-    if (!term) throw notFound();
+    if (!term) {
+      throw notFound();
+    }
 
     return TermSchema.parse(term);
   });

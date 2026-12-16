@@ -39,13 +39,17 @@ function store(next: SeenNotices) {
 
   writeStorage(STORAGE_KEY, JSON.stringify(next));
 
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 function record(change: SeenNotices) {
   store(mergeSeenNotices(current(), change));
 
-  if (!accountId) return;
+  if (!accountId) {
+    return;
+  }
 
   void sync();
 }
@@ -83,7 +87,9 @@ export function useMarkNoticeOpened(notice: { id: string; publishedAt: Date | nu
   const publishedAt = notice.publishedAt?.getTime() ?? 0;
 
   useEffect(() => {
-    if (publishedAt <= current().seenAt) return;
+    if (publishedAt <= current().seenAt) {
+      return;
+    }
 
     record({ seenAt: 0, opened: { [notice.id]: Math.max(Date.now(), publishedAt) } });
   }, [notice.id, publishedAt]);
@@ -98,7 +104,9 @@ export function useOpenNoticesList() {
   const opened = useRef(false);
 
   useEffect(() => {
-    if (opened.current) return;
+    if (opened.current) {
+      return;
+    }
 
     opened.current = true;
 

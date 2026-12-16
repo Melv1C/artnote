@@ -11,7 +11,9 @@ export function shortenAddressLinks(html: string) {
   return html.replaceAll(LINK, (link, attributes: string, text: string) => {
     const href = HREF.exec(attributes)?.groups?.href;
 
-    if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) return link;
+    if (!href || !ADDRESS.test(text) || !URL.canParse(href.replaceAll('&amp;', '&'))) {
+      return link;
+    }
 
     const site = new URL(href.replaceAll('&amp;', '&')).hostname.replace(/^www\./u, '');
 
@@ -30,11 +32,15 @@ const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 export function linkHref(typed: string) {
   const address = typed.trim();
 
-  if (!address) return null;
+  if (!address) {
+    return null;
+  }
 
   const scheme = SCHEME.exec(address)?.groups?.scheme;
 
-  if (!scheme) return `https://${address}`;
+  if (!scheme) {
+    return `https://${address}`;
+  }
 
   return SAFE_SCHEMES.has(scheme.toLowerCase()) ? address : null;
 }

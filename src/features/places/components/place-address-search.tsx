@@ -28,7 +28,9 @@ export function PlaceAddressSearch({ onPick }: PlaceAddressSearchProps) {
   const search = () => {
     const text = query.trim();
 
-    if (text === '' || isSearching) return;
+    if (text === '' || isSearching) {
+      return;
+    }
 
     startSearch(async () => {
       try {
@@ -44,7 +46,9 @@ export function PlaceAddressSearch({ onPick }: PlaceAddressSearchProps) {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter') {
+      return;
+    }
 
     event.preventDefault();
 

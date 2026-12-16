@@ -54,7 +54,9 @@ async function pickDevPort(slug: string) {
   for (let i = 0; i < DEV_PORT_RANGE; i += 1) {
     const port = FIRST_DEV_PORT + ((offset + i) % DEV_PORT_RANGE);
 
-    if (await isPortFree(port)) return port;
+    if (await isPortFree(port)) {
+      return port;
+    }
   }
 
   throw new Error(
@@ -66,7 +68,9 @@ function readMainEnv() {
   const main = /^worktree (?<path>.+)$/mu.exec(read('git', 'worktree', 'list', '--porcelain'))
     ?.groups?.path;
 
-  if (!main || resolvePath(main) === resolvePath('.')) return null;
+  if (!main || resolvePath(main) === resolvePath('.')) {
+    return null;
+  }
 
   const file = join(main, ENV_FILE);
 
@@ -103,7 +107,9 @@ async function writeWorktreeEnv() {
   );
 }
 
-if (!existsSync(ENV_FILE)) await writeWorktreeEnv();
+if (!existsSync(ENV_FILE)) {
+  await writeWorktreeEnv();
+}
 
 loadEnvFiles();
 

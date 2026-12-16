@@ -9,10 +9,14 @@ const RESISTANCE = 0.5;
 const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
 
 function isAtTop(target: Element | null) {
-  if (globalThis.scrollY > 0) return false;
+  if (globalThis.scrollY > 0) {
+    return false;
+  }
 
   for (let el = target; el && el !== document.body; el = el.parentElement) {
-    if (el.scrollTop > 0) return false;
+    if (el.scrollTop > 0) {
+      return false;
+    }
   }
 
   return true;
@@ -27,7 +31,9 @@ export function PullToRefresh() {
     const indicator = indicatorRef.current;
     const icon = iconRef.current;
 
-    if (!isStandalone() || !indicator || !icon) return;
+    if (!isStandalone() || !indicator || !icon) {
+      return;
+    }
 
     let startX = 0;
     let startY = 0;
@@ -52,7 +58,9 @@ export function PullToRefresh() {
         !target?.closest(IGNORE_SELECTOR) &&
         isAtTop(target);
 
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
 
       startX = e.touches[0].clientX;
 
@@ -62,7 +70,9 @@ export function PullToRefresh() {
     };
 
     const onMove = (e: TouchEvent) => {
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
 
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
@@ -79,7 +89,9 @@ export function PullToRefresh() {
     };
 
     const onEnd = () => {
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
 
       tracking = false;
 

@@ -9,7 +9,9 @@ export function useRecordNoticeView(artworkId: string) {
   useEffect(() => {
     const now = Date.now();
 
-    if (now - (lastRecordedAt.get(artworkId) ?? 0) < VIEW_DEDUPLICATION_WINDOW_MS) return;
+    if (now - (lastRecordedAt.get(artworkId) ?? 0) < VIEW_DEDUPLICATION_WINDOW_MS) {
+      return;
+    }
 
     lastRecordedAt.set(artworkId, now);
 

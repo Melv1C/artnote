@@ -47,7 +47,9 @@ export const fetchArtist = createServerFn({ method: 'GET' })
   .handler(async ({ data: artistId }) => {
     const artist = await prisma.artist.findUnique({ where: { id: artistId } });
 
-    if (!artist) throw notFound();
+    if (!artist) {
+      throw notFound();
+    }
 
     return ArtistSchema.parse(artist);
   });

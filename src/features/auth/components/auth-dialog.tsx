@@ -23,11 +23,15 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
         sheetOnMobile
         className="gap-6 sm:max-w-105"
         onOpenAutoFocus={event => {
-          if (!globalThis.matchMedia('(pointer: coarse)').matches) return;
+          if (!globalThis.matchMedia('(pointer: coarse)').matches) {
+            return;
+          }
 
           event.preventDefault();
 
-          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
         }}
       >
         <AuthDialogBody onSuccess={() => onOpenChange(false)} />

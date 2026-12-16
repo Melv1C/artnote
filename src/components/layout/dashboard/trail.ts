@@ -18,7 +18,9 @@ export function dashboardTrail(pathname: string) {
 
   const [root, section, ...rest] = segments;
 
-  if (root !== 'dashboard' || !section) return trail;
+  if (root !== 'dashboard' || !section) {
+    return trail;
+  }
 
   const sectionHref = `/dashboard/${section}`;
   const sectionItem = DASHBOARD_NAV.find(item => item.to === sectionHref);

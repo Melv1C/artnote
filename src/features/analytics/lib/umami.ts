@@ -12,9 +12,13 @@ interface PageState {
  * routes declares `measured: false`.
  */
 export function measuredPagePath({ location, resolvedLocation, matches }: PageState) {
-  if (resolvedLocation?.pathname !== location.pathname) return;
+  if (resolvedLocation?.pathname !== location.pathname) {
+    return;
+  }
 
-  if (matches.some(match => match.staticData.measured === false)) return;
+  if (matches.some(match => match.staticData.measured === false)) {
+    return;
+  }
 
   const utm = [...new URLSearchParams(location.searchStr)].filter(([key]) =>
     key.startsWith('utm_'),

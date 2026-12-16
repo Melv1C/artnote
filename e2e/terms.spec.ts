@@ -115,7 +115,9 @@ test('a writer links words of a notice to terms, and the glossary counts the not
   const termButton = page.getByRole('button', { name: 'Terme' });
 
   const selectBack = async (text: string) => {
-    for (const _ of text) await page.keyboard.press('Shift+ArrowLeft');
+    for (const _ of text) {
+      await page.keyboard.press('Shift+ArrowLeft');
+    }
   };
 
   await expect(termButton).toHaveCount(1);

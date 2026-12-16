@@ -6,7 +6,9 @@ const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;'
  * together. One saved from the editor is HTML already, and always starts with a tag.
  */
 export function biographyHtml(biography: string | null) {
-  if (!biography || /^\s*</u.test(biography)) return biography ?? '';
+  if (!biography || /^\s*</u.test(biography)) {
+    return biography ?? '';
+  }
 
   return biography
     .split(/\r?\n/u)

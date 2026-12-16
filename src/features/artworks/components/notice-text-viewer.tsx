@@ -41,7 +41,9 @@ export function NoticeTextViewer({
 
     const term = terms.find(({ id }) => id === element?.getAttribute(TERM_ID_ATTRIBUTE));
 
-    if (!element || !term) return false;
+    if (!element || !term) {
+      return false;
+    }
 
     setOpened(current => (current?.element === element ? null : { term, element }));
 
@@ -56,7 +58,9 @@ export function NoticeTextViewer({
 
     const region = parseDetailRegion(element?.dataset.detailRegion);
 
-    if (!element?.dataset.detailImage || !region) return false;
+    if (!element?.dataset.detailImage || !region) {
+      return false;
+    }
 
     element.focus();
 
@@ -74,8 +78,9 @@ export function NoticeTextViewer({
         activate(event.target);
       }}
       onKeyDown={event => {
-        if ((event.key === 'Enter' || event.key === ' ') && activate(event.target))
+        if ((event.key === 'Enter' || event.key === ' ') && activate(event.target)) {
           event.preventDefault();
+        }
       }}
     >
       <RichTextViewer
@@ -97,8 +102,9 @@ export function NoticeTextViewer({
           <PopoverContent
             aria-label={opened.term.label}
             onInteractOutside={event => {
-              if (event.target instanceof Node && opened.element.contains(event.target))
+              if (event.target instanceof Node && opened.element.contains(event.target)) {
                 event.preventDefault();
+              }
             }}
             onEscapeKeyDown={() => opened.element.focus()}
           >

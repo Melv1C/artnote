@@ -84,7 +84,9 @@ export function UserFilters({
                   (choice): choice is UserFilter[Choice] => choice === value,
                 );
 
-                if (option) onChange(key, option);
+                if (option) {
+                  onChange(key, option);
+                }
               }}
             >
               <SelectTrigger id={`${id}-${key}`} className="w-full">

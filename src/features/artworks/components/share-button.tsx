@@ -13,7 +13,9 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
       try {
         await navigator.share({ title, text, url });
       } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
 
         console.error('Sharing failed:', error);
       }

@@ -19,7 +19,9 @@ export async function deleteUnusedImages() {
 
   const counts = await Promise.all(
     images.map(async image => {
-      if (!(await deletePublicImage(ARTWORK_IMAGE_FOLDER, image.url))) return 0;
+      if (!(await deletePublicImage(ARTWORK_IMAGE_FOLDER, image.url))) {
+        return 0;
+      }
 
       const { count } = await prisma.image.deleteMany({ where: { id: image.id, ...unused } });
 
@@ -29,7 +31,9 @@ export async function deleteUnusedImages() {
 
   let deleted = 0;
 
-  for (const count of counts) deleted += count;
+  for (const count of counts) {
+    deleted += count;
+  }
 
   return deleted;
 }

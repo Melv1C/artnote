@@ -53,7 +53,9 @@ export function mapMarkers(features: SourceFeature[]) {
               latitude,
             };
 
-      if (!markers.has(marker.key)) markers.set(marker.key, marker);
+      if (!markers.has(marker.key)) {
+        markers.set(marker.key, marker);
+      }
     }
   }
 

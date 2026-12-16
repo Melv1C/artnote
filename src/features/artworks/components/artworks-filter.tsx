@@ -65,7 +65,9 @@ export function ArtworksFilter() {
   );
 
   useEffect(() => {
-    if (debouncedSearch === pushed.current) return;
+    if (debouncedSearch === pushed.current) {
+      return;
+    }
 
     pushed.current = debouncedSearch;
 
@@ -134,7 +136,9 @@ export function ArtworksFilter() {
           onValueChange={value => {
             const option = SORT_OPTIONS.find(candidate => candidate.value === value);
 
-            if (option) updateURL({ sort: option.sort, order: option.order });
+            if (option) {
+              updateURL({ sort: option.sort, order: option.order });
+            }
           }}
         >
           <SelectTrigger

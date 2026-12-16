@@ -12,7 +12,9 @@ import { isGoneSubscription, noticeNotification } from '../lib/notice-notificati
 export async function notifySubscribers(artworkId: string) {
   const { push } = env;
 
-  if (!push) return;
+  if (!push) {
+    return;
+  }
 
   try {
     const notice = await prisma.artwork.findUniqueOrThrow({

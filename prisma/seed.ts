@@ -111,10 +111,11 @@ async function main() {
 
   console.log('Seeded local database. Sign in with:');
 
-  for (const user of Object.values(seedUsers))
+  for (const user of Object.values(seedUsers)) {
     console.log(
       `  ${user.role.padEnd(5)}  ${user.email} / ${SEED_PASSWORD}${'banned' in user ? ' (banned)' : ''}`,
     );
+  }
 }
 
 try {

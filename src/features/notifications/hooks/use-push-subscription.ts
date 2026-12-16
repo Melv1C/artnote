@@ -58,7 +58,9 @@ async function subscribe(publicKey: string) {
 async function unsubscribe() {
   const subscription = await currentSubscription();
 
-  if (!subscription) return;
+  if (!subscription) {
+    return;
+  }
 
   await unsubscribeFromNotices({ data: { endpoint: subscription.endpoint } });
 
@@ -108,7 +110,9 @@ export function usePushSubscription() {
   const subscribed = device?.subscribed ?? null;
 
   async function toggle() {
-    if (!publicKey || subscribed === null) return;
+    if (!publicKey || subscribed === null) {
+      return;
+    }
 
     setPending(true);
 
@@ -122,7 +126,9 @@ export function usePushSubscription() {
           failure: 'Impossible d’activer les notifications',
         });
 
-    if (done) trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
+    if (done) {
+      trackEvent({ name: subscribed ? 'push_unsubscribed' : 'push_subscribed' });
+    }
 
     await queryClient.invalidateQueries({ queryKey: PUSH_KEY });
 

@@ -47,7 +47,9 @@ export function NotificationsInvitation() {
   const invite =
     availability === 'install-first' || (availability === 'available' && subscribed === false);
 
-  if (!invite || dismissed) return null;
+  if (!invite || dismissed) {
+    return null;
+  }
 
   function dismiss() {
     setDismissed(true);
@@ -98,7 +100,9 @@ export function NotificationsInvitation() {
 export function NotificationsBell() {
   const { availability, subscribed, pending, toggle } = usePushSubscription();
 
-  if (availability === null || availability === 'unsupported') return null;
+  if (availability === null || availability === 'unsupported') {
+    return null;
+  }
 
   const idleIcon = availability === 'blocked' ? BellOff : Bell;
   const Icon = subscribed === true ? BellRing : idleIcon;

@@ -6,7 +6,9 @@ export function initials(name: string | null | undefined) {
     .filter(Boolean)
     .map(word => word[0]);
 
-  if (letters.length === 0) return '?';
+  if (letters.length === 0) {
+    return '?';
+  }
 
   const picked = letters.length > 2 ? [letters[0], letters.at(-1)] : letters;
 

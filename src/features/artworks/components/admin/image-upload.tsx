@@ -90,7 +90,9 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
   });
 
   const handleDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
+    if (!result.destination) {
+      return;
+    }
 
     onChange(moveAttachment(images, result.source.index, result.destination.index));
   };

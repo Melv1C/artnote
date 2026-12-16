@@ -9,4 +9,6 @@ declare global {
 
 export const prisma = globalThis.prisma ?? createPrismaClient(env.PRISMA_DATABASE_URL);
 
-if (env.NODE_ENV !== 'production') globalThis.prisma = prisma;
+if (env.NODE_ENV !== 'production') {
+  globalThis.prisma = prisma;
+}

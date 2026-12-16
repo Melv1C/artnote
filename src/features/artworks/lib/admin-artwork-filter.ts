@@ -105,7 +105,9 @@ export function filterAdminArtworks<T extends FilterableArtwork>(
     .toSorted((a, b) => {
       const [ka, kb] = [sortKey(a, filter.sortBy), sortKey(b, filter.sortBy)];
 
-      if (ka < kb) return -direction;
+      if (ka < kb) {
+        return -direction;
+      }
 
       return ka > kb ? direction : 0;
     });

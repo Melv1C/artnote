@@ -66,20 +66,26 @@ export function ArtworkImageViewer({
   if (shown.open !== open || shown.startIndex !== startIndex) {
     setShown({ open, startIndex });
 
-    if (open) setIndex(startIndex);
+    if (open) {
+      setIndex(startIndex);
+    }
 
     setCaptionClosed(false);
   }
 
   useEffect(() => {
-    if (!open) detailScale.current = 0;
+    if (!open) {
+      detailScale.current = 0;
+    }
   }, [open]);
 
   const fitToDetail = (i: number, image: HTMLImageElement, maxScale: number) => {
     const zoomer = zoomers.current[i];
     const screen = zoomer?.instance.wrapperComponent;
 
-    if (!detail || i !== startIndex || !zoomer || !screen) return;
+    if (!detail || i !== startIndex || !zoomer || !screen) {
+      return;
+    }
 
     const layout = viewerLayout(screen, image, {
       previous: previous.current,
@@ -106,7 +112,9 @@ export function ArtworkImageViewer({
   }, [api, panning]);
 
   useEffect(() => {
-    if (!api) return;
+    if (!api) {
+      return;
+    }
 
     const onSelect = () => {
       const selected = api.selectedScrollSnap();
@@ -118,7 +126,9 @@ export function ArtworkImageViewer({
       setCaptionClosed(true);
 
       for (const [i, zoomer] of zoomers.current.entries()) {
-        if (i !== selected) void zoomer?.resetTransform(0);
+        if (i !== selected) {
+          void zoomer?.resetTransform(0);
+        }
       }
     };
 
@@ -145,11 +155,17 @@ export function ArtworkImageViewer({
           opener.current?.focus();
         }}
         onKeyDown={event => {
-          if (panning) return;
+          if (panning) {
+            return;
+          }
 
-          if (event.key === 'ArrowLeft') api?.scrollPrev();
+          if (event.key === 'ArrowLeft') {
+            api?.scrollPrev();
+          }
 
-          if (event.key === 'ArrowRight') api?.scrollNext();
+          if (event.key === 'ArrowRight') {
+            api?.scrollNext();
+          }
         }}
       >
         <DialogTitle className="sr-only">Images de {title}</DialogTitle>
@@ -196,12 +212,15 @@ export function ArtworkImageViewer({
                   }}
                   panning={{ disabled: !panning }}
                   onTransform={(_, state) => {
-                    if (i !== index) return;
+                    if (i !== index) {
+                      return;
+                    }
 
                     setZoomed(state.scale > 1.01);
 
-                    if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01)
+                    if (detailScale.current && Math.abs(state.scale - detailScale.current) > 0.01) {
                       setCaptionClosed(true);
+                    }
                   }}
                 >
                   {({ zoomIn, zoomOut, resetTransform }) => (

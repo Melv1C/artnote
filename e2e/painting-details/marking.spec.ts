@@ -100,7 +100,9 @@ test('a writer marks words as a detail, and a reader opens it', async ({ page, s
 
     await page.keyboard.press('ArrowLeft');
 
-    for (const _ of 'la main de la Vierge') await page.keyboard.press('Shift+ArrowLeft');
+    for (const _ of 'la main de la Vierge') {
+      await page.keyboard.press('Shift+ArrowLeft');
+    }
 
     await detailButton.click();
 

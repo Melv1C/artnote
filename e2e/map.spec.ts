@@ -23,7 +23,9 @@ async function zoomOutUntil(page: Page, group: Locator) {
       .then(() => true)
       .catch(() => false);
 
-    if (shown) return;
+    if (shown) {
+      return;
+    }
   }
 
   await expect(group, `a group after ${MAP_FIT.maxZoom} clicks on "Dézoomer"`).toBeVisible();

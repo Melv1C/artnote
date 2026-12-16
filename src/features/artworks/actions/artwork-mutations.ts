@@ -22,7 +22,9 @@ async function findOwnArtwork(artworkId: string, userId: string) {
     select: { id: true, publishedAt: true },
   });
 
-  if (!artwork) throw notFound();
+  if (!artwork) {
+    throw notFound();
+  }
 
   return artwork;
 }
@@ -57,7 +59,9 @@ function publication(status: ArtworkStatus, previous: Date | null) {
   return {
     publishedAt,
     notify: (artworkId: string) => {
-      if (isNewPublication(previous, publishedAt)) void notifySubscribers(artworkId);
+      if (isNewPublication(previous, publishedAt)) {
+        void notifySubscribers(artworkId);
+      }
     },
   };
 }
@@ -150,7 +154,9 @@ export const duplicateArtwork = createServerFn({ method: 'POST' })
       include: { artists: true, images: true },
     });
 
-    if (!original) throw notFound();
+    if (!original) {
+      throw notFound();
+    }
 
     return prisma.$transaction(async tx => {
       const copy = await tx.artwork.create({

@@ -70,7 +70,9 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
                 onValueChange={value => {
                   const sortBy = ADMIN_ARTWORK_SORTS.find(sort => sort === value);
 
-                  if (sortBy) set({ sortBy });
+                  if (sortBy) {
+                    set({ sortBy });
+                  }
                 }}
               >
                 <SelectTrigger className="w-full">

@@ -65,7 +65,9 @@ function getState() {
 function changed() {
   state = null;
 
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 function subscribe(listener: () => void) {
@@ -77,13 +79,17 @@ function subscribe(listener: () => void) {
 type InstallPromptEvent = 'install_prompt_opened' | 'install_prompt_dismissed' | 'app_installed';
 
 function track(name: InstallPromptEvent, platform: InstallPlatform | null) {
-  if (platform) trackEvent({ name, data: { platform } });
+  if (platform) {
+    trackEvent({ name, data: { platform } });
+  }
 }
 
 // WARNING: listen as the bundle loads: the browser can fire these before React hydrates
 if (typeof window !== 'undefined') {
   globalThis.addEventListener('beforeinstallprompt', event => {
-    if (!isInstallPromptEvent(event)) return;
+    if (!isInstallPromptEvent(event)) {
+      return;
+    }
 
     event.preventDefault();
 

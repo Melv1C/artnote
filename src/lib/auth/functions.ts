@@ -24,7 +24,9 @@ export const getDashboardAccess = createServerFn({ method: 'GET' }).handler(asyn
 export const requireAuth = createMiddleware({ type: 'function' }).server(async ({ next }) => {
   const user = await getUser();
 
-  if (!user) throw new Error(UNAUTHORIZED_ERROR);
+  if (!user) {
+    throw new Error(UNAUTHORIZED_ERROR);
+  }
 
   return next({ context: { user } });
 });
@@ -33,7 +35,9 @@ export const requirePermission = (permissions: PermissionCheck) =>
   createMiddleware({ type: 'function' })
     .middleware([requireAuth])
     .server(async ({ next, context }) => {
-      if (!hasRolePermission(context.user.role, permissions)) throw new Error(UNAUTHORIZED_ERROR);
+      if (!hasRolePermission(context.user.role, permissions)) {
+        throw new Error(UNAUTHORIZED_ERROR);
+      }
 
       return next();
     });

@@ -113,7 +113,9 @@ export const fetchPublishedArtwork = createServerFn({ method: 'GET' })
       include: artworkDetailInclude,
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     return PublicArtworkDetailSchema.parse(artwork);
   });
@@ -128,7 +130,9 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
       include: artworkDetailInclude,
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     return PublicArtworkDetailSchema.parse(artwork);
   });

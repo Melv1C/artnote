@@ -33,7 +33,9 @@ export const searchAddress = createServerFn({ method: 'GET' })
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
-    if (!response.ok) throw new Error(`Nominatim answered ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`Nominatim answered ${response.status}`);
+    }
 
     const places = NominatimPlaceSchema.array().parse(await response.json());
 

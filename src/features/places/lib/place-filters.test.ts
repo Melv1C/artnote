@@ -14,9 +14,13 @@ function matches(row: Row, where: Prisma.PlaceWhereInput): boolean {
 
     const value = row[key as keyof Row];
 
-    if (condition === null || typeof condition !== 'object') return value === condition;
+    if (condition === null || typeof condition !== 'object') {
+      return value === condition;
+    }
 
-    if ('in' in condition && Array.isArray(condition.in)) return condition.in.includes(value);
+    if ('in' in condition && Array.isArray(condition.in)) {
+      return condition.in.includes(value);
+    }
 
     throw new Error(`Unsupported condition on ${key}: ${JSON.stringify(condition)}`);
   });

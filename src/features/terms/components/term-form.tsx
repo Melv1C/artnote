@@ -41,8 +41,11 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
       const saved = await runMutation(
         async () => {
           try {
-            if (term) await updateTerm({ data: { ...data, id: term.id } });
-            else termId = await createTerm({ data });
+            if (term) {
+              await updateTerm({ data: { ...data, id: term.id } });
+            } else {
+              termId = await createTerm({ data });
+            }
           } catch (error) {
             duplicate = error instanceof Error && error.message === DUPLICATE_TERM_LABEL;
 
@@ -57,7 +60,9 @@ export function TermForm({ term, defaultLabel, onDone }: TermFormProps) {
         },
       );
 
-      if (saved) done(termId);
+      if (saved) {
+        done(termId);
+      }
 
       return duplicate ? { label: [DUPLICATE_TERM_LABEL] } : {};
     },

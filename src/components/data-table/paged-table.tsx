@@ -40,7 +40,9 @@ export function PagedTable<TRow extends RowData>({
   ...view
 }: PagedTableProps<TRow>) {
   useEffect(() => {
-    if (page && page.totalPages > 0 && page.page > page.totalPages) onPageChange(page.totalPages);
+    if (page && page.totalPages > 0 && page.page > page.totalPages) {
+      onPageChange(page.totalPages);
+    }
   }, [page, onPageChange]);
 
   const table = useTable({

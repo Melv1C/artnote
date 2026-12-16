@@ -16,11 +16,17 @@ interface SetupState {
 export function missingSetup(command: Command, state: SetupState) {
   const missing: string[] = [];
 
-  if (!state.dependencies) missing.push('node_modules');
+  if (!state.dependencies) {
+    missing.push('node_modules');
+  }
 
-  if (!state.envFile && (command === 'dev' || !state.databaseUrl)) missing.push('.env');
+  if (!state.envFile && (command === 'dev' || !state.databaseUrl)) {
+    missing.push('.env');
+  }
 
-  if (command === 'dev' && !state.prismaClient) missing.push('src/generated/prisma');
+  if (command === 'dev' && !state.prismaClient) {
+    missing.push('src/generated/prisma');
+  }
 
   return missing;
 }

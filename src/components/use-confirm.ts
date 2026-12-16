@@ -14,7 +14,9 @@ export const ConfirmContext = createContext<Confirm | null>(null);
 export function useConfirm() {
   const confirm = use(ConfirmContext);
 
-  if (!confirm) throw new Error('useConfirm must be used within a ConfirmProvider');
+  if (!confirm) {
+    throw new Error('useConfirm must be used within a ConfirmProvider');
+  }
 
   return confirm;
 }

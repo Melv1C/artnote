@@ -53,7 +53,9 @@ export function ProfilePage() {
       { success: 'Profil mis à jour !', failure: 'Erreur lors de la mise à jour du profil' },
     );
 
-    if (saved) setIsEditing(false);
+    if (saved) {
+      setIsEditing(false);
+    }
   };
 
   const handleCancel = () => {

@@ -31,7 +31,9 @@ export const fetchMyArtworkForEdit = createServerFn({ method: 'GET' })
       include: artworkInclude,
     });
 
-    if (!artwork) throw notFound();
+    if (!artwork) {
+      throw notFound();
+    }
 
     return ArtworkSchema.parse(artwork);
   });

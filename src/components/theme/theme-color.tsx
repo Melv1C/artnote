@@ -10,7 +10,9 @@ export function ThemeColor() {
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
-    if (resolvedTheme !== 'light' && resolvedTheme !== 'dark') return;
+    if (resolvedTheme !== 'light' && resolvedTheme !== 'dark') {
+      return;
+    }
 
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       meta.content = THEME_COLORS[resolvedTheme];

@@ -12,7 +12,9 @@ export const MAPLIBRE_FRENCH_LOCALE = {
 const FRENCH_NAME: ExpressionSpecification = ['coalesce', ['get', 'name:fr'], ['get', 'name']];
 
 const readsName = (expression: unknown): boolean => {
-  if (!Array.isArray(expression)) return false;
+  if (!Array.isArray(expression)) {
+    return false;
+  }
 
   return expression[0] === 'get' && typeof expression[1] === 'string'
     ? expression[1].startsWith('name')

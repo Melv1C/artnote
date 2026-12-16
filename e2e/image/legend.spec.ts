@@ -30,9 +30,13 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await legend.pressSequentially(', vers 1560');
 
-  for (const _ of ', vers 1560') await legend.press('ArrowLeft');
+  for (const _ of ', vers 1560') {
+    await legend.press('ArrowLeft');
+  }
 
-  for (const _ of 'Paysage avec la chute d’Icare') await legend.press('Shift+ArrowLeft');
+  for (const _ of 'Paysage avec la chute d’Icare') {
+    await legend.press('Shift+ArrowLeft');
+  }
 
   await bubble('Légende de l’image 1')
     .getByRole('button', { name: 'Italique', exact: true })
@@ -44,7 +48,9 @@ test('a writer sets an image legend in italics and links its source, and readers
 
   await source.pressSequentially('KIK-IRPA, Bruxelles');
 
-  for (const _ of 'KIK-IRPA, Bruxelles') await source.press('Shift+ArrowLeft');
+  for (const _ of 'KIK-IRPA, Bruxelles') {
+    await source.press('Shift+ArrowLeft');
+  }
 
   await bubble('Source de l’image 1').getByRole('button', { name: 'Lien', exact: true }).click();
 

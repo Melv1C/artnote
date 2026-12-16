@@ -87,7 +87,9 @@ export function UserRowActions({ user }: { user: User }) {
       confirmLabel: 'Continuer',
     });
 
-    if (!confirmed) return;
+    if (!confirmed) {
+      return;
+    }
 
     await runMutation(
       async () => {

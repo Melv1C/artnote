@@ -48,7 +48,9 @@ export const fetchPlace = createServerFn({ method: 'GET' })
   .handler(async ({ data: placeId }) => {
     const place = await prisma.place.findUnique({ where: { id: placeId } });
 
-    if (!place) throw notFound();
+    if (!place) {
+      throw notFound();
+    }
 
     return PlaceSchema.parse(place);
   });

@@ -23,7 +23,9 @@ test('a reader in the installed app pulls the page down to reload it', async ({ 
 
   await touch('touchStart', 200);
 
-  for (let y = 220; y <= 400; y += 20) await touch('touchMove', y);
+  for (let y = 220; y <= 400; y += 20) {
+    await touch('touchMove', y);
+  }
 
   await touch('touchEnd');
 

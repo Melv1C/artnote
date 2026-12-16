@@ -7,7 +7,9 @@ const digest = (value: string) => createHash('sha256').update(value).digest();
  * Fails closed: with no secret configured, every request is rejected.
  */
 export function isAuthorizedCronRequest(request: Request, secret: string | undefined) {
-  if (!secret) return false;
+  if (!secret) {
+    return false;
+  }
 
   const header = request.headers.get('authorization') ?? '';
 
