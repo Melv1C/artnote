@@ -16,7 +16,7 @@ describe(contentSecurityPolicy, () => {
   it('allows images from the file host and Wikimedia Commons', () => {
     expect(
       sources(contentSecurityPolicy('abc', 'https://files.artnote.melvyn.be/artnote'), 'img-src'),
-    ).toEqual(
+    ).toStrictEqual(
       expect.arrayContaining(['https://upload.wikimedia.org', 'https://files.artnote.melvyn.be']),
     );
   });

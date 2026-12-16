@@ -12,13 +12,13 @@ const bytes = (text: string) => new TextEncoder().encode(text);
 
 describe(imageHeader, () => {
   it('reads the format and the size in pixels of an image', () => {
-    expect(imageHeader(new Uint8Array(PNG))).toEqual({
+    expect(imageHeader(new Uint8Array(PNG))).toStrictEqual({
       mimeType: 'image/png',
       width: 3,
       height: 2,
     });
 
-    expect(imageHeader(new Uint8Array(GIF))).toEqual({
+    expect(imageHeader(new Uint8Array(GIF))).toStrictEqual({
       mimeType: 'image/gif',
       width: 1,
       height: 1,

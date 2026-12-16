@@ -64,7 +64,7 @@ describe('a public notice', () => {
   const notice = PublicArtworkSchema.parse(row);
 
   it('keeps only the public fields of the notice and its writer', () => {
-    expect(notice.writer).toEqual({ id: 'u1', name: 'Ada', image: null });
+    expect(notice.writer).toStrictEqual({ id: 'u1', name: 'Ada', image: null });
     expect(notice).not.toHaveProperty('writerId');
     expect(notice).not.toHaveProperty('viewCount');
     expect(notice).not.toHaveProperty('lastViewedAt');
@@ -112,7 +112,7 @@ describe('the notice form', () => {
       images: [{ ...attachment, image: { id: 'img1', url: 'https://evil.example/x.png' } }],
     });
 
-    expect(parsed.images).toEqual([attachment]);
+    expect(parsed.images).toStrictEqual([attachment]);
   });
 
   it('accepts no more images than the editor lets a writer attach', () => {
@@ -177,11 +177,13 @@ describe('the place form', () => {
   });
 
   it('refuses a missing latitude or longitude, saying the position is missing', () => {
-    expect(issues({ latitude: '51.04', longitude: '' })).toEqual([
+    expect(issues({ latitude: '51.04', longitude: '' })).toStrictEqual([
       'Position manquante : indiquez la longitude',
     ]);
 
-    expect(issues({ longitude: '3.72' })).toEqual(['Position manquante : indiquez la latitude']);
+    expect(issues({ longitude: '3.72' })).toStrictEqual([
+      'Position manquante : indiquez la latitude',
+    ]);
   });
 });
 
@@ -206,7 +208,7 @@ describe('a push subscription', () => {
   };
 
   it('accepts a browser subscription', () => {
-    expect(PushSubscriptionSchema.parse(subscription)).toEqual({
+    expect(PushSubscriptionSchema.parse(subscription)).toStrictEqual({
       endpoint: subscription.endpoint,
       keys: subscription.keys,
     });
@@ -231,9 +233,9 @@ describe('a push subscription', () => {
       'https://fcm.googleapis.com@example.com/fcm/send/abc123',
       'https://localhost/abc123',
     ]) {
-      expect(PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).error?.issues).toEqual(
-        [expect.objectContaining({ message: 'Service de notification inconnu' })],
-      );
+      expect(
+        PushSubscriptionSchema.safeParse({ ...subscription, endpoint }).error?.issues,
+      ).toStrictEqual([expect.objectContaining({ message: 'Service de notification inconnu' })]);
     }
   });
 

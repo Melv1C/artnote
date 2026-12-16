@@ -45,12 +45,12 @@ describe(withFrenchLabels, () => {
       layout: { 'text-field': ['to-string', ['get', 'ref']] },
     };
 
-    expect(withFrenchLabels(style([road])).layers[0]).toEqual(road);
+    expect(withFrenchLabels(style([road])).layers[0]).toStrictEqual(road);
   });
 
   it('leaves layers without labels', () => {
     const water: LayerSpecification = { id: 'water', type: 'fill', source: 'openmaptiles' };
 
-    expect(withFrenchLabels(style([water])).layers[0]).toEqual(water);
+    expect(withFrenchLabels(style([water])).layers[0]).toStrictEqual(water);
   });
 });

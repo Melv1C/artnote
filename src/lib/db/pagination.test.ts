@@ -3,7 +3,7 @@ import { pageWindow, paginate } from './pagination';
 
 describe('pagination', () => {
   it('describes a middle page and a last page', () => {
-    expect(paginate(2, 50, 120)).toEqual({
+    expect(paginate(2, 50, 120)).toStrictEqual({
       page: 2,
       limit: 50,
       totalCount: 120,
@@ -16,7 +16,7 @@ describe('pagination', () => {
   });
 
   it('skips the previous pages', () => {
-    expect(pageWindow(1, 50)).toEqual({ skip: 0, take: 50 });
-    expect(pageWindow(3, 50)).toEqual({ skip: 100, take: 50 });
+    expect(pageWindow(1, 50)).toStrictEqual({ skip: 0, take: 50 });
+    expect(pageWindow(3, 50)).toStrictEqual({ skip: 100, take: 50 });
   });
 });

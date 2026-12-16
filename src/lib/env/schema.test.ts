@@ -54,7 +54,7 @@ describe(parseEnv, () => {
       S3_PUBLIC_URL: 'https://files.artnote.melvyn.be/artnote/',
     });
 
-    expect(env.storage).toEqual({
+    expect(env.storage).toStrictEqual({
       endpoint: 'http://artnote-minio:9000',
       bucket: 'artnote',
       accessKeyId: 'artnote-app',
@@ -74,7 +74,7 @@ describe(parseEnv, () => {
 
     expect(parseEnv(DATABASE).push).toBeNull();
 
-    expect(parseEnv({ ...DATABASE, ...vapid }).push).toEqual({
+    expect(parseEnv({ ...DATABASE, ...vapid }).push).toStrictEqual({
       publicKey: 'a-public-key',
       privateKey: 'a-private-key',
       subject: 'mailto:contact@example.com',

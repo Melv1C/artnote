@@ -43,18 +43,18 @@ const filteredTitles = (
 
 describe(filterAdminArtworks, () => {
   it('hides archived notices by default, most recently updated first', () => {
-    expect(titles(filterAdminArtworks(artworks, DEFAULT_ADMIN_ARTWORK_FILTER))).toEqual([
+    expect(titles(filterAdminArtworks(artworks, DEFAULT_ADMIN_ARTWORK_FILTER))).toStrictEqual([
       'La Mort de Marat',
       "L'Intrigue",
     ]);
   });
 
   it('shows one status under its tab', () => {
-    expect(filteredTitles({ view: 'ARCHIVED' })).toEqual(['Vieux tableau']);
+    expect(filteredTitles({ view: 'ARCHIVED' })).toStrictEqual(['Vieux tableau']);
   });
 
   it('searches title, medium and year case-insensitively', () => {
-    expect(filteredTitles({ search: 'HUILE' })).toEqual(["L'Intrigue"]);
+    expect(filteredTitles({ search: 'HUILE' })).toStrictEqual(["L'Intrigue"]);
   });
 
   it('ignores accents both ways', () => {
@@ -63,12 +63,12 @@ describe(filterAdminArtworks, () => {
     const search = (text: string) =>
       titles(filterAdminArtworks(accented, filter({ search: text })));
 
-    expect(search('denombrement')).toEqual(['Le Dénombrement de Bethléem']);
-    expect(search('ÉGLISE')).toEqual(['Eglise de village']);
+    expect(search('denombrement')).toStrictEqual(['Le Dénombrement de Bethléem']);
+    expect(search('ÉGLISE')).toStrictEqual(['Eglise de village']);
   });
 
   it('matches each search word on its own', () => {
-    expect(filteredTitles({ search: 'toile intrigue' })).toEqual(["L'Intrigue"]);
+    expect(filteredTitles({ search: 'toile intrigue' })).toStrictEqual(["L'Intrigue"]);
   });
 
   it('filters by creation date, inclusive of the whole end day', () => {
@@ -80,7 +80,7 @@ describe(filterAdminArtworks, () => {
 
     expect(
       filteredTitles({ createdAfter: '2026-01-10', createdBefore: '2026-01-10' }, dated),
-    ).toEqual(['Le jour même']);
+    ).toStrictEqual(['Le jour même']);
   });
 
   it('counts the whole start day in the writer’s time zone', () => {
@@ -99,7 +99,7 @@ describe(filterAdminArtworks, () => {
 
     expect(filteredTitles({ sortBy: 'viewCount' }, viewed)[0]).toBe('Ancienne, très lue');
 
-    expect(filteredTitles({ sortBy: 'title', sortOrder: 'asc' })).toEqual([
+    expect(filteredTitles({ sortBy: 'title', sortOrder: 'asc' })).toStrictEqual([
       "L'Intrigue",
       'La Mort de Marat',
     ]);

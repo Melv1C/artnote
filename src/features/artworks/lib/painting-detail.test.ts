@@ -3,15 +3,15 @@ import { drawnRegion, fitDetail, formatDetailRegion, parseDetailRegion } from '.
 
 describe(parseDetailRegion, () => {
   it('reads a rectangle in fractions of the image', () => {
-    expect(parseDetailRegion('0.455,0.68,0.09,0.1')).toEqual({
+    expect(parseDetailRegion('0.455,0.68,0.09,0.1')).toStrictEqual({
       x: 0.455,
       y: 0.68,
       w: 0.09,
       h: 0.1,
     });
 
-    expect(parseDetailRegion('0, 0, 1, 1')).toEqual({ x: 0, y: 0, w: 1, h: 1 });
-    expect(parseDetailRegion('0.7,0.1,0.3,0.2')).toEqual({ x: 0.7, y: 0.1, w: 0.3, h: 0.2 });
+    expect(parseDetailRegion('0, 0, 1, 1')).toStrictEqual({ x: 0, y: 0, w: 1, h: 1 });
+    expect(parseDetailRegion('0.7,0.1,0.3,0.2')).toStrictEqual({ x: 0.7, y: 0.1, w: 0.3, h: 0.2 });
   });
 
   it('refuses a value that is not a rectangle inside the image', () => {
@@ -35,14 +35,14 @@ describe(parseDetailRegion, () => {
 
 describe(drawnRegion, () => {
   it('spans the two points of a drag in any direction, to 4 decimals', () => {
-    expect(drawnRegion({ x: 0.6, y: 0.7 }, { x: 0.2, y: 0.3 })).toEqual({
+    expect(drawnRegion({ x: 0.6, y: 0.7 }, { x: 0.2, y: 0.3 })).toStrictEqual({
       x: 0.2,
       y: 0.3,
       w: 0.4,
       h: 0.4,
     });
 
-    expect(drawnRegion({ x: 0.123456, y: 0 }, { x: 0.5, y: 0.333333 })).toEqual({
+    expect(drawnRegion({ x: 0.123456, y: 0 }, { x: 0.5, y: 0.333333 })).toStrictEqual({
       x: 0.1235,
       y: 0,
       w: 0.3765,
@@ -51,7 +51,7 @@ describe(drawnRegion, () => {
   });
 
   it('keeps a drag that leaves the image inside it', () => {
-    expect(drawnRegion({ x: 0.5, y: 0.5 }, { x: 1.4, y: -0.2 })).toEqual({
+    expect(drawnRegion({ x: 0.5, y: 0.5 }, { x: 1.4, y: -0.2 })).toStrictEqual({
       x: 0.5,
       y: 0,
       w: 0.5,
@@ -65,7 +65,7 @@ describe(formatDetailRegion, () => {
     const region = drawnRegion({ x: 0.33336, y: 0.1 }, { x: 1, y: 0.90001 });
 
     expect(formatDetailRegion(region)).toBe('0.3334,0.1,0.6666,0.8');
-    expect(parseDetailRegion(formatDetailRegion(region))).toEqual(region);
+    expect(parseDetailRegion(formatDetailRegion(region))).toStrictEqual(region);
   });
 });
 
@@ -96,7 +96,7 @@ describe(fitDetail, () => {
 
     expect(
       fitDetail({ x: 0, y: 0, w: 1, h: 1 }, { image, free: screen, frame, maxScale: 6 }),
-    ).toEqual({
+    ).toStrictEqual({
       scale: 1,
       x: 0,
       y: 0,

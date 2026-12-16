@@ -15,7 +15,7 @@ describe(moreNoticesLabel, () => {
 
 describe(placesToGeoJSON, () => {
   it('puts each place at its position with its number of notices', () => {
-    expect(placesToGeoJSON([brussels])).toEqual({
+    expect(placesToGeoJSON([brussels])).toStrictEqual({
       type: 'FeatureCollection',
       features: [
         {
@@ -30,14 +30,14 @@ describe(placesToGeoJSON, () => {
 
 describe(placesBounds, () => {
   it('spans every place, west-south to east-north', () => {
-    expect(placesBounds([brussels, ghent])).toEqual([
+    expect(placesBounds([brussels, ghent])).toStrictEqual([
       [3.7272, 50.8417],
       [4.3579, 51.0531],
     ]);
   });
 
   it('is a single point for one place', () => {
-    expect(placesBounds([ghent])).toEqual([
+    expect(placesBounds([ghent])).toStrictEqual([
       [3.7272, 51.0531],
       [3.7272, 51.0531],
     ]);

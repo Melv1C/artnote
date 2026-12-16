@@ -8,7 +8,7 @@ describe(e2eEnv, () => {
         BASE_URL: 'http://localhost:3790',
         PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote_feat_x',
       }),
-    ).toEqual({
+    ).toStrictEqual({
       BASE_URL: 'http://localhost:13160',
       PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote_feat_x_e2e',
     });
@@ -23,7 +23,7 @@ describe(e2eEnv, () => {
         },
         2,
       ),
-    ).toEqual({
+    ).toStrictEqual({
       BASE_URL: 'http://localhost:13162',
       PRISMA_DATABASE_URL: 'postgresql://artnote:artnote@localhost:5432/artnote_feat_x_e2e2',
     });

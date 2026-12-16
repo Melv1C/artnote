@@ -42,31 +42,36 @@ describe(filterUsers, () => {
   const all = [marie, admin, banned];
 
   it('keeps every account by default', () => {
-    expect(filterUsers(all, DEFAULT_USER_FILTER)).toEqual(all);
+    expect(filterUsers(all, DEFAULT_USER_FILTER)).toStrictEqual(all);
   });
 
   it('searches names and emails, ignoring case', () => {
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: ' admin@ ' })).toEqual([admin]);
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'dupont' })).toEqual([marie]);
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: ' admin@ ' })).toStrictEqual([admin]);
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'dupont' })).toStrictEqual([marie]);
   });
 
   it('matches each word on its own, ignoring accents', () => {
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'dupont marie' })).toEqual([marie]);
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'bânni' })).toEqual([banned]);
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'dupont marie' })).toStrictEqual([
+      marie,
+    ]);
+
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, search: 'bânni' })).toStrictEqual([banned]);
   });
 
   it('combines role, verification and status', () => {
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, role: 'admin' })).toEqual([admin]);
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, role: 'admin' })).toStrictEqual([admin]);
 
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, emailVerified: 'unverified' })).toEqual([
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, emailVerified: 'unverified' })).toStrictEqual(
+      [banned],
+    );
+
+    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, status: 'suspended' })).toStrictEqual([
       banned,
     ]);
 
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, status: 'suspended' })).toEqual([banned]);
-
-    expect(filterUsers(all, { ...DEFAULT_USER_FILTER, status: 'active', role: 'user' })).toEqual([
-      marie,
-    ]);
+    expect(
+      filterUsers(all, { ...DEFAULT_USER_FILTER, status: 'active', role: 'user' }),
+    ).toStrictEqual([marie]);
   });
 });
 

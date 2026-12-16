@@ -7,7 +7,7 @@ const cityOf = (address: Record<string, string>) =>
 
 describe(toAddressResults, () => {
   it('reads the label, position and address of each result', () => {
-    expect(toAddressResults(NominatimPlaceSchema.array().parse(sample))).toEqual([
+    expect(toAddressResults(NominatimPlaceSchema.array().parse(sample))).toStrictEqual([
       {
         label:
           'Musée des Beaux-Arts de Gand, 1, Fernand Scribedreef, Strop, Muinkparkwijk, Gand, Flandre-Orientale, Flandre, 9000, Belgique',
@@ -42,7 +42,7 @@ describe(toAddressResults, () => {
         { lat: '50.5', lon: '4.47', display_name: 'Quelque part' },
         { lat: '50.5', lon: '4.47', display_name: 'Rue', address: { house_number: '3' } },
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       { label: 'Belgique', latitude: 50.5, longitude: 4.47, country: 'Belgique' },
       { label: 'Quelque part', latitude: 50.5, longitude: 4.47 },
       { label: 'Rue', latitude: 50.5, longitude: 4.47 },
@@ -56,7 +56,7 @@ describe(toAddressResults, () => {
       display_name: `Lieu ${i}`,
     }));
 
-    expect(toAddressResults(many).map(result => result.label)).toEqual([
+    expect(toAddressResults(many).map(result => result.label)).toStrictEqual([
       'Lieu 0',
       'Lieu 1',
       'Lieu 2',
@@ -79,7 +79,7 @@ describe(applyAddressResult, () => {
   const empty = { latitude: '', longitude: '', address: '', city: '', country: '' };
 
   it('sets the position and fills the empty address fields', () => {
-    expect(applyAddressResult(empty, result)).toEqual({
+    expect(applyAddressResult(empty, result)).toStrictEqual({
       latitude: '51.037975',
       longitude: '3.724244',
       address: 'Fernand Scribedreef 1',
@@ -100,7 +100,7 @@ describe(applyAddressResult, () => {
         },
         result,
       ),
-    ).toEqual({
+    ).toStrictEqual({
       latitude: '51.037975',
       longitude: '3.724244',
       address: 'Fernand Scribedreef 1-2',
@@ -112,6 +112,6 @@ describe(applyAddressResult, () => {
   it('leaves an empty field empty when the result lacks it', () => {
     expect(
       applyAddressResult(empty, { label: 'Belgique', latitude: 50.5, longitude: 4.47 }),
-    ).toEqual({ ...empty, latitude: '50.5', longitude: '4.47' });
+    ).toStrictEqual({ ...empty, latitude: '50.5', longitude: '4.47' });
   });
 });

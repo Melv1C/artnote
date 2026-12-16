@@ -60,7 +60,11 @@ describe(buildPlaceWhere, () => {
     const search = ['MSK Gent', 'Cathédrale Saint-Bavon', 'Rijksmuseum'];
     const city = ['MSK Gent', 'Cathédrale Saint-Bavon', 'Église Saint-Michel'];
 
-    expect(found({ type: 'MUSEUM' }, [search, city])).toEqual(['MSK Gent']);
-    expect(found({}, [search, undefined, city])).toEqual(['MSK Gent', 'Cathédrale Saint-Bavon']);
+    expect(found({ type: 'MUSEUM' }, [search, city])).toStrictEqual(['MSK Gent']);
+
+    expect(found({}, [search, undefined, city])).toStrictEqual([
+      'MSK Gent',
+      'Cathédrale Saint-Bavon',
+    ]);
   });
 });

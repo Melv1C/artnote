@@ -50,9 +50,12 @@ describe(readingTimeBracket, () => {
 
 describe(noticeReadingEvent, () => {
   it('names the notice, its title and the reading-time bracket', () => {
-    expect(noticeReadingEvent({ noticeId: 'n1', title: 'La Joconde', durationMs: 45_000 })).toEqual(
-      { name: 'notice_read', data: { noticeId: 'n1', title: 'La Joconde', bracket: '30s–2min' } },
-    );
+    expect(
+      noticeReadingEvent({ noticeId: 'n1', title: 'La Joconde', durationMs: 45_000 }),
+    ).toStrictEqual({
+      name: 'notice_read',
+      data: { noticeId: 'n1', title: 'La Joconde', bracket: '30s–2min' },
+    });
   });
 
   it('cuts long titles', () => {

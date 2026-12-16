@@ -29,7 +29,7 @@ describe(noticeNotification, () => {
           { isMain: true, image: { url: 'https://example.com/main.jpg' } },
         ],
       }),
-    ).toEqual({
+    ).toStrictEqual({
       title: 'Nouvelle notice',
       body: 'L’Adoration de l’Agneau mystique\nHubert van Eyck et Jan van Eyck',
       image: 'https://example.com/main.jpg',
@@ -38,7 +38,9 @@ describe(noticeNotification, () => {
   });
 
   it('leaves out the artists and the image a notice does not have', () => {
-    expect(noticeNotification({ id: 'n', title: 'Sans titre', artists: [], images: [] })).toEqual({
+    expect(
+      noticeNotification({ id: 'n', title: 'Sans titre', artists: [], images: [] }),
+    ).toStrictEqual({
       title: 'Nouvelle notice',
       body: 'Sans titre',
       image: undefined,

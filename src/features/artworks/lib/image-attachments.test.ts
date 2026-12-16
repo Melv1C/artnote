@@ -29,7 +29,7 @@ const three = attachImages(
 
 describe('image attachments', () => {
   it('makes the first uploaded image the main one and numbers them in order', () => {
-    expect(summary(three)).toEqual([
+    expect(summary(three)).toStrictEqual([
       { imageId: 'a', sortOrder: 0, isMain: true },
       { imageId: 'b', sortOrder: 1, isMain: false },
       { imageId: 'c', sortOrder: 2, isMain: false },
@@ -43,7 +43,7 @@ describe('image attachments', () => {
 
     const withD = attachImages(withMain, [image('d')]);
 
-    expect(summary(withD)).toEqual([
+    expect(summary(withD)).toStrictEqual([
       { imageId: 'a', sortOrder: 0, isMain: false },
       { imageId: 'b', sortOrder: 1, isMain: true },
       { imageId: 'c', sortOrder: 2, isMain: false },
@@ -52,7 +52,7 @@ describe('image attachments', () => {
   });
 
   it('moves an image and renumbers the positions', () => {
-    expect(summary(moveAttachment(three, 0, 2))).toEqual([
+    expect(summary(moveAttachment(three, 0, 2))).toStrictEqual([
       { imageId: 'b', sortOrder: 0, isMain: false },
       { imageId: 'c', sortOrder: 1, isMain: false },
       { imageId: 'a', sortOrder: 2, isMain: true },
@@ -62,21 +62,21 @@ describe('image attachments', () => {
   it('keeps a single main image when another image is removed', () => {
     const withMain = setMainImage(three, 'c');
 
-    expect(summary(detachImage(withMain, 'a'))).toEqual([
+    expect(summary(detachImage(withMain, 'a'))).toStrictEqual([
       { imageId: 'b', sortOrder: 0, isMain: false },
       { imageId: 'c', sortOrder: 1, isMain: true },
     ]);
   });
 
   it('hands the main role to the first image left when the main one is removed', () => {
-    expect(summary(detachImage(three, 'a'))).toEqual([
+    expect(summary(detachImage(three, 'a'))).toStrictEqual([
       { imageId: 'b', sortOrder: 0, isMain: true },
       { imageId: 'c', sortOrder: 1, isMain: false },
     ]);
 
     const one = attachImages([], [image('a')]);
 
-    expect(detachImage(one, 'a')).toEqual([]);
+    expect(detachImage(one, 'a')).toStrictEqual([]);
   });
 
   it('sets a legend or a source, an empty text clearing it', () => {
