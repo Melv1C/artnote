@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { IdSchema } from '../common';
+import { IdSchema } from '@/schemas/common';
 
 /** What the term form submits: a label and a plain text definition for non-specialists. */
 export const TermFormSchema = z.object({

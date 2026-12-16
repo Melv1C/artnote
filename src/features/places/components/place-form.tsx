@@ -18,13 +18,17 @@ import { runMutation } from '@/lib/run-mutation';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, useCallback, useState } from 'react';
-import { createPlace, updatePlace } from '../actions/place-mutations';
+import { createPlace, updatePlace } from '@/features/places/actions/place-mutations';
 import { MapSlot } from './map-slot';
 import { PlaceAddressSearch } from './place-address-search';
-import { placeKeys } from '../hooks/use-places';
-import { applyAddressResult, type AddressFields } from '../lib/address-search';
-import { formatCoordinate, parsePosition, type PlacePosition } from '../lib/place-position';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
+import { placeKeys } from '@/features/places/hooks/use-places';
+import { applyAddressResult, type AddressFields } from '@/features/places/lib/address-search';
+import {
+  formatCoordinate,
+  parsePosition,
+  type PlacePosition,
+} from '@/features/places/lib/place-position';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
 
 const PlacePositionMap = lazy(async () => {
   const { PlacePositionMap: component } = await import('./place-position-map');

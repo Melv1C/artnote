@@ -20,7 +20,7 @@ import { type PropsWithChildren, useEffect } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { ThemeColor } from '@/components/theme/theme-color';
 import { THEME_COLORS } from '@/components/theme/colors';
-import appCss from '../styles.css?url';
+import appCss from '@/styles.css?url';
 
 async function loadRoot() {
   const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);

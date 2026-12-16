@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
-import { WebLinkSchema, IdSchema } from '../common';
-import { PlaceTypeSchema } from '../enums';
+import { WebLinkSchema, IdSchema } from '@/schemas/common';
+import { PlaceTypeSchema } from '@/schemas/enums';
 
 /** The largest latitude and longitude, either side of zero. */
 export const COORDINATE_LIMITS = { latitude: 90, longitude: 180 } as const;

@@ -1,7 +1,7 @@
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { Link } from '@tanstack/react-router';
-import { artistNames, cartelLine, mainImage } from '../lib/artwork-display';
+import { artistNames, cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
 import { Painting } from '@/components/painting';
 import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
 

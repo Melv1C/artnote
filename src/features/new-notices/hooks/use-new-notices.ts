@@ -10,9 +10,13 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { syncSeenNotices } from '../actions/new-notice-mutations';
-import { fetchNoticesPublishedSince } from '../actions/new-notice-queries';
-import { isNewNotice, mergeSeenNotices, type SeenNotices } from '../lib/new-notices';
+import { syncSeenNotices } from '@/features/new-notices/actions/new-notice-mutations';
+import { fetchNoticesPublishedSince } from '@/features/new-notices/actions/new-notice-queries';
+import {
+  isNewNotice,
+  mergeSeenNotices,
+  type SeenNotices,
+} from '@/features/new-notices/lib/new-notices';
 
 const STORAGE_KEY = 'artnote:seen-notices';
 

@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { IdSchema } from '../common';
+import { IdSchema } from '@/schemas/common';
 
 const artistDate = z.string().trim().max(100);
 

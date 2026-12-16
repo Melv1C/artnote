@@ -16,7 +16,7 @@ import { AlertCircle, Loader2, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { SignUpSchema, type SignUpInput } from '@/schemas/user/sign-in';
-import { confirmationSent } from '../lib/confirmation';
+import { confirmationSent } from '@/features/auth/lib/confirmation';
 
 export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);

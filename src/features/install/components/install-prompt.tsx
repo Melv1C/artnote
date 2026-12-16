@@ -9,8 +9,8 @@ import {
 import { cn } from '@/lib/utils';
 import { ChevronRight, Download, MapPin, Maximize, Share, SquarePlus, X } from 'lucide-react';
 import { useState } from 'react';
-import { useInstallPrompt } from '../hooks/use-install-prompt';
-import type { InstallPlatform } from '../lib/install-prompt';
+import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
+import type { InstallPlatform } from '@/features/install/lib/install-prompt';
 
 function AppIcon({ className }: { className?: string }) {
   return (

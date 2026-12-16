@@ -11,14 +11,14 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import type { MapPlace } from '@/schemas/place/map-place';
 import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { MAP_FIT, placesBounds, placesToGeoJSON } from '../lib/place-map';
+import { MAP_FIT, placesBounds, placesToGeoJSON } from '@/features/places/lib/place-map';
 import {
   hiddenInGroup,
   NOTICE_COUNT_CLUSTER_PROPERTIES,
   mapMarkers,
   type MapMarker as Marker,
-} from '../lib/map-markers';
-import { BELGIUM_VIEW } from '../lib/place-position';
+} from '@/features/places/lib/map-markers';
+import { BELGIUM_VIEW } from '@/features/places/lib/place-position';
 import { PlaceDetails } from './place-details';
 
 interface PlacesMapProps {

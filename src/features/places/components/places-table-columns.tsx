@@ -4,8 +4,8 @@ import { formatShortDate } from '@/lib/text/format';
 import { plural } from '@/lib/text/plural';
 import type { PlaceWithRelations } from '@/schemas/place/place';
 import { Link } from '@tanstack/react-router';
-import { placeLocality } from '../lib/place-display';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
+import { placeLocality } from '@/features/places/lib/place-display';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
 import { PlaceRowActions } from './place-row-actions';
 
 export const columns: PagedColumnDef<PlaceWithRelations>[] = [

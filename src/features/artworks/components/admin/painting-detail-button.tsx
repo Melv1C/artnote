@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { TermMark } from '@/features/terms/components/term-mark';
-import { PaintingDetailMark } from '../notice-marks';
+import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
 import { type Editor, useEditorState } from '@tiptap/react';
 import { Pencil, Trash2, ZoomIn } from 'lucide-react';
 import { type PointerEvent, useEffect, useState } from 'react';
@@ -24,7 +24,7 @@ import {
   drawnRegion,
   formatDetailRegion,
   parseDetailRegion,
-} from '../../lib/painting-detail';
+} from '@/features/artworks/lib/painting-detail';
 import { type DetailImage, detailImagesKey } from './broken-details';
 
 declare module 'react' {

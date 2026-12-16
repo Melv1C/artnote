@@ -1,11 +1,11 @@
 import { z } from '@/lib/zod';
-import { ArtistSchema } from '../artist/artist';
-import { ArtworkImageInputSchema } from '../artwork-image';
-import { ImageSchema } from '../image/image';
-import { MAX_IMAGES_PER_NOTICE } from '../image/limits';
-import { IdSchema } from '../common';
-import { ArtworkStatusSchema } from '../enums';
-import { PlaceSchema } from '../place/place';
+import { ArtistSchema } from '@/schemas/artist/artist';
+import { ArtworkImageInputSchema } from '@/schemas/artwork-image';
+import { ImageSchema } from '@/schemas/image/image';
+import { MAX_IMAGES_PER_NOTICE } from '@/schemas/image/limits';
+import { IdSchema } from '@/schemas/common';
+import { ArtworkStatusSchema } from '@/schemas/enums';
+import { PlaceSchema } from '@/schemas/place/place';
 
 const optionalText = (max: number) => z.string().max(max).nullable();
 const isUnique = (ids: string[]) => new Set(ids).size === ids.length;

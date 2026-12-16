@@ -1,4 +1,4 @@
-import { expect, images, startNotice, test, users } from '../fixtures';
+import { expect, images, startNotice, test, users } from '~/e2e/fixtures';
 
 test('a detail survives a save, and one whose image left the notice reads as plain text', async ({
   page,

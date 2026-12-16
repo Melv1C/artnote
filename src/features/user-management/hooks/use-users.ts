@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchUsers } from '../actions/user-queries';
+import { fetchUsers } from '@/features/user-management/actions/user-queries';
 
 /** React Query keys for user reads. Invalidate `userKeys.all` after any user mutation. */
 export const userKeys = {

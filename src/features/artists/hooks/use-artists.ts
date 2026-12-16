@@ -1,7 +1,7 @@
 import type { ArtistFilters } from '@/schemas/artist/filters';
 import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { fetchArtists } from '../actions/artist-queries';
+import { fetchArtists } from '@/features/artists/actions/artist-queries';
 
 /** React Query keys for artist reads. Invalidate `artistKeys.all` after any artist mutation. */
 export const artistKeys = {

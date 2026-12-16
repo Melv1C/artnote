@@ -23,7 +23,7 @@ import {
   countActiveFilters,
   DEFAULT_ADMIN_ARTWORK_FILTER,
   type AdminArtworkFilter,
-} from '../../lib/admin-artwork-filter';
+} from '@/features/artworks/lib/admin-artwork-filter';
 
 interface ArtworkFiltersProps {
   filters: AdminArtworkFilter;

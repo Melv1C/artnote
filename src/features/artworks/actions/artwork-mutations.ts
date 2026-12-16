@@ -12,8 +12,8 @@ import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
 import { z } from '@/lib/zod';
-import { nextPublishedAt, ownedBy } from '../lib/artwork-status';
-import { clientIpFrom } from '../lib/view-count';
+import { nextPublishedAt, ownedBy } from '@/features/artworks/lib/artwork-status';
+import { clientIpFrom } from '@/features/artworks/lib/view-count';
 import { recordView } from './view-count';
 
 async function findOwnArtwork(artworkId: string, userId: string) {

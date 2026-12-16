@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { ArtworkImage } from '@/schemas/artwork-image';
-import { fitDetail, type PaintingDetail } from '../lib/painting-detail';
+import { fitDetail, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { viewerLayout } from './viewer-layout';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';

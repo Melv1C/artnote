@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
-import { IdSchema } from '../common';
-import { UserRoleSchema } from '../enums';
+import { IdSchema } from '@/schemas/common';
+import { UserRoleSchema } from '@/schemas/enums';
 
 /** Why `deleteUser` refuses an account that notices or audit ids still reference */
 export const USER_HAS_CONTENT_ERROR =

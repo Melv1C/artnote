@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from './password-input';
-import { confirmationSent } from '../lib/confirmation';
+import { confirmationSent } from '@/features/auth/lib/confirmation';
 import { signIn } from '@/lib/auth/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2 } from 'lucide-react';

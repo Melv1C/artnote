@@ -8,9 +8,9 @@ import type { Term } from '@/schemas/term/term';
 import { TermFormSchema } from '@/schemas/term/form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { createTerm, updateTerm } from '../actions/term-mutations';
-import { termKeys } from '../hooks/use-terms';
-import { DUPLICATE_TERM_LABEL } from '../lib/term-label';
+import { createTerm, updateTerm } from '@/features/terms/actions/term-mutations';
+import { termKeys } from '@/features/terms/hooks/use-terms';
+import { DUPLICATE_TERM_LABEL } from '@/features/terms/lib/term-label';
 
 interface TermFormProps {
   /** The term to edit; omit to create one. */

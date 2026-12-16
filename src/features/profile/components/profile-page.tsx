@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { RichTextEditor, RichTextViewer } from '@/components/ui/rich-text-editor';
 import { ProfileSummary } from './profile-summary';
 import { useAuth } from '@/features/auth/hooks/use-auth';
-import { updateProfile } from '../actions/profile-mutations';
+import { updateProfile } from '@/features/profile/actions/profile-mutations';
 import { runMutation } from '@/lib/run-mutation';
 import type { User } from '@/schemas/user/user';
 import {

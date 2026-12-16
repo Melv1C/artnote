@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { runMutation } from '@/lib/run-mutation';
-import { uploadAvatar } from '../actions/profile-mutations';
+import { uploadAvatar } from '@/features/profile/actions/profile-mutations';
 import { Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 

@@ -7,7 +7,7 @@ import {
   installPromptView,
   type InstallPlatform,
   type InstallPromptView,
-} from '../lib/install-prompt';
+} from '@/features/install/lib/install-prompt';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<unknown>;

@@ -13,8 +13,8 @@ import { MAX_PAGE_SIZE } from '@/lib/db/pagination';
 import { type Editor, useEditorState } from '@tiptap/react';
 import { BookOpenText, Check, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { useTerms } from '../hooks/use-terms';
-import { sameTermLabel } from '../lib/term-label';
+import { useTerms } from '@/features/terms/hooks/use-terms';
+import { sameTermLabel } from '@/features/terms/lib/term-label';
 import { TermForm } from './term-form';
 import { TermMark } from './term-mark';
 

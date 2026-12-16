@@ -3,7 +3,6 @@ import type { OxlintConfig } from 'vite-plus/lint';
 import { LANDMINES_RULES } from './lint/landmines';
 import { OXLINT_OFF, OXLINT_SETTINGS, TEST_RELAXED, UNTYPED } from './lint/oxlint';
 import { PACKAGE_RULES, PLAYWRIGHT_RULES, VITEST_PLAYWRIGHT_TWINS } from './lint/packages';
-import { PENDING } from './lint/pending';
 
 export const GENERATED = ['src/generated/**', 'src/routeTree.gen.ts'];
 export const BUILD_OUTPUT = ['.output/**', '.nitro/**', '.tanstack/**', 'dist/**'];
@@ -44,7 +43,7 @@ export const lint = {
   options: { typeAware: true, typeCheck: true },
   settings: { 'better-tailwindcss': { entryPoint: 'src/styles.css' } },
   ignorePatterns: [...GENERATED, ...BUILD_OUTPUT, 'src/components/ui/**'],
-  rules: { ...OXLINT_OFF, ...OXLINT_SETTINGS, ...PACKAGE_RULES, ...LANDMINES_RULES, ...PENDING },
+  rules: { ...OXLINT_OFF, ...OXLINT_SETTINGS, ...PACKAGE_RULES, ...LANDMINES_RULES },
   overrides: [
     { files: ['**/*.test.ts', 'e2e/**'], rules: TEST_RELAXED },
     { files: ['public/**'], rules: UNTYPED },
@@ -64,7 +63,6 @@ export const lint = {
         'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^expect'] }],
         ...VITEST_PLAYWRIGHT_TWINS,
         'landmines/test-file-names': 'off',
-        ...PENDING,
       },
     },
   ],

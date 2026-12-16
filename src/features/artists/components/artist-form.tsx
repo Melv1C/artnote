@@ -9,9 +9,9 @@ import { ArtistFormSchema } from '@/schemas/artist/form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { createArtist, updateArtist } from '../actions/artist-mutations';
-import { artistKeys } from '../hooks/use-artists';
-import { biographyHtml } from '../lib/biography';
+import { createArtist, updateArtist } from '@/features/artists/actions/artist-mutations';
+import { artistKeys } from '@/features/artists/hooks/use-artists';
+import { biographyHtml } from '@/features/artists/lib/biography';
 
 interface ArtistFormProps {
   /** The artist to edit; omit to create one. */

@@ -3,7 +3,7 @@ import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
 import type { PublicTerm } from '@/schemas/term/term';
 import { useMemo, useState } from 'react';
-import { parseDetailRegion, type PaintingDetail } from '../lib/painting-detail';
+import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { readerNoticeMarks } from './notice-marks';
 
 /**

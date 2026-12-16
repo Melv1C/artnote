@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { UserRoleSchema } from '../enums';
+import { UserRoleSchema } from '@/schemas/enums';
 
 /** A user as Better Auth returns it. Private: never send it from a public server function. */
 export const UserSchema = z.object({

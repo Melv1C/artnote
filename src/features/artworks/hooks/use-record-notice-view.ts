@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { recordNoticeView } from '../actions/artwork-mutations';
-import { VIEW_DEDUPLICATION_WINDOW_MS } from '../lib/view-count';
+import { recordNoticeView } from '@/features/artworks/actions/artwork-mutations';
+import { VIEW_DEDUPLICATION_WINDOW_MS } from '@/features/artworks/lib/view-count';
 
 const lastRecordedAt = new Map<string, number>();
 

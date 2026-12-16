@@ -1,7 +1,7 @@
 import { PagedTable } from '@/components/data-table/paged-table';
 import { SearchInput } from '@/components/data-table/search-input';
 import { useTableFilters } from '@/components/data-table/use-table-filters';
-import { useArtists } from '../hooks/use-artists';
+import { useArtists } from '@/features/artists/hooks/use-artists';
 import { columns } from './artists-table-columns';
 
 export function ArtistsTable() {

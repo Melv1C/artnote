@@ -7,8 +7,11 @@ import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Bookmark, BookmarkX } from 'lucide-react';
-import { unsaveArtwork } from '../actions/saved-artwork-mutations';
-import { savedArtworkKeys, useSavedArtworks } from '../hooks/use-saved-artwork';
+import { unsaveArtwork } from '@/features/saved-notices/actions/saved-artwork-mutations';
+import {
+  savedArtworkKeys,
+  useSavedArtworks,
+} from '@/features/saved-notices/hooks/use-saved-artwork';
 
 /** The signed-in account's saved notices, each with a way to remove it. */
 export function SavedNoticesPage() {

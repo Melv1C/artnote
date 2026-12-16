@@ -1,7 +1,7 @@
 import { TermMark, termMarkClass } from '@/features/terms/components/term-mark';
 import { cn } from '@/lib/utils';
 import { Mark, mergeAttributes } from '@tiptap/react';
-import { parseDetailRegion } from '../lib/painting-detail';
+import { parseDetailRegion } from '@/features/artworks/lib/painting-detail';
 import './notice-marks.css';
 
 const detailMarkClass =

@@ -3,7 +3,11 @@ import { Map, MapMarker, MarkerContent, useMap } from '@/components/ui/map';
 import { MapPin } from 'lucide-react';
 import type { MapMouseEvent } from 'maplibre-gl';
 import { useEffect } from 'react';
-import { BELGIUM_VIEW, POSITION_ZOOM, type PlacePosition } from '../lib/place-position';
+import {
+  BELGIUM_VIEW,
+  POSITION_ZOOM,
+  type PlacePosition,
+} from '@/features/places/lib/place-position';
 
 interface PlacePositionMapProps {
   /** The position the latitude and longitude fields hold, or null when they hold none. */

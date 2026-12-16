@@ -9,8 +9,8 @@ import { PlaceFiltersSchema } from '@/schemas/place/filters';
 import { MapPlaceSchema } from '@/schemas/place/map-place';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { buildPlaceWhere } from '../lib/place-filters';
-import { MAP_NOTICES_SHOWN } from '../lib/place-map';
+import { buildPlaceWhere } from '@/features/places/lib/place-filters';
+import { MAP_NOTICES_SHOWN } from '@/features/places/lib/place-map';
 
 export const fetchPlaces = createServerFn({ method: 'GET' })
   .middleware([dashboardAccessMiddleware])

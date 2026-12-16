@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only';
 import type { PrismaClient } from '@/generated/prisma/client';
-import { env } from '../env/env';
+import { env } from '@/lib/env/env';
 import { createPrismaClient } from './client';
 
 declare global {

@@ -19,7 +19,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { useState } from 'react';
-import { ACCOUNT_STATUS_LABELS, accountStatus } from '../lib/user-accounts';
+import { ACCOUNT_STATUS_LABELS, accountStatus } from '@/features/user-management/lib/user-accounts';
 import { UserRowActions } from './user-row-actions';
 import { SortableHeader } from './sortable-header';
 import { RoleBadge } from './role-badge';

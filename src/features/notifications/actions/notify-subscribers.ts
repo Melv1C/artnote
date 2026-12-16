@@ -2,7 +2,10 @@ import '@tanstack/react-start/server-only';
 import { env } from '@/lib/env/env';
 import { prisma } from '@/lib/db/prisma';
 import { sendNotification, WebPushError } from 'web-push';
-import { isGoneSubscription, noticeNotification } from '../lib/notice-notification';
+import {
+  isGoneSubscription,
+  noticeNotification,
+} from '@/features/notifications/lib/notice-notification';
 
 /**
  * Notify every subscribed device that a notice was published. Deletes the

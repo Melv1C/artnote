@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchIsArtworkSaved, fetchSavedArtworks } from '../actions/saved-artwork-queries';
+import {
+  fetchIsArtworkSaved,
+  fetchSavedArtworks,
+} from '@/features/saved-notices/actions/saved-artwork-queries';
 
 /** React Query keys for saved notices. Invalidate `savedArtworkKeys.all` after a save or removal. */
 export const savedArtworkKeys = {

@@ -2,8 +2,8 @@ import { SearchInput } from '@/components/data-table/search-input';
 import { TablePager, TableView } from '@/components/data-table/table-view';
 import { useTableFilters } from '@/components/data-table/use-table-filters';
 import { useMemo } from 'react';
-import { useUsers } from '../hooks/use-users';
-import { DEFAULT_USER_FILTER, filterUsers } from '../lib/user-filter';
+import { useUsers } from '@/features/user-management/hooks/use-users';
+import { DEFAULT_USER_FILTER, filterUsers } from '@/features/user-management/lib/user-filter';
 import { UserFilters } from './user-filters';
 import { useUsersTable } from './users-table';
 

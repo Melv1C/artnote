@@ -6,8 +6,8 @@ import type { MapPlace } from '@/schemas/place/map-place';
 import { Link } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import { useId, type Ref } from 'react';
-import { moreNoticesLabel } from '../lib/place-map';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
+import { moreNoticesLabel } from '@/features/places/lib/place-map';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
 
 interface PlaceDetailsProps {
   place: MapPlace;

@@ -15,7 +15,7 @@ import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
-import { uploadArtworkImage } from '../../actions/artwork-image-mutations';
+import { uploadArtworkImage } from '@/features/artworks/actions/artwork-image-mutations';
 import {
   attachImages,
   detachImage,
@@ -23,7 +23,7 @@ import {
   moveAttachment,
   setMainImage,
   type EditorAttachment,
-} from '../../lib/image-attachments';
+} from '@/features/artworks/lib/image-attachments';
 
 const ACCEPTED_FORMATS = Object.fromEntries(
   Object.entries(IMAGE_FORMATS).map(([type, format]) => [type, format.extensions]),

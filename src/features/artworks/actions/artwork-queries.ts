@@ -9,10 +9,14 @@ import { IdSchema } from '@/schemas/common';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from '@/lib/zod';
-import { publishedWhere } from '../lib/artwork-status';
-import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '../lib/artwork-search';
-import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from '../lib/artwork-query';
-import type { SortOrder } from '../lib/artwork-sort';
+import { publishedWhere } from '@/features/artworks/lib/artwork-status';
+import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '@/features/artworks/lib/artwork-search';
+import {
+  buildArtworkOrderBy,
+  buildArtworkWhere,
+  sortByFirstArtist,
+} from '@/features/artworks/lib/artwork-query';
+import type { SortOrder } from '@/features/artworks/lib/artwork-sort';
 import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
 
 const artworkDetailInclude = {

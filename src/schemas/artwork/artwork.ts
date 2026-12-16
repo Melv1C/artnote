@@ -1,10 +1,10 @@
 import { z } from '@/lib/zod';
-import { ArtistSchema, PublicArtistSchema } from '../artist/artist';
-import { ArtworkImageSchema } from '../artwork-image';
-import { ArtworkStatusSchema } from '../enums';
-import { PlaceSchema, PublicPlaceSchema } from '../place/place';
-import { PublicTermSchema } from '../term/term';
-import { AuthorSchema } from '../user/author';
+import { ArtistSchema, PublicArtistSchema } from '@/schemas/artist/artist';
+import { ArtworkImageSchema } from '@/schemas/artwork-image';
+import { ArtworkStatusSchema } from '@/schemas/enums';
+import { PlaceSchema, PublicPlaceSchema } from '@/schemas/place/place';
+import { PublicTermSchema } from '@/schemas/term/term';
+import { AuthorSchema } from '@/schemas/user/author';
 
 /** A notice as read from the database, with its place, artists and images. */
 export const ArtworkSchema = z.object({

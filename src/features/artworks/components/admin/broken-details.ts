@@ -1,5 +1,5 @@
 import type { Image } from '@/schemas/image/image';
-import { PaintingDetailMark } from '../notice-marks';
+import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { Extension } from '@tiptap/react';

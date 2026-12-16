@@ -30,13 +30,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { createArtwork, updateArtwork } from '../../actions/artwork-mutations';
-import { ARTWORK_STATUS } from '../../lib/artwork-status';
+import { createArtwork, updateArtwork } from '@/features/artworks/actions/artwork-mutations';
+import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
 import { ArtistSelector } from './artist-selector';
 import { ImageUpload } from './image-upload';
 import { PlaceSelector } from './place-selector';
 import { OptionalTextField, FormSection } from './form-fields';
-import { editorValues } from '../../lib/editor-values';
+import { editorValues } from '@/features/artworks/lib/editor-values';
 
 /** The notice editor; without `artwork`, it creates a new notice. */
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {

@@ -1,7 +1,7 @@
 import { StatCard } from '@/components/stat-card';
 import { plural } from '@/lib/text/plural';
 import { Activity, Shield, Users } from 'lucide-react';
-import type { fetchUserStats } from '../actions/user-queries';
+import type { fetchUserStats } from '@/features/user-management/actions/user-queries';
 
 export function UserStatsOverview({ stats }: { stats: ReturnType<typeof fetchUserStats> }) {
   return (

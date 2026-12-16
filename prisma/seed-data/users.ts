@@ -1,4 +1,4 @@
-import type { UserRole } from '../../src/schemas/enums';
+import type { UserRole } from '@/schemas/enums';
 
 export const SEED_PASSWORD = 'artnote-dev-password';
 

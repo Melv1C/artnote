@@ -1,4 +1,4 @@
-import { expect, images, terms, test, users } from '../fixtures';
+import { expect, images, terms, test, users } from '~/e2e/fixtures';
 
 test('a writer edits and removes a detail, and details and terms never overlap', async ({
   page,

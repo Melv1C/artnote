@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from 'react';
-import { noticeReadingEvent } from '../lib/umami';
+import { noticeReadingEvent } from '@/features/analytics/lib/umami';
 import { trackEvent } from './track-event';
 
 /**

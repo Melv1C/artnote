@@ -5,7 +5,7 @@ import { useInstallPrompt } from '@/features/install/hooks/use-install-prompt';
 import { readStorage, writeStorage } from '@/lib/browser-storage';
 import { Bell, BellOff, BellRing, X } from 'lucide-react';
 import { useState } from 'react';
-import { usePushSubscription } from '../hooks/use-push-subscription';
+import { usePushSubscription } from '@/features/notifications/hooks/use-push-subscription';
 
 const PRIVACY =
   'ArtNote garde seulement l’adresse d’envoi de cet appareil, sans lien avec un compte.';

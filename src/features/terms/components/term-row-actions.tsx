@@ -2,8 +2,8 @@ import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/r
 import { plural } from '@/lib/text/plural';
 import type { TermWithUsage } from '@/schemas/term/term';
 import { useQueryClient } from '@tanstack/react-query';
-import { deleteTerm } from '../actions/term-mutations';
-import { termKeys } from '../hooks/use-terms';
+import { deleteTerm } from '@/features/terms/actions/term-mutations';
+import { termKeys } from '@/features/terms/hooks/use-terms';
 
 export function TermRowActions({ term }: { term: TermWithUsage }) {
   const queryClient = useQueryClient();

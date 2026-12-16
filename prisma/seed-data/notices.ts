@@ -1,4 +1,4 @@
-import type { ArtworkStatus } from '../../src/schemas/enums';
+import type { ArtworkStatus } from '@/schemas/enums';
 import { seedPlaces } from './places';
 import { seedArtists } from './artists';
 import { seedTerms } from './terms';

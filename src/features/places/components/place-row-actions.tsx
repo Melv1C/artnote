@@ -2,8 +2,8 @@ import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/r
 import { isPlural, plural } from '@/lib/text/plural';
 import type { PlaceWithRelations } from '@/schemas/place/place';
 import { useQueryClient } from '@tanstack/react-query';
-import { deletePlace } from '../actions/place-mutations';
-import { placeKeys } from '../hooks/use-places';
+import { deletePlace } from '@/features/places/actions/place-mutations';
+import { placeKeys } from '@/features/places/hooks/use-places';
 
 export function PlaceRowActions({ place }: { place: PlaceWithRelations }) {
   const queryClient = useQueryClient();

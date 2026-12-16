@@ -24,10 +24,10 @@ import {
   impersonateUser,
   unbanUser,
   updateUserRole,
-} from '../actions/user-mutations';
-import { userKeys } from '../hooks/use-users';
+} from '@/features/user-management/actions/user-mutations';
+import { userKeys } from '@/features/user-management/hooks/use-users';
 import { BanDialog } from './ban-dialog';
-import { accountStatus, USER_ROLE_LABELS } from '../lib/user-accounts';
+import { accountStatus, USER_ROLE_LABELS } from '@/features/user-management/lib/user-accounts';
 
 export function UserRowActions({ user }: { user: User }) {
   const queryClient = useQueryClient();

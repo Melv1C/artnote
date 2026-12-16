@@ -1,21 +1,21 @@
 import { test as base, expect, type APIResponse, type Page } from '@playwright/test';
-import { SEED_PASSWORD, seedUsers } from '../prisma/seed-data/users';
-import type { E2eEnv } from '../scripts/e2e-env';
-import { createPrismaClient } from '../src/lib/db/client';
+import { SEED_PASSWORD, seedUsers } from '~/prisma/seed-data/users';
+import type { E2eEnv } from '~/scripts/e2e-env';
+import { createPrismaClient } from '@/lib/db/client';
 
-export { seedArtists as artists } from '../prisma/seed-data/artists';
+export { seedArtists as artists } from '~/prisma/seed-data/artists';
 
 export {
   seedNotices as notices,
   seedImages as images,
   seedLambDetail as lambDetail,
-} from '../prisma/seed-data/notices';
+} from '~/prisma/seed-data/notices';
 
-export { seedPlaces as places } from '../prisma/seed-data/places';
+export { seedPlaces as places } from '~/prisma/seed-data/places';
 
-export { seedTerms as terms } from '../prisma/seed-data/terms';
+export { seedTerms as terms } from '~/prisma/seed-data/terms';
 
-export { SEED_PASSWORD as PASSWORD, seedUsers as users } from '../prisma/seed-data/users';
+export { SEED_PASSWORD as PASSWORD, seedUsers as users } from '~/prisma/seed-data/users';
 
 /** A 3×2 PNG to upload. */
 export const PIXEL = Buffer.from(

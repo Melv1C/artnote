@@ -21,9 +21,9 @@ import {
   changeArtworkStatus,
   deleteArtwork,
   duplicateArtwork,
-} from '../../actions/artwork-mutations';
-import { cartelLine, mainImage } from '../../lib/artwork-display';
-import { ARTWORK_STATUS } from '../../lib/artwork-status';
+} from '@/features/artworks/actions/artwork-mutations';
+import { cartelLine, mainImage } from '@/features/artworks/lib/artwork-display';
+import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
 import { StatusBadge, StatusDot } from './status-badge';
 
 const COLUMNS = '@4xl:grid-cols-notice-row-wide @5xl:grid-cols-notice-row-wider';

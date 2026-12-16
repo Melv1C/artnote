@@ -8,8 +8,11 @@ import {
   getPushPublicKey,
   subscribeToNotices,
   unsubscribeFromNotices,
-} from '../actions/push-subscriptions';
-import { pushAvailability, type PushAvailability } from '../lib/push-availability';
+} from '@/features/notifications/actions/push-subscriptions';
+import {
+  pushAvailability,
+  type PushAvailability,
+} from '@/features/notifications/lib/push-availability';
 
 const SERVICE_WORKER_URL = '/sw.js';
 

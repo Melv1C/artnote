@@ -3,7 +3,7 @@ import { readImageUpload, uploadPublicImage } from '@/lib/image/upload';
 import { prisma } from '@/lib/db/prisma';
 import { ImageSchema } from '@/schemas/image/image';
 import { createServerFn } from '@tanstack/react-start';
-import { ARTWORK_IMAGE_FOLDER } from '../lib/image-folder';
+import { ARTWORK_IMAGE_FOLDER } from '@/features/artworks/lib/image-folder';
 import { z } from '@/lib/zod';
 
 const ImageUploadSchema = z.instanceof(FormData);

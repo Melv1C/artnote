@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { MAP_FIT } from '../src/features/places/lib/place-map';
+import { MAP_FIT } from '@/features/places/lib/place-map';
 import { expect, notices, places, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {

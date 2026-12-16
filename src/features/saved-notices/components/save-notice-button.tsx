@@ -5,8 +5,14 @@ import { runMutation } from '@/lib/run-mutation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 import { useState } from 'react';
-import { saveArtwork, unsaveArtwork } from '../actions/saved-artwork-mutations';
-import { savedArtworkKeys, useIsArtworkSaved } from '../hooks/use-saved-artwork';
+import {
+  saveArtwork,
+  unsaveArtwork,
+} from '@/features/saved-notices/actions/saved-artwork-mutations';
+import {
+  savedArtworkKeys,
+  useIsArtworkSaved,
+} from '@/features/saved-notices/hooks/use-saved-artwork';
 
 /** Save the notice for the signed-in account, or remove it. Signed out, it opens the sign-in. */
 export function SaveNoticeButton({ artworkId }: { artworkId: string }) {

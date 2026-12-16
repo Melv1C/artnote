@@ -1,4 +1,4 @@
-import { createPrismaClient } from '../src/lib/db/client';
+import { createPrismaClient } from '@/lib/db/client';
 import { assertLocalDatabase } from './assert-local-db';
 import { E2E_WORKERS } from './e2e-env';
 import { prepareLocalDatabase } from './local-database';

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, images, lambDetail, notices, test, users } from '../fixtures';
+import { expect, images, lambDetail, notices, test, users } from '~/e2e/fixtures';
 
 const ROUNDING = 0.5;
 

@@ -10,8 +10,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PlaceTypeSchema } from '@/schemas/enums';
-import { usePlaces } from '../hooks/use-places';
-import { PLACE_TYPE_LABELS } from '../lib/place-types';
+import { usePlaces } from '@/features/places/hooks/use-places';
+import { PLACE_TYPE_LABELS } from '@/features/places/lib/place-types';
 import { columns } from './places-table-columns';
 
 export function PlacesTable() {

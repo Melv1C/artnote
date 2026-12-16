@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { SearchTextSchema } from '../common';
+import { SearchTextSchema } from '@/schemas/common';
 import { coordinate } from './form';
 
 /** What the place form's address search sends: an address or a place name. */
