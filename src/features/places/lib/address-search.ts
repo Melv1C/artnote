@@ -28,14 +28,25 @@ export function toAddressResults(places: NominatimPlace[]) {
 
     const city = address.city ?? address.town ?? address.village ?? address.municipality;
 
-    return {
+    const result: AddressResult = {
       label: display_name,
       latitude: Number(lat),
       longitude: Number(lon),
-      address: street,
-      city,
-      country: address.country,
     };
+
+    if (street) {
+      result.address = street;
+    }
+
+    if (city) {
+      result.city = city;
+    }
+
+    if (address.country) {
+      result.country = address.country;
+    }
+
+    return result;
   });
 }
 
