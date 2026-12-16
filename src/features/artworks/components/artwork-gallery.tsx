@@ -66,14 +66,14 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
               key={attachment.imageId}
               type="button"
               onClick={() => onOpen(i)}
-              className="group relative flex h-full w-full shrink-0 snap-center items-center justify-center px-6 py-8 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-10"
+              className="group relative flex size-full shrink-0 snap-center items-center justify-center px-6 py-8 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-10"
               aria-label={`Agrandir l’image ${i + 1} sur ${images.length}`}
             >
               <Painting
                 image={attachment.image}
                 title={title}
                 priority={i === 0}
-                className="h-full w-full bg-transparent"
+                className="size-full bg-transparent"
                 imgClassName="max-h-stage lg:max-h-full"
               />
             </button>
@@ -113,7 +113,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
       {(images.length > 1 || current?.legend || current?.source) && (
         <figcaption className="space-y-1 px-4 pt-3 text-sm text-muted-foreground sm:px-0">
           {images.length > 1 && (
-            <p className="font-medium tabular-nums text-foreground" aria-live="polite">
+            <p className="font-medium text-foreground tabular-nums" aria-live="polite">
               Image {index + 1} sur {images.length}
             </p>
           )}

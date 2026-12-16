@@ -109,7 +109,7 @@ export function NoticeTextViewer({
             onEscapeKeyDown={() => opened.element.focus()}
           >
             <p className="font-serif text-lg font-medium">{opened.term.label}</p>
-            <p className="mt-1 text-sm leading-relaxed">{opened.term.definition}</p>
+            <p className="mt-1 text-sm/relaxed">{opened.term.definition}</p>
           </PopoverContent>
         </Popover>
       )}

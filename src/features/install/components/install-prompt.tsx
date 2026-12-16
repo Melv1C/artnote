@@ -89,7 +89,7 @@ export function InstallSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="pb-safe gap-0 px-6 pt-8">
+      <SheetContent side="bottom" className="gap-0 px-6 pt-8 pb-safe">
         <div className="flex flex-col items-center text-center">
           <AppIcon className="size-16" />
           <SheetTitle className="mt-4">Emportez ArtNote au musée</SheetTitle>
@@ -183,7 +183,7 @@ export function InstallCard({ className }: { className?: string }) {
       <div className="flex items-start gap-4">
         <AppIcon className="size-12" />
         <div className="min-w-0">
-          <h2 id="install-card-title" className="font-serif text-xl leading-tight font-medium">
+          <h2 id="install-card-title" className="font-serif text-xl/tight font-medium">
             ArtNote, comme une application
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

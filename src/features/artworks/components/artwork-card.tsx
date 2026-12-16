@@ -40,7 +40,7 @@ export function ArtworkCard({ artwork, priority, headingLevel = 2 }: ArtworkCard
       <div className="space-y-1 px-1 pt-4">
         <NewNoticeTag notice={artwork} />
         {artist && <p className="text-sm font-semibold text-foreground">{artist}</p>}
-        <Heading className="work-title text-card-title leading-snug text-foreground decoration-primary/40 decoration-1 underline-offset-4 group-hover:underline">
+        <Heading className="work-title text-card-title/snug text-foreground decoration-primary/40 decoration-1 underline-offset-4 group-hover:underline">
           {title}
         </Heading>
         {dateAndPlace && <p className="text-sm text-muted-foreground">{dateAndPlace}</p>}

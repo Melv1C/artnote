@@ -61,7 +61,7 @@ function PrivacyPage() {
             , un outil de mesure d’audience respectueux de la vie privée, hébergé dans l’Union
             européenne.
           </p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc space-y-2 pl-6">
             <li>
               Umami ne dépose aucun cookie et n’enregistre rien d’autre dans votre navigateur : vous
               n’êtes pas suivi d’une visite à l’autre.
@@ -93,7 +93,7 @@ function PrivacyPage() {
             les {formatDuration(VIEW_DEDUPLICATION_WINDOW_MS)} pour une même notice et une même
             adresse réseau (IP).
           </p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc space-y-2 pl-6">
             <li>
               L’adresse réseau n’est jamais enregistrée telle quelle : seule une empreinte salée, un
               hachage, en est conservée, qui ne permet pas de retrouver directement l’adresse.

@@ -99,7 +99,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Nom *</Label>
           <Input defaultValue={place?.name} required {...field('name')} />
@@ -166,7 +166,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium leading-none">Position *</legend>
+        <legend className="text-sm leading-none font-medium">Position *</legend>
         <p className="text-sm text-muted-foreground">
           Recherchez une adresse, cliquez sur la carte ou faites glisser le repère, ou saisissez la
           latitude et la longitude.

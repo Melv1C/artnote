@@ -32,10 +32,10 @@ function HomePage() {
   useEmailConfirmationToast();
 
   return (
-    <div className="page-width pt-6 pb-6 md:pt-16">
+    <div className="page-width py-6 md:pt-16">
       <section className="grid items-center gap-8 lg:grid-cols-hero lg:gap-16">
         <div className="animate-rise">
-          <h1 className="font-serif text-hero leading-hero font-medium tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="font-serif text-hero/hero font-medium tracking-tight sm:text-6xl/hero lg:text-7xl/hero">
             La peinture dans tout son art
           </h1>
           <p className="mt-4 max-w-xl text-muted-foreground sm:mt-5 sm:text-xl">
@@ -104,7 +104,7 @@ function FeaturedNotice({ artwork }: { artwork: PublicArtwork }) {
             <p className="text-sm font-medium text-primary">Dernière notice</p>
             <NewNoticeTag notice={artwork} />
           </div>
-          <p className="work-title mt-1 text-2xl leading-snug sm:text-3xl">{artwork.title}</p>
+          <p className="work-title mt-1 text-2xl/snug sm:text-3xl/snug">{artwork.title}</p>
           {artistAndDate && <p className="mt-1 text-sm text-muted-foreground">{artistAndDate}</p>}
         </div>
         <span className="mb-1 flex size-11 shrink-0 items-center justify-center rounded-full border bg-card transition-colors group-hover:bg-primary group-hover:text-primary-foreground">

@@ -48,7 +48,7 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
             <span className="truncate">
               {selectedPlace ? placeLabel(selectedPlace) : 'Sélectionner un lieu…'}
             </span>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">
@@ -69,7 +69,7 @@ export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
                   >
                     <Check
                       className={cn(
-                        'mr-2 h-4 w-4',
+                        'mr-2 size-4',
                         selectedPlace?.id === place.id ? 'opacity-100' : 'opacity-0',
                       )}
                     />

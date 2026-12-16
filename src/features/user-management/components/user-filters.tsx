@@ -60,10 +60,10 @@ export function UserFilters({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="gap-2">
-          <Filter className="h-4 w-4" />
+          <Filter className="size-4" />
           Filtres
           {activeCount > 0 && (
-            <Badge variant="secondary" shape="pill" className="ml-1 h-5 w-5 p-0">
+            <Badge variant="secondary" shape="pill" className="ml-1 size-5 p-0">
               {activeCount}
             </Badge>
           )}
@@ -107,7 +107,7 @@ export function UserFilters({
             <DropdownMenuSeparator />
             <div className="p-2">
               <Button variant="ghost" size="sm" onClick={onClear} className="w-full gap-2">
-                <X className="h-4 w-4" />
+                <X className="size-4" />
                 Effacer les filtres
               </Button>
             </div>

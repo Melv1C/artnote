@@ -62,7 +62,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     <article>
       <BackLink />
 
-      <div className="page-width lg:grid lg:grid-cols-notice [&>*]:min-w-0 lg:gap-12 lg:pt-4 xl:gap-16">
+      <div className="page-width *:min-w-0 lg:grid lg:grid-cols-notice lg:gap-12 lg:pt-4 xl:gap-16">
         <GalleryColumn onReopen={images.length > 0 ? () => openViewer(0) : undefined}>
           {galleryRef => (
             <div ref={galleryRef}>
@@ -79,7 +79,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
         <div className="pt-8 lg:pt-2">
           <header className="space-y-3">
             {artist && <p className="text-base font-semibold">{artist}</p>}
-            <h1 className="work-title text-title leading-display tracking-tight sm:text-5xl">
+            <h1 className="work-title text-title/display tracking-tight sm:text-5xl/display">
               {title}
             </h1>
             {creationYear && <p className="text-lg text-muted-foreground">{creationYear}</p>}
@@ -132,7 +132,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
                 <MapPin className="size-4" aria-hidden="true" />
                 Où voir l’œuvre
               </h2>
-              <p className="mt-2 font-serif text-xl leading-snug font-medium">{place.name}</p>
+              <p className="mt-2 font-serif text-xl/snug font-medium">{place.name}</p>
               {(place.address || placeLocality(place)) && (
                 <p className="mt-1 text-sm text-muted-foreground">
                   {[place.address, placeLocality(place)].filter(Boolean).join(', ')}
@@ -269,7 +269,7 @@ function GalleryColumn({
           tabIndex={outOfView ? 0 : -1}
           aria-hidden={!outOfView}
           className={cn(
-            'fixed right-4 bottom-above-tabbar z-30 md:bottom-6 flex h-11 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden',
+            'fixed right-4 bottom-above-tabbar z-30 flex h-11 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:bottom-6 lg:hidden',
             outOfView ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
           )}
         >

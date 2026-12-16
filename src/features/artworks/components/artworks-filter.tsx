@@ -144,7 +144,7 @@ export function ArtworksFilter() {
           <SelectTrigger
             aria-label="Trier les notices"
             shape="pill"
-            className="h-12 w-12 shrink-0 justify-center px-0 max-sm:[&>svg:last-child]:hidden sm:w-60 sm:justify-between sm:px-4 md:h-12"
+            className="size-12 shrink-0 justify-center px-0 sm:w-60 sm:justify-between sm:px-4 md:h-12 max-sm:[&>svg:last-child]:hidden"
           >
             <ArrowDownUp className="size-4" aria-hidden="true" />
             <span className="flex-1 text-left max-sm:sr-only">

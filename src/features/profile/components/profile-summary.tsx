@@ -11,7 +11,7 @@ export function ProfileSummary({ user, showStats }: { user: User; showStats: boo
 
   return (
     <div
-      className={showStats ? 'lg:col-span-1' : 'flex items-center justify-center min-h-page w-full'}
+      className={showStats ? 'lg:col-span-1' : 'flex min-h-page w-full items-center justify-center'}
     >
       <Card className="w-full max-w-sm">
         <CardHeader>

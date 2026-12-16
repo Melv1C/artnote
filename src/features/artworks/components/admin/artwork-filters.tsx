@@ -46,10 +46,10 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" className="gap-2">
-            <Filter className="h-4 w-4" />
+            <Filter className="size-4" />
             Filtres et tri
             {activeCount > 0 && (
-              <Badge variant="secondary" shape="pill" className="ml-1 h-5 w-5 p-0">
+              <Badge variant="secondary" shape="pill" className="ml-1 size-5 p-0">
                 {activeCount}
               </Badge>
             )}
@@ -61,7 +61,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
 
           <div className="space-y-2 p-3">
             <p className="flex items-center gap-2 text-sm font-medium">
-              <SortAsc className="h-3 w-3" />
+              <SortAsc className="size-3" />
               Trier par
             </p>
             <div className="grid grid-cols-1 gap-2">
@@ -105,7 +105,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
 
           <div className="space-y-2 p-3">
             <p className="flex items-center gap-2 text-sm font-medium">
-              <Calendar className="h-3 w-3" />
+              <Calendar className="size-3" />
               Période de création
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -142,7 +142,7 @@ export function ArtworkFilters({ filters, onChange }: ArtworkFiltersProps) {
                   }
                   className="w-full gap-2"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="size-4" />
                   Effacer tous les filtres
                 </Button>
               </div>

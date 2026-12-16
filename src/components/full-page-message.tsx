@@ -20,7 +20,7 @@ export function FullPageMessage({
         <h1 className="font-serif text-3xl font-medium tracking-tight">{title}</h1>
         <p className="mt-3 text-muted-foreground">{children}</p>
         {actions !== undefined && (
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row [&>*]:rounded-full">
+          <div className="mt-8 flex flex-col justify-center gap-3 *:rounded-full sm:flex-row">
             {actions}
           </div>
         )}

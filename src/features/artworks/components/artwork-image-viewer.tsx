@@ -172,7 +172,7 @@ export function ArtworkImageViewer({
 
         <div
           ref={topBar}
-          className="pt-safe px-safe absolute inset-x-0 top-0 z-50 bg-gradient-to-b from-black/70 to-transparent"
+          className="absolute inset-x-0 top-0 z-50 bg-linear-to-b from-black/70 to-transparent pt-safe px-safe"
         >
           <div className="flex h-14 items-center justify-between px-3">
             <p className="work-title truncate pl-1 text-base text-white/90">{title}</p>
@@ -194,7 +194,7 @@ export function ArtworkImageViewer({
 
         <Carousel
           setApi={setApi}
-          className="h-full w-full"
+          className="size-full"
           opts={{ align: 'center', loop: images.length > 1, startIndex }}
         >
           <CarouselContent className="ml-0 h-dvh">
@@ -224,7 +224,7 @@ export function ArtworkImageViewer({
                   }}
                 >
                   {({ zoomIn, zoomOut, resetTransform }) => (
-                    <div className="relative flex h-full w-full flex-col">
+                    <div className="relative flex size-full flex-col">
                       <TransformComponent
                         wrapperStyle={{ width: '100%', height: '100%', touchAction: 'none' }}
                         contentStyle={{

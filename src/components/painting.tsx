@@ -42,7 +42,7 @@ export function Painting({
           fetchPriority={priority === true ? 'high' : 'auto'}
           decoding="async"
           className={cn(
-            'h-auto max-h-full w-auto max-w-full object-contain',
+            'size-auto max-h-full max-w-full object-contain',
             thumbnail ? 'shadow-sm' : 'shadow-painting',
             imgClassName,
           )}

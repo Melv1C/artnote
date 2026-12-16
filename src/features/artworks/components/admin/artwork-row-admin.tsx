@@ -113,7 +113,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
         <Link
           to="/dashboard/artworks/$artworkId/edit"
           params={{ artworkId: id }}
-          className="work-title block text-lg leading-snug break-words outline-none hover:text-primary focus-visible:underline"
+          className="work-title block text-lg/snug wrap-break-word outline-none hover:text-primary focus-visible:underline"
         >
           {title}
         </Link>
@@ -151,7 +151,7 @@ export function ArtworkRowAdmin({ artwork }: { artwork: Artwork }) {
 
       <div
         role="cell"
-        className="hidden text-right text-sm tabular-nums text-muted-foreground @4xl:block"
+        className="hidden text-right text-sm text-muted-foreground tabular-nums @4xl:block"
       >
         {status === ArtworkStatusSchema.enum.DRAFT ? (
           <>

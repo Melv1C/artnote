@@ -38,7 +38,7 @@ function ArtworksPage() {
         </p>
       </header>
 
-      <div className="sticky top-(--header-total) page-bleed z-30 mb-8 bg-background py-3">
+      <div className="sticky top-(--header-total) z-30 page-bleed mb-8 bg-background py-3">
         <ArtworksFilter />
       </div>
 

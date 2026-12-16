@@ -108,7 +108,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
         )}
       >
         <input {...getInputProps()} />
-        <Upload className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+        <Upload className="mx-auto mb-4 size-12 text-muted-foreground" />
         <div className="space-y-2">
           <p className="text-sm font-medium">
             {isDragActive ? 'Déposez les images ici' : 'Glissez-déposez vos images ici'}
@@ -144,14 +144,14 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                         <CardContent className="space-y-3 p-4">
                           <div className="flex items-center gap-4">
                             <div {...draggable.dragHandleProps} className="cursor-grab">
-                              <GripVertical className="h-5 w-5 text-muted-foreground" />
+                              <GripVertical className="size-5 text-muted-foreground" />
                             </div>
 
-                            <div className="relative h-16 w-16 overflow-hidden rounded-md bg-muted">
+                            <div className="relative size-16 overflow-hidden rounded-md bg-muted">
                               <img
                                 src={attachment.image.url}
                                 alt={attachment.image.alt || 'Image'}
-                                className="absolute inset-0 h-full w-full object-cover"
+                                className="absolute inset-0 size-full object-cover"
                                 loading="lazy"
                                 decoding="async"
                               />
@@ -166,9 +166,9 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                                 className="h-8 px-2"
                               >
                                 {attachment.isMain ? (
-                                  <Star className="h-4 w-4 fill-star text-star" />
+                                  <Star className="size-4 fill-star text-star" />
                                 ) : (
-                                  <StarOff className="h-4 w-4" />
+                                  <StarOff className="size-4" />
                                 )}
                                 <span className="ml-1 text-xs">
                                   {attachment.isMain ? 'Principale' : 'Définir comme principale'}
@@ -181,10 +181,10 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
                               variant="ghost-destructive"
                               size="sm"
                               onClick={() => onChange(detachImage(images, attachment.imageId))}
-                              className="h-8 w-8 p-0"
+                              className="size-8 p-0"
                               aria-label={`Retirer l’image ${index + 1}`}
                             >
-                              <X className="h-4 w-4" />
+                              <X className="size-4" />
                             </Button>
                           </div>
 

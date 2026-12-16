@@ -47,7 +47,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
             {selectedArtists.length > 0
               ? plural(selectedArtists.length, 'artiste')
               : 'Sélectionner des artistes…'}
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-full p-0">
@@ -68,7 +68,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
                   >
                     <Check
                       className={cn(
-                        'mr-2 h-4 w-4',
+                        'mr-2 size-4',
                         isSelected(artist.id) ? 'opacity-100' : 'opacity-0',
                       )}
                     />
@@ -92,7 +92,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
                 className="ml-1 h-auto p-0"
                 onClick={() => remove(artist.id)}
               >
-                <X className="h-3 w-3" />
+                <X className="size-3" />
                 <span className="sr-only">Supprimer {artistFullName(artist)}</span>
               </Button>
             </Badge>

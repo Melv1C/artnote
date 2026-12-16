@@ -13,7 +13,7 @@ export function Header() {
 
   return (
     <>
-      <header className="pt-safe sticky top-0 z-40 w-full border-b border-border/60 bg-background">
+      <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background pt-safe">
         <div className="page-width flex h-(--header-height) items-center justify-between gap-4">
           <Logo />
 

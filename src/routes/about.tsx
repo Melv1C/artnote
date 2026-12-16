@@ -89,9 +89,7 @@ function AboutPage() {
                   <p className="text-sm text-muted-foreground">{founder.role}</p>
                 </div>
               </div>
-              <blockquote className="font-serif text-lg leading-relaxed">
-                « {founder.quote} »
-              </blockquote>
+              <blockquote className="font-serif text-lg/relaxed">« {founder.quote} »</blockquote>
               <a
                 href={`mailto:${founder.email}`}
                 className="inline-flex w-fit items-center gap-2 rounded-full py-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
@@ -112,7 +110,7 @@ function AboutPage() {
           <h2 id="mission-heading" className="font-serif text-3xl font-medium tracking-tight">
             Notre mission
           </h2>
-          <div className="mt-5 space-y-4 text-lg leading-relaxed text-wall-foreground">
+          <div className="mt-5 space-y-4 text-lg/relaxed text-wall-foreground">
             <p>
               Notre objectif est de proposer des notices scientifiques complètes et accessibles sur
               des tableaux exposés dans les musées belges. Que vous soyez curieux d’art, amateur

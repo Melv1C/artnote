@@ -62,7 +62,7 @@ export function AvatarUpload({ user }: { user: { name: string; image?: string | 
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
       >
-        <Upload className="mr-2 h-4 w-4" />
+        <Upload className="mr-2 size-4" />
         {isUploading ? 'Envoi…' : 'Changer'}
       </Button>
     </div>

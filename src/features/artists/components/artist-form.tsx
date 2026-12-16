@@ -52,7 +52,7 @@ export function ArtistForm({ artist }: ArtistFormProps) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="firstName">Prénom *</Label>
           <Input defaultValue={artist?.firstName} required {...field('firstName')} />

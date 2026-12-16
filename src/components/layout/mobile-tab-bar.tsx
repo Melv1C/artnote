@@ -11,7 +11,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="pb-safe px-safe fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background px-safe pb-safe md:hidden"
     >
       <ul className="mx-auto flex h-(--tabbar-height) max-w-md">
         {SITE_NAV.map(item => (

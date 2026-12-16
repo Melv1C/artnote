@@ -40,7 +40,7 @@ export function PlaceDetails({ place, onClose, className, ref }: PlaceDetailsPro
       >
         <X className="size-4" aria-hidden="true" />
       </button>
-      <h2 id={headingId} className="pr-8 font-serif text-lg leading-tight font-medium">
+      <h2 id={headingId} className="pr-8 font-serif text-lg/tight font-medium">
         {place.name}
       </h2>
       <p className="mt-0.5 text-sm text-muted-foreground">

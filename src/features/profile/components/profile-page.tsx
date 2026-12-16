@@ -90,7 +90,7 @@ export function ProfilePage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-serif text-4xl font-medium tracking-tight">Mon profil</h1>
-              <p className="text-muted-foreground mt-2">
+              <p className="mt-2 text-muted-foreground">
                 Gérez vos informations personnelles et votre profil public
               </p>
             </div>
@@ -100,8 +100,8 @@ export function ProfilePage() {
         <div
           className={
             canViewDashboard
-              ? 'grid grid-cols-1 lg:grid-cols-3 gap-8'
-              : 'flex items-center justify-center min-h-page'
+              ? 'grid grid-cols-1 gap-8 lg:grid-cols-3'
+              : 'flex min-h-page items-center justify-center'
           }
         >
           <ProfileSummary user={user} showStats={canViewDashboard} />
@@ -128,13 +128,13 @@ export function ProfilePage() {
                             Annuler
                           </Button>
                           <Button type="submit" disabled={isSubmitting || !isDirty}>
-                            <Save className="mr-2 h-4 w-4" />
+                            <Save className="mr-2 size-4" />
                             {isSubmitting ? 'Enregistrement…' : 'Enregistrer'}
                           </Button>
                         </div>
                       ) : (
                         <Button type="button" onClick={() => setIsEditing(true)}>
-                          <UserIcon className="mr-2 h-4 w-4" />
+                          <UserIcon className="mr-2 size-4" />
                           Modifier le profil
                         </Button>
                       )}
@@ -147,19 +147,19 @@ export function ProfilePage() {
                         <div>
                           <Input id="name" {...register('name')} placeholder="Votre nom complet" />
                           {errors.name && (
-                            <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
+                            <p className="mt-1 text-sm text-destructive">{errors.name.message}</p>
                           )}
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50">{user.name}</div>
+                        <div className="rounded-md border bg-muted/50 px-3 py-2">{user.name}</div>
                       )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="email">Adresse email</Label>
-                      <div className="py-2 px-3 border rounded-md bg-muted/50 text-muted-foreground">
+                      <div className="rounded-md border bg-muted/50 px-3 py-2 text-muted-foreground">
                         {user.email}
-                        <span className="text-xs ml-2">(non modifiable)</span>
+                        <span className="ml-2 text-xs">(non modifiable)</span>
                       </div>
                     </div>
 
@@ -182,11 +182,11 @@ export function ProfilePage() {
                             className="min-h-50"
                           />
                           {errors.bio && (
-                            <p className="text-sm text-destructive mt-1">{errors.bio.message}</p>
+                            <p className="mt-1 text-sm text-destructive">{errors.bio.message}</p>
                           )}
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50 min-h-25">
+                        <div className="min-h-25 rounded-md border bg-muted/50 px-3 py-2">
                           {user.bio ? (
                             <RichTextViewer content={user.bio} />
                           ) : (
@@ -213,12 +213,12 @@ export function ProfilePage() {
                               type="url"
                             />
                             {errors.cv && (
-                              <p className="text-sm text-destructive mt-1">{errors.cv.message}</p>
+                              <p className="mt-1 text-sm text-destructive">{errors.cv.message}</p>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <div className="py-2 px-3 border rounded-md bg-muted/50">
+                        <div className="rounded-md border bg-muted/50 px-3 py-2">
                           {
                             // WARNING: check again before it becomes an href: the row may predate the check
                             user.cv && CvLinkSchema.safeParse(user.cv).success ? (
@@ -228,7 +228,7 @@ export function ProfilePage() {
                                 rel="noopener noreferrer"
                                 className="flex items-center text-primary hover:underline"
                               >
-                                <LinkIcon className="mr-2 h-4 w-4" />
+                                <LinkIcon className="mr-2 size-4" />
                                 {user.cv}
                               </a>
                             ) : (

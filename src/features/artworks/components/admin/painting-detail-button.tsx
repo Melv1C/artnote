@@ -214,7 +214,7 @@ function DetailDrawing({
         ))}
       </div>
       <div
-        className="relative mx-auto w-fit cursor-crosshair overflow-hidden touch-none select-none"
+        className="relative mx-auto w-fit cursor-crosshair touch-none overflow-hidden select-none"
         onPointerDown={event => {
           event.preventDefault();
 

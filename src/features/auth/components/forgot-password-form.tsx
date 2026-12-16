@@ -56,7 +56,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <Alert>
-        <MailCheck className="h-4 w-4" />
+        <MailCheck className="size-4" />
         <AlertDescription>
           Si un compte existe pour cette adresse, vous allez recevoir un e-mail.
         </AlertDescription>
@@ -74,7 +74,7 @@ export function ForgotPasswordForm() {
       >
         {error && (
           <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
+            <AlertCircle className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -105,7 +105,7 @@ export function ForgotPasswordForm() {
         <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
           {isLoading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="mr-2 size-4 animate-spin" />
               Envoi…
             </>
           ) : (

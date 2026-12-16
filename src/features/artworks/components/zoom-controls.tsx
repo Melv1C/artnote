@@ -41,7 +41,7 @@ export function ZoomControls({
   resetTransform: () => unknown;
 }) {
   return (
-    <div className="pb-safe absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent pt-10">
+    <div className="absolute inset-x-0 bottom-0 flex justify-center bg-linear-to-t from-black/70 to-transparent pt-10 pb-safe">
       <div className="mb-4 flex gap-1 rounded-full bg-white/10 p-1 backdrop-blur-md">
         <ZoomButton
           label="Dézoomer"

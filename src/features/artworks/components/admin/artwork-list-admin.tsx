@@ -72,7 +72,7 @@ export function ArtworkListAdmin(props: { artworks: ReturnType<typeof fetchMyArt
                 )}
               >
                 {view.label}
-                <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
               </button>
             );
           })}
