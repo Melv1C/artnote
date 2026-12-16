@@ -71,6 +71,10 @@ export const PACKAGE_RULES: Rules = {
     'web-api-no-leaked-resize-observer',
     'web-api-no-leaked-timeout',
   ]),
+  'better-tailwindcss/no-unknown-classes': [
+    'error',
+    { ignore: ['^work-title$', '^reading(-sm)?$', '^no-scrollbar$'] },
+  ],
   'shadcn/no-restyle': ['error', { allow: ['layout', 'spacing'] }],
   'prisma/no-unsafe': 'error',
 };
