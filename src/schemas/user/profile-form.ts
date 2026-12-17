@@ -3,7 +3,7 @@ import { z } from '@/lib/zod';
 /** A CV link: https only, so it can be rendered as a link (no `javascript:` hrefs). */
 export const CvLinkSchema = z.url({
   protocol: /^https$/u,
-  message: 'Le lien doit être une URL https',
+  error: 'Le lien doit être une URL https',
 });
 
 export const UserProfileFormSchema = z.object({
