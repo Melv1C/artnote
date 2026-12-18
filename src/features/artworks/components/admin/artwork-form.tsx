@@ -3,6 +3,7 @@ import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -37,7 +38,6 @@ import { ArtworkStatusSchema } from '@/schemas/enums';
 import { ArtistSelector } from './artist-selector';
 import { OptionalTextField, FormSection } from './form-fields';
 import { ImageUpload } from './image-upload';
-import { NoticeTextEditor } from './notice-text-editor';
 import { PlaceSelector } from './place-selector';
 
 /** The notice editor; without `artwork`, it creates a new notice. */

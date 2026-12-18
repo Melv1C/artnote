@@ -2,7 +2,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { Extension } from '@tiptap/react';
 
-import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
+import { PaintingDetailMark } from '@/components/notice-text/notice-marks';
 import type { Image } from '@/schemas/image/image';
 
 export type DetailImage = Pick<Image, 'id' | 'url' | 'alt'>;

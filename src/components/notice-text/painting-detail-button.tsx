@@ -2,6 +2,7 @@ import { type Editor, useEditorState } from '@tiptap/react';
 import { Pencil, Trash2, ZoomIn } from 'lucide-react';
 import { type PointerEvent, useEffect, useState } from 'react';
 
+import { PaintingDetailMark } from '@/components/notice-text/notice-marks';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,7 +18,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PaintingDetailMark } from '@/features/artworks/components/notice-marks';
 import {
   type DetailRegion,
   drawnRegion,
