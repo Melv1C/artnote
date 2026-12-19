@@ -47,7 +47,7 @@ test('an item links to its notice while readers can open it, and the notice to i
 
   await page.getByRole('button', { name: 'La toile exposée', exact: true }).click();
 
-  await page.getByRole('button', { name: 'Choisir une notice…' }).click();
+  await page.getByRole('button', { name: 'Notice liée : Choisir une notice…' }).click();
 
   await page.getByPlaceholder('Rechercher une notice…').fill(notice.title);
 

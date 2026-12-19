@@ -24,6 +24,7 @@ interface NoticeFieldProps {
 
 /** The notice an item links to: pick one of the published notices, or remove the link. */
 export function NoticeField({ notice, onChange }: NoticeFieldProps) {
+  const label = notice?.title ?? 'Choisir une notice…';
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const { data: notices = [], isLoading } = useNoticeOptions(useDebounce(search));
@@ -34,8 +35,13 @@ export function NoticeField({ notice, onChange }: NoticeFieldProps) {
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <FormControl>
-            <Button type="button" variant="field" className="w-full justify-between">
-              <span className="truncate">{notice?.title ?? 'Choisir une notice…'}</span>
+            <Button
+              type="button"
+              variant="field"
+              className="w-full justify-between"
+              aria-label={`Notice liée : ${label}`}
+            >
+              <span className="truncate">{label}</span>
               <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
             </Button>
           </FormControl>
