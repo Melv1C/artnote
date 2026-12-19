@@ -21,9 +21,10 @@ export const PlaceSchema = z.object({
 /** A place as public pages show it: no audit columns. */
 export const PublicPlaceSchema = PlaceSchema.omit({ createdById: true, updatedById: true });
 
-/** A place with its number of notices, every writer's (dashboard). */
+/** A place with its number of notices and of exhibition items, every writer's (dashboard). */
 export const PlaceWithRelationsSchema = PlaceSchema.extend({
   noticeCount: z.number().int(),
+  exhibitionItemCount: z.number().int(),
 });
 
 export type Place = z.infer<typeof PlaceSchema>;

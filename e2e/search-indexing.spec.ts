@@ -1,4 +1,4 @@
-import { expect, notices, test } from './fixtures';
+import { expect, notices, test, users } from './fixtures';
 
 test.describe('outside production, search engines', () => {
   test('are told not to index a page', async ({ page }) => {
@@ -25,6 +25,27 @@ test('the sitemap lists published notices and not drafts', async ({ request }) =
 
   expect(xml).toContain(`/artworks/${notices.icarus.id}/paysage-avec-la-chute-d-icare</loc>`);
   expect(xml).not.toContain(notices.empire.id);
+});
+
+test('the sitemap lists published exhibitions and not drafts', async ({ request, db }) => {
+  const writerId = users.admin.id;
+
+  const published = await db.exhibition.create({
+    data: { title: 'Publiée', status: 'PUBLISHED', publishedAt: new Date(), writerId },
+  });
+
+  const draft = await db.exhibition.create({
+    data: { title: 'Dépubliée', status: 'DRAFT', publishedAt: new Date(), writerId },
+  });
+
+  const response = await request.get('/sitemap.xml');
+
+  const xml = await response.text();
+
+  expect(xml).toContain(`/expositions/${published.id}</loc>`);
+  expect(xml).not.toContain(draft.id);
+
+  await db.exhibition.deleteMany({ where: { id: { in: [published.id, draft.id] } } });
 });
 
 test('a notice page describes itself with its own text', async ({ page }) => {

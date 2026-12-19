@@ -29,7 +29,7 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
       prisma.place.count({ where }),
       prisma.place.findMany({
         where,
-        include: { _count: { select: { artworks: true } } },
+        include: { _count: { select: { artworks: true, exhibitionItems: true } } },
         orderBy: { createdAt: 'desc' },
         ...pageWindow(filters.page, filters.limit),
       }),
@@ -37,7 +37,12 @@ export const fetchPlaces = createServerFn({ method: 'GET' })
 
     return {
       places: PlaceWithRelationsSchema.array().parse(
-        places.map(place => Object.assign(place, { noticeCount: place._count.artworks })),
+        places.map(place =>
+          Object.assign(place, {
+            noticeCount: place._count.artworks,
+            exhibitionItemCount: place._count.exhibitionItems,
+          }),
+        ),
       ),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };

@@ -32,3 +32,15 @@ export const pageMeta = (title: string, description: string) => [
   { property: 'og:title', content: title },
   { property: 'og:description', content: description },
 ];
+
+/** The site's origin, from the root route's loader data, for a page's `head`. */
+export function siteUrlOf(matches: { loaderData?: unknown }[]) {
+  const root = matches[0]?.loaderData;
+
+  return typeof root === 'object' &&
+    root !== null &&
+    'siteUrl' in root &&
+    typeof root.siteUrl === 'string'
+    ? root.siteUrl
+    : '';
+}

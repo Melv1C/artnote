@@ -1,4 +1,4 @@
-import { Upload } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 import { type ChangeEvent, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -7,13 +7,15 @@ import { runMutation } from '@/lib/run-mutation';
 import type { Image } from '@/schemas/image/image';
 import { IMAGE_FORMAT_NAMES, IMAGE_FORMATS, MAX_IMAGE_MEGABYTES } from '@/schemas/image/limits';
 
-/** An item's image or the exhibition's cover: upload one, or replace it. */
+/** An item's image or the exhibition's cover: upload one, replace it, or remove it. */
 export function ImageField({
   image,
+  removeLabel,
   onChange,
 }: {
   image: Image | null;
-  onChange: (image: Image) => void;
+  removeLabel: string;
+  onChange: (image: Image | null) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -64,6 +66,18 @@ export function ImageField({
           <Upload />
           {image ? 'Remplacer l’image' : 'Choisir une image'}
         </Button>
+        {image && (
+          <Button
+            type="button"
+            variant="ghost-destructive"
+            size="sm"
+            onClick={() => onChange(null)}
+            disabled={isUploading}
+          >
+            <X />
+            {removeLabel}
+          </Button>
+        )}
         <p className="text-xs text-muted-foreground">
           {IMAGE_FORMAT_NAMES} jusqu’à {MAX_IMAGE_MEGABYTES} Mo
         </p>

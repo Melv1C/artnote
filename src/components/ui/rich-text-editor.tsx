@@ -28,7 +28,7 @@ import {
   Undo,
   Unlink,
 } from 'lucide-react';
-import { Fragment, type MouseEvent, type ReactNode, useEffect } from 'react';
+import { Fragment, type ReactNode, useEffect, useId } from 'react';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
 
 import { Button } from '@/components/ui/button';
@@ -73,7 +73,10 @@ const headingsClass =
 export const richTextLinkClass =
   'text-primary hover:text-primary/80 underline underline-offset-2 decoration-primary/50';
 
-function editorExtensions(extensions: readonly AnyExtension[]): AnyExtension[] {
+function editorExtensions(
+  extensions: readonly AnyExtension[],
+  footnotes: AnyExtension[] = [Footnote, FootnoteReference],
+): AnyExtension[] {
   return [
     StarterKit.configure({
       // tiptap-footnotes needs a document that ends with the footnotes, added below
@@ -98,8 +101,7 @@ function editorExtensions(extensions: readonly AnyExtension[]): AnyExtension[] {
     TextAlign.configure({ types: ['heading', 'paragraph'] }),
     Document.extend({ content: 'block+ footnotes?' }),
     Footnotes,
-    Footnote,
-    FootnoteReference,
+    ...footnotes,
     ...extensions,
   ];
 }
@@ -480,16 +482,17 @@ export function RichTextViewer({
   variant?: keyof typeof VIEWER_VARIANTS;
   className?: string;
 }) {
+  const id = useId();
   const className = cn(VIEWER_VARIANTS[variant], callerClassName);
   const html = content ? shortenAddressLinks(content) : '';
   const editor = useEditor(
     {
-      extensions: editorExtensions(extensions),
+      extensions: editorExtensions(extensions, pageFootnotes(id)),
       content: html,
       immediatelyRender: false,
       editable: false,
     },
-    [extensions],
+    [extensions, id],
   );
   useEditorValue(editor, html);
 
@@ -508,7 +511,7 @@ export function RichTextViewer({
   }
 
   return (
-    <div className={cn('wrap-anywhere', className)} onClick={showFootnote}>
+    <div className={cn('wrap-anywhere', className)}>
       <EditorContent editor={editor} className={headingsClass} />
     </div>
   );
@@ -516,12 +519,35 @@ export function RichTextViewer({
 
 const NO_EXTENSIONS: readonly AnyExtension[] = [];
 
-/** Every text numbers its footnotes from 1, so a page can hold several `#fn:1`: go to this text's. */
-function showFootnote(event: MouseEvent<HTMLElement>) {
-  const href = (event.target as Element).closest('a.footnote-ref')?.getAttribute('href');
-  const footnote = href && event.currentTarget.querySelector(`[id="${href.slice(1)}"]`);
-  // The browser's own jump is right, and Back then returns to the reference
-  if (!footnote || footnote === document.getElementById(footnote.id)) return;
-  event.preventDefault();
-  footnote.scrollIntoView();
-}
+/**
+ * Every text numbers its footnotes from 1, so a page can hold several `#fn:1`. `textId` makes the
+ * anchors of one text its own: the browser then jumps to the right footnote, and Back returns.
+ */
+const pageFootnotes = (textId: string) => [
+  Footnote.extend({
+    renderHTML: ({ HTMLAttributes }) => [
+      'li',
+      { ...HTMLAttributes, id: `${textId}${HTMLAttributes.id}` },
+      0,
+    ],
+  }),
+  FootnoteReference.extend({
+    renderHTML: ({ node, HTMLAttributes }) => {
+      const number = node.attrs.referenceNumber;
+      return [
+        'sup',
+        { id: `${textId}fnref:${number}` },
+        [
+          'a',
+          {
+            ...HTMLAttributes,
+            class: 'footnote-ref',
+            href: `#${textId}fn:${number}`,
+            'data-reference-number': number,
+          },
+          number ?? '',
+        ],
+      ];
+    },
+  }),
+];

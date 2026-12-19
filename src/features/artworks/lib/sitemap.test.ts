@@ -3,12 +3,16 @@ import { describe, expect, it } from 'vite-plus/test';
 import { sitemapXml } from './sitemap';
 
 describe(sitemapXml, () => {
-  const xml = sitemapXml('https://artnote.melvyn.be', [
+  const notices = [
     {
       id: 'n1',
       title: 'Paysage avec la chute d’Icare',
       updatedAt: new Date('2026-03-04T10:00:00Z'),
     },
+  ];
+
+  const xml = sitemapXml('https://artnote.melvyn.be', notices, [
+    { id: 'e1', updatedAt: new Date('2026-05-06T10:00:00Z') },
   ]);
 
   it('lists the public pages', () => {
@@ -20,6 +24,12 @@ describe(sitemapXml, () => {
   it('lists each notice at its public URL with when it last changed', () => {
     expect(xml).toContain(
       '<url><loc>https://artnote.melvyn.be/artworks/n1/paysage-avec-la-chute-d-icare</loc><lastmod>2026-03-04T10:00:00.000Z</lastmod></url>',
+    );
+  });
+
+  it('lists each exhibition with when it last changed', () => {
+    expect(xml).toContain(
+      '<url><loc>https://artnote.melvyn.be/expositions/e1</loc><lastmod>2026-05-06T10:00:00.000Z</lastmod></url>',
     );
   });
 

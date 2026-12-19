@@ -4,8 +4,9 @@ import { createServerFn } from '@tanstack/react-start';
 import { notifySubscribers } from '@/features/notifications/actions/notify-subscribers';
 import { isNewPublication } from '@/features/notifications/lib/notice-notification';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { orNotFound } from '@/lib/db/errors';
 import { prisma } from '@/lib/db/prisma';
-import { emptyToNull } from '@/schemas/common';
+import { emptyToNull, IdSchema } from '@/schemas/common';
 import {
   ExhibitionFormSchema,
   UpdateExhibitionSchema,
@@ -24,6 +25,8 @@ const toExhibitionData = (form: ExhibitionForm) => ({
 const toItemRows = (items: ExhibitionForm['items']) =>
   items.map(({ image, artwork, place, artists, ...item }, sortOrder) => ({
     ...item,
+    legend: image && item.legend,
+    source: image && item.source,
     sortOrder,
     imageId: image?.id,
     artworkId: artwork?.id,
@@ -72,4 +75,11 @@ export const updateExhibition = createServerFn({ method: 'POST' })
     if (isNewPublication(current.publishedAt, publishedAt)) {
       void notifySubscribers('exhibition', id);
     }
+  });
+
+export const deleteExhibition = createServerFn({ method: 'POST' })
+  .middleware([dashboardAccessMiddleware])
+  .validator(IdSchema)
+  .handler(async ({ data: id, context: { user } }) => {
+    await orNotFound(prisma.exhibition.delete({ where: { id, writerId: user.id } }));
   });

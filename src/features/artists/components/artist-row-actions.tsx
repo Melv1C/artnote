@@ -4,7 +4,8 @@ import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/r
 import { deleteArtist } from '@/features/artists/actions/artist-mutations';
 import { artistKeys } from '@/features/artists/hooks/use-artists';
 import { artistFullName } from '@/features/artists/lib/artist-name';
-import { isPlural, plural } from '@/lib/text/plural';
+import { contentUsage } from '@/lib/text/content-usage';
+import { isPlural } from '@/lib/text/plural';
 import type { ArtistWithRelations } from '@/schemas/artist/artist';
 
 export function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
@@ -17,7 +18,7 @@ export function ArtistRowActions({ artist }: { artist: ArtistWithRelations }) {
       />
       <DeleteMenuItem
         title={`Supprimer ${artistFullName(artist)} ?`}
-        consequence={`Cet artiste est crédité dans ${plural(artist.artworks.length, 'notice')}, qui ${isPlural(artist.artworks.length) ? 'perdront' : 'perdra'} ce crédit.`}
+        consequence={`Cet artiste est crédité dans ${contentUsage(artist.artworks.length, artist.exhibitionItemCount)}, qui ${isPlural(artist.artworks.length + artist.exhibitionItemCount) ? 'perdront' : 'perdra'} ce crédit.`}
         onDelete={async () => {
           await deleteArtist({ data: artist.id });
 
