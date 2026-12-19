@@ -10,7 +10,6 @@ import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import type { Image } from '@/schemas/image/image';
 
 import { ImageField } from './image-field';
-import { NoticeField } from './notice-field';
 
 const CREDITS = [
   { name: 'legend', label: 'Légende' },
@@ -95,11 +94,6 @@ export function ItemFields({ index }: { index: number }) {
             <FormMessage />
           </FormItem>
         )}
-      />
-      <FormField
-        control={control}
-        name={`items.${index}.artwork`}
-        render={({ field }) => <NoticeField notice={field.value} onChange={field.onChange} />}
       />
       <FormField
         control={control}

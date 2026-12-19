@@ -4,8 +4,6 @@ import { use, useDeferredValue, useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import type { ArtworksSearch } from '@/features/artworks/lib/artwork-search';
-import { fromList } from '@/features/artworks/lib/neighbours';
 import type { PageInfo } from '@/lib/db/pagination';
 import { plural } from '@/lib/text/plural';
 
@@ -15,15 +13,10 @@ interface ArtworksListProps {
   resultsPromise: ReturnType<typeof fetchFilteredArtworks>;
   /** Whether a search narrowed the list, to word the empty state */
   isFiltered: boolean;
-  search: ArtworksSearch;
 }
 
-export function ArtworksList({ resultsPromise, isFiltered, search }: ArtworksListProps) {
-  const current = useMemo(
-    () => ({ resultsPromise, isFiltered, search }),
-    [resultsPromise, isFiltered, search],
-  );
-
+export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) {
+  const current = useMemo(() => ({ resultsPromise, isFiltered }), [resultsPromise, isFiltered]);
   const deferred = useDeferredValue(current);
   const { artworks, pagination } = use(deferred.resultsPromise);
   const isUpdating = deferred.resultsPromise !== resultsPromise;
@@ -43,7 +36,7 @@ export function ArtworksList({ resultsPromise, isFiltered, search }: ArtworksLis
             <p className="mb-6 text-sm text-muted-foreground" aria-hidden="true">
               {count}
             </p>
-            <ArtworkGrid artworks={artworks} search={fromList(deferred.search)} />
+            <ArtworkGrid artworks={artworks} />
             <Pager {...pagination} />
           </>
         )}

@@ -43,7 +43,7 @@ function ExhibitionMenu({ exhibition: { id, title } }: { exhibition: OwnExhibiti
       />
       <DeleteMenuItem
         title={`Supprimer « ${title} » ?`}
-        consequence="L’exposition et ses textes seront supprimés. Les notices et les lieux liés restent."
+        consequence="L’exposition et ses textes seront supprimés. Les lieux liés restent."
         confirmLabel="Supprimer l’exposition"
         onDelete={async () => {
           await deleteExhibition({ data: id });

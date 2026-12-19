@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router';
-import { ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
+import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
+import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { ImageViewer } from '@/components/image-viewer/image-viewer';
@@ -15,8 +15,6 @@ import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
 import { WebLinkSchema } from '@/schemas/common';
 
 import { ArtworkGallery } from './artwork-gallery';
-import { BackLink, type ExhibitionItemLink } from './back-link';
-import { NoticeExhibitions } from './notice-exhibitions';
 import { ShareButton } from './share-button';
 
 interface ArtworkDetailProps {
@@ -25,23 +23,13 @@ interface ArtworkDetailProps {
   preview?: boolean;
   /** Beside the share button: the reader's own action on the notice */
   saveButton?: React.ReactNode;
-  /** The exhibition item the reader came from, to go back to it */
-  exhibitionItem?: ExhibitionItemLink;
-  /** At the end: the links to the previous and next notices */
-  neighbours?: React.ReactNode;
 }
 
 /**
  * A notice as readers see it. On a phone: the painting on its wall, then its cartel, the notice
  * and where to see the work. On a wide screen the painting stays in view beside the text.
  */
-export function ArtworkDetail({
-  artwork,
-  preview,
-  saveButton,
-  exhibitionItem,
-  neighbours,
-}: ArtworkDetailProps) {
+export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailProps) {
   const {
     title,
     creationYear,
@@ -53,7 +41,6 @@ export function ArtworkDetail({
     place,
     artists,
     terms,
-    exhibitionItems: exhibitions,
   } = artwork;
 
   const images = galleryOrder(artwork.images);
@@ -75,7 +62,7 @@ export function ArtworkDetail({
 
   return (
     <article>
-      <BackLink exhibitionItem={exhibitionItem} />
+      <BackLink />
 
       <div className="page-width *:min-w-0 lg:grid lg:grid-cols-notice lg:gap-12 lg:pt-4 xl:gap-16">
         <GalleryColumn onReopen={images.length > 0 ? () => openViewer(0) : undefined}>
@@ -180,8 +167,6 @@ export function ArtworkDetail({
             </section>
           )}
 
-          <NoticeExhibitions exhibitions={exhibitions} />
-
           {sources && (
             <section aria-labelledby="sources-heading" className="mt-10">
               <h2 id="sources-heading" className="font-serif text-xl font-medium">
@@ -198,8 +183,6 @@ export function ArtworkDetail({
               <span className="block text-base font-medium text-foreground">{writer.name}</span>
             </p>
           </footer>
-
-          {neighbours}
         </div>
       </div>
 
@@ -226,6 +209,30 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 function isWebLink(url: string | null): url is string {
   return WebLinkSchema.safeParse(url).success;
+}
+
+function BackLink() {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+
+  const className =
+    'inline-flex h-11 items-center gap-1.5 rounded-full pr-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+  return (
+    <div className="page-width">
+      {canGoBack ? (
+        <button type="button" onClick={() => router.history.back()} className={className}>
+          <ArrowLeft className="size-4" />
+          Retour
+        </button>
+      ) : (
+        <Link to="/artworks" className={className}>
+          <ArrowLeft className="size-4" />
+          Toutes les notices
+        </Link>
+      )}
+    </div>
+  );
 }
 
 function GalleryColumn({

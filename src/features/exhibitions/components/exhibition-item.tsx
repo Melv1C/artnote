@@ -1,14 +1,11 @@
-import { Link } from '@tanstack/react-router';
-import { BookOpen, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 
 import { ImageCredits } from '@/components/image-credits';
 import { ImageViewer } from '@/components/image-viewer/image-viewer';
 import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
 import { Painting } from '@/components/painting';
-import { Button } from '@/components/ui/button';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
-import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { placeLocality } from '@/features/places/lib/place-display';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
@@ -58,18 +55,6 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
           imageIds={images.map(({ id }) => id)}
           onOpenDetail={detail => setViewer({ open: true, detail })}
         />
-      )}
-      {item.artwork && (
-        <Button asChild size="sm" variant="outline" shape="pill">
-          <Link
-            to="/artworks/$artworkId/$slug"
-            params={noticeParams(item.artwork)}
-            search={{ item: item.id }}
-          >
-            <BookOpen />
-            Lire la notice
-          </Link>
-        </Button>
       )}
       <ImageViewer
         title={item.title}

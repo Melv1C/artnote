@@ -151,17 +151,16 @@ model Artwork {
   viewCount    Int       @default(0)
   lastViewedAt DateTime?
 
-  writerId        String
-  writer          User             @relation(fields: [writerId], references: [id])
-  placeId         String?
-  place           Place?           @relation(fields: [placeId], references: [id])
-  artists         ArtworkArtist[]
-  images          ArtworkImage[]
-  viewRecords     ViewRecord[]
-  savedBy         SavedArtwork[]
-  openings        NoticeOpening[]
-  terms           ArtworkTerm[]
-  exhibitionItems ExhibitionItem[]
+  writerId    String
+  writer      User            @relation(fields: [writerId], references: [id])
+  placeId     String?
+  place       Place?          @relation(fields: [placeId], references: [id])
+  artists     ArtworkArtist[]
+  images      ArtworkImage[]
+  viewRecords ViewRecord[]
+  savedBy     SavedArtwork[]
+  openings    NoticeOpening[]
+  terms       ArtworkTerm[]
 
   @@index([status, publishedAt])
   @@index([writerId])
@@ -337,19 +336,15 @@ model ExhibitionItem {
   imageId      String?
   legend       String?
   source       String?
-  // Its notice, when it has one. Readers see the link only while the notice is published
-  artworkId    String?
   placeId      String?
 
   exhibition Exhibition             @relation(fields: [exhibitionId], references: [id], onDelete: Cascade)
   image      Image?                 @relation(fields: [imageId], references: [id])
-  artwork    Artwork?               @relation(fields: [artworkId], references: [id])
   place      Place?                 @relation(fields: [placeId], references: [id])
   artists    ExhibitionItemArtist[]
 
   @@index([exhibitionId])
   @@index([imageId])
-  @@index([artworkId])
   @@index([placeId])
   @@map("exhibition_item")
 }
