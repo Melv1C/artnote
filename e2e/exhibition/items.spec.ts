@@ -51,6 +51,8 @@ test('a writer adds and reorders items, and readers see them in that order', asy
 
   await page.keyboard.press('Escape');
 
+  await expect(first.getByRole('button', { name: '1 artiste' })).toBeFocused();
+
   await first.getByRole('button', { name: 'Sélectionner un lieu…' }).click();
 
   await page.getByRole('option', { name: groeninge.name }).click();
@@ -192,4 +194,76 @@ test('the published list does not send the exhibitions’ texts', async ({ page,
   } finally {
     await db.exhibition.delete({ where: { id: exhibition.id } });
   }
+});
+
+test('a writer removes an item’s image, and its legend and source go with it', async ({
+  page,
+  browser,
+  signIn,
+  db,
+}) => {
+  const { id } = await db.exhibition.create({
+    data: {
+      title: `Exposition sans image ${Date.now()}`,
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      writerId: users.admin.id,
+      items: {
+        create: {
+          id: crypto.randomUUID(),
+          sortOrder: 0,
+          title: 'La toile retirée',
+          legend: '<p>Une légende</p>',
+          source: '<p>Une source</p>',
+          image: { create: { url: 'https://example.com/toile-retiree.png' } },
+        },
+      },
+    },
+  });
+
+  await signIn('admin');
+
+  await page.goto(`/dashboard/expositions/${id}`);
+
+  await page.getByRole('button', { name: 'La toile retirée', exact: true }).click();
+
+  const first = item(page, 1);
+  const legend = first.getByRole('textbox', { name: 'Légende de l’œuvre 1' });
+  const source = first.getByRole('textbox', { name: 'Source de l’œuvre 1' });
+
+  await expect(legend).toHaveText('Une légende');
+
+  await expect(source).toHaveText('Une source');
+
+  await first.getByRole('button', { name: 'Retirer l’image' }).click();
+
+  await expect(first.getByRole('button', { name: 'Choisir une image' })).toBeVisible();
+
+  await expect(legend).toHaveCount(0);
+
+  await expect(source).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+
+  await expect(page.getByText('Exposition modifiée')).toBeVisible();
+
+  const saved = await db.exhibitionItem.findFirstOrThrow({ where: { exhibitionId: id } });
+
+  expect(saved).toMatchObject({ imageId: null, legend: null, source: null });
+
+  const reader = await browser.newPage();
+
+  await reader.goto(`/expositions/${id}`);
+
+  const section = reader.getByRole('region', { name: 'La toile retirée' });
+
+  await expect(section).toBeVisible();
+
+  await expect(section.getByRole('img')).toHaveCount(0);
+
+  await reader.close();
+
+  await db.exhibition.delete({ where: { id } });
+
+  await db.image.deleteMany({ where: { url: 'https://example.com/toile-retiree.png' } });
 });

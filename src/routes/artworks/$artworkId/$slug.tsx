@@ -14,7 +14,7 @@ import { noticeParams, noticePath } from '@/features/artworks/lib/notice-slug';
 import { visualArtworkJsonLd } from '@/features/artworks/lib/structured-data';
 import { useMarkNoticeOpened } from '@/features/new-notices/hooks/use-new-notices';
 import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
-import { ogImageMeta, pageMeta } from '@/lib/seo';
+import { ogImageMeta, pageMeta, siteUrlOf } from '@/lib/seo';
 import { DEFAULT_OG_IMAGE, pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/artworks/$artworkId/$slug')({
@@ -47,16 +47,7 @@ export const Route = createFileRoute('/artworks/$artworkId/$slug')({
 
     const { artwork } = loaderData;
 
-    const root: unknown = matches[0]?.loaderData;
-
-    const siteUrl =
-      typeof root === 'object' &&
-      root !== null &&
-      'siteUrl' in root &&
-      typeof root.siteUrl === 'string'
-        ? root.siteUrl
-        : '';
-
+    const siteUrl = siteUrlOf(matches);
     const artists = artistNames(artwork.artists);
     const url = new URL(noticePath(artwork), siteUrl);
     const image = mainImage(artwork.images)?.image;

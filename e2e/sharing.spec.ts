@@ -54,3 +54,63 @@ test('a shared notice carries its title, description and image, without the defa
     await db.image.delete({ where: { id: image.id } });
   }
 });
+
+test('a shared exhibition carries its title, its introduction and its cover, else its first image, else the site’s', async ({
+  browser,
+  db,
+}) => {
+  const exhibition = await db.exhibition.create({
+    data: {
+      title: `Exposition partagée ${Date.now()}`,
+      startText: '<h2>Prologue</h2><p>Une introduction à partager.</p>',
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      writer: { connect: { id: users.admin.id } },
+      cover: { create: { url: 'https://example.com/couverture.jpg' } },
+      items: {
+        create: {
+          id: crypto.randomUUID(),
+          sortOrder: 0,
+          title: 'Une toile',
+          image: { create: { url: 'https://example.com/toile.jpg' } },
+        },
+      },
+    },
+  });
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+
+  const page = await context.newPage();
+
+  const meta = (property: string) => page.locator(`meta[property="${property}"]`).last();
+
+  const path = `/expositions/${exhibition.id}`;
+
+  await page.goto(path);
+
+  await expect(meta('og:title')).toHaveAttribute('content', `ArtNote - ${exhibition.title}`);
+
+  await expect(meta('og:description')).toHaveAttribute('content', 'Une introduction à partager.');
+
+  await expect(meta('og:image')).toHaveAttribute('content', 'https://example.com/couverture.jpg');
+
+  await db.exhibition.update({ where: { id: exhibition.id }, data: { coverId: null } });
+
+  await page.goto(path);
+
+  await expect(meta('og:image')).toHaveAttribute('content', 'https://example.com/toile.jpg');
+
+  await db.exhibitionItem.deleteMany({ where: { exhibitionId: exhibition.id } });
+
+  await page.goto(path);
+
+  await expect(meta('og:image')).toHaveAttribute('content', /\/og-image\.png$/u);
+
+  await context.close();
+
+  await db.exhibition.delete({ where: { id: exhibition.id } });
+
+  await db.image.deleteMany({
+    where: { url: { in: ['https://example.com/couverture.jpg', 'https://example.com/toile.jpg'] } },
+  });
+});

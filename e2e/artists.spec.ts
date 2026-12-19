@@ -1,4 +1,4 @@
-import { artists, expect, test } from './fixtures';
+import { artists, expect, test, users } from './fixtures';
 
 test('a writer gives an artist dates as the sources state them', async ({ page, signIn }) => {
   const lastName = `Patinir ${Date.now()}`;
@@ -110,4 +110,48 @@ test('a writer sees how many notices credit an artist before deleting it', async
   await expect(
     page.getByText('Cet artiste est crédité dans 1 notice, qui perdra ce crédit.'),
   ).toBeVisible();
+});
+
+test('a writer sees the exhibition items that use an artist before deleting it', async ({
+  page,
+  signIn,
+  db,
+}) => {
+  const { vanEyck } = artists;
+
+  const exhibition = await db.exhibition.create({
+    data: {
+      title: 'Exposition en cours',
+      status: 'DRAFT',
+      writerId: users.admin.id,
+      items: {
+        create: ['Une toile', 'Une autre toile'].map((title, sortOrder) => ({
+          id: crypto.randomUUID(),
+          sortOrder,
+          title,
+          artists: { create: { artistId: vanEyck.id } },
+        })),
+      },
+    },
+  });
+
+  await signIn('admin');
+
+  await page.goto('/dashboard/artists');
+
+  await page
+    .getByRole('row')
+    .filter({ hasText: vanEyck.lastName })
+    .getByRole('button', { name: 'Plus d’actions' })
+    .click();
+
+  await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+
+  await expect(
+    page.getByText(
+      'Cet artiste est crédité dans 1 notice et 2 œuvres d’exposition, qui perdront ce crédit.',
+    ),
+  ).toBeVisible();
+
+  await db.exhibition.delete({ where: { id: exhibition.id } });
 });

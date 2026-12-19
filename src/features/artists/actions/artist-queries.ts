@@ -12,6 +12,7 @@ import { IdSchema } from '@/schemas/common';
 
 const artistInclude = {
   artworks: { select: { artwork: { select: { id: true, title: true } } } },
+  _count: { select: { exhibitionItems: true } },
 } satisfies Prisma.ArtistInclude;
 
 export const fetchArtists = createServerFn({ method: 'GET' })
@@ -37,7 +38,11 @@ export const fetchArtists = createServerFn({ method: 'GET' })
     ]);
 
     return {
-      artists: ArtistWithRelationsSchema.array().parse(artists),
+      artists: ArtistWithRelationsSchema.array().parse(
+        artists.map(artist =>
+          Object.assign(artist, { exhibitionItemCount: artist._count.exhibitionItems }),
+        ),
+      ),
       pagination: paginate(filters.page, filters.limit, totalCount),
     };
   });

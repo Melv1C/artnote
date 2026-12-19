@@ -24,11 +24,11 @@ export function ItemFields({ index }: { index: number }) {
   const id = getValues(`items.${index}.id`);
 
   // WARNING: an upload can end after the writer moved or removed the item, so find it by its id
-  const setImage = (uploaded: Image) => {
+  const setImage = (next: Image | null) => {
     const current = getValues('items').findIndex(item => item.id === id);
 
     if (current !== -1) {
-      setValue(`items.${current}.image`, uploaded, { shouldDirty: true });
+      setValue(`items.${current}.image`, next, { shouldDirty: true });
     }
   };
 
@@ -60,25 +60,26 @@ export function ItemFields({ index }: { index: number }) {
           </FormItem>
         )}
       />
-      <ImageField image={image} onChange={setImage} />
-      {CREDITS.map(({ name, label }) => (
-        <FormField
-          key={name}
-          control={control}
-          name={`items.${index}.${name}`}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{label} de l’image</FormLabel>
-              <RichTextLineEditor
-                label={`${label} de l’œuvre ${index + 1}`}
-                value={field.value}
-                onChange={field.onChange}
-              />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      ))}
+      <ImageField image={image} removeLabel="Retirer l’image" onChange={setImage} />
+      {image &&
+        CREDITS.map(({ name, label }) => (
+          <FormField
+            key={name}
+            control={control}
+            name={`items.${index}.${name}`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{label} de l’image</FormLabel>
+                <RichTextLineEditor
+                  label={`${label} de l’œuvre ${index + 1}`}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ))}
       <FormField
         control={control}
         name={`items.${index}.text`}

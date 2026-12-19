@@ -1,4 +1,4 @@
-import { expect, places, test } from './fixtures';
+import { expect, places, test, users } from './fixtures';
 
 test.afterEach(async ({ db }) => {
   const { latitude, longitude } = places.groeninge;
@@ -62,4 +62,48 @@ test('a writer sees how many notices a place holds before deleting it', async ({
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
 
   await expect(page.getByText('Ce lieu conserve 1 notice, qui n’aura plus de lieu.')).toBeVisible();
+});
+
+test('a writer sees the exhibition items that use a place before deleting it', async ({
+  page,
+  signIn,
+  db,
+}) => {
+  const { saintBavo } = places;
+
+  const exhibition = await db.exhibition.create({
+    data: {
+      title: 'Exposition en cours',
+      status: 'DRAFT',
+      writerId: users.admin.id,
+      items: {
+        create: ['Une toile', 'Une autre toile'].map((title, sortOrder) => ({
+          id: crypto.randomUUID(),
+          sortOrder,
+          title,
+          placeId: saintBavo.id,
+        })),
+      },
+    },
+  });
+
+  await signIn('admin');
+
+  await page.goto('/dashboard/places');
+
+  await page
+    .getByRole('row')
+    .filter({ hasText: saintBavo.name })
+    .getByRole('button', { name: 'Plus d’actions' })
+    .click();
+
+  await page.getByRole('menuitem', { name: 'Supprimer' }).click();
+
+  await expect(
+    page.getByText(
+      'Ce lieu conserve 1 notice et 2 œuvres d’exposition, qui n’auront plus de lieu.',
+    ),
+  ).toBeVisible();
+
+  await db.exhibition.delete({ where: { id: exhibition.id } });
 });

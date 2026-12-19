@@ -1,6 +1,8 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 
+import { DeleteMenuItem, EditMenuItem, RowMenu } from '@/components/data-table/row-actions';
 import { Badge } from '@/components/ui/badge';
+import { deleteExhibition } from '@/features/exhibitions/actions/exhibition-mutations';
 import { EXHIBITION_STATUS_LABEL } from '@/features/exhibitions/lib/exhibition-status';
 import type { OwnExhibitionSummary } from '@/schemas/exhibition/exhibition';
 
@@ -21,9 +23,38 @@ export function ExhibitionsList({ exhibitions }: { exhibitions: OwnExhibitionSum
           >
             {exhibition.title}
           </Link>
-          <Badge variant="outline">{EXHIBITION_STATUS_LABEL[exhibition.status]}</Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline">{EXHIBITION_STATUS_LABEL[exhibition.status]}</Badge>
+            <ExhibitionMenu exhibition={exhibition} />
+          </div>
         </li>
       ))}
     </ul>
+  );
+}
+
+function ExhibitionMenu({ exhibition: { id, title } }: { exhibition: OwnExhibitionSummary }) {
+  const router = useRouter();
+
+  return (
+    <RowMenu>
+      <EditMenuItem
+        link={{ to: '/dashboard/expositions/$exhibitionId', params: { exhibitionId: id } }}
+      />
+      <DeleteMenuItem
+        title={`Supprimer « ${title} » ?`}
+        consequence="L’exposition et ses textes seront supprimés. Les notices et les lieux liés restent."
+        confirmLabel="Supprimer l’exposition"
+        onDelete={async () => {
+          await deleteExhibition({ data: id });
+
+          await router.invalidate();
+        }}
+        messages={{
+          deleted: 'Exposition supprimée',
+          failed: 'L’exposition n’a pas pu être supprimée.',
+        }}
+      />
+    </RowMenu>
   );
 }
