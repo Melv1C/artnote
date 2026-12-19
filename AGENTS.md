@@ -110,7 +110,7 @@ src/
   components/          UI shared by several features: StatCard, Painting, UserAvatar,
                        FullPageMessage, useValidatedForm. ui/: shadcn components, the map and
                        the rich text editor (a field adds its own marks and buttons: the
-                       notice's terms and details live in features/artworks). layout/: the app
+                       notice's terms and details live in notice-text/). layout/: the app
                        shell, which composes features as routes do. data-table/: the dashboard tables (TableView, PagedTable,
                        RowMenu, SearchInput, useTableFilters).
 e2e/                   Playwright end-to-end tests and their fixtures (fixtures.ts).

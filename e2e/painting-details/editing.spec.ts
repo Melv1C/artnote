@@ -37,9 +37,9 @@ test('a writer edits and removes a detail, and details and terms never overlap',
     const detailButton = page.getByRole('button', { name: 'Détail' });
     const termButton = page.getByRole('button', { name: 'Terme' });
 
-    await expect(
-      notice.getByTitle('Image retirée de la notice : modifiez ou retirez ce détail'),
-    ).toHaveText('le manteau');
+    await expect(notice.getByTitle('Image retirée : modifiez ou retirez ce détail')).toHaveText(
+      'le manteau',
+    );
 
     await notice.getByText('polyptyque').click();
 
@@ -133,9 +133,7 @@ test('a writer edits and removes a detail, and details and terms never overlap',
 
     await page.getByRole('menuitem', { name: 'Modifier le détail' }).click();
 
-    await expect(
-      dialog.getByText('L’image de ce détail a été retirée de la notice.'),
-    ).toBeVisible();
+    await expect(dialog.getByText('L’image de ce détail a été retirée.')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Annuler' }).click();
 

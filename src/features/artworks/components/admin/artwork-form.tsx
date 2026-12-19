@@ -112,6 +112,8 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                     <FormLabel>Notice</FormLabel>
                     <FormControl>
                       <NoticeTextEditor
+                        label="Notice"
+                        withTerms
                         value={field.value}
                         onChange={field.onChange}
                         images={images.map(attachment => attachment.image)}

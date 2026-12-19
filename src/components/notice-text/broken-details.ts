@@ -11,7 +11,7 @@ const isIdSet = (value: unknown): value is ReadonlySet<string> => value instance
 
 export const detailImagesKey = new PluginKey<ReadonlySet<string>>('detailImages');
 
-/** In the editor, marks a detail whose image left the notice as broken: the writer edits or removes it. */
+/** In the editor, marks a detail whose image was removed as broken: the writer edits or removes it. */
 export const BrokenDetails = Extension.create({
   name: 'brokenDetails',
   addProseMirrorPlugins: () => [
@@ -42,7 +42,7 @@ export const BrokenDetails = Extension.create({
               broken.push(
                 Decoration.inline(pos, pos + node.nodeSize, {
                   class: 'text-destructive line-through',
-                  title: 'Image retirée de la notice : modifiez ou retirez ce détail',
+                  title: 'Image retirée : modifiez ou retirez ce détail',
                 }),
               );
             }

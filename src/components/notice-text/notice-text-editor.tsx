@@ -8,24 +8,38 @@ import { PaintingDetailButton } from './painting-detail-button';
 
 const NOTICE_EXTENSIONS = [TermMark, PaintingDetailMark, BrokenDetails];
 
-/** The notice's text: every formatting button, plus "Terme" and "Détail" on the notice's `images`. */
+// WARNING: the detail mark excludes the term mark by name, so the schema needs it even when no term is read
+const ITEM_EXTENSIONS = [
+  TermMark.extend({ parseHTML: () => [] }),
+  PaintingDetailMark,
+  BrokenDetails,
+];
+
+/**
+ * The text of a notice or of an exhibition's item: every formatting button, plus "Détail" on its
+ * `images` and, in a notice, "Terme".
+ */
 export function NoticeTextEditor({
+  label,
   value,
   onChange,
   images,
+  withTerms = false,
 }: {
+  label: string;
   value: string | null;
   onChange: (value: string | null) => void;
   images: readonly DetailImage[];
+  withTerms?: boolean;
 }) {
   return (
     <RichTextEditor
-      label="Notice"
+      label={label}
       value={value}
       onChange={onChange}
-      extensions={NOTICE_EXTENSIONS}
+      extensions={withTerms ? NOTICE_EXTENSIONS : ITEM_EXTENSIONS}
       tools={editor => [
-        <TermButton key="terms" editor={editor} />,
+        ...(withTerms ? [<TermButton key="terms" editor={editor} />] : []),
         <PaintingDetailButton key="details" editor={editor} images={images} />,
       ]}
     />

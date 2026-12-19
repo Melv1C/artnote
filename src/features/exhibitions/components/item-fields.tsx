@@ -1,10 +1,10 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import { ArtistSelector } from '@/components/artist-selector';
+import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
 import { PlaceSelector } from '@/components/place-selector';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { RichTextEditor } from '@/components/ui/rich-text-editor';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import type { Image } from '@/schemas/image/image';
@@ -20,14 +20,15 @@ const CREDITS = [
 /** The fields of the form's item at `index`. */
 export function ItemFields({ index }: { index: number }) {
   const { control, getValues, setValue } = useFormContext<ExhibitionEditorValues>();
+  const image = useWatch({ control, name: `items.${index}.image` });
   const id = getValues(`items.${index}.id`);
 
   // WARNING: an upload can end after the writer moved or removed the item, so find it by its id
-  const setImage = (image: Image) => {
+  const setImage = (uploaded: Image) => {
     const current = getValues('items').findIndex(item => item.id === id);
 
     if (current !== -1) {
-      setValue(`items.${current}.image`, image, { shouldDirty: true });
+      setValue(`items.${current}.image`, uploaded, { shouldDirty: true });
     }
   };
 
@@ -59,11 +60,7 @@ export function ItemFields({ index }: { index: number }) {
           </FormItem>
         )}
       />
-      <FormField
-        control={control}
-        name={`items.${index}.image`}
-        render={({ field }) => <ImageField image={field.value} onChange={setImage} />}
-      />
+      <ImageField image={image} onChange={setImage} />
       {CREDITS.map(({ name, label }) => (
         <FormField
           key={name}
@@ -88,10 +85,11 @@ export function ItemFields({ index }: { index: number }) {
         render={({ field }) => (
           <FormItem>
             <FormLabel>Texte</FormLabel>
-            <RichTextEditor
+            <NoticeTextEditor
               label={`Texte de l’œuvre ${index + 1}`}
               value={field.value}
               onChange={field.onChange}
+              images={image ? [image] : []}
             />
             <FormMessage />
           </FormItem>

@@ -17,14 +17,14 @@ import {
 } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { fitDetail, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
-import type { ArtworkImage } from '@/schemas/artwork-image';
+import type { Image } from '@/schemas/image/image';
 
 import { MAX_SCALE, maxScaleOf, viewerLayout } from './viewer-layout';
 import { ZoomControls } from './zoom-controls';
 
-interface ArtworkImageViewerProps {
+interface ImageViewerProps {
   title: string;
-  images: ArtworkImage[];
+  images: readonly Image[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   startIndex: number;
@@ -35,14 +35,14 @@ interface ArtworkImageViewerProps {
 /**
  * Full-screen viewer: the paintings on black, pinch or double-tap to zoom, swipe between images.
  */
-export function ArtworkImageViewer({
+export function ImageViewer({
   title,
   images,
   open,
   onOpenChange,
   startIndex,
   detail,
-}: ArtworkImageViewerProps) {
+}: ImageViewerProps) {
   const [api, setApi] = useState<CarouselApi>();
   const opener = useRef<HTMLElement | null>(null);
   const topBar = useRef<HTMLDivElement>(null);
@@ -195,8 +195,8 @@ export function ArtworkImageViewer({
           opts={{ align: 'center', loop: images.length > 1, startIndex }}
         >
           <CarouselContent className="ml-0 h-dvh">
-            {images.map((attachment, i) => (
-              <CarouselItem key={attachment.imageId} className="h-full pl-0">
+            {images.map((image, i) => (
+              <CarouselItem key={image.id} className="h-full pl-0">
                 <TransformWrapper
                   // WARNING: no centerOnInit: its late re-centring undoes a detail zoom when the image loads first
                   initialScale={1}
@@ -233,8 +233,8 @@ export function ArtworkImageViewer({
                         }}
                       >
                         <img
-                          src={attachment.image.url}
-                          alt={attachment.image.alt || title}
+                          src={image.url}
+                          alt={image.alt || title}
                           className="max-h-viewer max-w-full object-contain"
                           loading={i === startIndex ? 'eager' : 'lazy'}
                           draggable={false}
