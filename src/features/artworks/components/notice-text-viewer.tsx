@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 
+import { readerNoticeMarks } from '@/components/notice-text/notice-marks';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
 import type { PublicTerm } from '@/schemas/term/term';
-
-import { readerNoticeMarks } from './notice-marks';
 
 /**
  * A notice's text for its reader: a glossary term opens its definition, a detail on one of
