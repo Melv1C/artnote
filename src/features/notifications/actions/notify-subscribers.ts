@@ -2,18 +2,57 @@ import '@tanstack/react-start/server-only';
 import { sendNotification, WebPushError } from 'web-push';
 
 import {
+  exhibitionNotification,
   isGoneSubscription,
   noticeNotification,
 } from '@/features/notifications/lib/notice-notification';
 import { prisma } from '@/lib/db/prisma';
 import { env } from '@/lib/env/env';
 
+const loadNotification = {
+  notice: async (id: string) =>
+    noticeNotification(
+      await prisma.artwork.findUniqueOrThrow({
+        where: { id },
+        select: {
+          id: true,
+          title: true,
+          artists: {
+            select: { artist: { select: { firstName: true, lastName: true } } },
+            orderBy: { artist: { lastName: 'asc' } },
+          },
+          images: {
+            select: { isMain: true, image: { select: { url: true } } },
+            orderBy: { sortOrder: 'asc' },
+          },
+        },
+      }),
+    ),
+  exhibition: async (id: string) =>
+    exhibitionNotification(
+      await prisma.exhibition.findUniqueOrThrow({
+        where: { id },
+        select: {
+          id: true,
+          title: true,
+          cover: { select: { url: true } },
+          items: {
+            where: { imageId: { not: null } },
+            orderBy: { sortOrder: 'asc' },
+            take: 1,
+            select: { image: { select: { url: true } } },
+          },
+        },
+      }),
+    ),
+};
+
 /**
- * Notify every subscribed device that a notice was published. Deletes the
+ * Notify every subscribed device that a notice or an exhibition was published. Deletes the
  * subscriptions their push service reports gone; logs every other failure and never throws, so a
  * publication never fails on it. Does nothing where push is off.
  */
-export async function notifySubscribers(artworkId: string) {
+export async function notifySubscribers(kind: keyof typeof loadNotification, id: string) {
   const { push } = env;
 
   if (!push) {
@@ -21,23 +60,7 @@ export async function notifySubscribers(artworkId: string) {
   }
 
   try {
-    const notice = await prisma.artwork.findUniqueOrThrow({
-      where: { id: artworkId },
-      select: {
-        id: true,
-        title: true,
-        artists: {
-          select: { artist: { select: { firstName: true, lastName: true } } },
-          orderBy: { artist: { lastName: 'asc' } },
-        },
-        images: {
-          select: { isMain: true, image: { select: { url: true } } },
-          orderBy: { sortOrder: 'asc' },
-        },
-      },
-    });
-
-    const payload = JSON.stringify(noticeNotification(notice));
+    const payload = JSON.stringify(await loadNotification[kind](id));
 
     const subscriptions = await prisma.pushSubscription.findMany();
 

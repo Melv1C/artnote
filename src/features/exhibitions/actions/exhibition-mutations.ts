@@ -1,6 +1,8 @@
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
+import { notifySubscribers } from '@/features/notifications/actions/notify-subscribers';
+import { isNewPublication } from '@/features/notifications/lib/notice-notification';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
 import { emptyToNull } from '@/schemas/common';
@@ -33,7 +35,7 @@ export const createExhibition = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(ExhibitionFormSchema)
   .handler(async ({ data, context: { user } }) => {
-    await prisma.exhibition.create({
+    const { id, publishedAt } = await prisma.exhibition.create({
       data: {
         ...toExhibitionData(data),
         publishedAt: data.status === 'PUBLISHED' ? new Date() : null,
@@ -41,6 +43,10 @@ export const createExhibition = createServerFn({ method: 'POST' })
         items: { create: toItemRows(data.items) },
       },
     });
+
+    if (isNewPublication(null, publishedAt)) {
+      void notifySubscribers('exhibition', id);
+    }
   });
 
 /** A publication keeps its first date, so a republished exhibition keeps its place in the list. */
@@ -54,7 +60,7 @@ export const updateExhibition = createServerFn({ method: 'POST' })
       throw notFound();
     }
 
-    await prisma.exhibition.update({
+    const { publishedAt } = await prisma.exhibition.update({
       where: { id },
       data: {
         ...toExhibitionData(form),
@@ -62,4 +68,8 @@ export const updateExhibition = createServerFn({ method: 'POST' })
         items: { deleteMany: {}, create: toItemRows(form.items) },
       },
     });
+
+    if (isNewPublication(current.publishedAt, publishedAt)) {
+      void notifySubscribers('exhibition', id);
+    }
   });

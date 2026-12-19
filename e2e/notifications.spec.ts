@@ -92,33 +92,41 @@ test('a device whose push service is unknown is not subscribed', async ({ page, 
   expect(remaining).toBeNull();
 });
 
-test('a writer publishes without waiting for a push service that does not answer', async ({
-  page,
-  signIn,
-  db,
-}) => {
+test.describe('with a device whose push service does not answer', () => {
   let connections = 0;
+  let endpoint = '';
 
   const stalled = createServer(() => {
     connections += 1;
   });
 
-  stalled.listen(0, '127.0.0.1');
+  test.beforeEach(async ({ db }) => {
+    connections = 0;
 
-  await once(stalled, 'listening');
+    stalled.listen(0, '127.0.0.1');
 
-  const { port } = stalled.address() as { port: number };
-  const endpoint = `https://127.0.0.1:${port}/e2e-${Date.now()}`;
+    await once(stalled, 'listening');
 
-  await db.pushSubscription.create({
-    data: {
-      endpoint,
-      p256dh: createECDH('prime256v1').generateKeys('base64url'),
-      auth: randomBytes(16).toString('base64url'),
-    },
+    const { port } = stalled.address() as { port: number };
+
+    endpoint = `https://127.0.0.1:${port}/e2e-${Date.now()}`;
+
+    await db.pushSubscription.create({
+      data: {
+        endpoint,
+        p256dh: createECDH('prime256v1').generateKeys('base64url'),
+        auth: randomBytes(16).toString('base64url'),
+      },
+    });
   });
 
-  try {
+  test.afterEach(async ({ db }) => {
+    await db.pushSubscription.deleteMany({ where: { endpoint } });
+
+    stalled.close();
+  });
+
+  test('a writer publishes a notice without waiting for it', async ({ page, signIn }) => {
     await signIn('admin');
 
     await startNotice(page, `Notice sans attente ${Date.now()}`, { published: true });
@@ -128,11 +136,60 @@ test('a writer publishes without waiting for a push service that does not answer
     await expect(page.getByText('Notice créée avec succès !')).toBeVisible({ timeout: 5000 });
 
     await expect.poll(() => connections).toBe(1);
-  } finally {
-    await db.pushSubscription.deleteMany({ where: { endpoint } });
+  });
 
-    stalled.close();
-  }
+  test('an exhibition sends one notification, at its first publication only', async ({
+    page,
+    signIn,
+  }) => {
+    const title = `Exposition annoncée ${Date.now()}`;
+
+    const save = async (button: 'Créer' | 'Enregistrer', status: 'Brouillon' | 'Publiée') => {
+      await page.getByRole('combobox', { name: 'Statut', exact: true }).click();
+
+      await page.getByRole('option', { name: status, exact: true }).click();
+
+      await page.getByRole('button', { name: button, exact: true }).click();
+
+      await expect(page).toHaveURL(/\/dashboard\/expositions$/u);
+    };
+
+    const create = async (name: string, status: 'Brouillon' | 'Publiée') => {
+      await page.goto('/dashboard/expositions/create');
+
+      await page.getByLabel('Titre *', { exact: true }).fill(name);
+
+      await save('Créer', status);
+    };
+
+    const update = async (status: 'Brouillon' | 'Publiée') => {
+      await page.getByRole('link', { name: title }).click();
+
+      await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+
+      await save('Enregistrer', status);
+    };
+
+    await signIn('admin');
+
+    await create(title, 'Brouillon');
+
+    expect(connections).toBe(0);
+
+    await update('Publiée');
+
+    await expect.poll(() => connections).toBe(1);
+
+    await update('Brouillon');
+
+    await update('Publiée');
+
+    expect(connections).toBe(1);
+
+    await create(`${title} (autre)`, 'Publiée');
+
+    await expect.poll(() => connections).toBe(2);
+  });
 });
 
 test('a reader hides the invitation for good and keeps the bell', async ({ page }) => {

@@ -146,11 +146,11 @@ function PrivacyPage() {
             <Link to="/artworks" className="text-primary underline underline-offset-4">
               notices
             </Link>
-            , vous pouvez demander à recevoir une notification à chaque nouvelle notice. Votre
-            navigateur crée alors un abonnement : une adresse d’envoi propre à cet appareil, fournie
-            par le service de notifications de son fabricant (Google, Apple, Mozilla…), et deux clés
-            qui chiffrent les notifications. ArtNote conserve cet abonnement, sans lien avec un
-            compte, pour seule fin de vous envoyer ces notifications.
+            , vous pouvez demander à recevoir une notification à chaque nouvelle notice ou
+            exposition. Votre navigateur crée alors un abonnement : une adresse d’envoi propre à cet
+            appareil, fournie par le service de notifications de son fabricant (Google, Apple,
+            Mozilla…), et deux clés qui chiffrent les notifications. ArtNote conserve cet
+            abonnement, sans lien avec un compte, pour seule fin de vous envoyer ces notifications.
           </p>
           <p>
             Pour arrêter, choisissez « Ne plus me prévenir » sous la cloche : l’abonnement est
