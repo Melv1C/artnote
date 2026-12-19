@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
  */
 export function ShareButton({ title, text }: { title: string; text: string }) {
   const share = async () => {
-    const url = globalThis.location.href;
+    const url = globalThis.location.origin + globalThis.location.pathname;
 
     if (typeof navigator.share === 'function') {
       try {

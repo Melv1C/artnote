@@ -26,7 +26,8 @@ export const Route = createFileRoute('/artworks/')({
 
 function ArtworksPage() {
   const { results } = Route.useLoaderData();
-  const { search, place, page = 1 } = Route.useLoaderDeps();
+  const filters = Route.useLoaderDeps();
+  const { search, place, page = 1 } = filters;
   const isFiltered = Boolean(search || place || page > 1);
   const shownWith = useOpenNoticesList();
 
@@ -47,7 +48,7 @@ function ArtworksPage() {
 
       <Suspense fallback={<ArtworkGridSkeleton />}>
         <ShownSeenNotices value={shownWith}>
-          <ArtworksList resultsPromise={results} isFiltered={isFiltered} />
+          <ArtworksList resultsPromise={results} isFiltered={isFiltered} search={filters} />
         </ShownSeenNotices>
       </Suspense>
     </div>

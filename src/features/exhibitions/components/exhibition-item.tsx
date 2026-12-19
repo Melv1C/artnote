@@ -61,7 +61,11 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
       )}
       {item.artwork && (
         <Button asChild size="sm" variant="outline" shape="pill">
-          <Link to="/artworks/$artworkId/$slug" params={noticeParams(item.artwork)}>
+          <Link
+            to="/artworks/$artworkId/$slug"
+            params={noticeParams(item.artwork)}
+            search={{ item: item.id }}
+          >
             <BookOpen />
             Lire la notice
           </Link>
