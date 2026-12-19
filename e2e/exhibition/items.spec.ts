@@ -51,6 +51,8 @@ test('a writer adds and reorders items, and readers see them in that order', asy
 
   await page.keyboard.press('Escape');
 
+  await expect(first.getByRole('button', { name: '1 artiste' })).toBeFocused();
+
   await first.getByRole('button', { name: 'Sélectionner un lieu…' }).click();
 
   await page.getByRole('option', { name: groeninge.name }).click();
