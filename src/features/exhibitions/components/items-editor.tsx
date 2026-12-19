@@ -68,8 +68,11 @@ export function ItemsEditor() {
 function ItemCard({ id, index, onRemove }: { id: string; index: number; onRemove: () => void }) {
   const { control, formState } = useFormContext<ExhibitionEditorValues>();
   const title = useWatch({ control, name: `items.${index}.title` });
-  const [expanded, setExpanded] = useState(title === '');
-  const open = expanded || Boolean(formState.errors.items?.[index]);
+  const [open, setOpen] = useState(title === '');
+
+  if (!open && formState.errors.items?.[index]) {
+    setOpen(true);
+  }
 
   return (
     <Draggable draggableId={id} index={index}>
@@ -93,7 +96,7 @@ function ItemCard({ id, index, onRemove }: { id: string; index: number; onRemove
                 <button
                   type="button"
                   aria-expanded={open}
-                  onClick={() => setExpanded(!open)}
+                  onClick={() => setOpen(!open)}
                   className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left font-medium"
                 >
                   <span className="truncate">{title || 'Nouvelle œuvre'}</span>

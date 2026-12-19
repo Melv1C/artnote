@@ -28,7 +28,7 @@ import {
   Undo,
   Unlink,
 } from 'lucide-react';
-import { Fragment, type ReactNode, useEffect } from 'react';
+import { Fragment, type MouseEvent, type ReactNode, useEffect } from 'react';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
 
 import { Button } from '@/components/ui/button';
@@ -508,10 +508,19 @@ export function RichTextViewer({
   }
 
   return (
-    <div className={cn('wrap-anywhere', className)}>
+    <div className={cn('wrap-anywhere', className)} onClick={showFootnote}>
       <EditorContent editor={editor} className={headingsClass} />
     </div>
   );
 }
 
 const NO_EXTENSIONS: readonly AnyExtension[] = [];
+
+/** Every text numbers its footnotes from 1, so a page can hold several `#fn:1`: go to this text's. */
+function showFootnote(event: MouseEvent<HTMLElement>) {
+  const href = (event.target as Element).closest('a.footnote-ref')?.getAttribute('href');
+  const footnote = href && event.currentTarget.querySelector(`[id="${href.slice(1)}"]`);
+  if (!footnote) return;
+  event.preventDefault();
+  footnote.scrollIntoView();
+}

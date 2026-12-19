@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { RichTextEditor } from '@/components/ui/rich-text-editor';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
+import type { Image } from '@/schemas/image/image';
 
 import { ItemImageField } from './item-image-field';
 
@@ -16,7 +17,17 @@ const CREDITS = [
 
 /** The fields of the form's item at `index`. */
 export function ItemFields({ index }: { index: number }) {
-  const { control } = useFormContext<ExhibitionEditorValues>();
+  const { control, getValues, setValue } = useFormContext<ExhibitionEditorValues>();
+  const id = getValues(`items.${index}.id`);
+
+  // WARNING: an upload can end after the writer moved or removed the item, so find it by its id
+  const setImage = (image: Image) => {
+    const current = getValues('items').findIndex(item => item.id === id);
+
+    if (current !== -1) {
+      setValue(`items.${current}.image`, image, { shouldDirty: true });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -49,7 +60,7 @@ export function ItemFields({ index }: { index: number }) {
       <FormField
         control={control}
         name={`items.${index}.image`}
-        render={({ field }) => <ItemImageField image={field.value} onChange={field.onChange} />}
+        render={({ field }) => <ItemImageField image={field.value} onChange={setImage} />}
       />
       {CREDITS.map(({ name, label }) => (
         <FormField
