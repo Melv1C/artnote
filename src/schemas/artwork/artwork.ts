@@ -42,20 +42,11 @@ export const PublicArtworkSchema = ArtworkSchema.omit({
   writer: AuthorSchema,
 });
 
-const ExhibitionLinkSchema = z.object({ id: z.string(), title: z.string() });
-
-/**
- * A notice for its page or its preview: with the glossary terms it marks, for their
- * popovers, and the published exhibitions it belongs to.
- */
+/** A notice for its page or its preview: with the glossary terms it marks, for their popovers. */
 export const PublicArtworkDetailSchema = PublicArtworkSchema.extend({
   terms: z
     .object({ term: PublicTermSchema })
     .transform(({ term }) => term)
-    .array(),
-  exhibitionItems: z
-    .object({ exhibition: ExhibitionLinkSchema })
-    .transform(({ exhibition }) => exhibition)
     .array(),
 });
 

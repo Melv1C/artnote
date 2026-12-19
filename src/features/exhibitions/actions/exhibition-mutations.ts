@@ -23,13 +23,12 @@ const toExhibitionData = (form: ExhibitionForm) => ({
 });
 
 const toItemRows = (items: ExhibitionForm['items']) =>
-  items.map(({ image, artwork, place, artists, ...item }, sortOrder) => ({
+  items.map(({ image, place, artists, ...item }, sortOrder) => ({
     ...item,
     legend: image && item.legend,
     source: image && item.source,
     sortOrder,
     imageId: image?.id,
-    artworkId: artwork?.id,
     placeId: place?.id,
     artists: { create: artists.map(({ id }) => ({ artistId: id })) },
   }));

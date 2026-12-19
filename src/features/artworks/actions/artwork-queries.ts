@@ -1,44 +1,55 @@
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
-import { type ArtworkFilters, buildArtworkOrderBy } from '@/features/artworks/lib/artwork-query';
+import {
+  buildArtworkOrderBy,
+  buildArtworkWhere,
+  sortByFirstArtist,
+} from '@/features/artworks/lib/artwork-query';
 import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '@/features/artworks/lib/artwork-search';
+import type { SortOrder } from '@/features/artworks/lib/artwork-sort';
 import { publishedWhere } from '@/features/artworks/lib/artwork-status';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { pageWindow, paginate } from '@/lib/db/pagination';
 import { prisma } from '@/lib/db/prisma';
+import { idsMatching } from '@/lib/db/text-search';
+import { searchWords } from '@/lib/text/search-words';
 import { z } from '@/lib/zod';
 import { PublicArtworkDetailSchema, PublicArtworkSchema } from '@/schemas/artwork/artwork';
 import { IdSchema } from '@/schemas/common';
 
-import { publicArtworkInclude } from './artwork-query-shapes';
-import { noticesWhere, rankNotices } from './notice-order';
+import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
 
 const artworkDetailInclude = {
   ...publicArtworkInclude,
   terms: { include: { term: true } },
-  exhibitionItems: {
-    where: { exhibition: { status: 'PUBLISHED' } },
-    distinct: ['exhibitionId'],
-    orderBy: { exhibition: { publishedAt: 'desc' } },
-    select: { exhibition: { select: { id: true, title: true } } },
-  },
 } satisfies Prisma.ArtworkInclude;
 
 /** One page of the published notices matching the public list's filters. */
 export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
   .validator(ArtworkFiltersSchema)
   .handler(async ({ data: filters }) => {
-    const where = await noticesWhere(filters);
+    const words = await Promise.all(
+      searchWords(filters.search).map(async word => {
+        const [artworks, artists, places] = await Promise.all([
+          idsMatching('artwork', ['title', 'medium', 'notice'], [word]),
+          idsMatching('artist', ['firstName', 'lastName'], [word]),
+          idsMatching('place', ['name', 'city'], [word]),
+        ]);
 
+        return { artworks, artists, places };
+      }),
+    );
+
+    const where = buildArtworkWhere(filters, words);
     const orderBy = buildArtworkOrderBy(filters);
     const window = pageWindow(filters.page, NOTICES_PAGE_SIZE);
 
     const [totalCount, found] = await Promise.all([
       prisma.artwork.count({ where }),
       filters.sort === 'artist'
-        ? findPageByArtist(where, filters, window)
+        ? findPageByArtist({ where, orderBy }, filters.order, window)
         : prisma.artwork.findMany({ where, include: publicArtworkInclude, orderBy, ...window }),
     ]);
 
@@ -49,13 +60,29 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
   });
 
 async function findPageByArtist(
-  where: Prisma.ArtworkWhereInput,
-  filters: ArtworkFilters,
+  {
+    where,
+    orderBy,
+  }: { where: Prisma.ArtworkWhereInput; orderBy: Prisma.ArtworkOrderByWithRelationInput[] },
+  order: SortOrder,
   { skip, take }: ReturnType<typeof pageWindow>,
 ) {
-  const ranked = await rankNotices(where, filters);
+  const ranked = await prisma.artwork.findMany({
+    where,
+    orderBy,
+    select: {
+      id: true,
+      artists: {
+        select: { artist: { select: { firstName: true, lastName: true } } },
+        orderBy: artistOrder,
+        take: 1,
+      },
+    },
+  });
 
-  const ids = ranked.slice(skip, skip + take).map(({ id }) => id);
+  const ids = sortByFirstArtist(ranked, order)
+    .slice(skip, skip + take)
+    .map(({ id }) => id);
 
   const rows = await prisma.artwork.findMany({
     where: { id: { in: ids } },

@@ -1,4 +1,4 @@
-import { expect, notices, places, startNotice, test, users } from './fixtures';
+import { expect, places, startNotice, test, users } from './fixtures';
 
 test('a writer confirms in the page before a notice is deleted', async ({ page, signIn }) => {
   const title = `Notice à supprimer ${Date.now()}`;
@@ -40,7 +40,7 @@ test('a writer confirms in the page before a notice is deleted', async ({ page, 
   await expect(row).toHaveCount(0);
 });
 
-test('a writer deletes an exhibition, and its notice and place stay', async ({
+test('a writer deletes an exhibition, and its place stays', async ({
   page,
   browser,
   signIn,
@@ -59,7 +59,6 @@ test('a writer deletes an exhibition, and its notice and place stay', async ({
           id: crypto.randomUUID(),
           sortOrder: 0,
           title: 'Une œuvre liée',
-          artworkId: notices.icarus.id,
           placeId: places.groeninge.id,
         },
       },
@@ -94,10 +93,6 @@ test('a writer deletes an exhibition, and its notice and place stay', async ({
   await reader.reload();
 
   await expect(reader.getByText('Page introuvable')).toBeVisible();
-
-  await reader.goto(`/artworks/${notices.icarus.id}`);
-
-  await expect(reader.getByRole('heading', { level: 1, name: notices.icarus.title })).toBeVisible();
 
   await page.goto(`/dashboard/places/${places.groeninge.id}`);
 

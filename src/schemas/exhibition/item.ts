@@ -4,8 +4,6 @@ import { IdSchema } from '@/schemas/common';
 import { ImageSchema } from '@/schemas/image/image';
 import { PlaceSchema } from '@/schemas/place/place';
 
-const ItemNoticeSchema = z.object({ id: z.string(), title: z.string() });
-
 const ItemArtistSchema = ArtistSchema.pick({ id: true, firstName: true, lastName: true });
 
 const ItemPlaceSchema = PlaceSchema.pick({ id: true, name: true, city: true, country: true });
@@ -18,7 +16,6 @@ export const ExhibitionItemSchema = z.object({
   legend: z.string().nullable(),
   source: z.string().nullable(),
   image: ImageSchema.nullable(),
-  artwork: ItemNoticeSchema.nullable(),
   place: ItemPlaceSchema.nullable(),
   artists: z.object({ artist: ItemArtistSchema }).array(),
 });
@@ -31,19 +28,15 @@ export const ExhibitionItemFormSchema = z.object({
   legend: z.string().max(2000).nullable(),
   source: z.string().max(2000).nullable(),
   image: z.object({ id: IdSchema }).nullable(),
-  artwork: z.object({ id: IdSchema }).nullable(),
   place: z.object({ id: IdSchema }).nullable(),
   artists: z.object({ id: IdSchema }).array().max(50),
 });
 
-/** An item as the form holds it: with the details of its image, notice, place and artists, to show them. */
+/** An item as the form holds it: with the details of its image, place and artists, to show them. */
 export const ExhibitionItemEditorSchema = ExhibitionItemFormSchema.extend({
   image: ImageSchema.nullable(),
-  artwork: ItemNoticeSchema.nullable(),
   place: ItemPlaceSchema.nullable(),
   artists: ItemArtistSchema.array().max(50),
 });
-
-export type ItemNotice = z.infer<typeof ItemNoticeSchema>;
 
 export type ExhibitionItem = z.infer<typeof ExhibitionItemSchema>;
