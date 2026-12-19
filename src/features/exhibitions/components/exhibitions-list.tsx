@@ -2,10 +2,10 @@ import { Link } from '@tanstack/react-router';
 
 import { Badge } from '@/components/ui/badge';
 import { EXHIBITION_STATUS_LABEL } from '@/features/exhibitions/lib/exhibition-status';
-import type { Exhibition } from '@/schemas/exhibition/exhibition';
+import type { OwnExhibitionSummary } from '@/schemas/exhibition/exhibition';
 
 /** The writer's exhibitions, each with its status. */
-export function ExhibitionsList({ exhibitions }: { exhibitions: Exhibition[] }) {
+export function ExhibitionsList({ exhibitions }: { exhibitions: OwnExhibitionSummary[] }) {
   if (exhibitions.length === 0) {
     return <p className="text-muted-foreground">Aucune exposition créée.</p>;
   }

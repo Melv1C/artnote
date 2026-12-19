@@ -1,5 +1,6 @@
 import { z } from '@/lib/zod';
 import { IdSchema } from '@/schemas/common';
+import { ExhibitionItemEditorSchema, ExhibitionItemFormSchema } from '@/schemas/exhibition/item';
 import { ExhibitionStatusSchema } from '@/schemas/exhibition/status';
 
 const exhibitionText = z.string().max(100_000).optional();
@@ -11,8 +12,16 @@ export const ExhibitionFormSchema = z.object({
   endText: exhibitionText,
   bibliography: exhibitionText,
   status: ExhibitionStatusSchema,
+  items: ExhibitionItemFormSchema.array().max(100),
 });
 
 export const UpdateExhibitionSchema = ExhibitionFormSchema.extend({ id: IdSchema });
+
+/** The form's state. `ExhibitionFormSchema` drops the extra image and artist details on the server. */
+export const ExhibitionEditorSchema = ExhibitionFormSchema.extend({
+  items: ExhibitionItemEditorSchema.array().max(100),
+});
+
+export type ExhibitionEditorValues = z.infer<typeof ExhibitionEditorSchema>;
 
 export type ExhibitionForm = z.infer<typeof ExhibitionFormSchema>;

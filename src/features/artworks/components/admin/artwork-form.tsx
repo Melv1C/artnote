@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
-import { useRef } from 'react';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { ArtistSelector } from '@/components/artist-selector';
 import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,10 +22,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useConfirm } from '@/components/use-confirm';
 import { createArtwork, updateArtwork } from '@/features/artworks/actions/artwork-mutations';
 import { ARTWORK_STATUS } from '@/features/artworks/lib/artwork-status';
 import { editorValues } from '@/features/artworks/lib/editor-values';
+import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { runMutation } from '@/lib/run-mutation';
 import type { Artwork } from '@/schemas/artwork/artwork';
 import {
@@ -35,7 +35,6 @@ import {
 } from '@/schemas/artwork/form';
 import { ArtworkStatusSchema } from '@/schemas/enums';
 
-import { ArtistSelector } from './artist-selector';
 import { OptionalTextField, FormSection } from './form-fields';
 import { ImageUpload } from './image-upload';
 import { PlaceSelector } from './place-selector';
@@ -44,7 +43,6 @@ import { PlaceSelector } from './place-selector';
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
   const navigate = useNavigate();
   const router = useRouter();
-  const confirm = useConfirm();
 
   const form = useForm<ArtworkEditorValues>({
     resolver: zodResolver(ArtworkEditorSchema),
@@ -54,30 +52,15 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
   const { isDirty, isSubmitting } = form.formState;
   const images = useWatch({ control: form.control, name: 'images' });
 
-  const saved = useRef(false);
-
-  useBlocker({
-    shouldBlockFn: async () => {
-      if (saved.current || !form.formState.isDirty) {
-        return false;
-      }
-
-      const leave = await confirm({
-        title: 'Quitter sans enregistrer ?',
-        description: 'Les modifications apportées à cette notice seront perdues.',
-        confirmLabel: 'Quitter sans enregistrer',
-        destructive: true,
-      });
-
-      return !leave;
-    },
-    enableBeforeUnload: () => !saved.current && form.formState.isDirty,
-  });
+  const savedRef = useLeaveGuard(
+    isDirty,
+    'Les modifications apportées à cette notice seront perdues.',
+  );
 
   const handleSubmit = async (values: ArtworkEditorValues) => {
     const data = toArtworkForm(values);
 
-    saved.current = await runMutation(
+    savedRef.current = await runMutation(
       async () => {
         await (artwork
           ? updateArtwork({ data: { artworkId: artwork.id, data } })
@@ -91,7 +74,7 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
       },
     );
 
-    if (saved.current) {
+    if (savedRef.current) {
       await navigate({ to: '/dashboard/artworks' });
     }
   };

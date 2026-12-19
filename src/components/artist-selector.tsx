@@ -26,7 +26,7 @@ interface ArtistSelectorProps {
   onChange: (artists: SelectedArtist[]) => void;
 }
 
-/** The notice editor's artist picker: search the artists, then pick or drop any number. */
+/** The artist picker of a notice or an exhibition item: search the artists, then pick or drop any number. */
 export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProps) {
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
@@ -88,6 +88,7 @@ export function ArtistSelector({ selectedArtists, onChange }: ArtistSelectorProp
             <Badge key={artist.id} variant="secondary" className="pr-1">
               {artistFullName(artist)}
               <Button
+                type="button"
                 variant="ghost-muted"
                 size="sm"
                 className="ml-1 h-auto p-0"

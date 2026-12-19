@@ -1,0 +1,37 @@
+import { ImageCredits } from '@/components/image-credits';
+import { Painting } from '@/components/painting';
+import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { artistNames } from '@/features/artworks/lib/artwork-display';
+import type { ExhibitionItem } from '@/schemas/exhibition/item';
+
+/** One painting of an exhibition as readers see it. Its section's id is its anchor. */
+export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
+  const headingId = `${item.id}-title`;
+
+  return (
+    <section id={item.id} aria-labelledby={headingId} className="space-y-5">
+      {item.image && (
+        <figure>
+          <Painting
+            image={item.image}
+            title={item.title}
+            className="-mx-4 px-6 py-8 sm:mx-0 sm:rounded-2xl sm:p-10"
+            imgClassName="max-h-stage"
+          />
+          {(item.legend || item.source) && (
+            <figcaption className="space-y-1 pt-3 text-sm text-muted-foreground">
+              <ImageCredits legend={item.legend} source={item.source} />
+            </figcaption>
+          )}
+        </figure>
+      )}
+      <header className="space-y-1">
+        <h2 id={headingId} className="work-title text-3xl tracking-tight">
+          {item.title}
+        </h2>
+        {item.artists.length > 0 && <p className="font-semibold">{artistNames(item.artists)}</p>}
+      </header>
+      {item.text && <RichTextViewer content={item.text} variant="reading" />}
+    </section>
+  );
+}
