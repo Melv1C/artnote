@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, PIXEL, test, users } from './fixtures';
+import { expect, PIXEL, test, users } from '~/e2e/fixtures';
 
 const itemImage = (position: number) => `https://example.com/cover-item-${position}.png`;
 

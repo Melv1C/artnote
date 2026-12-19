@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { artists, expect, PIXEL, test, users } from './fixtures';
+import { artists, expect, PIXEL, test, users } from '~/e2e/fixtures';
 
 const item = (page: Page, position: number) =>
   page.getByRole('group', { name: `Œuvre ${position}`, exact: true });

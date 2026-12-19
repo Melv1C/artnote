@@ -2,6 +2,7 @@ import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
 import { COVER_GRID_SIZE } from '@/features/exhibitions/lib/exhibition-cover';
+import { visibleNotice } from '@/features/exhibitions/lib/item-notice';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
@@ -17,6 +18,7 @@ const exhibitionInclude = {
   items: {
     include: {
       image: true,
+      artwork: { select: { id: true, title: true, status: true, publishedAt: true } },
       artists: { include: { artist: true }, orderBy: { artist: { lastName: 'asc' } } },
     },
     orderBy: { sortOrder: 'asc' },
@@ -81,6 +83,10 @@ export const fetchPublishedExhibition = createServerFn({ method: 'GET' })
 
     if (!exhibition) {
       throw notFound();
+    }
+
+    for (const item of exhibition.items) {
+      item.artwork = visibleNotice(item.artwork);
     }
 
     return ExhibitionSchema.parse(exhibition);

@@ -14,6 +14,7 @@ import { WebLinkSchema } from '@/schemas/common';
 
 import { ArtworkGallery } from './artwork-gallery';
 import { ArtworkImageViewer } from './artwork-image-viewer';
+import { NoticeExhibitions } from './notice-exhibitions';
 import { NoticeTextViewer } from './notice-text-viewer';
 import { ShareButton } from './share-button';
 
@@ -41,6 +42,7 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
     place,
     artists,
     terms,
+    exhibitionItems: exhibitions,
   } = artwork;
 
   const images = galleryOrder(artwork.images);
@@ -166,6 +168,8 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
               </div>
             </section>
           )}
+
+          <NoticeExhibitions exhibitions={exhibitions} />
 
           {sources && (
             <section aria-labelledby="sources-heading" className="mt-10">

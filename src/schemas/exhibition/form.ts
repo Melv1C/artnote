@@ -19,7 +19,7 @@ export const ExhibitionFormSchema = z.object({
 
 export const UpdateExhibitionSchema = ExhibitionFormSchema.extend({ id: IdSchema });
 
-/** The form's state. `ExhibitionFormSchema` drops the extra image and artist details on the server. */
+/** The form's state. `ExhibitionFormSchema` drops the extra image, notice and artist details on the server. */
 export const ExhibitionEditorSchema = ExhibitionFormSchema.extend({
   cover: ImageSchema.nullable(),
   items: ExhibitionItemEditorSchema.array().max(100),
