@@ -24,6 +24,12 @@ import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
 const artworkDetailInclude = {
   ...publicArtworkInclude,
   terms: { include: { term: true } },
+  exhibitionItems: {
+    where: { exhibition: { status: 'PUBLISHED' } },
+    distinct: ['exhibitionId'],
+    orderBy: { exhibition: { publishedAt: 'desc' } },
+    select: { exhibition: { select: { id: true, title: true } } },
+  },
 } satisfies Prisma.ArtworkInclude;
 
 /** One page of the published notices matching the public list's filters. */

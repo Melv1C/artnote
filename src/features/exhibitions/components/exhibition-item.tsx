@@ -1,7 +1,12 @@
+import { Link } from '@tanstack/react-router';
+import { BookOpen } from 'lucide-react';
+
 import { ImageCredits } from '@/components/image-credits';
 import { Painting } from '@/components/painting';
+import { Button } from '@/components/ui/button';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
+import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
 
 /** One painting of an exhibition as readers see it. Its section's id is its anchor. */
@@ -32,6 +37,14 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
         {item.artists.length > 0 && <p className="font-semibold">{artistNames(item.artists)}</p>}
       </header>
       {item.text && <RichTextViewer content={item.text} variant="reading" />}
+      {item.artwork && (
+        <Button asChild size="sm" variant="outline" shape="pill">
+          <Link to="/artworks/$artworkId/$slug" params={noticeParams(item.artwork)}>
+            <BookOpen />
+            Lire la notice
+          </Link>
+        </Button>
+      )}
     </section>
   );
 }
