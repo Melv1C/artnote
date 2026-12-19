@@ -5,6 +5,8 @@ import type { ArtworkFiltersSchema } from './artwork-search';
 import type { SortOrder } from './artwork-sort';
 import { publishedWhere } from './artwork-status';
 
+export type ArtworkFilters = z.output<typeof ArtworkFiltersSchema>;
+
 /** Ids of the rows one search word matches, from `idsMatching`. */
 interface ArtworkSearchIds {
   /** Notices whose title, medium or text contains the word */
@@ -20,7 +22,7 @@ interface ArtworkSearchIds {
  * matches: every word must match the notice, one of its artists or its place.
  */
 export function buildArtworkWhere(
-  { place }: z.output<typeof ArtworkFiltersSchema>,
+  { place }: Pick<ArtworkFilters, 'place'>,
   words: ArtworkSearchIds[],
 ) {
   return {
@@ -43,14 +45,14 @@ export function buildArtworkWhere(
  * (see `sortByFirstArtist`), so the database only orders by title. The id breaks the last ties,
  * so a notice never shows on two pages.
  */
-export function buildArtworkOrderBy(filters: z.output<typeof ArtworkFiltersSchema>) {
+export function buildArtworkOrderBy(filters: Pick<ArtworkFilters, 'sort' | 'order'>) {
   return [
     ...sortOrderBy(filters),
     { id: 'asc' },
   ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
 }
 
-function sortOrderBy({ sort, order }: z.output<typeof ArtworkFiltersSchema>) {
+function sortOrderBy({ sort, order }: Pick<ArtworkFilters, 'sort' | 'order'>) {
   switch (sort) {
     case 'title':
     case 'artist': {
