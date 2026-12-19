@@ -17,12 +17,15 @@ test('Back after a footnote returns the reader to the text it was in', async ({ 
       publishedAt: new Date(),
       writerId: users.admin.id,
       items: {
-        create: {
-          id: crypto.randomUUID(),
-          sortOrder: 0,
-          title: 'Une œuvre annotée',
-          text: longText('œuvre'),
-        },
+        create: [
+          {
+            id: crypto.randomUUID(),
+            sortOrder: 0,
+            title: 'Une œuvre annotée',
+            text: longText('œuvre'),
+          },
+          { id: crypto.randomUUID(), sortOrder: 1, title: null, text: longText('transition') },
+        ],
       },
     },
   });
@@ -33,7 +36,7 @@ test('Back after a footnote returns the reader to the text it was in', async ({ 
 
   await page.goto(path);
 
-  for (const name of ['introduction', 'œuvre', 'conclusion']) {
+  for (const name of ['introduction', 'œuvre', 'transition', 'conclusion']) {
     const passage = page.getByRole('paragraph').filter({ hasText: new RegExp(`^${name}`, 'u') });
     const note = page.getByText(`Note : ${name}`);
 

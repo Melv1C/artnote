@@ -5,12 +5,24 @@ import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { textExcerpt } from '@/lib/text/text-excerpt';
 import { cn } from '@/lib/utils';
 import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 
-import { ItemFields } from './item-fields';
+import { PaintingFields, TextItemField } from './item-fields';
 
-/** The exhibition's items: add, edit, remove, and drag them into order. */
+const newItem = (title: string | null) => ({
+  id: crypto.randomUUID(),
+  title,
+  text: null,
+  legend: null,
+  source: null,
+  image: null,
+  place: null,
+  artists: [],
+});
+
+/** The exhibition's paintings and texts: add, edit, remove, and drag them into order. */
 export function ItemsEditor() {
   const { control } = useFormContext<ExhibitionEditorValues>();
 
@@ -43,25 +55,16 @@ export function ItemsEditor() {
           )}
         </Droppable>
       </DragDropContext>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() =>
-          append({
-            id: crypto.randomUUID(),
-            title: '',
-            text: null,
-            legend: null,
-            source: null,
-            image: null,
-            place: null,
-            artists: [],
-          })
-        }
-      >
-        <Plus />
-        Ajouter une œuvre
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" onClick={() => append(newItem(''))}>
+          <Plus />
+          Ajouter une œuvre
+        </Button>
+        <Button type="button" variant="outline" onClick={() => append(newItem(null))}>
+          <Plus />
+          Ajouter un texte
+        </Button>
+      </div>
     </section>
   );
 }
@@ -69,7 +72,10 @@ export function ItemsEditor() {
 function ItemCard({ id, index, onRemove }: { id: string; index: number; onRemove: () => void }) {
   const { control, formState } = useFormContext<ExhibitionEditorValues>();
   const title = useWatch({ control, name: `items.${index}.title` });
-  const [open, setOpen] = useState(title === '');
+  const text = useWatch({ control, name: `items.${index}.text` });
+  const [open, setOpen] = useState(!(title ?? text));
+  const isText = title === null;
+  const name = `${isText ? 'le texte' : 'l’œuvre'} ${index + 1}`;
 
   if (!open && formState.errors.items?.[index]) {
     setOpen(true);
@@ -85,11 +91,14 @@ function ItemCard({ id, index, onRemove }: { id: string; index: number; onRemove
           className="mb-3 py-3"
         >
           <CardContent className="px-4">
-            <fieldset aria-label={`Œuvre ${index + 1}`} className="min-w-0 space-y-4">
+            <fieldset
+              aria-label={`${isText ? 'Texte' : 'Œuvre'} ${index + 1}`}
+              className="min-w-0 space-y-4"
+            >
               <div className="flex items-center gap-2">
                 <div
                   {...draggable.dragHandleProps}
-                  aria-label={`Déplacer l’œuvre ${index + 1}`}
+                  aria-label={`Déplacer ${name}`}
                   className="cursor-grab"
                 >
                   <GripVertical className="size-5 text-muted-foreground" />
@@ -100,7 +109,11 @@ function ItemCard({ id, index, onRemove }: { id: string; index: number; onRemove
                   onClick={() => setOpen(!open)}
                   className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left font-medium"
                 >
-                  <span className="truncate">{title || 'Nouvelle œuvre'}</span>
+                  <span className="truncate">
+                    {isText
+                      ? ['Texte', textExcerpt(text)].filter(Boolean).join(' : ')
+                      : title || 'Nouvelle œuvre'}
+                  </span>
                   <ChevronDown className={cn('size-4 shrink-0', open && 'rotate-180')} />
                 </button>
                 <Button
@@ -108,12 +121,13 @@ function ItemCard({ id, index, onRemove }: { id: string; index: number; onRemove
                   variant="ghost-destructive"
                   size="sm"
                   onClick={onRemove}
-                  aria-label={`Supprimer l’œuvre ${index + 1}`}
+                  aria-label={`Supprimer ${name}`}
                 >
                   <X />
                 </Button>
               </div>
-              {open && <ItemFields index={index} />}
+              {open &&
+                (isText ? <TextItemField index={index} /> : <PaintingFields index={index} />)}
             </fieldset>
           </CardContent>
         </Card>

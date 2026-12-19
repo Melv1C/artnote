@@ -5,13 +5,24 @@ import { ImageCredits } from '@/components/image-credits';
 import { ImageViewer } from '@/components/image-viewer/image-viewer';
 import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
 import { Painting } from '@/components/painting';
+import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { placeLocality } from '@/features/places/lib/place-display';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
 
-/** One painting of an exhibition as readers see it. Its section's id is its anchor. */
+/** One painting or text of an exhibition as readers see it. Its element's id is its anchor. */
 export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
+  return item.title === null ? (
+    <div id={item.id}>
+      <RichTextViewer content={item.text} variant="reading" />
+    </div>
+  ) : (
+    <PaintingSection item={item} title={item.title} />
+  );
+}
+
+function PaintingSection({ item, title }: { item: ExhibitionItem; title: string }) {
   const headingId = `${item.id}-title`;
   const images = item.image ? [item.image] : [];
 
@@ -25,7 +36,7 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
         <figure>
           <Painting
             image={item.image}
-            title={item.title}
+            title={title}
             className="-mx-4 px-6 py-8 sm:mx-0 sm:rounded-2xl sm:p-10"
             imgClassName="max-h-stage"
           />
@@ -38,7 +49,7 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
       )}
       <header className="space-y-1">
         <h2 id={headingId} className="work-title text-3xl tracking-tight">
-          {item.title}
+          {title}
         </h2>
         {item.artists.length > 0 && <p className="font-semibold">{artistNames(item.artists)}</p>}
         {item.place && (
@@ -57,7 +68,7 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
         />
       )}
       <ImageViewer
-        title={item.title}
+        title={title}
         images={images}
         open={viewer.open}
         startIndex={0}

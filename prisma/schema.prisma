@@ -331,7 +331,7 @@ model ExhibitionItem {
   id           String  @id
   exhibitionId String
   sortOrder    Int
-  title        String
+  title        String?
   text         String?
   imageId      String?
   legend       String?

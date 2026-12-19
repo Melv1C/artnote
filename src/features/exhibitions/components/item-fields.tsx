@@ -5,6 +5,7 @@ import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
 import { PlaceSelector } from '@/components/place-selector';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { RichTextEditor } from '@/components/ui/rich-text-editor';
 import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import type { Image } from '@/schemas/image/image';
@@ -16,8 +17,30 @@ const CREDITS = [
   { name: 'source', label: 'Source' },
 ] as const;
 
-/** The fields of the form's item at `index`. */
-export function ItemFields({ index }: { index: number }) {
+/** The one field of the form's text item at `index`. */
+export function TextItemField({ index }: { index: number }) {
+  const { control } = useFormContext<ExhibitionEditorValues>();
+
+  return (
+    <FormField
+      control={control}
+      name={`items.${index}.text`}
+      render={({ field }) => (
+        <FormItem ref={field.ref} tabIndex={-1}>
+          <RichTextEditor
+            label={`Texte ${index + 1}`}
+            value={field.value}
+            onChange={field.onChange}
+          />
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+/** The fields of the form's painting at `index`. */
+export function PaintingFields({ index }: { index: number }) {
   const { control, getValues, setValue } = useFormContext<ExhibitionEditorValues>();
   const image = useWatch({ control, name: `items.${index}.image` });
   const id = getValues(`items.${index}.id`);
@@ -40,7 +63,7 @@ export function ItemFields({ index }: { index: number }) {
           <FormItem>
             <FormLabel>Titre de l’œuvre *</FormLabel>
             <FormControl>
-              <Input {...field} />
+              <Input {...field} value={field.value ?? ''} />
             </FormControl>
             <FormMessage />
           </FormItem>
