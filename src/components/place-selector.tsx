@@ -27,7 +27,7 @@ interface PlaceSelectorProps {
 const placeLabel = (place: NonNullable<SelectedPlace>) =>
   [place.name, placeLocality(place)].filter(Boolean).join(', ');
 
-/** The notice editor's place picker: search the places, pick one, pick it again to clear it. */
+/** The place picker of a notice or an exhibition item: search the places, pick one, pick it again to clear it. */
 export function PlaceSelector({ selectedPlace, onChange }: PlaceSelectorProps) {
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');

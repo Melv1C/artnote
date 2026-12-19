@@ -127,9 +127,10 @@ model Place {
   createdById String
   updatedById String
 
-  artworks  Artwork[]
-  createdBy User      @relation("PlaceCreatedBy", fields: [createdById], references: [id])
-  updatedBy User      @relation("PlaceUpdatedBy", fields: [updatedById], references: [id])
+  artworks        Artwork[]
+  exhibitionItems ExhibitionItem[]
+  createdBy       User             @relation("PlaceCreatedBy", fields: [createdById], references: [id])
+  updatedBy       User             @relation("PlaceUpdatedBy", fields: [updatedById], references: [id])
 
   @@map("place")
 }
@@ -338,15 +339,18 @@ model ExhibitionItem {
   source       String?
   // Its notice, when it has one. Readers see the link only while the notice is published
   artworkId    String?
+  placeId      String?
 
   exhibition Exhibition             @relation(fields: [exhibitionId], references: [id], onDelete: Cascade)
   image      Image?                 @relation(fields: [imageId], references: [id])
   artwork    Artwork?               @relation(fields: [artworkId], references: [id])
+  place      Place?                 @relation(fields: [placeId], references: [id])
   artists    ExhibitionItemArtist[]
 
   @@index([exhibitionId])
   @@index([imageId])
   @@index([artworkId])
+  @@index([placeId])
   @@map("exhibition_item")
 }
 

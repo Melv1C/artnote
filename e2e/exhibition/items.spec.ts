@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { artists, expect, PIXEL, test, users } from '~/e2e/fixtures';
+import { artists, expect, PIXEL, places, test, users } from '~/e2e/fixtures';
 
 const item = (page: Page, position: number) =>
   page.getByRole('group', { name: `Œuvre ${position}`, exact: true });
@@ -19,6 +19,7 @@ test('a writer adds and reorders items, and readers see them in that order', asy
 }) => {
   const title = `Série d’œuvres ${Date.now()}`;
   const { magritte } = artists;
+  const { groeninge } = places;
 
   await signIn('admin');
 
@@ -49,6 +50,10 @@ test('a writer adds and reorders items, and readers see them in that order', asy
   await page.getByRole('option', { name: `${magritte.firstName} ${magritte.lastName}` }).click();
 
   await page.keyboard.press('Escape');
+
+  await first.getByRole('button', { name: 'Sélectionner un lieu…' }).click();
+
+  await page.getByRole('option', { name: groeninge.name }).click();
 
   await first.getByRole('textbox', { name: 'Texte de l’œuvre 1' }).fill('Un texte propre.');
 
@@ -95,6 +100,8 @@ test('a writer adds and reorders items, and readers see them in that order', asy
 
   await expect(section.getByText('Un texte propre.')).toBeVisible();
 
+  await expect(section.getByText(groeninge.name)).toBeVisible();
+
   await expect(section.getByText('Une légende propre')).toBeVisible();
 
   await expect(section.getByText('Une source propre')).toBeVisible();
@@ -122,6 +129,8 @@ test('a writer adds and reorders items, and readers see them in that order', asy
   await expect(section).toHaveAttribute('id', anchor);
 
   await expect(section.getByText('Un texte propre.')).toBeVisible();
+
+  await expect(section.getByText(groeninge.name)).toBeVisible();
 
   await expect(section).toBeInViewport();
 

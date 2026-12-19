@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import { ArtistSelector } from '@/components/artist-selector';
 import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
+import { PlaceSelector } from '@/components/place-selector';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -37,7 +38,6 @@ import { ArtworkStatusSchema } from '@/schemas/enums';
 
 import { OptionalTextField, FormSection } from './form-fields';
 import { ImageUpload } from './image-upload';
-import { PlaceSelector } from './place-selector';
 
 /** The notice editor; without `artwork`, it creates a new notice. */
 export function ArtworkForm({ artwork }: { artwork?: Artwork }) {

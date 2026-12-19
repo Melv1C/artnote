@@ -19,6 +19,7 @@ const exhibitionInclude = {
     include: {
       image: true,
       artwork: { select: { id: true, title: true, status: true, publishedAt: true } },
+      place: true,
       artists: { include: { artist: true }, orderBy: { artist: { lastName: 'asc' } } },
     },
     orderBy: { sortOrder: 'asc' },

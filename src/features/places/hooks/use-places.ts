@@ -20,7 +20,7 @@ export function usePlaces(filters: PlaceFilters) {
   });
 }
 
-/** Places matching `search`, for the notice editor's place picker. */
+/** Places matching `search`, for the place picker. */
 export function usePlaceOptions(search?: string) {
   return useQuery({
     queryKey: placeKeys.options(search),

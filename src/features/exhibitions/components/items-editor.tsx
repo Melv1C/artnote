@@ -55,6 +55,7 @@ export function ItemsEditor() {
             source: null,
             image: null,
             artwork: null,
+            place: null,
             artists: [],
           })
         }
