@@ -7,8 +7,8 @@ import { runMutation } from '@/lib/run-mutation';
 import type { Image } from '@/schemas/image/image';
 import { IMAGE_FORMAT_NAMES, IMAGE_FORMATS, MAX_IMAGE_MEGABYTES } from '@/schemas/image/limits';
 
-/** An item's image: upload one, or replace it. */
-export function ItemImageField({
+/** An item's image or the exhibition's cover: upload one, or replace it. */
+export function ImageField({
   image,
   onChange,
 }: {

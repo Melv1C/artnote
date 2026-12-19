@@ -5,6 +5,7 @@ import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 export const exhibitionEditorValues = (exhibition?: Exhibition) =>
   ({
     title: exhibition?.title ?? '',
+    cover: exhibition?.cover ?? null,
     startText: exhibition?.startText ?? '',
     endText: exhibition?.endText ?? '',
     bibliography: exhibition?.bibliography ?? '',

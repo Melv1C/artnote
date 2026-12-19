@@ -1,6 +1,7 @@
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
+import { COVER_GRID_SIZE } from '@/features/exhibitions/lib/exhibition-cover';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
@@ -12,6 +13,7 @@ import {
 } from '@/schemas/exhibition/exhibition';
 
 const exhibitionInclude = {
+  cover: true,
   items: {
     include: {
       image: true,
@@ -53,7 +55,17 @@ export const fetchPublishedExhibitions = createServerFn({ method: 'GET' }).handl
   const exhibitions = await prisma.exhibition.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { publishedAt: 'desc' },
-    select: { id: true, title: true },
+    select: {
+      id: true,
+      title: true,
+      cover: true,
+      items: {
+        where: { imageId: { not: null } },
+        orderBy: { sortOrder: 'asc' },
+        take: COVER_GRID_SIZE,
+        select: { image: true },
+      },
+    },
   });
 
   return PublishedExhibitionSummarySchema.array().parse(exhibitions);

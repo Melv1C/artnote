@@ -12,6 +12,7 @@ import {
 
 const toExhibitionData = (form: ExhibitionForm) => ({
   title: form.title,
+  coverId: form.cover?.id ?? null,
   startText: emptyToNull(form.startText),
   endText: emptyToNull(form.endText),
   bibliography: emptyToNull(form.bibliography),

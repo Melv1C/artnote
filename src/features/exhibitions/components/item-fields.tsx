@@ -8,7 +8,7 @@ import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import type { Image } from '@/schemas/image/image';
 
-import { ItemImageField } from './item-image-field';
+import { ImageField } from './image-field';
 
 const CREDITS = [
   { name: 'legend', label: 'Légende' },
@@ -60,7 +60,7 @@ export function ItemFields({ index }: { index: number }) {
       <FormField
         control={control}
         name={`items.${index}.image`}
-        render={({ field }) => <ItemImageField image={field.value} onChange={setImage} />}
+        render={({ field }) => <ImageField image={field.value} onChange={setImage} />}
       />
       {CREDITS.map(({ name, label }) => (
         <FormField
