@@ -184,6 +184,8 @@ test.describe('with a device whose push service does not answer', () => {
 
     await update('Publiée');
 
+    expect(connections).toBe(1);
+
     await create(`${title} (autre)`, 'Publiée');
 
     await expect.poll(() => connections).toBe(2);
