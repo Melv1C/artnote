@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, MapPin } from 'lucide-react';
 
 import { ImageCredits } from '@/components/image-credits';
 import { Painting } from '@/components/painting';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
+import { placeLocality } from '@/features/places/lib/place-display';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
 
 /** One painting of an exhibition as readers see it. Its section's id is its anchor. */
@@ -35,6 +36,12 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
           {item.title}
         </h2>
         {item.artists.length > 0 && <p className="font-semibold">{artistNames(item.artists)}</p>}
+        {item.place && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <MapPin className="size-4 shrink-0" aria-hidden="true" />
+            {[item.place.name, placeLocality(item.place)].filter(Boolean).join(', ')}
+          </p>
+        )}
       </header>
       {item.text && <RichTextViewer content={item.text} variant="reading" />}
       {item.artwork && (

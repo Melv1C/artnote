@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 
 import { ArtistSelector } from '@/components/artist-selector';
+import { PlaceSelector } from '@/components/place-selector';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { RichTextEditor } from '@/components/ui/rich-text-editor';
@@ -100,6 +101,18 @@ export function ItemFields({ index }: { index: number }) {
         control={control}
         name={`items.${index}.artwork`}
         render={({ field }) => <NoticeField notice={field.value} onChange={field.onChange} />}
+      />
+      <FormField
+        control={control}
+        name={`items.${index}.place`}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Lieu de conservation</FormLabel>
+            <FormControl>
+              <PlaceSelector selectedPlace={field.value} onChange={field.onChange} />
+            </FormControl>
+          </FormItem>
+        )}
       />
     </div>
   );
