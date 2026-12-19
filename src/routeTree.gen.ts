@@ -23,6 +23,8 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ArtworksIndexRouteImport } from './routes/artworks/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
+import { Route as ExpositionsIndexRouteImport } from './routes/expositions/index'
+import { Route as ExpositionsExhibitionIdRouteImport } from './routes/expositions/$exhibitionId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiCronPruneViewRecordsRouteImport } from './routes/api/cron/prune-view-records'
 import { Route as ArtworksArtworkIdIndexRouteImport } from './routes/artworks/$artworkId/index'
@@ -33,6 +35,9 @@ import { Route as DashboardArtistsArtistIdRouteImport } from './routes/dashboard
 import { Route as DashboardArtistsCreateRouteImport } from './routes/dashboard/artists/create'
 import { Route as DashboardArtworksIndexRouteImport } from './routes/dashboard/artworks/index'
 import { Route as DashboardArtworksCreateRouteImport } from './routes/dashboard/artworks/create'
+import { Route as DashboardExpositionsIndexRouteImport } from './routes/dashboard/expositions/index'
+import { Route as DashboardExpositionsExhibitionIdRouteImport } from './routes/dashboard/expositions/$exhibitionId'
+import { Route as DashboardExpositionsCreateRouteImport } from './routes/dashboard/expositions/create'
 import { Route as DashboardPlacesIndexRouteImport } from './routes/dashboard/places/index'
 import { Route as DashboardPlacesPlaceIdRouteImport } from './routes/dashboard/places/$placeId'
 import { Route as DashboardPlacesCreateRouteImport } from './routes/dashboard/places/create'
@@ -111,6 +116,16 @@ const DashboardUsersRoute = DashboardUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const ExpositionsIndexRoute = ExpositionsIndexRouteImport.update({
+  id: '/expositions/',
+  path: '/expositions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpositionsExhibitionIdRoute = ExpositionsExhibitionIdRouteImport.update({
+  id: '/expositions/$exhibitionId',
+  path: '/expositions/$exhibitionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -163,6 +178,24 @@ const DashboardArtworksCreateRoute = DashboardArtworksCreateRouteImport.update({
   path: '/artworks/create',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardExpositionsIndexRoute =
+  DashboardExpositionsIndexRouteImport.update({
+    id: '/expositions/',
+    path: '/expositions/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardExpositionsExhibitionIdRoute =
+  DashboardExpositionsExhibitionIdRouteImport.update({
+    id: '/expositions/$exhibitionId',
+    path: '/expositions/$exhibitionId',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardExpositionsCreateRoute =
+  DashboardExpositionsCreateRouteImport.update({
+    id: '/expositions/create',
+    path: '/expositions/create',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardPlacesIndexRoute = DashboardPlacesIndexRouteImport.update({
   id: '/places/',
   path: '/places/',
@@ -213,8 +246,10 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
+  '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
   '/artworks/': typeof ArtworksIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/expositions/': typeof ExpositionsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/prune-view-records': typeof ApiCronPruneViewRecordsRoute
   '/artworks/$artworkId/$slug': typeof ArtworksArtworkIdSlugRoute
@@ -222,6 +257,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/artists/$artistId': typeof DashboardArtistsArtistIdRoute
   '/dashboard/artists/create': typeof DashboardArtistsCreateRoute
   '/dashboard/artworks/create': typeof DashboardArtworksCreateRoute
+  '/dashboard/expositions/$exhibitionId': typeof DashboardExpositionsExhibitionIdRoute
+  '/dashboard/expositions/create': typeof DashboardExpositionsCreateRoute
   '/dashboard/places/$placeId': typeof DashboardPlacesPlaceIdRoute
   '/dashboard/places/create': typeof DashboardPlacesCreateRoute
   '/dashboard/terms/$termId': typeof DashboardTermsTermIdRoute
@@ -229,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/artworks/$artworkId/': typeof ArtworksArtworkIdIndexRoute
   '/dashboard/artists/': typeof DashboardArtistsIndexRoute
   '/dashboard/artworks/': typeof DashboardArtworksIndexRoute
+  '/dashboard/expositions/': typeof DashboardExpositionsIndexRoute
   '/dashboard/places/': typeof DashboardPlacesIndexRoute
   '/dashboard/terms/': typeof DashboardTermsIndexRoute
   '/dashboard/artworks/$artworkId/edit': typeof DashboardArtworksArtworkIdEditRoute
@@ -245,8 +283,10 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
+  '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
   '/artworks': typeof ArtworksIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/expositions': typeof ExpositionsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/prune-view-records': typeof ApiCronPruneViewRecordsRoute
   '/artworks/$artworkId/$slug': typeof ArtworksArtworkIdSlugRoute
@@ -254,6 +294,8 @@ export interface FileRoutesByTo {
   '/dashboard/artists/$artistId': typeof DashboardArtistsArtistIdRoute
   '/dashboard/artists/create': typeof DashboardArtistsCreateRoute
   '/dashboard/artworks/create': typeof DashboardArtworksCreateRoute
+  '/dashboard/expositions/$exhibitionId': typeof DashboardExpositionsExhibitionIdRoute
+  '/dashboard/expositions/create': typeof DashboardExpositionsCreateRoute
   '/dashboard/places/$placeId': typeof DashboardPlacesPlaceIdRoute
   '/dashboard/places/create': typeof DashboardPlacesCreateRoute
   '/dashboard/terms/$termId': typeof DashboardTermsTermIdRoute
@@ -261,6 +303,7 @@ export interface FileRoutesByTo {
   '/artworks/$artworkId': typeof ArtworksArtworkIdIndexRoute
   '/dashboard/artists': typeof DashboardArtistsIndexRoute
   '/dashboard/artworks': typeof DashboardArtworksIndexRoute
+  '/dashboard/expositions': typeof DashboardExpositionsIndexRoute
   '/dashboard/places': typeof DashboardPlacesIndexRoute
   '/dashboard/terms': typeof DashboardTermsIndexRoute
   '/dashboard/artworks/$artworkId/edit': typeof DashboardArtworksArtworkIdEditRoute
@@ -279,8 +322,10 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
+  '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
   '/artworks/': typeof ArtworksIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/expositions/': typeof ExpositionsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/prune-view-records': typeof ApiCronPruneViewRecordsRoute
   '/artworks/$artworkId/$slug': typeof ArtworksArtworkIdSlugRoute
@@ -288,6 +333,8 @@ export interface FileRoutesById {
   '/dashboard/artists/$artistId': typeof DashboardArtistsArtistIdRoute
   '/dashboard/artists/create': typeof DashboardArtistsCreateRoute
   '/dashboard/artworks/create': typeof DashboardArtworksCreateRoute
+  '/dashboard/expositions/$exhibitionId': typeof DashboardExpositionsExhibitionIdRoute
+  '/dashboard/expositions/create': typeof DashboardExpositionsCreateRoute
   '/dashboard/places/$placeId': typeof DashboardPlacesPlaceIdRoute
   '/dashboard/places/create': typeof DashboardPlacesCreateRoute
   '/dashboard/terms/$termId': typeof DashboardTermsTermIdRoute
@@ -295,6 +342,7 @@ export interface FileRoutesById {
   '/artworks/$artworkId/': typeof ArtworksArtworkIdIndexRoute
   '/dashboard/artists/': typeof DashboardArtistsIndexRoute
   '/dashboard/artworks/': typeof DashboardArtworksIndexRoute
+  '/dashboard/expositions/': typeof DashboardExpositionsIndexRoute
   '/dashboard/places/': typeof DashboardPlacesIndexRoute
   '/dashboard/terms/': typeof DashboardTermsIndexRoute
   '/dashboard/artworks/$artworkId/edit': typeof DashboardArtworksArtworkIdEditRoute
@@ -314,8 +362,10 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/dashboard/users'
+    | '/expositions/$exhibitionId'
     | '/artworks/'
     | '/dashboard/'
+    | '/expositions/'
     | '/api/auth/$'
     | '/api/cron/prune-view-records'
     | '/artworks/$artworkId/$slug'
@@ -323,6 +373,8 @@ export interface FileRouteTypes {
     | '/dashboard/artists/$artistId'
     | '/dashboard/artists/create'
     | '/dashboard/artworks/create'
+    | '/dashboard/expositions/$exhibitionId'
+    | '/dashboard/expositions/create'
     | '/dashboard/places/$placeId'
     | '/dashboard/places/create'
     | '/dashboard/terms/$termId'
@@ -330,6 +382,7 @@ export interface FileRouteTypes {
     | '/artworks/$artworkId/'
     | '/dashboard/artists/'
     | '/dashboard/artworks/'
+    | '/dashboard/expositions/'
     | '/dashboard/places/'
     | '/dashboard/terms/'
     | '/dashboard/artworks/$artworkId/edit'
@@ -346,8 +399,10 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/dashboard/users'
+    | '/expositions/$exhibitionId'
     | '/artworks'
     | '/dashboard'
+    | '/expositions'
     | '/api/auth/$'
     | '/api/cron/prune-view-records'
     | '/artworks/$artworkId/$slug'
@@ -355,6 +410,8 @@ export interface FileRouteTypes {
     | '/dashboard/artists/$artistId'
     | '/dashboard/artists/create'
     | '/dashboard/artworks/create'
+    | '/dashboard/expositions/$exhibitionId'
+    | '/dashboard/expositions/create'
     | '/dashboard/places/$placeId'
     | '/dashboard/places/create'
     | '/dashboard/terms/$termId'
@@ -362,6 +419,7 @@ export interface FileRouteTypes {
     | '/artworks/$artworkId'
     | '/dashboard/artists'
     | '/dashboard/artworks'
+    | '/dashboard/expositions'
     | '/dashboard/places'
     | '/dashboard/terms'
     | '/dashboard/artworks/$artworkId/edit'
@@ -379,8 +437,10 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/dashboard/users'
+    | '/expositions/$exhibitionId'
     | '/artworks/'
     | '/dashboard/'
+    | '/expositions/'
     | '/api/auth/$'
     | '/api/cron/prune-view-records'
     | '/artworks/$artworkId/$slug'
@@ -388,6 +448,8 @@ export interface FileRouteTypes {
     | '/dashboard/artists/$artistId'
     | '/dashboard/artists/create'
     | '/dashboard/artworks/create'
+    | '/dashboard/expositions/$exhibitionId'
+    | '/dashboard/expositions/create'
     | '/dashboard/places/$placeId'
     | '/dashboard/places/create'
     | '/dashboard/terms/$termId'
@@ -395,6 +457,7 @@ export interface FileRouteTypes {
     | '/artworks/$artworkId/'
     | '/dashboard/artists/'
     | '/dashboard/artworks/'
+    | '/dashboard/expositions/'
     | '/dashboard/places/'
     | '/dashboard/terms/'
     | '/dashboard/artworks/$artworkId/edit'
@@ -412,7 +475,9 @@ export interface RootRouteChildren {
   ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ExpositionsExhibitionIdRoute: typeof ExpositionsExhibitionIdRoute
   ArtworksIndexRoute: typeof ArtworksIndexRoute
+  ExpositionsIndexRoute: typeof ExpositionsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCronPruneViewRecordsRoute: typeof ApiCronPruneViewRecordsRoute
   ArtworksArtworkIdSlugRoute: typeof ArtworksArtworkIdSlugRoute
@@ -520,6 +585,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardUsersRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/expositions/': {
+      id: '/expositions/'
+      path: '/expositions'
+      fullPath: '/expositions/'
+      preLoaderRoute: typeof ExpositionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expositions/$exhibitionId': {
+      id: '/expositions/$exhibitionId'
+      path: '/expositions/$exhibitionId'
+      fullPath: '/expositions/$exhibitionId'
+      preLoaderRoute: typeof ExpositionsExhibitionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -590,6 +669,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardArtworksCreateRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/expositions/': {
+      id: '/dashboard/expositions/'
+      path: '/expositions'
+      fullPath: '/dashboard/expositions/'
+      preLoaderRoute: typeof DashboardExpositionsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/expositions/$exhibitionId': {
+      id: '/dashboard/expositions/$exhibitionId'
+      path: '/expositions/$exhibitionId'
+      fullPath: '/dashboard/expositions/$exhibitionId'
+      preLoaderRoute: typeof DashboardExpositionsExhibitionIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/expositions/create': {
+      id: '/dashboard/expositions/create'
+      path: '/expositions/create'
+      fullPath: '/dashboard/expositions/create'
+      preLoaderRoute: typeof DashboardExpositionsCreateRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/places/': {
       id: '/dashboard/places/'
       path: '/places'
@@ -648,12 +748,15 @@ interface DashboardRouteRouteChildren {
   DashboardArtistsArtistIdRoute: typeof DashboardArtistsArtistIdRoute
   DashboardArtistsCreateRoute: typeof DashboardArtistsCreateRoute
   DashboardArtworksCreateRoute: typeof DashboardArtworksCreateRoute
+  DashboardExpositionsExhibitionIdRoute: typeof DashboardExpositionsExhibitionIdRoute
+  DashboardExpositionsCreateRoute: typeof DashboardExpositionsCreateRoute
   DashboardPlacesPlaceIdRoute: typeof DashboardPlacesPlaceIdRoute
   DashboardPlacesCreateRoute: typeof DashboardPlacesCreateRoute
   DashboardTermsTermIdRoute: typeof DashboardTermsTermIdRoute
   DashboardTermsCreateRoute: typeof DashboardTermsCreateRoute
   DashboardArtistsIndexRoute: typeof DashboardArtistsIndexRoute
   DashboardArtworksIndexRoute: typeof DashboardArtworksIndexRoute
+  DashboardExpositionsIndexRoute: typeof DashboardExpositionsIndexRoute
   DashboardPlacesIndexRoute: typeof DashboardPlacesIndexRoute
   DashboardTermsIndexRoute: typeof DashboardTermsIndexRoute
   DashboardArtworksArtworkIdEditRoute: typeof DashboardArtworksArtworkIdEditRoute
@@ -665,12 +768,15 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardArtistsArtistIdRoute: DashboardArtistsArtistIdRoute,
   DashboardArtistsCreateRoute: DashboardArtistsCreateRoute,
   DashboardArtworksCreateRoute: DashboardArtworksCreateRoute,
+  DashboardExpositionsExhibitionIdRoute: DashboardExpositionsExhibitionIdRoute,
+  DashboardExpositionsCreateRoute: DashboardExpositionsCreateRoute,
   DashboardPlacesPlaceIdRoute: DashboardPlacesPlaceIdRoute,
   DashboardPlacesCreateRoute: DashboardPlacesCreateRoute,
   DashboardTermsTermIdRoute: DashboardTermsTermIdRoute,
   DashboardTermsCreateRoute: DashboardTermsCreateRoute,
   DashboardArtistsIndexRoute: DashboardArtistsIndexRoute,
   DashboardArtworksIndexRoute: DashboardArtworksIndexRoute,
+  DashboardExpositionsIndexRoute: DashboardExpositionsIndexRoute,
   DashboardPlacesIndexRoute: DashboardPlacesIndexRoute,
   DashboardTermsIndexRoute: DashboardTermsIndexRoute,
   DashboardArtworksArtworkIdEditRoute: DashboardArtworksArtworkIdEditRoute,
@@ -692,7 +798,9 @@ const rootRouteChildren: RootRouteChildren = {
   ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ExpositionsExhibitionIdRoute: ExpositionsExhibitionIdRoute,
   ArtworksIndexRoute: ArtworksIndexRoute,
+  ExpositionsIndexRoute: ExpositionsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCronPruneViewRecordsRoute: ApiCronPruneViewRecordsRoute,
   ArtworksArtworkIdSlugRoute: ArtworksArtworkIdSlugRoute,

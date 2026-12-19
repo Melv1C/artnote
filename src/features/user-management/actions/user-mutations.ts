@@ -31,6 +31,7 @@ export const updateUserRole = createServerFn({ method: 'POST' })
 
 const CONTENT_RELATIONS = {
   artworks: true,
+  exhibitions: true,
   artistsCreated: true,
   artistsUpdated: true,
   placesCreated: true,

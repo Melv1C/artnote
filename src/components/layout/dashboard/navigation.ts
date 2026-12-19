@@ -2,6 +2,7 @@ import {
   BookOpen,
   FileText,
   LayoutDashboard,
+  Library,
   MapPin,
   Palette,
   Users,
@@ -15,6 +16,7 @@ export interface DashboardNavItem {
   to:
     | '/dashboard'
     | '/dashboard/artworks'
+    | '/dashboard/expositions'
     | '/dashboard/artists'
     | '/dashboard/places'
     | '/dashboard/terms'
@@ -41,6 +43,12 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     label: 'Mes notices',
     to: '/dashboard/artworks',
     icon: FileText,
+    permissions: DASHBOARD_PERMISSIONS,
+  },
+  {
+    label: 'Expositions',
+    to: '/dashboard/expositions',
+    icon: Library,
     permissions: DASHBOARD_PERMISSIONS,
   },
   {

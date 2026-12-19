@@ -1,0 +1,52 @@
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import { dashboardAccessMiddleware } from '@/lib/auth/functions';
+import { prisma } from '@/lib/db/prisma';
+import { emptyToNull } from '@/schemas/common';
+import {
+  ExhibitionFormSchema,
+  UpdateExhibitionSchema,
+  type ExhibitionForm,
+} from '@/schemas/exhibition/form';
+
+const toExhibitionData = (form: ExhibitionForm) => ({
+  title: form.title,
+  startText: emptyToNull(form.startText),
+  endText: emptyToNull(form.endText),
+  bibliography: emptyToNull(form.bibliography),
+  status: form.status,
+});
+
+export const createExhibition = createServerFn({ method: 'POST' })
+  .middleware([dashboardAccessMiddleware])
+  .validator(ExhibitionFormSchema)
+  .handler(async ({ data, context: { user } }) => {
+    await prisma.exhibition.create({
+      data: {
+        ...toExhibitionData(data),
+        publishedAt: data.status === 'PUBLISHED' ? new Date() : null,
+        writerId: user.id,
+      },
+    });
+  });
+
+/** A publication keeps its first date, so a republished exhibition keeps its place in the list. */
+export const updateExhibition = createServerFn({ method: 'POST' })
+  .middleware([dashboardAccessMiddleware])
+  .validator(UpdateExhibitionSchema)
+  .handler(async ({ data: { id, ...form }, context: { user } }) => {
+    const current = await prisma.exhibition.findFirst({ where: { id, writerId: user.id } });
+
+    if (!current) {
+      throw notFound();
+    }
+
+    await prisma.exhibition.update({
+      where: { id },
+      data: {
+        ...toExhibitionData(form),
+        publishedAt: current.publishedAt ?? (form.status === 'PUBLISHED' ? new Date() : null),
+      },
+    });
+  });
