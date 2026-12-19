@@ -181,6 +181,7 @@ model Image {
 
   artworks        ArtworkImage[]
   exhibitionItems ExhibitionItem[]
+  exhibitions     Exhibition[]
 
   @@map("image")
 }
@@ -314,8 +315,13 @@ model Exhibition {
   writer   User             @relation(fields: [writerId], references: [id])
   items    ExhibitionItem[]
 
+  // A custom cover. Without one, readers see a grid of the first item images
+  coverId String?
+  cover   Image?  @relation(fields: [coverId], references: [id])
+
   @@index([status, publishedAt])
   @@index([writerId])
+  @@index([coverId])
   @@map("exhibition")
 }
 

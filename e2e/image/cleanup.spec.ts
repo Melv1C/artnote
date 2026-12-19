@@ -49,11 +49,16 @@ test('the nightly cron deletes an image nothing has used for a day, with its fil
     data: { url: 'https://example.com/exhibition.png', createdAt: TWO_DAYS_AGO },
   });
 
+  const cover = await db.image.create({
+    data: { url: 'https://example.com/cover.png', createdAt: TWO_DAYS_AGO },
+  });
+
   const exhibition = await db.exhibition.create({
     data: {
       title: 'Exposition avec une image ancienne',
       status: 'DRAFT',
       writerId: admin.id,
+      coverId: cover.id,
       items: {
         create: { id: 'cleanup-item', sortOrder: 0, title: 'Œuvre', imageId: inExhibition.id },
       },
@@ -80,11 +85,11 @@ test('the nightly cron deletes an image nothing has used for a day, with its fil
 
   expect(deletedFile.status()).toBe(404);
 
-  const keptIds = [recent.id, used.id, inExhibition.id, failing.id];
+  const keptIds = [recent.id, used.id, inExhibition.id, cover.id, failing.id];
 
   const kept = await db.image.findMany({ where: { id: { in: keptIds } } });
 
-  expect(kept).toHaveLength(4);
+  expect(kept).toHaveLength(5);
 
   await db.artwork.delete({ where: { id: notice.id } });
 

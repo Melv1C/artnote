@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 
 import { fetchPublishedExhibitions } from '@/features/exhibitions/actions/exhibition-queries';
+import { ExhibitionCover } from '@/features/exhibitions/components/exhibition-cover';
 import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
 
@@ -36,9 +37,10 @@ function ExhibitionsPage() {
               <Link
                 to="/expositions/$exhibitionId"
                 params={{ exhibitionId: exhibition.id }}
-                className="block rounded-xl border bg-card p-6 font-serif text-xl hover:underline"
+                className="block space-y-4 rounded-xl border bg-card p-6 font-serif text-xl hover:underline"
               >
-                {exhibition.title}
+                <ExhibitionCover exhibition={exhibition} />
+                <p>{exhibition.title}</p>
               </Link>
             </li>
           ))}

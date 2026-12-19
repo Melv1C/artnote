@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { NotFound } from '@/components/layout/not-found';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { fetchPublishedExhibition } from '@/features/exhibitions/actions/exhibition-queries';
+import { ExhibitionCover } from '@/features/exhibitions/components/exhibition-cover';
 import { ExhibitionItemSection } from '@/features/exhibitions/components/exhibition-item';
 import { pageTitle } from '@/lib/site';
 
@@ -21,6 +22,8 @@ function ExhibitionPage() {
       <h1 className="font-serif text-4xl font-medium tracking-tight md:text-5xl">
         {exhibition.title}
       </h1>
+
+      <ExhibitionCover exhibition={exhibition} />
 
       {exhibition.startText && (
         <section aria-label="Introduction">

@@ -32,6 +32,7 @@ import type { Exhibition } from '@/schemas/exhibition/exhibition';
 import { ExhibitionEditorSchema, type ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import { ExhibitionStatusSchema } from '@/schemas/exhibition/status';
 
+import { CoverField } from './cover-field';
 import { ItemsEditor } from './items-editor';
 
 /** The exhibition's title, texts, items and status. Omit `exhibition` to create one. */
@@ -88,6 +89,8 @@ export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
             </FormItem>
           )}
         />
+
+        <CoverField />
 
         <FormField
           control={form.control}
