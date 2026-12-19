@@ -128,4 +128,8 @@ test('a writer marks words of an item as a detail of its own image, and a reader
   await expect(text.getByTitle('Image retirée : modifiez ou retirez ce détail')).toHaveText(
     'la main de la Vierge',
   );
+
+  await db.exhibition.delete({ where: { id: exhibition.id } });
+
+  await db.image.delete({ where: { id: other.id } });
 });
