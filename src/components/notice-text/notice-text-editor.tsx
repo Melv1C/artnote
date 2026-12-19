@@ -8,24 +8,31 @@ import { PaintingDetailButton } from './painting-detail-button';
 
 const NOTICE_EXTENSIONS = [TermMark, PaintingDetailMark, BrokenDetails];
 
-/** The notice's text: every formatting button, plus "Terme" and "Détail" on the notice's `images`. */
+/**
+ * The text of a notice or of an exhibition's item: every formatting button, plus "Détail" on its
+ * `images` and, in a notice, "Terme".
+ */
 export function NoticeTextEditor({
+  label,
   value,
   onChange,
   images,
+  withTerms = false,
 }: {
+  label: string;
   value: string | null;
   onChange: (value: string | null) => void;
   images: readonly DetailImage[];
+  withTerms?: boolean;
 }) {
   return (
     <RichTextEditor
-      label="Notice"
+      label={label}
       value={value}
       onChange={onChange}
       extensions={NOTICE_EXTENSIONS}
       tools={editor => [
-        <TermButton key="terms" editor={editor} />,
+        ...(withTerms ? [<TermButton key="terms" editor={editor} />] : []),
         <PaintingDetailButton key="details" editor={editor} images={images} />,
       ]}
     />

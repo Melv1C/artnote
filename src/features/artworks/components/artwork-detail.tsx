@@ -2,6 +2,8 @@ import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { ArrowLeft, ExternalLink, Images, MapIcon, MapPin, Navigation } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { ImageViewer } from '@/components/image-viewer/image-viewer';
+import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
 import { Button } from '@/components/ui/button';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { UserAvatar } from '@/components/user-avatar';
@@ -13,9 +15,7 @@ import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
 import { WebLinkSchema } from '@/schemas/common';
 
 import { ArtworkGallery } from './artwork-gallery';
-import { ArtworkImageViewer } from './artwork-image-viewer';
 import { NoticeExhibitions } from './notice-exhibitions';
-import { NoticeTextViewer } from './notice-text-viewer';
 import { ShareButton } from './share-button';
 
 interface ArtworkDetailProps {
@@ -190,9 +190,9 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
         </div>
       </div>
 
-      <ArtworkImageViewer
+      <ImageViewer
         title={title}
-        images={images}
+        images={images.map(({ image }) => image)}
         open={viewer.open}
         startIndex={viewer.index}
         detail={viewer.detail}

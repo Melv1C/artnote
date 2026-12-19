@@ -1,18 +1,26 @@
 import { Link } from '@tanstack/react-router';
 import { BookOpen, MapPin } from 'lucide-react';
+import { useState } from 'react';
 
 import { ImageCredits } from '@/components/image-credits';
+import { ImageViewer } from '@/components/image-viewer/image-viewer';
+import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
 import { Painting } from '@/components/painting';
 import { Button } from '@/components/ui/button';
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
 import { noticeParams } from '@/features/artworks/lib/notice-slug';
+import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { placeLocality } from '@/features/places/lib/place-display';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
 
 /** One painting of an exhibition as readers see it. Its section's id is its anchor. */
 export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
   const headingId = `${item.id}-title`;
+  const images = item.image ? [item.image] : [];
+
+  const [viewer, setViewer] = useState<{ open: boolean; detail?: PaintingDetail }>({
+    open: false,
+  });
 
   return (
     <section id={item.id} aria-labelledby={headingId} className="space-y-5">
@@ -43,7 +51,14 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
           </p>
         )}
       </header>
-      {item.text && <RichTextViewer content={item.text} variant="reading" />}
+      {item.text && (
+        <NoticeTextViewer
+          content={item.text}
+          terms={[]}
+          imageIds={images.map(({ id }) => id)}
+          onOpenDetail={detail => setViewer({ open: true, detail })}
+        />
+      )}
       {item.artwork && (
         <Button asChild size="sm" variant="outline" shape="pill">
           <Link to="/artworks/$artworkId/$slug" params={noticeParams(item.artwork)}>
@@ -52,6 +67,14 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
           </Link>
         </Button>
       )}
+      <ImageViewer
+        title={item.title}
+        images={images}
+        open={viewer.open}
+        startIndex={0}
+        detail={viewer.detail}
+        onOpenChange={open => setViewer(v => ({ ...v, open }))}
+      />
     </section>
   );
 }

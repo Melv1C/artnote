@@ -39,8 +39,8 @@ declare module 'react' {
 }
 
 /**
- * The notice editor's "Détail" button: it marks the selected words as a detail, a rectangle the
- * writer draws on one of the notice's images. On a detail mark, it edits or removes it.
+ * The text editor's "Détail" button: it marks the selected words as a detail, a rectangle the
+ * writer draws on one of `images`. On a detail mark, it edits or removes it.
  */
 export function PaintingDetailButton({
   editor,
@@ -190,8 +190,7 @@ function DetailDrawing({
     <div className="min-w-0 space-y-4">
       {initial && !kept && (
         <p role="alert" className="text-sm text-destructive">
-          L’image de ce détail a été retirée de la notice. Choisissez une image et tracez le
-          rectangle à nouveau.
+          L’image de ce détail a été retirée. Choisissez une image et tracez le rectangle à nouveau.
         </p>
       )}
       <div className="flex gap-2 overflow-x-auto">
