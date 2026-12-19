@@ -109,4 +109,8 @@ test('a shared exhibition carries its title, its introduction and its cover, els
   await context.close();
 
   await db.exhibition.delete({ where: { id: exhibition.id } });
+
+  await db.image.deleteMany({
+    where: { url: { in: ['https://example.com/couverture.jpg', 'https://example.com/toile.jpg'] } },
+  });
 });

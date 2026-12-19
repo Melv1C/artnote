@@ -262,4 +262,6 @@ test('a writer removes an item’s image, and its legend and source go with it',
   await reader.close();
 
   await db.exhibition.delete({ where: { id } });
+
+  await db.image.deleteMany({ where: { url: 'https://example.com/toile-retiree.png' } });
 });
