@@ -1,6 +1,6 @@
 import { noticePath } from './notice-slug';
 
-const PUBLIC_PAGES = ['/', '/artworks', '/carte', '/about', '/confidentialite'];
+const PUBLIC_PAGES = ['/', '/artworks', '/expositions', '/carte', '/about', '/confidentialite'];
 
 interface SitemapNotice {
   id: string;

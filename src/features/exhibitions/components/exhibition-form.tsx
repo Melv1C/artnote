@@ -12,7 +12,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import {
   Select,
   SelectContent,
@@ -133,6 +133,7 @@ export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
                   label="Bibliographie générale"
                   value={field.value ?? null}
                   onChange={value => field.onChange(value ?? '')}
+                  features={editorPresets.bibliography}
                 />
               </FormControl>
               <FormMessage />

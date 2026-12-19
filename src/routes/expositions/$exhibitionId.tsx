@@ -7,7 +7,7 @@ import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/expositions/$exhibitionId')({
   loader: async ({ params }) => fetchPublishedExhibition({ data: params.exhibitionId }),
-  head: () => ({ meta: [{ title: pageTitle('Exposition') }] }),
+  head: ({ loaderData }) => ({ meta: [{ title: pageTitle(loaderData?.title ?? 'Exposition') }] }),
   notFoundComponent: NotFound,
   component: ExhibitionPage,
 });

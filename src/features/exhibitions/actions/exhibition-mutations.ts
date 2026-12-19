@@ -46,7 +46,7 @@ export const updateExhibition = createServerFn({ method: 'POST' })
       where: { id },
       data: {
         ...toExhibitionData(form),
-        publishedAt: form.status === 'PUBLISHED' ? (current.publishedAt ?? new Date()) : null,
+        publishedAt: current.publishedAt ?? (form.status === 'PUBLISHED' ? new Date() : null),
       },
     });
   });
