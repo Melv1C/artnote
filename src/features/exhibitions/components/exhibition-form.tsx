@@ -24,29 +24,32 @@ import {
   createExhibition,
   updateExhibition,
 } from '@/features/exhibitions/actions/exhibition-mutations';
+import { exhibitionEditorValues } from '@/features/exhibitions/lib/exhibition-editor-values';
 import { EXHIBITION_STATUS_LABEL } from '@/features/exhibitions/lib/exhibition-status';
+import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { runMutation } from '@/lib/run-mutation';
 import type { Exhibition } from '@/schemas/exhibition/exhibition';
-import { ExhibitionFormSchema, type ExhibitionForm } from '@/schemas/exhibition/form';
+import { ExhibitionEditorSchema, type ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import { ExhibitionStatusSchema } from '@/schemas/exhibition/status';
 
-/** The exhibition's title, texts and status. Omit `exhibition` to create one. */
+import { ItemsEditor } from './items-editor';
+
+/** The exhibition's title, texts, items and status. Omit `exhibition` to create one. */
 export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
   const navigate = useNavigate();
 
-  const form = useForm<ExhibitionForm>({
-    resolver: zodResolver(ExhibitionFormSchema),
-    defaultValues: {
-      title: exhibition?.title ?? '',
-      startText: exhibition?.startText ?? '',
-      endText: exhibition?.endText ?? '',
-      bibliography: exhibition?.bibliography ?? '',
-      status: exhibition?.status ?? 'DRAFT',
-    },
+  const form = useForm<ExhibitionEditorValues>({
+    resolver: zodResolver(ExhibitionEditorSchema),
+    defaultValues: exhibitionEditorValues(exhibition),
   });
 
-  const handleSubmit = async (data: ExhibitionForm) => {
-    const saved = await runMutation(
+  const savedRef = useLeaveGuard(
+    form.formState.isDirty,
+    'Les modifications apportées à cette exposition seront perdues.',
+  );
+
+  const handleSubmit = async (data: ExhibitionEditorValues) => {
+    savedRef.current = await runMutation(
       async () => {
         await (exhibition
           ? updateExhibition({ data: { ...data, id: exhibition.id } })
@@ -58,7 +61,7 @@ export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
       },
     );
 
-    if (saved) {
+    if (savedRef.current) {
       await navigate({ to: '/dashboard/expositions' });
     }
   };
@@ -103,6 +106,8 @@ export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
             </FormItem>
           )}
         />
+
+        <ItemsEditor />
 
         <FormField
           control={form.control}

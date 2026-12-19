@@ -13,7 +13,7 @@ function CreateExhibitionPage() {
   return (
     <FormPage
       title="Nouvelle exposition"
-      description="Son titre, son introduction, sa conclusion et sa bibliographie."
+      description="Son titre, son introduction, ses œuvres, sa conclusion et sa bibliographie."
     >
       <ExhibitionEditor />
     </FormPage>

@@ -18,6 +18,14 @@ const toExhibitionData = (form: ExhibitionForm) => ({
   status: form.status,
 });
 
+const toItemRows = (items: ExhibitionForm['items']) =>
+  items.map(({ image, artists, ...item }, sortOrder) => ({
+    ...item,
+    sortOrder,
+    imageId: image?.id,
+    artists: { create: artists.map(({ id }) => ({ artistId: id })) },
+  }));
+
 export const createExhibition = createServerFn({ method: 'POST' })
   .middleware([dashboardAccessMiddleware])
   .validator(ExhibitionFormSchema)
@@ -27,6 +35,7 @@ export const createExhibition = createServerFn({ method: 'POST' })
         ...toExhibitionData(data),
         publishedAt: data.status === 'PUBLISHED' ? new Date() : null,
         writerId: user.id,
+        items: { create: toItemRows(data.items) },
       },
     });
   });
@@ -47,6 +56,7 @@ export const updateExhibition = createServerFn({ method: 'POST' })
       data: {
         ...toExhibitionData(form),
         publishedAt: current.publishedAt ?? (form.status === 'PUBLISHED' ? new Date() : null),
+        items: { deleteMany: {}, create: toItemRows(form.items) },
       },
     });
   });

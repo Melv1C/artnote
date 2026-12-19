@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { ImageCredits } from '@/components/image-credits';
 import { Painting } from '@/components/painting';
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { cn } from '@/lib/utils';
 import type { ArtworkImage } from '@/schemas/artwork-image';
 
@@ -118,13 +118,7 @@ export function ArtworkGallery({ title, images, onOpen, className }: ArtworkGall
               Image {index + 1} sur {images.length}
             </p>
           )}
-          {current?.legend && <RichTextViewer content={current.legend} variant="reading-sm" />}
-          {current?.source && (
-            <div className="text-xs [&_div]:inline [&_p]:inline">
-              <span className="font-medium text-foreground/80">Source : </span>
-              <RichTextViewer content={current.source} variant="caption" />
-            </div>
-          )}
+          <ImageCredits legend={current?.legend} source={current?.source} />
         </figcaption>
       )}
     </figure>

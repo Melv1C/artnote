@@ -1,0 +1,100 @@
+import { useFormContext } from 'react-hook-form';
+
+import { ArtistSelector } from '@/components/artist-selector';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
+import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
+import type { Image } from '@/schemas/image/image';
+
+import { ItemImageField } from './item-image-field';
+
+const CREDITS = [
+  { name: 'legend', label: 'Légende' },
+  { name: 'source', label: 'Source' },
+] as const;
+
+/** The fields of the form's item at `index`. */
+export function ItemFields({ index }: { index: number }) {
+  const { control, getValues, setValue } = useFormContext<ExhibitionEditorValues>();
+  const id = getValues(`items.${index}.id`);
+
+  // WARNING: an upload can end after the writer moved or removed the item, so find it by its id
+  const setImage = (image: Image) => {
+    const current = getValues('items').findIndex(item => item.id === id);
+
+    if (current !== -1) {
+      setValue(`items.${current}.image`, image, { shouldDirty: true });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <FormField
+        control={control}
+        name={`items.${index}.title`}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Titre de l’œuvre *</FormLabel>
+            <FormControl>
+              <Input {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name={`items.${index}.artists`}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Artistes</FormLabel>
+            <FormControl>
+              <ArtistSelector selectedArtists={field.value} onChange={field.onChange} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name={`items.${index}.image`}
+        render={({ field }) => <ItemImageField image={field.value} onChange={setImage} />}
+      />
+      {CREDITS.map(({ name, label }) => (
+        <FormField
+          key={name}
+          control={control}
+          name={`items.${index}.${name}`}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{label} de l’image</FormLabel>
+              <RichTextLineEditor
+                label={`${label} de l’œuvre ${index + 1}`}
+                value={field.value}
+                onChange={field.onChange}
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      ))}
+      <FormField
+        control={control}
+        name={`items.${index}.text`}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Texte</FormLabel>
+            <RichTextEditor
+              label={`Texte de l’œuvre ${index + 1}`}
+              value={field.value}
+              onChange={field.onChange}
+            />
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}

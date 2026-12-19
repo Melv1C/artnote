@@ -103,9 +103,10 @@ model Artist {
   createdById String
   updatedById String
 
-  artworks  ArtworkArtist[]
-  createdBy User            @relation("ArtistCreatedBy", fields: [createdById], references: [id])
-  updatedBy User            @relation("ArtistUpdatedBy", fields: [updatedById], references: [id])
+  artworks        ArtworkArtist[]
+  exhibitionItems ExhibitionItemArtist[]
+  createdBy       User                   @relation("ArtistCreatedBy", fields: [createdById], references: [id])
+  updatedBy       User                   @relation("ArtistUpdatedBy", fields: [updatedById], references: [id])
 
   @@map("artist")
 }
@@ -178,7 +179,8 @@ model Image {
   // When it was uploaded: the nightly cron deletes an unused image only a day after it
   createdAt DateTime @default(now())
 
-  artworks ArtworkImage[]
+  artworks        ArtworkImage[]
+  exhibitionItems ExhibitionItem[]
 
   @@map("image")
 }
@@ -309,9 +311,42 @@ model Exhibition {
   updatedAt    DateTime  @updatedAt
 
   writerId String
-  writer   User   @relation(fields: [writerId], references: [id])
+  writer   User             @relation(fields: [writerId], references: [id])
+  items    ExhibitionItem[]
 
   @@index([status, publishedAt])
   @@index([writerId])
   @@map("exhibition")
+}
+
+/// A painting shown in an exhibition. All of it is written for that exhibition; its id is its anchor.
+model ExhibitionItem {
+  id           String  @id
+  exhibitionId String
+  sortOrder    Int
+  title        String
+  text         String?
+  imageId      String?
+  legend       String?
+  source       String?
+
+  exhibition Exhibition             @relation(fields: [exhibitionId], references: [id], onDelete: Cascade)
+  image      Image?                 @relation(fields: [imageId], references: [id])
+  artists    ExhibitionItemArtist[]
+
+  @@index([exhibitionId])
+  @@index([imageId])
+  @@map("exhibition_item")
+}
+
+model ExhibitionItemArtist {
+  itemId   String
+  artistId String
+
+  item   ExhibitionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  artist Artist         @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, artistId])
+  @@index([artistId])
+  @@map("exhibition_item_artist")
 }

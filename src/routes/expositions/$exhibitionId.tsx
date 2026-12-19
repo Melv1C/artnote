@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { NotFound } from '@/components/layout/not-found';
 import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { fetchPublishedExhibition } from '@/features/exhibitions/actions/exhibition-queries';
+import { ExhibitionItemSection } from '@/features/exhibitions/components/exhibition-item';
 import { pageTitle } from '@/lib/site';
 
 export const Route = createFileRoute('/expositions/$exhibitionId')({
@@ -26,6 +27,10 @@ function ExhibitionPage() {
           <RichTextViewer content={exhibition.startText} variant="reading" />
         </section>
       )}
+
+      {exhibition.items.map(item => (
+        <ExhibitionItemSection key={item.id} item={item} />
+      ))}
 
       {exhibition.endText && (
         <section aria-label="Conclusion">

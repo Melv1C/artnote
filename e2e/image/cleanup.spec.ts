@@ -3,7 +3,7 @@ import { E2E_SERVER_ENV } from '~/scripts/e2e-env';
 
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 
-test('the nightly cron deletes an image no notice has used for a day, with its file', async ({
+test('the nightly cron deletes an image nothing has used for a day, with its file', async ({
   page,
   signIn,
   db,
@@ -45,6 +45,21 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
     },
   });
 
+  const inExhibition = await db.image.create({
+    data: { url: 'https://example.com/exhibition.png', createdAt: TWO_DAYS_AGO },
+  });
+
+  const exhibition = await db.exhibition.create({
+    data: {
+      title: 'Exposition avec une image ancienne',
+      status: 'DRAFT',
+      writerId: admin.id,
+      items: {
+        create: { id: 'cleanup-item', sortOrder: 0, title: 'Œuvre', imageId: inExhibition.id },
+      },
+    },
+  });
+
   const failing = await db.image.create({
     data: { url: url.replace(/[^/]+$/u, `${'a'.repeat(1100)}.png`), createdAt: TWO_DAYS_AGO },
   });
@@ -65,11 +80,15 @@ test('the nightly cron deletes an image no notice has used for a day, with its f
 
   expect(deletedFile.status()).toBe(404);
 
-  const kept = await db.image.findMany({ where: { id: { in: [recent.id, used.id, failing.id] } } });
+  const keptIds = [recent.id, used.id, inExhibition.id, failing.id];
 
-  expect(kept).toHaveLength(3);
+  const kept = await db.image.findMany({ where: { id: { in: keptIds } } });
+
+  expect(kept).toHaveLength(4);
 
   await db.artwork.delete({ where: { id: notice.id } });
 
-  await db.image.deleteMany({ where: { id: { in: [recent.id, used.id, failing.id] } } });
+  await db.exhibition.delete({ where: { id: exhibition.id } });
+
+  await db.image.deleteMany({ where: { id: { in: keptIds } } });
 });

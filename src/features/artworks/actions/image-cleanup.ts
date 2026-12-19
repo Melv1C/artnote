@@ -6,12 +6,13 @@ import { deletePublicImage } from '@/lib/image/upload';
 const UNUSED_IMAGE_GRACE_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Delete the images no notice uses, uploaded over a day ago, with their files. An image whose file
+ * Delete the images no notice or exhibition item uses, uploaded over a day ago, with their files. An image whose file
  * fails to delete keeps its row, so the next run tries again. Run by the nightly cron.
  */
 export async function deleteUnusedImages() {
   const unused = {
     artworks: { none: {} },
+    exhibitionItems: { none: {} },
     createdAt: { lt: new Date(Date.now() - UNUSED_IMAGE_GRACE_MS) },
   };
 
