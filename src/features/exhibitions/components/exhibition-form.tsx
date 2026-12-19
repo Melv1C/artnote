@@ -1,0 +1,185 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate } from '@tanstack/react-router';
+import { useForm } from 'react-hook-form';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  createExhibition,
+  updateExhibition,
+} from '@/features/exhibitions/actions/exhibition-mutations';
+import { EXHIBITION_STATUS_LABEL } from '@/features/exhibitions/lib/exhibition-status';
+import { runMutation } from '@/lib/run-mutation';
+import type { Exhibition } from '@/schemas/exhibition/exhibition';
+import { ExhibitionFormSchema, type ExhibitionForm } from '@/schemas/exhibition/form';
+import { ExhibitionStatusSchema } from '@/schemas/exhibition/status';
+
+/** The exhibition's title, texts and status. Omit `exhibition` to create one. */
+export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
+  const navigate = useNavigate();
+
+  const form = useForm<ExhibitionForm>({
+    resolver: zodResolver(ExhibitionFormSchema),
+    defaultValues: {
+      title: exhibition?.title ?? '',
+      startText: exhibition?.startText ?? '',
+      endText: exhibition?.endText ?? '',
+      bibliography: exhibition?.bibliography ?? '',
+      status: exhibition?.status ?? 'DRAFT',
+    },
+  });
+
+  const handleSubmit = async (data: ExhibitionForm) => {
+    const saved = await runMutation(
+      async () => {
+        await (exhibition
+          ? updateExhibition({ data: { ...data, id: exhibition.id } })
+          : createExhibition({ data }));
+      },
+      {
+        success: exhibition ? 'Exposition modifiée' : 'Exposition créée',
+        failure: 'L’exposition n’a pas pu être enregistrée.',
+      },
+    );
+
+    if (saved) {
+      await navigate({ to: '/dashboard/expositions' });
+    }
+  };
+
+  return (
+    <Form {...form}>
+      <form
+        onSubmit={event => {
+          void form.handleSubmit(handleSubmit)(event);
+        }}
+        noValidate
+        className="space-y-6"
+      >
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Titre *</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="startText"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Texte d’introduction</FormLabel>
+              <FormControl>
+                <RichTextEditor
+                  label="Texte d’introduction"
+                  value={field.value ?? null}
+                  onChange={value => field.onChange(value ?? '')}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="endText"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Texte de conclusion</FormLabel>
+              <FormControl>
+                <RichTextEditor
+                  label="Texte de conclusion"
+                  value={field.value ?? null}
+                  onChange={value => field.onChange(value ?? '')}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="bibliography"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Bibliographie générale</FormLabel>
+              <FormControl>
+                <RichTextEditor
+                  label="Bibliographie générale"
+                  value={field.value ?? null}
+                  onChange={value => field.onChange(value ?? '')}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Statut</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {ExhibitionStatusSchema.options.map(status => (
+                    <SelectItem key={status} value={status}>
+                      {EXHIBITION_STATUS_LABEL[status]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="flex justify-end space-x-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void navigate({ to: '/dashboard/expositions' });
+            }}
+          >
+            Annuler
+          </Button>
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {exhibition ? 'Enregistrer' : 'Créer'}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}

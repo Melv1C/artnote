@@ -1,8 +1,8 @@
-import { BookOpenText, Home, Info, Map as MapIcon, type LucideIcon } from 'lucide-react';
+import { BookOpenText, Home, Info, Library, Map as MapIcon, type LucideIcon } from 'lucide-react';
 
 export interface SiteNavItem {
   label: string;
-  to: '/' | '/artworks' | '/carte' | '/about';
+  to: '/' | '/artworks' | '/expositions' | '/carte' | '/about';
   icon: LucideIcon;
   /** Active only on this exact path, not on the paths below it */
   exact?: boolean;
@@ -14,6 +14,7 @@ export interface SiteNavItem {
 export const SITE_NAV: SiteNavItem[] = [
   { label: 'Accueil', to: '/', icon: Home, exact: true, tabBarOnly: true },
   { label: 'Notices', to: '/artworks', icon: BookOpenText },
+  { label: 'Expositions', to: '/expositions', icon: Library },
   { label: 'Carte', to: '/carte', icon: MapIcon },
   { label: 'À propos', to: '/about', icon: Info },
 ];

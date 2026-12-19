@@ -7,6 +7,8 @@ const PUBLIC_SERVER_FUNCTIONS = new Set([
   'fetchFilteredArtworks',
   'fetchLatestPublishedArtworks',
   'fetchPublishedArtwork',
+  'fetchPublishedExhibitions',
+  'fetchPublishedExhibition',
   'fetchMapPlaces',
   'recordNoticeView',
   'getDashboardAccess',

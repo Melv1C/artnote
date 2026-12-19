@@ -26,6 +26,7 @@ model User {
   noticeOpenings NoticeOpening[]
   // When the account last opened the notices list; empty until its first visit
   noticesSeenAt  DateTime?
+  exhibitions    Exhibition[]
 
   artistsCreated Artist[] @relation("ArtistCreatedBy")
   artistsUpdated Artist[] @relation("ArtistUpdatedBy")
@@ -293,4 +294,24 @@ model PushSubscription {
   createdAt DateTime @default(now())
 
   @@map("push_subscription")
+}
+
+/// A series of short texts that reads from start to end. Drafts are seen by their writer only.
+model Exhibition {
+  id           String    @id @default(cuid())
+  title        String
+  startText    String?
+  endText      String?
+  bibliography String?
+  status       String
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  writerId String
+  writer   User   @relation(fields: [writerId], references: [id])
+
+  @@index([status, publishedAt])
+  @@index([writerId])
+  @@map("exhibition")
 }
