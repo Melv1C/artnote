@@ -146,3 +146,56 @@ test('a writer publishes a draft from its edit page', async ({ page, browser, si
 
   await reader.close();
 });
+
+test('republishing keeps an exhibition’s place in the list', async ({ page, browser, signIn }) => {
+  const older = `Repub A ${Date.now()}`;
+  const newer = `Repub B ${Date.now()}`;
+
+  await signIn('admin');
+
+  await writeExhibition(page, older, 'Publiée');
+
+  await writeExhibition(page, newer, 'Publiée');
+
+  await page.getByRole('link', { name: older }).click();
+
+  await expect(page.getByRole('heading', { name: older, level: 1 })).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Statut', exact: true }).click();
+
+  await page.getByRole('option', { name: 'Brouillon', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Expositions', exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: older }).click();
+
+  await expect(page.getByRole('heading', { name: older, level: 1 })).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Statut', exact: true }).click();
+
+  await page.getByRole('option', { name: 'Publiée', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Expositions', exact: true })).toBeVisible();
+
+  const reader = await browser.newPage();
+
+  await reader.goto('/expositions');
+
+  await waitForHydration(reader);
+
+  const list = reader.getByRole('list', { name: 'Expositions' });
+
+  await expect(list.getByRole('link', { name: newer })).toBeVisible();
+
+  const titles = await list.getByRole('link').allTextContents();
+
+  expect(titles.findIndex(text => text.includes(newer))).toBeLessThan(
+    titles.findIndex(text => text.includes(older)),
+  );
+
+  await reader.close();
+});
