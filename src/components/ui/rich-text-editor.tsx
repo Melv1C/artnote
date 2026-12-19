@@ -520,7 +520,8 @@ const NO_EXTENSIONS: readonly AnyExtension[] = [];
 function showFootnote(event: MouseEvent<HTMLElement>) {
   const href = (event.target as Element).closest('a.footnote-ref')?.getAttribute('href');
   const footnote = href && event.currentTarget.querySelector(`[id="${href.slice(1)}"]`);
-  if (!footnote) return;
+  // The browser's own jump is right, and Back then returns to the reference
+  if (!footnote || footnote === document.getElementById(footnote.id)) return;
   event.preventDefault();
   footnote.scrollIntoView();
 }
