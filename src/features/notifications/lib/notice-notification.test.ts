@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { isGoneSubscription, isNewPublication, noticeNotification } from './notice-notification';
+import {
+  exhibitionNotification,
+  isGoneSubscription,
+  isNewPublication,
+  noticeNotification,
+} from './notice-notification';
 
 describe(isNewPublication, () => {
   const date = new Date('2026-12-08');
@@ -46,6 +51,27 @@ describe(noticeNotification, () => {
       body: 'Sans titre',
       image: undefined,
       url: '/artworks/n/sans-titre?utm_source=push',
+    });
+  });
+});
+
+describe(exhibitionNotification, () => {
+  it('names the exhibition, shows its cover and links to it', () => {
+    expect(
+      exhibitionNotification({
+        id: 'exhibition-1',
+        title: 'Les primitifs flamands',
+        cover: null,
+        items: [
+          { image: { url: 'https://example.com/first.jpg' } },
+          { image: { url: 'https://example.com/second.jpg' } },
+        ],
+      }),
+    ).toStrictEqual({
+      title: 'Nouvelle exposition',
+      body: 'Les primitifs flamands',
+      image: 'https://example.com/first.jpg',
+      url: '/expositions/exhibition-1?utm_source=push',
     });
   });
 });

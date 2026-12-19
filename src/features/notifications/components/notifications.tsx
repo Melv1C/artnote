@@ -67,8 +67,8 @@ export function NotificationsInvitation() {
         <p className="font-serif text-lg font-medium">Ne manquez aucune notice</p>
         <p className="text-sm text-muted-foreground">
           {availability === 'install-first'
-            ? 'Ajoutez ArtNote à l’écran d’accueil de votre iPhone, puis recevez une notification à chaque nouvelle notice.'
-            : 'Recevez une notification sur cet appareil dès qu’une notice est publiée.'}
+            ? 'Ajoutez ArtNote à l’écran d’accueil de votre iPhone, puis recevez une notification à chaque nouvelle notice ou exposition.'
+            : 'Recevez une notification sur cet appareil dès qu’une notice ou une exposition est publiée.'}
         </p>
         <p className="text-xs text-muted-foreground">{PRIVACY}</p>
       </div>
@@ -141,8 +141,8 @@ export function NotificationsBell() {
           <>
             <p className="text-sm text-muted-foreground">
               {subscribed
-                ? 'Cet appareil reçoit une notification dès qu’une notice est publiée.'
-                : 'Recevez une notification sur cet appareil dès qu’une notice est publiée.'}
+                ? 'Cet appareil reçoit une notification dès qu’une notice ou une exposition est publiée.'
+                : 'Recevez une notification sur cet appareil dès qu’une notice ou une exposition est publiée.'}
             </p>
             <Button
               variant={subscribed ? 'outline' : 'default'}

@@ -62,7 +62,7 @@ function publication(status: ArtworkStatus, previous: Date | null) {
     publishedAt,
     notify: (artworkId: string) => {
       if (isNewPublication(previous, publishedAt)) {
-        void notifySubscribers(artworkId);
+        void notifySubscribers('notice', artworkId);
       }
     },
   };
