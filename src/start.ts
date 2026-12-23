@@ -1,4 +1,4 @@
-import { createMiddleware, createStart } from '@tanstack/react-start';
+import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 
 import { contentSecurityPolicy } from '@/lib/content-security-policy';
@@ -34,6 +34,10 @@ const responseHeadersMiddleware = createMiddleware().server(async ({ next }) => 
   return next({ context: { nonce } });
 });
 
+const csrfMiddleware = createCsrfMiddleware({
+  filter: ({ handlerType }) => handlerType === 'serverFn',
+});
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [responseHeadersMiddleware],
+  requestMiddleware: [responseHeadersMiddleware, csrfMiddleware],
 }));
