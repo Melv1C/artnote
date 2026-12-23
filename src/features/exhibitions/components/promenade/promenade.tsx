@@ -59,16 +59,19 @@ function PaintingLabel({
 
 /**
  * An exhibition as one big room to walk through by scrolling. It starts in front of `place`, the
- * id of a stop, and keeps it up to date. `onLost`: the browser took the canvas back, mount another.
+ * id of a stop, and keeps it up to date. `onOpenChange`: the room is there to see, or gone;
+ * `onLost`: the browser took the canvas back, mount another.
  */
 export function Promenade({
   exhibition,
   place,
+  onOpenChange,
   onLost,
   onUnsupported,
 }: {
   exhibition: Exhibition;
   place: RefObject<string | undefined>;
+  onOpenChange: (isOpen: boolean) => void;
   onLost: () => void;
   onUnsupported: () => void;
 }) {
@@ -118,7 +121,9 @@ export function Promenade({
       canvas: canvas.current,
       exhibition,
       onMove,
+      onOpen: () => onOpenChange(true),
       onLost,
+      onFail: onUnsupported,
     });
 
     if (!close) {
@@ -127,8 +132,12 @@ export function Promenade({
       return;
     }
 
-    return close;
-  }, [exhibition, place, onLost, onUnsupported]);
+    return () => {
+      onOpenChange(false);
+
+      close();
+    };
+  }, [exhibition, place, onOpenChange, onLost, onUnsupported]);
 
   const atPainting = label !== undefined && label.id === stopId;
   const atEnd = stopId === CONCLUSION;

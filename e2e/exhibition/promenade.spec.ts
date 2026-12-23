@@ -3,6 +3,10 @@ import type { Page } from '@playwright/test';
 import { artists, expect, places, test as base, users } from '~/e2e/fixtures';
 
 const IMAGE = 'https://example.com/promenade.png';
+const ROOM = '**/assets/furnish-room-*.js';
+// WARNING: without a graphics card, as in CI, the room takes seconds to draw
+const OPENING = { timeout: 30_000 };
+const LOADER = 'Ouverture de la promenade…';
 const LONG = Array.from({ length: 30 }, () => '<p>Un long passage entre deux salles.</p>').join('');
 
 const test = base.extend<{ exposition: { id: string; painting: string; long: string } }>({
@@ -88,7 +92,7 @@ test('a reader walks through an exposition, then reads on from the same painting
 
   await view(page, 'Promenade').click();
 
-  await expect(page.getByRole('button', { name: 'La toile du fond' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'La toile du fond' })).toBeVisible(OPENING);
 
   await view(page, 'Lecture').click();
 
@@ -116,6 +120,43 @@ test('the conclusion leads to the bibliography', async ({ page, exposition }) =>
   await expect(page.getByRole('dialog').getByText('Un ouvrage de référence.')).toBeVisible();
 });
 
+test('the title waits on the wall while the room downloads', async ({ page, exposition }) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<null>();
+
+  await page.route(ROOM, async route => {
+    await held;
+
+    await route.continue();
+  });
+
+  await page.goto('/expositions');
+
+  await page.locator(`a[href="/expositions/${exposition.id}"]`).click();
+
+  await expect(page.getByText(LOADER)).toBeVisible();
+
+  release(null);
+
+  await expect(page.getByText(LOADER)).toBeHidden(OPENING);
+
+  await expect(page.getByText('Faites défiler pour entrer')).toBeVisible();
+});
+
+test('a room that cannot be downloaded leaves the exposition to read', async ({
+  page,
+  exposition,
+}) => {
+  await page.route(ROOM, async route => route.abort());
+
+  await page.goto(`/expositions/${exposition.id}`);
+
+  await expect(page.getByText('Le mot d’accueil.')).toBeVisible();
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+
+  await expect(page.getByText(LOADER)).toHaveCount(0);
+});
+
 test.describe('a reader who asks for less motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -125,6 +166,8 @@ test.describe('a reader who asks for less motion', () => {
     await expect(view(page, 'Lecture')).toHaveAttribute('aria-pressed', 'true');
 
     await page.getByRole('heading', { level: 1 }).click({ trial: true });
+
+    await expect(page.getByText(LOADER)).toHaveCount(0);
 
     await view(page, 'Promenade').click();
 

@@ -1,16 +1,14 @@
 import { artistNames } from '@/features/artworks/lib/artwork-display';
 import type { PanelLayout } from '@/features/exhibitions/lib/promenade/panel-layout';
-import { PANEL } from '@/features/exhibitions/lib/promenade/room-size';
-import { roomSurfaces, TITLE } from '@/features/exhibitions/lib/promenade/room-surfaces';
+import { PANEL, TITLE_SIGN } from '@/features/exhibitions/lib/promenade/room-size';
 import { CONCLUSION, INTRODUCTION } from '@/features/exhibitions/lib/promenade/sections';
 import { planWalk, type Walk } from '@/features/exhibitions/lib/promenade/walk';
 import type { Exhibition } from '@/schemas/exhibition/exhibition';
 
-import { paintPanel, plainBlock, richTextBlocks, setPanel } from './panel-canvas';
-import type { createRoomRenderer } from './room-renderer';
+import { paintPanel, plainBlock, richTextBlocks, setPanel, setTitle } from './panel-canvas';
+import { createRoom, TITLE } from './room/create-room';
 
 const PADDING = 26;
-const TITLE_WIDTH = 390;
 const LARGEST_IMAGE = 1400;
 const NEAR = { behind: 3, ahead: 5 };
 
@@ -44,15 +42,6 @@ function setPanels({ startText, endText, items }: Exhibition) {
   return panels;
 }
 
-function setTitle(title: string) {
-  const setAt = (size: number) =>
-    setPanel([plainBlock(title, size)], { width: TITLE_WIDTH, maxHeight: 200, padding: 0 });
-
-  const size = [48, 42, 35, 28].find(large => !setAt(large).cut);
-
-  return setAt(size ?? 22);
-}
-
 async function loadPainting(url: string) {
   const image = new Image();
 
@@ -82,15 +71,13 @@ function stopsNear({ stops }: Walk, scroll: number) {
   return stops.slice(Math.max(0, index - NEAR.behind), index + NEAR.ahead + 1);
 }
 
-type Renderer = NonNullable<ReturnType<typeof createRoomRenderer>>;
-
 function createHanger({
-  renderer,
+  room,
   exhibition: { items },
   panels,
   redraw,
 }: {
-  renderer: Renderer;
+  room: ReturnType<typeof createRoom>;
   exhibition: Exhibition;
   panels: ReadonlyMap<string, PanelLayout>;
   redraw: () => void;
@@ -103,7 +90,7 @@ function createHanger({
       const painting = await loadPainting(url);
 
       if (hung.has(id)) {
-        renderer.setTexture(id, painting);
+        room.show(id, painting);
 
         redraw();
       }
@@ -119,7 +106,7 @@ function createHanger({
     hung.add(id);
 
     if (panel) {
-      renderer.setTexture(id, paintPanel(panel, PANEL.width, PADDING));
+      room.show(id, paintPanel(panel, PANEL.width, PADDING));
     } else if (url) {
       void hangPainting(id, url);
     }
@@ -130,7 +117,7 @@ function createHanger({
       if (!near.has(id)) {
         hung.delete(id);
 
-        renderer.dropTexture(id);
+        room.show(id, null);
       }
     }
 
@@ -146,24 +133,31 @@ function createHanger({
  * Sets an exhibition's texts and hangs its room. Only what is near the reader keeps its image:
  * `hangNear` loads the stops around a scroll and forgets the others.
  */
-export function furnishRoom(renderer: Renderer, exhibition: Exhibition, redraw: () => void) {
+export function furnishRoom(
+  surface: Parameters<typeof createRoom>[0],
+  exhibition: Exhibition,
+  redraw: () => void,
+) {
   const panels = setPanels(exhibition);
   const title = setTitle(exhibition.title);
   const heights = new Map([...panels].map(([id, { height }]) => [id, height * PANEL.scale]));
   const walk = planWalk(exhibition, heights);
-  const hangOnly = createHanger({ renderer, exhibition, panels, redraw });
+  const room = createRoom(surface, walk, title.height);
+  const hangOnly = createHanger({ room, exhibition, panels, redraw });
 
-  renderer.setTexture(TITLE, paintPanel(title, TITLE_WIDTH));
+  room.show(TITLE, paintPanel(title, TITLE_SIGN.width));
 
   return {
     walk,
-    surfaces: roomSurfaces(walk, { width: TITLE_WIDTH, height: title.height }),
+    draw: room.draw,
     isCut: (id: string) => panels.get(id)?.cut === true,
     hangNear: (scroll: number) => {
       hangOnly(new Set(stopsNear(walk, scroll).map(({ id }) => id)));
     },
-    empty: () => {
+    close: () => {
       hangOnly(new Set());
+
+      room.destroy();
     },
   };
 }

@@ -11,6 +11,7 @@ import type { Exhibition } from '@/schemas/exhibition/exhibition';
 
 import { ExhibitionReading } from './exhibition-reading';
 import { Promenade } from './promenade/promenade';
+import { RoomLoader } from './promenade/room-loader';
 
 const VIEWS = [
   { value: 'promenade', name: 'Promenade', Icon: Footprints },
@@ -59,6 +60,7 @@ export function ExhibitionViews({ exhibition }: { exhibition: Exhibition }) {
   const { view, canWalk, place, change, readFrom, stayOut } = useExhibitionView(exhibition);
   const isReading = view === 'lecture';
   const [room, setRoom] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
   const reopen = useCallback(() => setRoom(number => number + 1), []);
 
   return (
@@ -69,6 +71,7 @@ export function ExhibitionViews({ exhibition }: { exhibition: Exhibition }) {
         </div>
       )}
       {!view && <div data-promenade="" className="h-svh bg-room" />}
+      {view === 'promenade' && <RoomLoader exhibition={exhibition} shown={!isOpen} />}
       {view === 'promenade' && (
         <>
           <div className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-safe">
@@ -88,6 +91,7 @@ export function ExhibitionViews({ exhibition }: { exhibition: Exhibition }) {
             key={room}
             exhibition={exhibition}
             place={place}
+            onOpenChange={setIsOpen}
             onLost={reopen}
             onUnsupported={stayOut}
           />
