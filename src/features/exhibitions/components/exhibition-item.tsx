@@ -5,7 +5,7 @@ import { ImageCredits } from '@/components/image-credits';
 import { ImageViewer } from '@/components/image-viewer/image-viewer';
 import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
 import { Painting } from '@/components/painting';
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { placeLocality } from '@/features/places/lib/place-display';

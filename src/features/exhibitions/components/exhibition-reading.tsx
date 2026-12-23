@@ -1,4 +1,4 @@
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { CONCLUSION, INTRODUCTION } from '@/features/exhibitions/lib/promenade/sections';
 import type { Exhibition } from '@/schemas/exhibition/exhibition';
 

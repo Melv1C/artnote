@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
 
+import { RichTextLineEditor } from '@/components/rich-text/rich-text-line-editor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import { uploadArtworkImage } from '@/features/artworks/actions/artwork-image-mutations';
 import {
   attachImages,

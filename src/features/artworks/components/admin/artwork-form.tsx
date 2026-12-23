@@ -5,6 +5,8 @@ import { useForm, useWatch } from 'react-hook-form';
 import { ArtistSelector } from '@/components/artist-selector';
 import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
 import { PlaceSelector } from '@/components/place-selector';
+import { editorPresets } from '@/components/rich-text/formatting';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -15,7 +17,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import {
   Select,
   SelectContent,

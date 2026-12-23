@@ -1,14 +1,11 @@
 import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import {
-  Map as MapView,
-  MapControls,
-  MapMarker,
-  MapPopup,
-  MarkerContent,
-  useMap,
-} from '@/components/ui/map';
+import { Map as MapView } from '@/components/map/map';
+import { MapControls } from '@/components/map/map-controls';
+import { MapMarker, MarkerContent } from '@/components/map/map-marker';
+import { MapPopup } from '@/components/map/map-popup';
+import { useMap } from '@/components/map/use-map';
 import {
   hiddenInGroup,
   NOTICE_COUNT_CLUSTER_PROPERTIES,

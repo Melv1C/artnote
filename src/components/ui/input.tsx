@@ -7,7 +7,7 @@ function Input({
   type,
   variant = 'default',
   ...props
-}: React.ComponentProps<'input'> & { variant?: 'default' | 'compact' | 'title' }) {
+}: React.ComponentProps<'input'> & { variant?: 'default' | 'compact' | 'mini' | 'title' }) {
   return (
     <input
       type={type}
@@ -17,6 +17,7 @@ function Input({
         'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
         'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
         variant === 'compact' && 'text-xs',
+        variant === 'mini' && 'h-7 text-xs md:h-7 md:text-xs',
         variant === 'title' && 'h-12 font-serif text-xl italic md:h-12 md:text-xl',
         className,
       )}

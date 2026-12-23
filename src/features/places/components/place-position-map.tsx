@@ -2,7 +2,9 @@ import { MapPin } from 'lucide-react';
 import type { MapMouseEvent } from 'maplibre-gl';
 import { useEffect } from 'react';
 
-import { Map, MapMarker, MarkerContent, useMap } from '@/components/ui/map';
+import { Map } from '@/components/map/map';
+import { MapMarker, MarkerContent } from '@/components/map/map-marker';
+import { useMap } from '@/components/map/use-map';
 import {
   BELGIUM_VIEW,
   POSITION_ZOOM,

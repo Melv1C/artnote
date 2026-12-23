@@ -19,8 +19,5 @@
     "schemas": "@/schemas",
     "features": "@/features"
   },
-  "iconLibrary": "lucide",
-  "registries": {
-    "@mapcn": "https://mapcn.dev/r/{name}.json"
-  }
+  "iconLibrary": "lucide"
 }

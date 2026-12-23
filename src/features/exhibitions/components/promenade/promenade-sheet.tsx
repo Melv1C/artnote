@@ -1,4 +1,4 @@
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { ExhibitionItemSection } from '@/features/exhibitions/components/exhibition-item';
 import {

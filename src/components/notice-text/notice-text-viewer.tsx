@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
 import type { PublicTerm } from '@/schemas/term/term';
