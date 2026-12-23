@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
       nitro({
         // WARNING: a stray VERCEL_ENV in .env would switch the build to Vercel output
         preset: 'node-server',
+        compressPublicAssets: { gzip: true, brotli: true },
         routeRules: {
           '/stats/script.js': { proxy: 'https://cloud.umami.is/script.js' },
           '/stats/api/send': { proxy: 'https://gateway.umami.is/api/send' },
