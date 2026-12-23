@@ -29,7 +29,7 @@ Seeded accounts (password `artnote-dev-password`):
 
 The seed also creates 4 places (one whose only notice is a draft, one without a notice), 3 artists, 3 glossary terms and 4 notices (3 published, 1 draft), all by `admin@example.com`. « L’Adoration de l’Agneau mystique » has one image, hotlinked from Wikimedia Commons, and one detail on it.
 
-Image and avatar uploads go to the local MinIO that `worktree:setup` starts (`compose.yaml`, bucket `artnote` shared by every worktree). A `.env` written before MinIO was added lacks the `S3_*` variables: copy them from `.env.example`.
+Image and avatar uploads go to the local MinIO that `worktree:setup` starts (`compose.yaml`, bucket `artnote` shared by every worktree). A `.env` that lacks the `S3_*` variables, or still names ports 5432 and 9000, is outdated: copy the `S3_*` variables and the database port from `.env.example`, in the main checkout first, because new worktrees copy its `.env`.
 
 ## Commands
 
@@ -182,7 +182,7 @@ Read configuration from `env` (`src/lib/env/env.ts`), never from `process.env`. 
 - Schema: `prisma/schema.prisma`. The client is generated into `src/generated/prisma` (gitignored) and imported from `@/generated/prisma/client`.
 - `status`, `role` and place `type` are plain strings; the allowed values live in Zod enums in `src/schemas/enums.ts`.
 - Every container runs `prisma migrate deploy` when it starts, previews included, and previews share staging's database, so a migration reaches it as soon as a branch deploys: keep migrations backward compatible.
-- Worktrees share one Postgres container (`compose.yaml`, port 5432) but each uses its own database, so seeding or resetting one never touches another.
+- Worktrees share one Postgres container (`compose.yaml`, port 5442) but each uses its own database, so seeding or resetting one never touches another.
 - Only run migrations, resets and seeds against the local Docker database. `worktree:setup`, `db:reset` and the seed refuse a non-local host (`scripts/assert-local-db.ts`).
 
 ## Lint
