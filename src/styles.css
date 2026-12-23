@@ -381,6 +381,47 @@
   }
 }
 
+/*
+ * Cards of different heights packed in columns. Grid lanes keep the first cards on top; browsers
+ * without them fill one column after the other.
+ */
+@utility album {
+  --album-columns: 2;
+  --album-gap: 1rem;
+  columns: var(--album-columns);
+  column-gap: var(--album-gap);
+  @media (width >= 40rem) {
+    --album-columns: 3;
+    --album-gap: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    --album-columns: 4;
+  }
+  & > * {
+    margin-bottom: var(--album-gap);
+    break-inside: avoid;
+    rotate: -0.8deg;
+  }
+  & > :nth-child(5n + 2) {
+    rotate: 0.9deg;
+  }
+  & > :nth-child(5n + 3) {
+    rotate: 0.5deg;
+  }
+  & > :nth-child(5n + 4) {
+    rotate: -0.4deg;
+  }
+  @supports (display: grid-lanes) {
+    display: grid-lanes;
+    grid-template-columns: repeat(var(--album-columns), minmax(0, 1fr));
+    gap: var(--album-gap);
+    columns: auto;
+    & > * {
+      margin-bottom: 0;
+    }
+  }
+}
+
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
