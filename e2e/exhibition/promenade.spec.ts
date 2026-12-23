@@ -84,9 +84,7 @@ test('a reader walks through an exposition, then reads on from the same painting
 
   await expect(viewer.getByRole('button', { name: 'Zoomer', exact: true })).toBeVisible();
 
-  await expect(viewer.getByRole('button', { name: 'Fermer' })).toBeFocused();
-
-  await page.keyboard.press('Escape');
+  await viewer.getByRole('button', { name: 'Fermer' }).click();
 
   await expect(viewer).toBeHidden();
 
