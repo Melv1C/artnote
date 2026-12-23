@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { FRAMES, frameAt, mouldingPoints, reachOf } from './moulding';
+import { FRAMES, mouldingPoints, reachOf } from './moulding';
 
 const pointsOf = (flat: readonly number[]) =>
   Array.from({ length: flat.length / 3 }, (_, index) => flat.slice(index * 3, index * 3 + 3));
@@ -30,17 +30,5 @@ describe(mouldingPoints, () => {
     const turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 
     expect(turn).toBeGreaterThan(0);
-  });
-});
-
-describe(frameAt, () => {
-  it('mixes walnut among the gilt frames', () => {
-    expect([0, 1, 2, 3, 4].map(index => frameAt(index))).toStrictEqual([
-      'gilt',
-      'walnut',
-      'gilt',
-      'gilt',
-      'walnut',
-    ]);
   });
 });

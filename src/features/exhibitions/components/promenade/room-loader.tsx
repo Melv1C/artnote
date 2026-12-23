@@ -19,6 +19,7 @@ interface Sign {
   title: HTMLCanvasElement;
   width: number;
   bottom: number;
+  isElsewhere: boolean;
 }
 
 function paintSign(exhibition: Exhibition, { clientWidth, clientHeight }: HTMLElement) {
@@ -28,13 +29,15 @@ function paintSign(exhibition: Exhibition, { clientWidth, clientHeight }: HTMLEl
 
   return {
     title,
+    isElsewhere: globalThis.scrollY > 0,
     ...titleOnScreen(planWalk(exhibition), { width: clientWidth, height: clientHeight }),
   } satisfies Sign;
 }
 
 /**
  * The bare wall of the entrance, in front of the room until it can be seen. It bears the title where
- * the room does, so the wall seems to come up around it.
+ * the room does, so the wall seems to come up around it. When the reader starts further in, the title
+ * leaves first.
  */
 export function RoomLoader({ exhibition, shown }: { exhibition: Exhibition; shown: boolean }) {
   const wall = useRef<HTMLOutputElement>(null);
@@ -84,7 +87,10 @@ export function RoomLoader({ exhibition, shown }: { exhibition: Exhibition; show
         >
           <span
             ref={node => node?.replaceChildren(sign.title)}
-            className="absolute inset-x-0 bottom-0 animate-in duration-500 fade-in-0"
+            className={cn(
+              'absolute inset-x-0 bottom-0 animate-in transition-opacity duration-300 fade-in-0',
+              !shown && sign.isElsewhere && 'opacity-0',
+            )}
           />
           <span
             className={cn(
