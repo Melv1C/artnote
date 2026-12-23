@@ -77,7 +77,7 @@ function entrance() {
       paint: PAINT.flat,
       corner: [-half * 5, -eye, -1600],
       right: [half * 10, 0, 0],
-      down: [0, 0, 1600],
+      down: [0, 0, 1600 - jamb],
       colour: SHADE,
     },
     ...doorFace(-jamb, half * 4, ROOM_COLOURS.outside),
