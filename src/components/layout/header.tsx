@@ -8,10 +8,11 @@ import { AuthDialog } from '@/features/auth/components/auth-dialog';
 import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { NotificationsBell } from '@/features/notifications/components/notifications';
 
-import { SITE_NAV } from './site-navigation';
+import { useSiteNav } from './site-navigation';
 
 export function Header() {
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const siteNav = useSiteNav();
 
   return (
     <>
@@ -21,18 +22,20 @@ export function Header() {
 
           <nav aria-label="Navigation principale" className="hidden md:block">
             <ul className="flex items-center gap-1">
-              {SITE_NAV.filter(item => item.tabBarOnly !== true).map(item => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    activeOptions={{ exact: item.exact }}
-                    className="relative rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[status=active]:bg-accent data-[status=active]:text-accent-foreground"
-                  >
-                    {item.label}
-                    {item.to === '/artworks' && <NewNoticesDot className="top-1 right-1" />}
-                  </Link>
-                </li>
-              ))}
+              {siteNav
+                .filter(item => item.tabBarOnly !== true)
+                .map(item => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      activeOptions={{ exact: item.exact }}
+                      className="relative rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[status=active]:bg-accent data-[status=active]:text-accent-foreground"
+                    >
+                      {item.label}
+                      {item.to === '/artworks' && <NewNoticesDot className="top-1 right-1" />}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </nav>
 

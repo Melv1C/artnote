@@ -18,6 +18,7 @@ import { ThemeColor } from '@/components/theme/theme-color';
 import { Toaster } from '@/components/ui/sonner';
 import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
 import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
+import { hasPublishedExhibitions } from '@/features/exhibitions/actions/exhibition-queries';
 import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -25,9 +26,13 @@ import { cn } from '@/lib/utils';
 import appCss from '@/styles.css?url';
 
 async function loadRoot() {
-  const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);
+  const [siteUrl, umamiWebsiteId, hasExhibitions] = await Promise.all([
+    getSiteUrl(),
+    getUmamiWebsiteId(),
+    hasPublishedExhibitions(),
+  ]);
 
-  return { siteUrl, umamiWebsiteId };
+  return { siteUrl, umamiWebsiteId, hasExhibitions };
 }
 
 export const Route = createRootRoute({

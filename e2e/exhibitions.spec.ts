@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, waitForHydration } from './fixtures';
+import { accounts, expect, test, waitForHydration } from './fixtures';
 
 async function writeExhibition(page: Page, title: string, status: 'Brouillon' | 'Publiée') {
   await page.goto('/dashboard/expositions/create');
@@ -198,4 +198,57 @@ test('republishing keeps an exhibition’s place in the list', async ({ page, br
   );
 
   await reader.close();
+});
+
+test('readers see the Expositions tab only once an exhibition is published', async ({
+  page,
+  signIn,
+  db,
+}) => {
+  const published = await db.exhibition.findMany({
+    where: { status: 'PUBLISHED' },
+    select: { id: true },
+  });
+
+  const leftovers = { id: { in: published.map(({ id }) => id) } };
+
+  await db.exhibition.updateMany({ where: leftovers, data: { status: 'DRAFT' } });
+
+  await page.goto('/');
+
+  const tab = page
+    .getByRole('navigation', { name: 'Navigation principale' })
+    .getByRole('link', { name: 'Expositions', exact: true });
+
+  const footerLink = page
+    .getByRole('navigation', { name: 'Pied de page' })
+    .getByRole('link', { name: 'Expositions', exact: true });
+
+  await expect(page.getByRole('link', { name: 'Carte', exact: true }).first()).toBeVisible();
+
+  await expect(tab).toHaveCount(0);
+
+  await expect(footerLink).toHaveCount(0);
+
+  await signIn('admin');
+
+  await writeExhibition(page, `Première exposition ${Date.now()}`, 'Brouillon');
+
+  await page.goto('/');
+
+  await expect(page.getByRole('link', { name: 'Carte', exact: true }).first()).toBeVisible();
+
+  await expect(tab).toHaveCount(0);
+
+  await writeExhibition(page, `Première exposition ${Date.now()}`, 'Publiée');
+
+  await page.getByRole('button', { name: accounts.admin }).click();
+
+  await page.getByRole('menuitem', { name: 'Retour au site' }).click();
+
+  await expect(tab).toBeVisible();
+
+  await expect(footerLink).toBeVisible();
+
+  await db.exhibition.updateMany({ where: leftovers, data: { status: 'PUBLISHED' } });
 });
