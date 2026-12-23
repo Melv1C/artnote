@@ -209,6 +209,7 @@
   --color-star: var(--color-yellow-400);
 
   --radius-app-icon: 22%;
+  --radius-line: 0.25rem;
 
   --shadow-painting:
     0 10px 24px -8px oklch(0.2 0.02 288 / 0.45), 0 2px 6px oklch(0.2 0.02 288 / 0.2);

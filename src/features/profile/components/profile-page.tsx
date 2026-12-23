@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { FullPageMessage } from '@/components/full-page-message';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RichTextEditor, RichTextViewer } from '@/components/ui/rich-text-editor';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { updateProfile } from '@/features/profile/actions/profile-mutations';
 import { runMutation } from '@/lib/run-mutation';

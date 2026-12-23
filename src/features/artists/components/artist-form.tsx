@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { editorPresets } from '@/components/rich-text/formatting';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import { useValidatedForm } from '@/components/validated-form';
 import { createArtist, updateArtist } from '@/features/artists/actions/artist-mutations';
 import { artistKeys } from '@/features/artists/hooks/use-artists';

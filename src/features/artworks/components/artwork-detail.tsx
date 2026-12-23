@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ImageViewer } from '@/components/image-viewer/image-viewer';
 import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { Button } from '@/components/ui/button';
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
 import { UserAvatar } from '@/components/user-avatar';
 import { artistNames, galleryOrder } from '@/features/artworks/lib/artwork-display';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';

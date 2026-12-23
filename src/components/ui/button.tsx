@@ -16,6 +16,8 @@ const buttonVariants = cva(
           'border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50',
         secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+        'ghost-active':
+          'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         'ghost-muted':
           'text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         'ghost-primary':
@@ -42,6 +44,8 @@ const buttonVariants = cva(
       shape: {
         default: '',
         pill: 'rounded-full',
+        'joined-start': 'rounded-r-none border-r',
+        'joined-end': 'rounded-l-none',
       },
     },
     defaultVariants: {

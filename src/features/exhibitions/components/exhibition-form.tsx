@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
+import { editorPresets } from '@/components/rich-text/formatting';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -12,7 +14,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { editorPresets, RichTextEditor } from '@/components/ui/rich-text-editor';
 import {
   Select,
   SelectContent,

@@ -1,5 +1,5 @@
 import { PaintingDetailMark } from '@/components/notice-text/notice-marks';
-import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
 import { TermMark } from '@/features/terms/components/term-mark';
 import { TermButton } from '@/features/terms/components/term-palette';
 

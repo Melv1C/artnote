@@ -3,10 +3,10 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { ArtistSelector } from '@/components/artist-selector';
 import { NoticeTextEditor } from '@/components/notice-text/notice-text-editor';
 import { PlaceSelector } from '@/components/place-selector';
+import { RichTextEditor } from '@/components/rich-text/rich-text-editor';
+import { RichTextLineEditor } from '@/components/rich-text/rich-text-line-editor';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { RichTextEditor } from '@/components/ui/rich-text-editor';
-import { RichTextLineEditor } from '@/components/ui/rich-text-line-editor';
 import type { ExhibitionEditorValues } from '@/schemas/exhibition/form';
 import type { Image } from '@/schemas/image/image';
 

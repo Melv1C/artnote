@@ -106,11 +106,12 @@ src/
   lib/                 Cross-feature infrastructure: env, Prisma, Better Auth, permissions,
                        guard middleware, uploads, SEO; and for the UI runMutation and format
                        (dates, counts, plurals).
-  hooks/               Cross-feature React hooks (useDebounce, useIsMobile).
+  hooks/               Cross-feature React hooks (useDebounce, useIsMobile, useConstant).
   components/          UI shared by several features: StatCard, Painting, UserAvatar,
-                       FullPageMessage, useValidatedForm. ui/: shadcn components, the map and
-                       the rich text editor (a field adds its own marks and buttons: the
-                       notice's terms and details live in notice-text/). layout/: the app
+                       FullPageMessage, useValidatedForm. ui/: shadcn components, nothing else.
+                       rich-text/: the rich text editors and viewer (a field adds its own marks
+                       and buttons: the notice's terms and details live in notice-text/).
+                       map/: the MapLibre map, its markers and popups. layout/: the app
                        shell, which composes features as routes do. data-table/: the dashboard tables (TableView, PagedTable,
                        RowMenu, SearchInput, useTableFilters).
 e2e/                   Playwright end-to-end tests and their fixtures (fixtures.ts).
@@ -204,7 +205,7 @@ What the rules ask of the code:
 - Dashboard table columns set their layout in `meta.layout` (`{ from: '2xl' }` shows the column from a 42rem-wide table), not in classes.
 - In unit tests, `describe(fn, …)` names the tested function, and `toStrictEqual` compares objects.
 
-`vp run fix` applies the fixable rules. `src/components/ui/` (shadcn, the map, the rich text editor) is not linted or type-checked by `vp check`; `vp build` still bundles it, without a type check. knip skips it too, because shadcn components export variants the app may not use yet.
+`vp run fix` applies the fixable rules. `src/components/ui/` (shadcn components only) is not linted or type-checked by `vp check`; `vp build` still bundles it, without a type check. knip skips it too, because shadcn components export variants the app may not use yet.
 
 Lint enforces no boundaries. Keep them by hand: pages, components, hooks and feature `lib/` code never import `@/lib/db/prisma`, `@/lib/auth/server-auth`, `@/lib/auth/session` or `@/lib/env/env`; they reach the server through server functions. Modules that must stay on the server import `@tanstack/react-start/server-only`, so the build fails if one reaches the browser bundle. Type-only imports use `import type`.
 

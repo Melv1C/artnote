@@ -1,4 +1,4 @@
-import { RichTextViewer } from '@/components/ui/rich-text-editor';
+import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 
 /** The legend of an image, then its source. */
 export function ImageCredits({
