@@ -7,7 +7,7 @@ import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-
 import type { PageInfo } from '@/lib/db/pagination';
 import { plural } from '@/lib/text/plural';
 
-import { ArtworkGrid } from './artwork-grid';
+import { ArtworkAlbum } from './artwork-album';
 
 interface ArtworksListProps {
   resultsPromise: ReturnType<typeof fetchFilteredArtworks>;
@@ -36,7 +36,7 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
             <p className="mb-6 text-sm text-muted-foreground" aria-hidden="true">
               {count}
             </p>
-            <ArtworkGrid artworks={artworks} />
+            <ArtworkAlbum artworks={artworks} />
             <Pager {...pagination} />
           </>
         )}

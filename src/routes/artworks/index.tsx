@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Suspense } from 'react';
 
 import { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
-import { ArtworkGridSkeleton } from '@/features/artworks/components/artwork-grid';
+import { ArtworkAlbumSkeleton } from '@/features/artworks/components/artwork-album';
 import { ArtworksFilter } from '@/features/artworks/components/artworks-filter';
 import { ArtworksList } from '@/features/artworks/components/artworks-list';
 import { ArtworksSearchSchema, toArtworkFilters } from '@/features/artworks/lib/artwork-search';
@@ -45,7 +45,7 @@ function ArtworksPage() {
 
       <NotificationsInvitation />
 
-      <Suspense fallback={<ArtworkGridSkeleton />}>
+      <Suspense fallback={<ArtworkAlbumSkeleton />}>
         <ShownSeenNotices value={shownWith}>
           <ArtworksList resultsPromise={results} isFiltered={isFiltered} />
         </ShownSeenNotices>

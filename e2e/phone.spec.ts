@@ -35,6 +35,24 @@ test.describe('a reader on a phone', () => {
     await expect(page.getByRole('searchbox', { name: 'Rechercher une notice' })).toHaveValue('');
   });
 
+  test('browses the notices as an album, two cards side by side', async ({ page }) => {
+    await page.goto('/artworks');
+
+    const cards = page.getByRole('main').getByRole('listitem');
+
+    await expect(cards.first()).toBeVisible();
+
+    const lefts = await cards.evaluateAll(items =>
+      items.map(item => Math.round(item.getBoundingClientRect().left / 100)),
+    );
+
+    expect(new Set(lefts).size).toBe(2);
+
+    await page.getByRole('link', { name: notices.lamb.title }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: notices.lamb.title })).toBeVisible();
+  });
+
   test('finds where to see the work, with a link to a map', async ({ page }) => {
     await page.goto(`/artworks/${notices.icarus.id}`);
 
