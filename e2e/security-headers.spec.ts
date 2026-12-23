@@ -55,3 +55,32 @@ test('pages break no rule of the Content-Security-Policy', async ({ page, signIn
     violations.filter(violation => !violation.startsWith('img-src https://example.com/')),
   ).toEqual([]);
 });
+
+test('server functions refuse calls from another site', async ({ page }) => {
+  const calls = page.waitForRequest(
+    request => request.url().includes('/_serverFn/') && request.method() === 'POST',
+  );
+
+  await page.goto(`/artworks/${notices.lamb.id}`);
+
+  const call = await calls;
+
+  const statusFrom = async (origin: Record<string, string>) => {
+    const { 'content-type': contentType, 'x-tsr-serverfn': marker } = call.headers();
+
+    const response = await page.request.post(call.url(), {
+      headers: { 'content-type': contentType, 'x-tsr-serverfn': marker, ...origin },
+      data: call.postData() ?? '',
+    });
+
+    return response.status();
+  };
+
+  expect(await statusFrom({ 'sec-fetch-site': 'same-origin' })).toBe(200);
+
+  expect(await statusFrom({ 'sec-fetch-site': 'cross-site' })).toBe(403);
+
+  expect(await statusFrom({ 'sec-fetch-site': 'same-site' })).toBe(403);
+
+  expect(await statusFrom({ origin: 'https://example.com' })).toBe(403);
+});
