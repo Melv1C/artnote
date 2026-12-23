@@ -4,7 +4,7 @@ import {
   type PanelLayout,
   type Word,
 } from '@/features/exhibitions/lib/promenade/panel-layout';
-import { ROOM_COLOURS } from '@/features/exhibitions/lib/promenade/room-surfaces';
+import { ROOM_COLOURS, TITLE_SIGN } from '@/features/exhibitions/lib/promenade/room-size';
 
 const SERIF = "'Newsreader Variable', Georgia, serif";
 const DENSITY = 3;
@@ -121,6 +121,18 @@ export function setPanel(
       return context.measureText(text).width;
     },
   });
+}
+
+/** Sets the title above the door, as large as it fits. */
+export function setTitle(title: string) {
+  const { width, maxHeight } = TITLE_SIGN;
+
+  const setAt = (size: number) =>
+    setPanel([plainBlock(title, size)], { width, maxHeight, padding: 0 });
+
+  const size = [48, 42, 35, 28].find(large => !setAt(large).cut);
+
+  return setAt(size ?? 22);
 }
 
 /** Paints a set panel: on paper from `padding`, or, without padding, centred on nothing. */

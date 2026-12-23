@@ -1,7 +1,7 @@
 import type { Exhibition } from '@/schemas/exhibition/exhibition';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
 
-import { PANEL, ROOM } from './room-size';
+import { PANEL, ROOM, TITLE_SIGN } from './room-size';
 import { CONCLUSION, INTRODUCTION } from './sections';
 
 interface View {
@@ -39,7 +39,8 @@ type Hung = Omit<Stop, 'scroll'>;
 const PANEL_WIDTH = PANEL.width * PANEL.scale;
 const PAINTING_SIDE = 165;
 const LARGEST = { width: 255, height: 225 };
-const TITLE_TOP = 363;
+const TITLE_TOP = TITLE_SIGN.bottom + TITLE_SIGN.maxHeight;
+const STAY = { painting: 220, panel: 260 };
 
 const lensOf = ({ width, height }: View) => Math.min((width * 4) / 3, height);
 
@@ -125,8 +126,9 @@ function createPath() {
     steps.push({ scroll, pose: () => ({ x, z, turn: 0 }) });
   };
 
-  const standBefore = (hung: Hung, { walk, stay }: { walk: number; stay: number }) => {
+  const standBefore = (hung: Hung, walk: number) => {
     const arrival = scroll + walk;
+    const stay = STAY[hung.kind];
     const stop = { ...hung, scroll: arrival + stay / 2 };
     const pose = (view: View) => poseBefore(hung, view);
 
@@ -159,7 +161,7 @@ export function planWalk(
   if (startText) {
     const x = ROOM.door.half + 60 + PANEL_WIDTH / 2;
 
-    standBefore(facing(INTRODUCTION, x, -ROOM.jamb), { walk: 420, stay: 420 });
+    standBefore(facing(INTRODUCTION, x, -ROOM.jamb), 420);
 
     goThrough(360, 0, -ROOM.jamb - 420);
   }
@@ -175,7 +177,7 @@ export function planWalk(
       goThrough(340, 0, before.z + 110);
     }
 
-    standBefore(item, { walk: 520, stay: item.kind === 'painting' ? 400 : 480 });
+    standBefore(item, 520);
   }
 
   const last = hung.at(-1)?.z ?? 60;
@@ -183,7 +185,7 @@ export function planWalk(
 
   goThrough(420, 0, last + 60);
 
-  standBefore(facing(CONCLUSION, 0, depth), { walk: 360, stay: 420 });
+  standBefore(facing(CONCLUSION, 0, depth), 360);
 
   return { steps, stops, depth, length: steps.at(-1)?.scroll ?? 0 };
 }
