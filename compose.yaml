@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: artnote
       POSTGRES_DB: artnote
     ports:
-      - '5432:5432'
+      - '5442:5432'
     volumes:
       - artnote-db:/var/lib/postgresql/data
     healthcheck:
@@ -26,8 +26,8 @@ services:
       MINIO_ROOT_USER: artnote
       MINIO_ROOT_PASSWORD: artnote-dev-storage
     ports:
-      - '9000:9000'
-      - '9001:9001'
+      - '9100:9000'
+      - '9101:9001'
     volumes:
       - artnote-storage:/data
     healthcheck:

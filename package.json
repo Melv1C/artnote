@@ -110,6 +110,7 @@
   },
   "overrides": {
     "effect": "3.22.6",
+    "mysql2": "3.25.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000"
   },
   "trustedDependencies": [
