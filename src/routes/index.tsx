@@ -13,6 +13,8 @@ import { noticeParams } from '@/features/artworks/lib/notice-slug';
 import { InstallCard } from '@/features/install/components/install-prompt';
 import { NewNoticeTag } from '@/features/new-notices/components/new-notices';
 import { z } from '@/lib/zod';
+import { PrototypeHome } from '@/prototype/prototype';
+import { useRedesign } from '@/prototype/variants';
 import type { PublicArtwork } from '@/schemas/artwork/artwork';
 import { searchParam } from '@/schemas/common';
 
@@ -30,7 +32,11 @@ export const Route = createFileRoute('/')({
 function HomePage() {
   const { latest } = Route.useLoaderData();
 
+  const variant = useRedesign();
+
   useEmailConfirmationToast();
+
+  if (variant) return <PrototypeHome variant={variant} />;
 
   return (
     <div className="page-width py-6 md:pt-16">

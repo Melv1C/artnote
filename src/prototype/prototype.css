@@ -1,0 +1,686 @@
+/* PROTOTYPE, throwaway: the variants' tokens. Unlayered on purpose, so they win over utilities. */
+.proto-switcher {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+@media (width < 48rem) {
+  .proto-switcher {
+    bottom: calc(var(--tabbar-height) + 0.75rem + env(safe-area-inset-bottom));
+    scale: 0.85;
+  }
+  html[data-variant='b']:has(article) .proto-switcher {
+    bottom: calc(var(--tabbar-height) + 5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Header controls on a coloured surface */
+.on-color button {
+  background: transparent;
+  border-color: color-mix(in oklab, currentColor 45%, transparent);
+  color: inherit;
+  box-shadow: none;
+}
+.on-color button:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+html[data-variant] .reading p {
+  text-align: left !important;
+}
+/* Empty paragraphs the writers left as spacing */
+html[data-variant] .reading p:has(> br.ProseMirror-trailingBreak:only-child) {
+  display: none;
+}
+html[data-variant] .maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+/* A. Cimaise: verdigris wall, cartel white, brass */
+html[data-variant='a'] {
+  --background: #f3f5f1;
+  --foreground: #17211f;
+  --card: #ffffff;
+  --card-foreground: #17211f;
+  --popover: #ffffff;
+  --popover-foreground: #17211f;
+  --primary: #1d5a52;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e9e4;
+  --secondary-foreground: #17211f;
+  --muted: #e6ebe6;
+  --muted-foreground: #52625e;
+  --accent: #dbe7e1;
+  --accent-foreground: #17443d;
+  --border: #cfd8d2;
+  --input: #bccac3;
+  --ring: #c58a1c;
+  --wall: #42706a;
+  --wall-foreground: #ffffff;
+  --floor: #a98359;
+  --sidebar: #e6ebe6;
+  --sidebar-foreground: #17211f;
+  --sidebar-primary: #1d5a52;
+  --sidebar-accent: #d2dfd9;
+  --sidebar-accent-foreground: #17211f;
+  --sidebar-border: #cfd8d2;
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.25rem;
+  --tabbar-height: 0px;
+}
+html.dark[data-variant='a'] {
+  --background: #14201e;
+  --foreground: #ecf1ee;
+  --card: #1c2b28;
+  --card-foreground: #ecf1ee;
+  --popover: #1c2b28;
+  --popover-foreground: #ecf1ee;
+  --primary: #8ecabf;
+  --primary-foreground: #10201d;
+  --secondary: #263935;
+  --secondary-foreground: #ecf1ee;
+  --muted: #223330;
+  --muted-foreground: #a5b8b3;
+  --accent: #2b433e;
+  --accent-foreground: #d5ebe5;
+  --border: #30443f;
+  --input: #3c544e;
+  --wall: #28453f;
+  --floor: #5f4a34;
+  --sidebar: #1a2826;
+  --sidebar-foreground: #ecf1ee;
+  --sidebar-accent: #2b433e;
+  --sidebar-accent-foreground: #ecf1ee;
+  --sidebar-border: #30443f;
+}
+@media (width < 48rem) {
+  html[data-variant='a'],
+  html[data-variant='c'] {
+    --header-height: 6rem;
+  }
+}
+/* One centimetre on the wall: 270 cm of wall above 30 cm of floor fill the scene */
+.a-scene {
+  --scene: calc(100svh - var(--header-total));
+  --cm: calc(var(--scene) / 300);
+  height: var(--scene);
+  min-height: 30rem;
+  background: linear-gradient(
+    to bottom,
+    var(--wall) 0 calc(270 * var(--cm)),
+    color-mix(in oklab, var(--wall) 55%, white) calc(270 * var(--cm)) calc(270 * var(--cm) + 6px),
+    var(--floor) calc(270 * var(--cm) + 6px)
+  );
+}
+.a-hung {
+  width: calc(var(--w) * var(--cm));
+  height: calc(var(--h) * var(--cm));
+  margin-top: calc((120 - var(--h) / 2) * var(--cm));
+  box-shadow:
+    0 calc(5 * var(--cm)) calc(9 * var(--cm)) calc(-2 * var(--cm)) rgb(0 0 0 / 0.5),
+    0 2px 4px rgb(0 0 0 / 0.35);
+}
+.a-label {
+  margin-top: calc(118 * var(--cm));
+}
+
+/* B. Visite: wayfinding yellow and ink */
+html[data-variant='b'] {
+  --background: #ffffff;
+  --foreground: #15171c;
+  --card: #ffffff;
+  --card-foreground: #15171c;
+  --popover: #ffffff;
+  --popover-foreground: #15171c;
+  --primary: #15171c;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef1;
+  --secondary-foreground: #15171c;
+  --muted: #f1f2f4;
+  --muted-foreground: #555b67;
+  --accent: #ffc917;
+  --accent-foreground: #15171c;
+  --border: #d9dce1;
+  --input: #9ba1ac;
+  --ring: #0b57d0;
+  --wall: #eceef1;
+  --sign: #ffc917;
+  --sign-foreground: #15171c;
+  --sidebar: #f1f2f4;
+  --sidebar-foreground: #15171c;
+  --sidebar-primary: #15171c;
+  --sidebar-accent: #ffc917;
+  --sidebar-accent-foreground: #15171c;
+  --sidebar-border: #d9dce1;
+  --font-sans: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.5rem;
+  --header-height: 4rem;
+}
+html.dark[data-variant='b'] {
+  --background: #15171c;
+  --foreground: #f4f5f7;
+  --card: #20232a;
+  --card-foreground: #f4f5f7;
+  --popover: #20232a;
+  --popover-foreground: #f4f5f7;
+  --primary: #ffc917;
+  --primary-foreground: #15171c;
+  --secondary: #2a2e37;
+  --secondary-foreground: #f4f5f7;
+  --muted: #242831;
+  --muted-foreground: #aeb4c0;
+  --border: #343945;
+  --input: #565d6b;
+  --ring: #8ab4f8;
+  --wall: #242831;
+  --sidebar: #1b1e24;
+  --sidebar-foreground: #f4f5f7;
+  --sidebar-border: #343945;
+}
+html[data-variant='b'] .reading {
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+/* C. Frise: one pigment per century, one typeface at every width */
+html[data-variant='c'] {
+  --background: #ffffff;
+  --foreground: #1c1a24;
+  --card: #ffffff;
+  --card-foreground: #1c1a24;
+  --popover: #ffffff;
+  --popover-foreground: #1c1a24;
+  --primary: #1f3a6b;
+  --primary-foreground: #ffffff;
+  --secondary: #eff0f4;
+  --secondary-foreground: #1c1a24;
+  --muted: #f2f3f6;
+  --muted-foreground: #5a5867;
+  --accent: #e6eaf3;
+  --accent-foreground: #1f3a6b;
+  --border: #dcdde4;
+  --input: #b9bac6;
+  --ring: #1f3a6b;
+  --wall: #eff0f4;
+  --sidebar: #f2f3f6;
+  --sidebar-foreground: #1c1a24;
+  --sidebar-primary: #1f3a6b;
+  --sidebar-accent: #e0e5f0;
+  --sidebar-accent-foreground: #1c1a24;
+  --sidebar-border: #dcdde4;
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --radius: 0rem;
+  --tabbar-height: 0px;
+}
+html.dark[data-variant='c'] {
+  --background: #1c1a24;
+  --foreground: #f2f1f6;
+  --card: #262431;
+  --card-foreground: #f2f1f6;
+  --popover: #262431;
+  --popover-foreground: #f2f1f6;
+  --primary: #a9c0ee;
+  --primary-foreground: #14213d;
+  --secondary: #302d3d;
+  --secondary-foreground: #f2f1f6;
+  --muted: #2a2836;
+  --muted-foreground: #b3b0c2;
+  --accent: #333c55;
+  --accent-foreground: #dde6fb;
+  --border: #3a3749;
+  --input: #55516a;
+  --wall: #2a2836;
+  --sidebar: #22202c;
+  --sidebar-foreground: #f2f1f6;
+  --sidebar-accent: #333c55;
+  --sidebar-accent-foreground: #f2f1f6;
+  --sidebar-border: #3a3749;
+}
+.c-year {
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 62%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.78;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.c-wide {
+  font-stretch: 118%;
+}
+/* Each century's pigment: [data-century] sets the field and the ink that reads on it */
+[data-century='1400'] {
+  --pigment: #6d9dbb;
+  --ink: #131c22;
+}
+[data-century='1500'] {
+  --pigment: #e6c23c;
+  --ink: #221c06;
+}
+[data-century='1600'] {
+  --pigment: #bf3b2b;
+  --ink: #ffffff;
+}
+[data-century='1700'] {
+  --pigment: #1f3a6b;
+  --ink: #ffffff;
+}
+[data-century='1800'] {
+  --pigment: #1f7a63;
+  --ink: #ffffff;
+}
+[data-century='1900'] {
+  --pigment: #8a5aa8;
+  --ink: #ffffff;
+}
+.c-field {
+  background: var(--pigment);
+  color: var(--ink);
+}
+
+/* D. Édition: white sheet on a cool board, rubric red for whatever can be followed */
+html[data-variant='d'] {
+  --background: #ffffff;
+  --foreground: #17202e;
+  --card: #ffffff;
+  --card-foreground: #17202e;
+  --popover: #ffffff;
+  --popover-foreground: #17202e;
+  --primary: #a8231a;
+  --primary-foreground: #ffffff;
+  --secondary: #e9edf1;
+  --secondary-foreground: #17202e;
+  --muted: #eef1f4;
+  --muted-foreground: #566173;
+  --accent: #e3e8ed;
+  --accent-foreground: #17202e;
+  --border: #d3dae1;
+  --input: #b3bdc9;
+  --ring: #a8231a;
+  --wall: #e3e8ed;
+  --board: #e3e8ed;
+  --sidebar: #e3e8ed;
+  --sidebar-foreground: #17202e;
+  --sidebar-primary: #a8231a;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #17202e;
+  --sidebar-border: #cbd3db;
+  --font-sans: 'Spectral', ui-serif, Georgia, serif;
+  --font-serif: 'Spectral', ui-serif, Georgia, serif;
+  --radius: 0.125rem;
+  --tabbar-height: 0px;
+}
+html.dark[data-variant='d'] {
+  --background: #1a212b;
+  --foreground: #e8ecf1;
+  --card: #1a212b;
+  --card-foreground: #e8ecf1;
+  --popover: #232c38;
+  --popover-foreground: #e8ecf1;
+  --primary: #f39184;
+  --primary-foreground: #2a0d09;
+  --secondary: #293340;
+  --secondary-foreground: #e8ecf1;
+  --muted: #232c38;
+  --muted-foreground: #a6b1c0;
+  --accent: #2b3644;
+  --accent-foreground: #e8ecf1;
+  --border: #344050;
+  --input: #4b596b;
+  --wall: #121820;
+  --board: #121820;
+  --sidebar: #121820;
+  --sidebar-foreground: #e8ecf1;
+  --sidebar-accent: #232c38;
+  --sidebar-accent-foreground: #e8ecf1;
+  --sidebar-border: #2c3643;
+}
+@media (width >= 64rem) {
+  html[data-variant='d'] {
+    --header-height: 0rem;
+  }
+}
+html[data-variant='d'] .reading {
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  font-feature-settings: 'onum', 'liga', 'kern';
+}
+@media (width >= 80rem) {
+  html[data-variant='d'] .d-notes .reading p {
+    text-align: justify !important;
+    hyphens: auto;
+  }
+  .d-notes ol.footnotes {
+    display: none;
+  }
+}
+.d-notes a.footnote-ref {
+  padding-inline: 0.15em;
+  font-weight: 600;
+}
+.d-note a {
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+.d-note p {
+  display: inline;
+}
+
+/* E. Plein cadre: no colour of its own, the paintings bring theirs */
+html[data-variant='e'] {
+  color-scheme: dark;
+  --background: #1d1d1f;
+  --foreground: #f5f5f7;
+  --card: #2a2a2d;
+  --card-foreground: #f5f5f7;
+  --popover: #2f2f33;
+  --popover-foreground: #f5f5f7;
+  --primary: #ffffff;
+  --primary-foreground: #1d1d1f;
+  --secondary: #39393d;
+  --secondary-foreground: #f5f5f7;
+  --muted: #2f2f33;
+  --muted-foreground: #b9b9c0;
+  --accent: #3d3d42;
+  --accent-foreground: #ffffff;
+  --border: #44444a;
+  --input: #5a5a61;
+  --ring: #ffffff;
+  --wall: #29292c;
+  --sidebar: #252528;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #1d1d1f;
+  --sidebar-accent: #3d3d42;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #44444a;
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --radius: 1rem;
+  --header-height: 4.25rem;
+}
+.e-glass {
+  background: rgb(20 20 22 / 0.55);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+.e-ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.25);
+  filter: blur(60px) saturate(1.35) brightness(0.5);
+}
+
+/* ---------- Round 2: phone only ---------- */
+
+/* F. Promenade: pale stone and dark green ink; the colour is on the rooms' walls */
+html[data-variant='f'] {
+  color-scheme: light;
+  --background: #f4f2ec;
+  --foreground: #26312e;
+  --card: #ffffff;
+  --card-foreground: #26312e;
+  --popover: #ffffff;
+  --popover-foreground: #26312e;
+  --primary: #35564e;
+  --primary-foreground: #ffffff;
+  --secondary: #e4e0d6;
+  --secondary-foreground: #26312e;
+  --muted: #eae7de;
+  --muted-foreground: #5b6762;
+  --accent: #dde6e0;
+  --accent-foreground: #26443d;
+  --border: #d8d3c7;
+  --input: #c6c0b1;
+  --ring: #35564e;
+  --wall: #5d7d74;
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.375rem;
+  --tabbar-height: 0px;
+}
+
+/* G. Cartes postales: a rosy table, white cards, navy ink, one postal red */
+html[data-variant='g'] {
+  color-scheme: light;
+  --background: #ecdcd9;
+  --foreground: #22304a;
+  --card: #fffdfb;
+  --card-foreground: #22304a;
+  --popover: #fffdfb;
+  --popover-foreground: #22304a;
+  --primary: #b9392f;
+  --primary-foreground: #ffffff;
+  --secondary: #dfc9c5;
+  --secondary-foreground: #22304a;
+  --muted: #f1e6e3;
+  --muted-foreground: #5a6377;
+  --accent: #f3dcd8;
+  --accent-foreground: #7c2520;
+  --border: #dccac6;
+  --input: #c9b3ae;
+  --ring: #22304a;
+  --wall: #f1e6e3;
+  --font-sans: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Alegreya', ui-serif, Georgia, serif;
+  --radius: 0.5rem;
+  --tabbar-height: 4.5rem;
+}
+html[data-variant='g'] body {
+  font-family: var(--font-serif);
+}
+html[data-variant='g'] .reading {
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+.g-slot {
+  transform: translateX(calc(var(--away) * 130vw)) rotate(calc(var(--lean) + var(--away) * 24deg));
+  transition: transform 0.42s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.g-top {
+  transform: translateX(calc(var(--drag, 0) * 1px)) rotate(calc(var(--drag, 0) * 0.05deg));
+}
+.g-top[data-dragging] {
+  transition: none;
+}
+.g-next {
+  opacity: 0;
+}
+.g-top[data-dragging] ~ .g-next,
+:has(> .g-top[data-dragging]) > .g-next {
+  opacity: 1;
+}
+.g-card {
+  position: relative;
+}
+/* Each face turns by itself: nothing depends on a shared 3D space */
+.g-face {
+  position: absolute;
+  inset: 0;
+  transform: perspective(1400px) rotateY(0deg);
+  transition:
+    transform 0.7s cubic-bezier(0.5, 0, 0.2, 1),
+    visibility 0s 0.3s;
+}
+.g-back {
+  visibility: hidden;
+  transform: perspective(1400px) rotateY(-180deg);
+}
+.g-flipped .g-face {
+  visibility: hidden;
+  transform: perspective(1400px) rotateY(180deg);
+}
+.g-flipped .g-back {
+  visibility: visible;
+  transform: perspective(1400px) rotateY(0deg);
+}
+/* Perforated edge */
+.g-stamp {
+  --r: 3px;
+  mask:
+    radial-gradient(circle var(--r), transparent 97%, black) calc(var(--r) * -1.5)
+      calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3),
+    linear-gradient(black, black) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2)
+      no-repeat;
+  outline: 1px solid rgb(0 0 0 / 0.06);
+  background: #f3e9e6;
+}
+
+/* H. Loupe: white, ink, round; colour only inside the lenses */
+html[data-variant='h'] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1f2933;
+  --card: #ffffff;
+  --card-foreground: #1f2933;
+  --popover: #ffffff;
+  --popover-foreground: #1f2933;
+  --primary: #1f5f6b;
+  --primary-foreground: #ffffff;
+  --secondary: #edf2f3;
+  --secondary-foreground: #1f2933;
+  --muted: #edf2f3;
+  --muted-foreground: #5a6872;
+  --accent: #d9ebee;
+  --accent-foreground: #174a54;
+  --border: #dbe3e6;
+  --input: #bccace;
+  --ring: #1f5f6b;
+  --wall: #edf2f3;
+  --font-sans: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  --radius: 1.25rem;
+  --tabbar-height: 0px;
+}
+html[data-variant='h'] .reading {
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+.h-lens {
+  box-shadow:
+    0 0 0 1px rgb(31 41 51 / 0.08),
+    0 14px 30px -12px rgb(31 41 51 / 0.4);
+}
+.h-lens::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 3px rgb(255 255 255 / 0.55),
+    inset 0 8px 24px rgb(255 255 255 / 0.18),
+    inset 0 -10px 24px rgb(0 0 0 / 0.28);
+  content: '';
+}
+::highlight(h-passage) {
+  text-decoration: underline;
+  text-decoration-color: #7fb3bd;
+  text-decoration-thickness: 2px;
+}
+::highlight(h-active) {
+  background-color: #cfe7eb;
+}
+
+/* I. Éphéméride: celadon kitchen wall, white block, Sunday red */
+html[data-variant='i'] {
+  color-scheme: light;
+  --background: #d3e0d8;
+  --foreground: #1e2523;
+  --card: #ffffff;
+  --card-foreground: #1e2523;
+  --popover: #ffffff;
+  --popover-foreground: #1e2523;
+  --primary: #c22a27;
+  --primary-foreground: #ffffff;
+  --secondary: #e8efea;
+  --secondary-foreground: #1e2523;
+  --muted: #e8efea;
+  --muted-foreground: #53605b;
+  --accent: #e8efea;
+  --accent-foreground: #1e2523;
+  --border: #c5d2ca;
+  --input: #a9bab0;
+  --ring: #1e2523;
+  --wall: #e8efea;
+  --font-sans: 'Besley', ui-serif, Georgia, serif;
+  --font-serif: 'Besley', ui-serif, Georgia, serif;
+  --radius: 0.125rem;
+  --tabbar-height: 3.5rem;
+}
+html[data-variant='i'] .reading {
+  font-family: 'Newsreader Variable', ui-serif, Georgia, serif;
+}
+/* The leaves under the first one */
+.i-block {
+  box-shadow:
+    0 3px 0 -1px #fff,
+    0 4px 0 -1px #b9c6be,
+    0 7px 0 -2px #fff,
+    0 8px 0 -2px #b9c6be,
+    0 11px 0 -3px #fff,
+    0 12px 0 -3px #b9c6be,
+    0 26px 34px -14px rgb(30 50 40 / 0.45);
+}
+.i-binding {
+  background: linear-gradient(#a82320, #c22a27 45%, #8f1c1a);
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+}
+.i-tear,
+.i-hold {
+  transform-origin: 12% 0;
+  transition:
+    transform 0.75s cubic-bezier(0.4, 0, 0.7, 0.4),
+    opacity 0.3s 0.5s;
+}
+.i-tear {
+  transform: perspective(900px) translateY(calc(var(--drag, 0) * 0.5px))
+    rotateX(calc(var(--drag, 0) * -0.12deg)) rotateZ(calc(var(--drag, 0) * 0.03deg));
+}
+.i-hold {
+  transition-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition-duration: 0.35s;
+  transform: translateY(calc(var(--drag, 0) * 0.06px));
+}
+.i-tear[data-dragging],
+.i-hold[data-dragging] {
+  transition: none;
+}
+.i-tear .i-leaf {
+  box-shadow: 0 4px 14px rgb(30 50 40 / 0.22);
+}
+.i-torn {
+  opacity: 0;
+  transform: translate(-30px, 110vh) rotate(-26deg);
+  pointer-events: none;
+}
+
+/* J. Audioguide: today's typefaces and violet, on lilac */
+html[data-variant='j'] {
+  color-scheme: light;
+  --background: #ece8f5;
+  --foreground: #2a2040;
+  --card: #ffffff;
+  --card-foreground: #2a2040;
+  --popover: #ffffff;
+  --popover-foreground: #2a2040;
+  --primary: #5a3bb0;
+  --primary-foreground: #ffffff;
+  --secondary: #dcd5ec;
+  --secondary-foreground: #2a2040;
+  --muted: #e2dcf0;
+  --muted-foreground: #615877;
+  --accent: #d9d0f0;
+  --accent-foreground: #45298f;
+  --border: #d3cbe6;
+  --input: #b9afd3;
+  --ring: #5a3bb0;
+  --wall: #dcd5ec;
+  --radius: 1rem;
+  --tabbar-height: 3.5rem;
+}
+
+/* K. The promenade takes the whole screen: no header, tab bar or footer */
+div:has(> main [data-promenade]) {
+  padding-bottom: 0;
+}
+div:has(> main [data-promenade]) > :not(main) {
+  display: none;
+}

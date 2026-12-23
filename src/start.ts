@@ -8,7 +8,8 @@ import { robotsTag } from '@/lib/search-indexing';
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
+  // PROTOTYPE: the phone stage frames the app itself
+  'X-Frame-Options': import.meta.env.DEV ? 'SAMEORIGIN' : 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
 };
 

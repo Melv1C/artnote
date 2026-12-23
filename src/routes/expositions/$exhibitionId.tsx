@@ -9,6 +9,8 @@ import { ExhibitionItemSection } from '@/features/exhibitions/components/exhibit
 import { exhibitionCover } from '@/features/exhibitions/lib/exhibition-cover';
 import { ogImageMeta, pageMeta, siteUrlOf } from '@/lib/seo';
 import { DEFAULT_OG_IMAGE, pageTitle } from '@/lib/site';
+import { END, ExpositionViews, INTRO } from '@/prototype/k-exposition';
+import { useVariant } from '@/prototype/variants';
 
 export const Route = createFileRoute('/expositions/$exhibitionId')({
   loader: async ({ params }) => fetchPublishedExhibition({ data: params.exhibitionId }),
@@ -45,8 +47,9 @@ export const Route = createFileRoute('/expositions/$exhibitionId')({
 
 function ExhibitionPage() {
   const exhibition = Route.useLoaderData();
+  const variant = useVariant();
 
-  return (
+  const lecture = (
     <article className="page-width mx-auto max-w-3xl space-y-10 pt-6 pb-10 md:pt-12">
       <h1 className="font-serif text-4xl font-medium tracking-tight md:text-5xl">
         {exhibition.title}
@@ -55,7 +58,7 @@ function ExhibitionPage() {
       <ExhibitionCover exhibition={exhibition} />
 
       {exhibition.startText && (
-        <section aria-label="Introduction">
+        <section id={INTRO} aria-label="Introduction">
           <RichTextViewer content={exhibition.startText} variant="reading" />
         </section>
       )}
@@ -65,7 +68,7 @@ function ExhibitionPage() {
       ))}
 
       {exhibition.endText && (
-        <section aria-label="Conclusion">
+        <section id={END} aria-label="Conclusion">
           <RichTextViewer content={exhibition.endText} variant="reading" />
         </section>
       )}
@@ -77,5 +80,11 @@ function ExhibitionPage() {
         </section>
       )}
     </article>
+  );
+
+  return variant === 'k' ? (
+    <ExpositionViews exhibition={exhibition} lecture={lecture} />
+  ) : (
+    lecture
   );
 }

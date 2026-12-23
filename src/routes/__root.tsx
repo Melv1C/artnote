@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
   HeadContent,
   Scripts,
   createRootRoute,
+  retainSearchParams,
   useMatches,
   useRouter,
 } from '@tanstack/react-router';
@@ -16,24 +16,37 @@ import { NotFound } from '@/components/layout/not-found';
 import { THEME_COLORS } from '@/components/theme/colors';
 import { ThemeColor } from '@/components/theme/theme-color';
 import { Toaster } from '@/components/ui/sonner';
+import { fetchLatestPublishedArtworks } from '@/features/artworks/actions/artwork-queries';
 import { getUmamiWebsiteId } from '@/features/analytics/actions/umami-config';
 import { useUmamiPageViews } from '@/features/analytics/hooks/use-umami-page-views';
 import { getSiteUrl, ogImageMeta, pageMeta } from '@/lib/seo';
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { PhoneStage, useOnStage } from '@/prototype/phone-stage';
+import { PrototypeShell } from '@/prototype/prototype';
+import { PrototypeSwitcher } from '@/prototype/prototype-switcher';
+import { useRedesign, useVariant, VARIANTS, VariantSearchSchema } from '@/prototype/variants';
 
 import appCss from '@/styles.css?url';
 
 async function loadRoot() {
-  const [siteUrl, umamiWebsiteId] = await Promise.all([getSiteUrl(), getUmamiWebsiteId()]);
+  const [siteUrl, umamiWebsiteId, prototypeNotices] = await Promise.all([
+    getSiteUrl(),
+    getUmamiWebsiteId(),
+    fetchLatestPublishedArtworks({ data: 24 }),
+  ]);
 
-  return { siteUrl, umamiWebsiteId };
+  return { siteUrl, umamiWebsiteId, prototypeNotices };
 }
 
 export const Route = createRootRoute({
+  validateSearch: VariantSearchSchema,
+  search: { middlewares: [retainSearchParams(['variant'])] },
   loader: loadRoot,
   staleTime: Infinity,
-  head: ({ loaderData: { siteUrl, umamiWebsiteId } = { siteUrl: '', umamiWebsiteId: null } }) => ({
+  head: ({
+    loaderData: { siteUrl, umamiWebsiteId } = { siteUrl: '', umamiWebsiteId: null },
+  }) => ({
     meta: [
       // oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML requires "utf-8"
       { charSet: 'utf-8' },
@@ -90,6 +103,10 @@ function RootDocument({ children }: PropsWithChildren) {
     document.documentElement.dataset.hydrated = '';
   }, []);
 
+  const variant = useVariant();
+  const redesign = useRedesign();
+  const onStage = useOnStage();
+
   const nonce = useRouter().options.ssr?.nonce;
 
   const hasOwnLayout = useMatches({
@@ -97,9 +114,12 @@ function RootDocument({ children }: PropsWithChildren) {
   });
 
   return (
-    <html suppressHydrationWarning lang="fr" className="h-full">
+    <html suppressHydrationWarning lang="fr" className="h-full" data-variant={variant}>
       <head>
         <HeadContent />
+        {variant && VARIANTS[variant].fonts && (
+          <link rel="stylesheet" href={VARIANTS[variant].fonts} />
+        )}
       </head>
       <body className={cn('antialiased', 'min-h-full')}>
         <ThemeProvider
@@ -110,15 +130,20 @@ function RootDocument({ children }: PropsWithChildren) {
           nonce={nonce}
         >
           <ConfirmProvider>
-            {hasOwnLayout ? children : <MainLayout>{children}</MainLayout>}
+            {onStage && <PhoneStage />}
+            {!onStage && hasOwnLayout && children}
+            {!onStage && !hasOwnLayout && redesign && (
+              <PrototypeShell variant={redesign}>{children}</PrototypeShell>
+            )}
+            {!onStage && !hasOwnLayout && !redesign && <MainLayout>{children}</MainLayout>}
           </ConfirmProvider>
+          {!onStage && <PrototypeSwitcher />}
           <Toaster
             mobileOffset={{
               bottom: 'calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.5rem)',
             }}
           />
           <ThemeColor />
-          <ReactQueryDevtools initialIsOpen={false} />
         </ThemeProvider>
         <Scripts />
       </body>

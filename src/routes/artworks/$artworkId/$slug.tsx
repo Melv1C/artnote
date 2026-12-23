@@ -13,6 +13,8 @@ import { useMarkNoticeOpened } from '@/features/new-notices/hooks/use-new-notice
 import { SaveNoticeButton } from '@/features/saved-notices/components/save-notice-button';
 import { ogImageMeta, pageMeta, siteUrlOf } from '@/lib/seo';
 import { DEFAULT_OG_IMAGE, pageTitle } from '@/lib/site';
+import { PrototypeNotice } from '@/prototype/prototype';
+import { useRedesign } from '@/prototype/variants';
 
 export const Route = createFileRoute('/artworks/$artworkId/$slug')({
   loader: async ({ params }) => {
@@ -72,7 +74,12 @@ function ArtworkPage() {
 
   useMarkNoticeOpened(artwork);
 
+  const variant = useRedesign();
+  const saveButton = <SaveNoticeButton artworkId={artwork.id} />;
+
+  if (variant) return <PrototypeNotice variant={variant} artwork={artwork} saveButton={saveButton} />;
+
   return (
-    <ArtworkDetail artwork={artwork} saveButton={<SaveNoticeButton artworkId={artwork.id} />} />
+    <ArtworkDetail artwork={artwork} saveButton={saveButton} />
   );
 }

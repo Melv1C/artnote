@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import type { fetchFilteredArtworks } from '@/features/artworks/actions/artwork-queries';
 import type { PageInfo } from '@/lib/db/pagination';
 import { plural } from '@/lib/text/plural';
+import { AlbumGrid } from '@/prototype/k-album';
+import { useVariant } from '@/prototype/variants';
 
 import { ArtworkGrid } from './artwork-grid';
 
@@ -20,6 +22,8 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
   const deferred = useDeferredValue(current);
   const { artworks, pagination } = use(deferred.resultsPromise);
   const isUpdating = deferred.resultsPromise !== resultsPromise;
+  // PROTOTYPE: variant k
+  const Grid = useVariant() === 'k' ? AlbumGrid : ArtworkGrid;
   const count = plural(pagination.totalCount, 'notice');
 
   return (
@@ -36,7 +40,7 @@ export function ArtworksList({ resultsPromise, isFiltered }: ArtworksListProps) 
             <p className="mb-6 text-sm text-muted-foreground" aria-hidden="true">
               {count}
             </p>
-            <ArtworkGrid artworks={artworks} />
+            <Grid artworks={artworks} />
             <Pager {...pagination} />
           </>
         )}

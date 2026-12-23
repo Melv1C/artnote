@@ -4,6 +4,8 @@
 @import '@fontsource-variable/newsreader/opsz.css';
 @import '@fontsource-variable/newsreader/opsz-italic.css';
 @import '@fontsource-variable/instrument-sans/index.css';
+/* PROTOTYPE, throwaway */
+@import './prototype/prototype.css';
 
 @custom-variant dark (&:is(.dark *));
 

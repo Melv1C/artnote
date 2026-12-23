@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
         // WARNING: a stray VERCEL_ENV in .env would switch the build to Vercel output
         preset: 'node-server',
         routeRules: {
+          // PROTOTYPE: WebGL only reads images of its own origin (variant F)
+          '/prototype-images/**': { proxy: 'https://files.artnote.melvyn.be/**' },
           '/stats/script.js': { proxy: 'https://cloud.umami.is/script.js' },
           '/stats/api/send': { proxy: 'https://gateway.umami.is/api/send' },
         },

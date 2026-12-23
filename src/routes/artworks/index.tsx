@@ -10,6 +10,8 @@ import { ShownSeenNotices, useOpenNoticesList } from '@/features/new-notices/hoo
 import { NotificationsInvitation } from '@/features/notifications/components/notifications';
 import { pageMeta } from '@/lib/seo';
 import { pageTitle } from '@/lib/site';
+import { PrototypeList } from '@/prototype/prototype';
+import { useRedesign } from '@/prototype/variants';
 
 export const Route = createFileRoute('/artworks/')({
   validateSearch: ArtworksSearchSchema,
@@ -29,6 +31,15 @@ function ArtworksPage() {
   const { search, place, page = 1 } = Route.useLoaderDeps();
   const isFiltered = Boolean(search || place || page > 1);
   const shownWith = useOpenNoticesList();
+  const variant = useRedesign();
+
+  if (variant) {
+    return (
+      <Suspense fallback={null}>
+        <PrototypeList variant={variant} results={results} />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="page-width pt-6 pb-10 md:pt-12">
