@@ -2,7 +2,8 @@
 type StorageKey =
   | 'artnote:seen-notices'
   | 'artnote:install-dismissed-at'
-  | 'artnote:notifications-invitation-dismissed';
+  | 'artnote:notifications-invitation-dismissed'
+  | 'artnote:exhibition-view';
 
 /** The stored value, or null when there is none or storage is blocked (private browsing, the server). */
 export function readStorage(key: StorageKey) {
