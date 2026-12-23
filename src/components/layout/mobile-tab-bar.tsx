@@ -3,20 +3,22 @@ import { Link } from '@tanstack/react-router';
 import { NewNoticesDot } from '@/features/new-notices/components/new-notices';
 import { cn } from '@/lib/utils';
 
-import { SITE_NAV } from './site-navigation';
+import { useSiteNav } from './site-navigation';
 
 /**
  * The phone's main navigation, at the bottom within thumb reach, as in an installed app. Hidden
  * from `md` up, where the header carries the sections.
  */
 export function MobileTabBar() {
+  const siteNav = useSiteNav();
+
   return (
     <nav
       aria-label="Navigation principale"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background px-safe pb-safe md:hidden"
     >
       <ul className="mx-auto flex h-(--tabbar-height) max-w-md">
-        {SITE_NAV.map(item => (
+        {siteNav.map(item => (
           <li key={item.to} className="flex flex-1">
             <Link
               to={item.to}

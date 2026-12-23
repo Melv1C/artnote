@@ -72,6 +72,16 @@ export const fetchPublishedExhibitions = createServerFn({ method: 'GET' }).handl
   return PublishedExhibitionSummarySchema.array().parse(exhibitions);
 });
 
+/** Whether readers have an exhibition to see: the site's navigation leaves « Expositions » out until then. */
+export const hasPublishedExhibitions = createServerFn({ method: 'GET' }).handler(async () => {
+  const exhibition = await prisma.exhibition.findFirst({
+    where: { status: 'PUBLISHED' },
+    select: { id: true },
+  });
+
+  return exhibition !== null;
+});
+
 export const fetchPublishedExhibition = createServerFn({ method: 'GET' })
   .validator(IdSchema)
   .handler(async ({ data: exhibitionId }) => {

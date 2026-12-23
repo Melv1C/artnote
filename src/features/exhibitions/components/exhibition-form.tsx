@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -38,6 +38,7 @@ import { ItemsEditor } from './items-editor';
 /** The exhibition's title, texts, items and status. Omit `exhibition` to create one. */
 export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
   const navigate = useNavigate();
+  const router = useRouter();
 
   const form = useForm<ExhibitionEditorValues>({
     resolver: zodResolver(ExhibitionEditorSchema),
@@ -55,6 +56,8 @@ export function ExhibitionEditor({ exhibition }: { exhibition?: Exhibition }) {
         await (exhibition
           ? updateExhibition({ data: { ...data, id: exhibition.id } })
           : createExhibition({ data }));
+
+        await router.invalidate();
       },
       {
         success: exhibition ? 'Exposition modifiée' : 'Exposition créée',

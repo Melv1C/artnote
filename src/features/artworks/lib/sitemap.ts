@@ -1,6 +1,6 @@
 import { noticePath } from './notice-slug';
 
-const PUBLIC_PAGES = ['/', '/artworks', '/expositions', '/carte', '/about', '/confidentialite'];
+const PUBLIC_PAGES = ['/', '/artworks', '/carte', '/about', '/confidentialite'];
 
 interface SitemapEntry {
   id: string;
@@ -18,8 +18,10 @@ export function sitemapXml(
   const entry = (path: string, updatedAt: Date) =>
     `<url><loc>${url(path)}</loc><lastmod>${updatedAt.toISOString()}</lastmod></url>`;
 
+  const publicPages = exhibitions.length > 0 ? [...PUBLIC_PAGES, '/expositions'] : PUBLIC_PAGES;
+
   const urls = [
-    ...PUBLIC_PAGES.map(path => `<url><loc>${url(path)}</loc></url>`),
+    ...publicPages.map(path => `<url><loc>${url(path)}</loc></url>`),
     ...notices.map(notice => entry(noticePath(notice), notice.updatedAt)),
     ...exhibitions.map(({ id, updatedAt }) => entry(`/expositions/${id}`, updatedAt)),
   ];
