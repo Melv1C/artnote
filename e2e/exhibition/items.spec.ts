@@ -87,7 +87,7 @@ test('a writer adds and reorders items, and readers see them in that order', asy
 
   const { id } = await db.exhibition.findFirstOrThrow({ where: { title } });
 
-  const reader = await browser.newPage();
+  const reader = await browser.newPage({ reducedMotion: 'reduce' });
 
   await reader.goto(`/expositions/${id}`);
 
@@ -251,7 +251,7 @@ test('a writer removes an item’s image, and its legend and source go with it',
 
   expect(saved).toMatchObject({ imageId: null, legend: null, source: null });
 
-  const reader = await browser.newPage();
+  const reader = await browser.newPage({ reducedMotion: 'reduce' });
 
   await reader.goto(`/expositions/${id}`);
 

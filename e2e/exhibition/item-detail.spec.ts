@@ -86,7 +86,7 @@ test('a writer marks words of an item as a detail of its own image, and a reader
 
   await expect(page).toHaveURL(/\/dashboard\/expositions$/u);
 
-  const reader = await browser.newPage();
+  const reader = await browser.newPage({ reducedMotion: 'reduce' });
 
   await reader.goto(`/expositions/${exhibition.id}`);
 

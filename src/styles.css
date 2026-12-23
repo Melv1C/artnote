@@ -39,6 +39,9 @@
   --ring: oklch(0.5 0.19 292);
   --wall: oklch(0.935 0.008 290);
   --wall-foreground: oklch(0.3 0.02 288);
+  /* The entrance of an exhibition's promenade, the same in both themes (`ROOM_COLOURS`) */
+  --room: #e4e0d6;
+  --room-foreground: #241d33;
   --chart-1: oklch(0.5 0.19 292);
   --chart-2: oklch(0.62 0.16 292);
   --chart-3: oklch(0.72 0.12 293);
@@ -155,6 +158,8 @@
   --color-ring: var(--ring);
   --color-wall: var(--wall);
   --color-wall-foreground: var(--wall-foreground);
+  --color-room: var(--room);
+  --color-room-foreground: var(--room-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -420,6 +425,21 @@
       margin-bottom: 0;
     }
   }
+}
+
+/* A promenade takes the whole screen: no header, footer or tab bar around it */
+:has(> main [data-promenade]) {
+  padding-bottom: 0;
+  & > :not(main) {
+    display: none;
+  }
+}
+/* As tall as the walk it scrolls through, set in `--walk` */
+@utility h-walk {
+  height: calc(var(--walk) + 100svh);
+}
+@utility max-h-sheet {
+  max-height: 88svh;
 }
 
 @utility pb-safe {

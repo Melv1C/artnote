@@ -65,7 +65,7 @@ test('a writer deletes an exhibition, and its place stays', async ({
     },
   });
 
-  const reader = await browser.newPage();
+  const reader = await browser.newPage({ reducedMotion: 'reduce' });
 
   await reader.goto(`/expositions/${id}`);
 

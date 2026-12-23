@@ -32,6 +32,8 @@ test('Back after a footnote returns the reader to the text it was in', async ({ 
 
   const path = `/expositions/${exhibition.id}`;
 
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
   await page.goto('/expositions');
 
   await page.goto(path);

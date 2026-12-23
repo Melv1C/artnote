@@ -70,7 +70,7 @@ test('readers find a published exhibition in the navigation, newest first', asyn
 
   await writeExhibition(page, newer, 'Publiée');
 
-  const reader = await browser.newPage();
+  const reader = await browser.newPage({ reducedMotion: 'reduce' });
 
   await reader.goto('/');
 
