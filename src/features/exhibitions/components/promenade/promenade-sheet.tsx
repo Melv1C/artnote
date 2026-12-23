@@ -101,11 +101,13 @@ export function PromenadeSheet({
         <DrawerContent onOpenAutoFocus={focusText}>
           <DrawerTitle className="sr-only">{title}</DrawerTitle>
           <DrawerDescription className="sr-only">{DESCRIPTION}</DrawerDescription>
-          <DrawerClose asChild>
-            <Button variant="outline" size="sm" className="sr-only focus-visible:not-sr-only">
-              Fermer
-            </Button>
-          </DrawerClose>
+          <div className="sr-only self-center focus-within:not-sr-only">
+            <DrawerClose asChild>
+              <Button variant="outline" size="sm" className="mt-2">
+                Fermer
+              </Button>
+            </DrawerClose>
+          </div>
           <div
             ref={text}
             tabIndex={-1}
