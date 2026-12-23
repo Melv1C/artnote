@@ -78,6 +78,20 @@ test('a reader walks through an exposition, then reads on from the same painting
 
   await expect(sheet.getByText('Un texte sous la toile.')).toBeVisible();
 
+  await sheet.getByRole('button', { name: 'Agrandir l’image' }).click();
+
+  const viewer = page.getByRole('dialog', { name: 'Images de La toile du fond' });
+
+  await expect(viewer.getByRole('button', { name: 'Zoomer', exact: true })).toBeVisible();
+
+  await expect(viewer.getByRole('button', { name: 'Fermer' })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+
+  await expect(viewer).toBeHidden();
+
+  await expect(sheet.getByRole('button', { name: 'Agrandir l’image' })).toBeFocused();
+
   await sheet.getByRole('button', { name: 'Fermer' }).click();
 
   await expect(sheet).toBeHidden();
@@ -110,6 +124,47 @@ test('a reader on an iPhone opens the rest of a text too long for the wall', asy
   await page.getByRole('button', { name: 'Lire la suite' }).click();
 
   await expect(page.getByRole('dialog').getByText('Les derniers mots.')).toBeAttached();
+});
+
+test('a reader on an iPhone swipes a painting’s text away and stays in front of it', async ({
+  page,
+  exposition,
+}) => {
+  await page.goto(`/expositions/${exposition.id}#${exposition.painting}`);
+
+  const label = page.getByRole('button', { name: 'La toile du fond' });
+
+  await label.click();
+
+  const drawer = page.getByRole('dialog', { name: 'La toile du fond' });
+
+  await expect(drawer.getByText('Un texte sous la toile.')).toBeInViewport();
+
+  const walked = await page.evaluate(() => globalThis.scrollY);
+
+  expect(walked).toBeGreaterThan(0);
+
+  await drawer.evaluate(async element =>
+    Promise.all(element.getAnimations().map(async ({ finished }) => finished)),
+  );
+
+  const { width, height } = page.viewportSize()!;
+
+  const { y } = (await drawer.boundingBox())!;
+
+  await page.mouse.move(width / 2, y + 10);
+
+  await page.mouse.down();
+
+  await page.mouse.move(width / 2, height - 10, { steps: 10 });
+
+  await page.mouse.up();
+
+  await expect(drawer).toBeHidden();
+
+  await expect(label).toBeVisible();
+
+  expect(await page.evaluate(() => globalThis.scrollY)).toBe(walked);
 });
 
 test('the conclusion leads to the bibliography', async ({ page, exposition }) => {

@@ -440,8 +440,12 @@
 @utility h-walk {
   height: calc(var(--walk) + 100svh);
 }
+/* The texts of a promenade, in a dialog: the painting fills its height, less padding and legend */
 @utility max-h-sheet {
   max-height: 88svh;
+}
+@utility h-sheet-painting {
+  height: calc(88svh - 8rem);
 }
 
 @utility pb-safe {
