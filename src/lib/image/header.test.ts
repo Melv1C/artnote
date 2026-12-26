@@ -9,6 +9,11 @@ const PNG = Buffer.from(
 
 const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
 
+const ROTATED_JPEG = Buffer.from(
+  '/9j/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAFA3PEY8MlBGQUZaVVBfeMiCeG5uePWvuZHI////////////////////////////////////////////////////2wBDAVVaWnhpeOuCguv/////////////////////////////////////////////////////////////////////////wAARCAACAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AIgAf//Z',
+  'base64',
+);
+
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 describe(imageHeader, () => {
@@ -23,6 +28,14 @@ describe(imageHeader, () => {
       mimeType: 'image/gif',
       width: 1,
       height: 1,
+    });
+  });
+
+  it('gives the size a reader sees when the photo is stored on its side', () => {
+    expect(imageHeader(new Uint8Array(ROTATED_JPEG))).toStrictEqual({
+      mimeType: 'image/jpeg',
+      width: 2,
+      height: 3,
     });
   });
 
