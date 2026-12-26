@@ -1,7 +1,12 @@
 import '@tanstack/react-start/server-only';
 import { randomUUID } from 'node:crypto';
 
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 
 import { env } from '@/lib/env/env';
 import { imageHeader } from '@/lib/image/header';
@@ -102,5 +107,35 @@ export async function deletePublicImage(prefix: string, url: string | null) {
     console.error(`Failed to delete the image ${key}`, error);
 
     return false;
+  }
+}
+
+/**
+ * The width and height in pixels of an image this app uploaded with a key starting with `prefix`,
+ * read from its file. Null for any other URL, and for a file that can't be read, which is logged.
+ */
+export async function measurePublicImage(prefix: string, url: string) {
+  const key = storage && imageKey(url, storage.publicUrl, prefix);
+
+  if (!key || !s3) {
+    return null;
+  }
+
+  try {
+    const file = await s3.send(new GetObjectCommand({ Bucket: storage.bucket, Key: key }));
+
+    const header = imageHeader((await file.Body?.transformToByteArray()) ?? new Uint8Array());
+
+    if (!header) {
+      console.error(`Failed to measure the image ${key}: not an image in an accepted format`);
+
+      return null;
+    }
+
+    return { width: header.width, height: header.height };
+  } catch (error) {
+    console.error(`Failed to measure the image ${key}`, error);
+
+    return null;
   }
 }
