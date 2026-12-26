@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { FullPageMessage } from '@/components/full-page-message';
 import { Button } from '@/components/ui/button';
+import { PaintingLabel } from '@/features/exhibitions/components/painting-label';
 import { useDebounce } from '@/hooks/use-debounce';
 import { cn } from '@/lib/utils';
 import type { HallNotice } from '@/schemas/artwork/hall';
 
-import { HallLabel } from './hall-label';
+import { HallSheet } from './hall-sheet';
 import { openHall } from './open-hall';
 
 function Help({ shown }: { shown: boolean }) {
@@ -45,7 +46,15 @@ function Room({
   const [hasBegun, setHasBegun] = useState(false);
   const [sight, setSight] = useState<string | null>(null);
   const [label, setLabel] = useState<HallNotice>();
+  const [isReading, setIsReading] = useState(false);
+  const reading = useRef(false);
   const place = useDebounce(sight);
+
+  const read = useCallback((isNoticeOpen: boolean) => {
+    reading.current = isNoticeOpen;
+
+    setIsReading(isNoticeOpen);
+  }, []);
 
   useEffect(() => {
     if (!canvas.current) {
@@ -67,6 +76,8 @@ function Room({
           setLabel(notices.find(notice => notice.id === id));
         }
       },
+      isReading: () => reading.current,
+      onRead: () => read(true),
       onLost,
       onFail,
     });
@@ -78,7 +89,7 @@ function Room({
     }
 
     return close;
-  }, [notices, onLost, onFail]);
+  }, [notices, read, onLost, onFail]);
 
   useEffect(() => {
     if (place && place !== document.location.hash.slice(1)) {
@@ -107,8 +118,17 @@ function Room({
           </Button>
         </div>
         <Help shown={isOpen && !hasBegun} />
-        {label && <HallLabel notice={label} shown={sight !== null} />}
+        {label && (
+          <PaintingLabel
+            title={label.title}
+            artists={label.artists}
+            note={label.creationYear}
+            shown={sight !== null}
+            onOpen={() => read(true)}
+          />
+        )}
       </div>
+      {label && <HallSheet notice={label} open={isReading} onClose={() => read(false)} />}
     </div>
   );
 }

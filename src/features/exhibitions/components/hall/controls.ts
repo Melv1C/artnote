@@ -26,15 +26,15 @@ interface PointerUse {
 
 /**
  * Walks with the arrows and the keys where a QWERTY keyboard has WASD, ZQSD on an AZERTY one.
- * Returns which way the held keys lead.
+ * Leaves them alone while `isBusy`. Returns which way the held keys lead.
  */
-export function listenToKeys(signal: AbortSignal) {
+export function listenToKeys(isBusy: () => boolean, signal: AbortSignal) {
   const held = new Set<string>();
 
   globalThis.addEventListener(
     'keydown',
     event => {
-      if (!KEYS.has(event.code) || event.metaKey || event.ctrlKey || event.altKey) {
+      if (isBusy() || !KEYS.has(event.code) || event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
 

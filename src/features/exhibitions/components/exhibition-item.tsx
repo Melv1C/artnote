@@ -11,6 +11,8 @@ import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { placeLocality } from '@/features/places/lib/place-display';
 import { cn } from '@/lib/utils';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
+import type { Image } from '@/schemas/image/image';
+import type { PublicTerm } from '@/schemas/term/term';
 
 /**
  * One painting or text of an exhibition as readers see it. Its element's id is its anchor. Where
@@ -26,13 +28,37 @@ export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
   );
 }
 
-function PaintingSection({ item, title }: { item: ExhibitionItem; title: string }) {
+/** A painting beside its text, which opens the images full screen. */
+export function PaintingSection({
+  item,
+  title,
+  images: gallery,
+  terms,
+  children,
+}: {
+  item: ExhibitionItem;
+  title: string;
+  /** What the viewer shows, `item.image` first; `item.image` alone when left out */
+  images?: readonly Image[];
+  /** The glossary terms the text marks */
+  terms?: readonly PublicTerm[];
+  /** Between the painting's cartel and its text */
+  children?: React.ReactNode;
+}) {
   const headingId = `${item.id}-title`;
-  const images = item.image ? [item.image] : [];
+  const images = gallery ?? (item.image ? [item.image] : []);
 
-  const [viewer, setViewer] = useState<{ open: boolean; detail?: PaintingDetail }>({
+  const [viewer, setViewer] = useState<{ open: boolean; index: number; detail?: PaintingDetail }>({
     open: false,
+    index: 0,
   });
+
+  const openDetail = (detail: PaintingDetail) =>
+    setViewer({
+      open: true,
+      index: images.findIndex(({ id }) => id === detail.imageId),
+      detail,
+    });
 
   return (
     <section id={item.id} aria-labelledby={headingId} className="@container">
@@ -47,7 +73,7 @@ function PaintingSection({ item, title }: { item: ExhibitionItem; title: string 
             <div className="-mx-4 sm:mx-0 sm:overflow-hidden sm:rounded-2xl @4xl:h-sheet-painting">
               <button
                 type="button"
-                onClick={() => setViewer({ open: true })}
+                onClick={() => setViewer({ open: true, index: 0 })}
                 className="relative block size-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 aria-label="Agrandir l’image"
               >
@@ -84,12 +110,13 @@ function PaintingSection({ item, title }: { item: ExhibitionItem; title: string 
               </p>
             )}
           </header>
+          {children}
           {item.text && (
             <NoticeTextViewer
               content={item.text}
-              terms={[]}
+              terms={terms ?? []}
               imageIds={images.map(({ id }) => id)}
-              onOpenDetail={detail => setViewer({ open: true, detail })}
+              onOpenDetail={openDetail}
             />
           )}
         </div>
@@ -98,7 +125,7 @@ function PaintingSection({ item, title }: { item: ExhibitionItem; title: string 
         title={title}
         images={images}
         open={viewer.open}
-        startIndex={0}
+        startIndex={viewer.index}
         detail={viewer.detail}
         onOpenChange={open => setViewer(v => ({ ...v, open }))}
       />
