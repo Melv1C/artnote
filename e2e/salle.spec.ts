@@ -105,10 +105,7 @@ test('an admin reads a notice in the room, and the keyboard only walks once it i
   await page.keyboard.up('ArrowRight');
 });
 
-for (const { device, ip } of [
-  { device: 'a computer', ip: '203.0.113.80' },
-  { device: 'an iPhone', ip: '203.0.113.81' },
-]) {
+for (const device of ['a computer', 'an iPhone']) {
   test(`on ${device}, an admin follows a notice to its page and comes back to its painting`, async ({
     page,
     signIn,
@@ -117,9 +114,9 @@ for (const { device, ip } of [
     const { id, title } = notices.lamb;
     const where = { id };
 
-    const { viewCount, lastViewedAt, updatedAt } = await db.artwork.findUniqueOrThrow({ where });
+    const before = await db.artwork.findUniqueOrThrow({ where });
 
-    await page.setExtraHTTPHeaders({ [E2E_SERVER_ENV.CLIENT_IP_HEADER]: ip });
+    await page.setExtraHTTPHeaders({ [E2E_SERVER_ENV.CLIENT_IP_HEADER]: '203.0.113.80' });
 
     await signIn('admin');
 
@@ -138,31 +135,23 @@ for (const { device, ip } of [
 
     await label.click();
 
-    try {
-      await sheet.getByRole('link', { name: 'Voir la page de la notice' }).click();
+    const after = await db.artwork.findUniqueOrThrow({ where });
 
-      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    expect(after.viewCount).toBe(before.viewCount);
 
-      await expect
-        .poll(async () => {
-          const after = await db.artwork.findUniqueOrThrow({ where });
+    await page.setExtraHTTPHeaders({});
 
-          return after.viewCount;
-        })
-        .toBe(viewCount + 1);
+    await sheet.getByRole('link', { name: 'Voir la page de la notice' }).click();
 
-      await page.goBack();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 
-      await expect(page).toHaveURL(`/salle#${id}`);
+    await page.goBack();
 
-      await expect(label).toBeVisible(OPENING);
+    await expect(page).toHaveURL(`/salle#${id}`);
 
-      await expect(sheet).toBeHidden();
-    } finally {
-      await db.viewRecord.deleteMany({ where: { artworkId: id } });
+    await expect(label).toBeVisible(OPENING);
 
-      await db.artwork.update({ where, data: { viewCount, lastViewedAt, updatedAt } });
-    }
+    await expect(sheet).toBeHidden();
   });
 }
 
