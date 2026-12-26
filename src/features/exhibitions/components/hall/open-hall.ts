@@ -27,13 +27,17 @@ interface Visit {
   onWalk: () => void;
   /** The notice whose painting the visitor stands before, or null */
   onSight: (id: string | null) => void;
+  /** Whether a notice is open over the room: the visitor stays still */
+  isReading: () => boolean;
+  /** The visitor points at the painting they already stand before */
+  onRead: () => void;
   onLost: () => void;
   onFail: () => void;
 }
 
 type Room = ReturnType<typeof buildHall>;
 
-function createVisitor(canvas: HTMLCanvasElement, hall: Hall, start: string) {
+function createVisitor({ canvas, start, isReading }: Visit, hall: Hall) {
   const stillness = globalThis.matchMedia('(prefers-reduced-motion: reduce)');
   const paintings = new Map(hall.paintings.map(painting => [painting.id, painting]));
   const first = paintings.get(start);
@@ -55,10 +59,13 @@ function createVisitor(canvas: HTMLCanvasElement, hall: Hall, start: string) {
 
   return {
     walk: (moment: Parameters<typeof step>[2]) => {
-      visitor = step(sight(), visitor, moment);
+      if (!isReading()) {
+        visitor = step(sight(), visitor, moment);
+      }
 
       return visitor;
     },
+    isBefore: (id: string) => paintingInFront(hall, visitor) === id,
     goBefore: (id: string) => {
       const painting = paintings.get(id);
 
@@ -91,14 +98,16 @@ interface Opened {
 }
 
 function letSteer(
-  canvas: HTMLCanvasElement,
+  { canvas, onRead }: Visit,
   { hall, room, visitor, redraw }: Opened & { redraw: () => void },
   signal: AbortSignal,
 ) {
   const onTap = (at: Parameters<Room['pick']>[0]) => {
     const { painting, spot } = room.pick(at);
 
-    if (painting) {
+    if (painting && visitor.isBefore(painting)) {
+      onRead();
+    } else if (painting) {
       visitor.goBefore(painting);
     } else if (spot) {
       visitor.goTo(spot);
@@ -134,12 +143,9 @@ function letSteer(
   globalThis.addEventListener('resize', onResize, { signal });
 }
 
-function letVisit(
-  { canvas, onWalk, onSight }: Visit,
-  { hall, room, visitor }: Opened,
-  signal: AbortSignal,
-) {
-  const readKeys = listenToKeys(signal);
+function letVisit(visit: Visit, { hall, room, visitor }: Opened, signal: AbortSignal) {
+  const { onWalk, onSight, isReading } = visit;
+  const readKeys = listenToKeys(isReading, signal);
   let drawn: Visitor | null = null;
   let isStale = true;
   let last = performance.now();
@@ -180,7 +186,7 @@ function letVisit(
     requestAnimationFrame(frame);
   };
 
-  letSteer(canvas, { hall, room, visitor, redraw }, signal);
+  letSteer(visit, { hall, room, visitor, redraw }, signal);
 
   frame(last);
 
@@ -193,7 +199,7 @@ function letVisit(
  * could not be downloaded or built.
  */
 export function openHall(visit: Visit) {
-  const { canvas, notices, start, onOpen, onLost, onFail } = visit;
+  const { canvas, notices, onOpen, onLost, onFail } = visit;
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
 
   if (!context) {
@@ -220,11 +226,7 @@ export function openHall(visit: Visit) {
           redraw: () => redraw?.(),
         });
 
-        redraw = letVisit(
-          visit,
-          { hall, room, visitor: createVisitor(canvas, hall, start) },
-          signal,
-        );
+        redraw = letVisit(visit, { hall, room, visitor: createVisitor(visit, hall) }, signal);
 
         onOpen();
       }

@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowDown, Plus } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { artistNames } from '@/features/artworks/lib/artwork-display';
+import { PaintingLabel } from '@/features/exhibitions/components/painting-label';
 import { BIBLIOGRAPHY, CONCLUSION } from '@/features/exhibitions/lib/promenade/sections';
 import { planWalk } from '@/features/exhibitions/lib/promenade/walk';
 import { cn } from '@/lib/utils';
@@ -19,42 +19,6 @@ declare module 'react' {
   interface CSSProperties {
     '--walk'?: string;
   }
-}
-
-function PaintingLabel({
-  item,
-  shown,
-  onOpen,
-}: {
-  item: ExhibitionItem;
-  shown: boolean;
-  onOpen: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      inert={!shown}
-      onClick={onOpen}
-      className={cn(
-        'absolute inset-x-4 bottom-5 mx-auto flex max-w-md cursor-pointer items-center gap-4 rounded-2xl bg-background p-4 text-left text-foreground shadow-xl transition duration-500 outline-none focus-visible:ring-3 focus-visible:ring-ring',
-        !shown && 'translate-y-10 opacity-0',
-      )}
-    >
-      <span className="min-w-0 flex-1">
-        {item.artists.length > 0 && (
-          <span className="block text-sm font-semibold">{artistNames(item.artists)}</span>
-        )}
-        <span className="work-title block text-2xl/tight">{item.title}</span>
-        {item.place && (
-          <span className="block text-sm text-muted-foreground">{item.place.name}</span>
-        )}
-      </span>
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-        <Plus className="size-5" aria-hidden="true" />
-        <span className="sr-only">Lire le texte</span>
-      </span>
-    </button>
-  );
 }
 
 /**
@@ -173,7 +137,15 @@ export function Promenade({
           <ArrowDown className="size-5 motion-safe:animate-bounce" aria-hidden="true" />
         </p>
 
-        {label && <PaintingLabel item={label} shown={atPainting} onOpen={open} />}
+        {label && (
+          <PaintingLabel
+            title={label.title}
+            artists={label.artists}
+            note={label.place?.name}
+            shown={atPainting}
+            onOpen={open}
+          />
+        )}
 
         <div className="absolute inset-x-0 bottom-6 flex flex-wrap justify-center gap-2 px-4 empty:hidden">
           {unfinished && (
