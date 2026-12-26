@@ -11,7 +11,6 @@ import { floorLight, type Pool } from './textures/light';
 import { oak, OAK_SIZE } from './textures/oak';
 
 const { half, eye, jamb } = ROOM;
-const WIDTH = half * 2;
 
 const VARNISH = {
   name: 'Varnish',
@@ -39,8 +38,8 @@ void main() {
 }`,
 };
 
-function layVarnish({ scene, keep }: Stage, depth: number) {
-  const plane = keep(new PlaneGeometry(WIDTH, depth));
+function layVarnish({ scene, keep }: Stage, { width, depth }: { width: number; depth: number }) {
+  const plane = keep(new PlaneGeometry(width, depth));
 
   const varnish = keep(
     new Reflector(plane, {
@@ -64,22 +63,52 @@ function layVarnish({ scene, keep }: Stage, depth: number) {
   scene.add(varnish);
 }
 
-function addBench({ add, addBox }: Stage, materials: Materials, [x, ahead]: [number, number]) {
-  add(new RoundedBoxGeometry(70, 15, 230, 4, 5), materials.leather, [x, 62 - eye, ahead]);
+/** Puts a bench on the floor, along the room or across it. */
+export function addBench(
+  { add, addBox }: Stage,
+  { leather, walnut, iron }: Materials,
+  { x, ahead, isAcross = false }: { x: number; ahead: number; isAcross?: boolean },
+) {
+  const size = (wide: number, high: number, long: number) =>
+    isAcross ? ([long, high, wide] as const) : ([wide, high, long] as const);
 
-  addBox([60, 5, 216], materials.walnut, [x, 52 - eye, ahead]);
+  add(new RoundedBoxGeometry(...size(70, 15, 230), 4, 5), leather, [x, 62 - eye, ahead]);
 
-  addBox([54, 50, 6], materials.iron, [x, 25 - eye, ahead - 92]);
+  addBox(size(60, 5, 216), walnut, [x, 52 - eye, ahead]);
 
-  addBox([54, 50, 6], materials.iron, [x, 25 - eye, ahead + 92]);
+  for (const end of [-92, 92]) {
+    const [across, , along] = size(0, 0, end);
+
+    addBox(size(54, 50, 6), iron, [x + across, 25 - eye, ahead + along]);
+  }
 }
 
-/** Lays the oak floor, its light and its varnish, and puts two benches before the conclusion. */
-export function layFloor(stage: Stage, materials: Materials, { stops, depth }: Walk) {
+/**
+ * Lays an oak floor, its light and its varnish. `sill` is how far it goes on through the door.
+ * Returns the boards.
+ */
+export function layOak(
+  stage: Stage,
+  { width, depth, sill = 0, pools }: Parameters<typeof floorLight>[0] & { sill?: number },
+) {
   const { keep, addFlat } = stage;
-  const full = depth + jamb;
+  const full = depth + sill;
   const map = keep(oak());
+  const lightMap = keep(floorLight({ width, depth, pools }));
 
+  map.repeat.set(width / OAK_SIZE.width, full / OAK_SIZE.height);
+
+  layVarnish(stage, { width, depth });
+
+  return addFlat(
+    [width, full],
+    new MeshBasicMaterial({ map, lightMap, lightMapIntensity: Math.PI * 1.35 }),
+    { place: [0, -eye, (depth - sill) / 2], from: 'above' },
+  );
+}
+
+/** Lays the promenade's floor, and puts two benches before the conclusion. */
+export function layFloor(stage: Stage, materials: Materials, { stops, depth }: Walk) {
   const spots = stops
     .filter(({ z }) => z > 0)
     .map(({ side, x, z, width }) =>
@@ -102,19 +131,9 @@ export function layFloor(stage: Stage, materials: Materials, { stops, depth }: W
     strength: -0.75,
   })) satisfies Pool[];
 
-  map.repeat.set(WIDTH / OAK_SIZE.width, full / OAK_SIZE.height);
+  layOak(stage, { width: half * 2, depth, sill: jamb, pools: [...spots, ...benches] });
 
-  const lightMap = keep(floorLight({ width: WIDTH, depth, pools: [...spots, ...benches] }));
-
-  addFlat(
-    [WIDTH, full],
-    new MeshBasicMaterial({ map, lightMap, lightMapIntensity: Math.PI * 1.35 }),
-    { place: [0, -eye, (depth - jamb) / 2], from: 'above' },
-  );
-
-  layVarnish(stage, depth);
-
-  for (const { x, ahead } of benches) {
-    addBench(stage, materials, [x, ahead]);
+  for (const bench of benches) {
+    addBench(stage, materials, bench);
   }
 }
