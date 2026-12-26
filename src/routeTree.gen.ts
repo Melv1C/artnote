@@ -25,6 +25,7 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
 import { Route as ExpositionsIndexRouteImport } from './routes/expositions/index'
 import { Route as ExpositionsExhibitionIdRouteImport } from './routes/expositions/$exhibitionId'
+import { Route as PrototypeSalleRouteImport } from './routes/prototype/salle'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiCronPruneViewRecordsRouteImport } from './routes/api/cron/prune-view-records'
 import { Route as ArtworksArtworkIdIndexRouteImport } from './routes/artworks/$artworkId/index'
@@ -124,6 +125,11 @@ const ExpositionsIndexRoute = ExpositionsIndexRouteImport.update({
 const ExpositionsExhibitionIdRoute = ExpositionsExhibitionIdRouteImport.update({
   id: '/expositions/$exhibitionId',
   path: '/expositions/$exhibitionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrototypeSalleRoute = PrototypeSalleRouteImport.update({
+  id: '/prototype/salle',
+  path: '/prototype/salle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
+  '/prototype/salle': typeof PrototypeSalleRoute
   '/artworks/': typeof ArtworksIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/expositions/': typeof ExpositionsIndexRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
+  '/prototype/salle': typeof PrototypeSalleRoute
   '/artworks': typeof ArtworksIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/expositions': typeof ExpositionsIndexRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
+  '/prototype/salle': typeof PrototypeSalleRoute
   '/artworks/': typeof ArtworksIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/expositions/': typeof ExpositionsIndexRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/dashboard/users'
     | '/expositions/$exhibitionId'
+    | '/prototype/salle'
     | '/artworks/'
     | '/dashboard/'
     | '/expositions/'
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/dashboard/users'
     | '/expositions/$exhibitionId'
+    | '/prototype/salle'
     | '/artworks'
     | '/dashboard'
     | '/expositions'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/dashboard/users'
     | '/expositions/$exhibitionId'
+    | '/prototype/salle'
     | '/artworks/'
     | '/dashboard/'
     | '/expositions/'
@@ -476,6 +488,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ExpositionsExhibitionIdRoute: typeof ExpositionsExhibitionIdRoute
+  PrototypeSalleRoute: typeof PrototypeSalleRoute
   ArtworksIndexRoute: typeof ArtworksIndexRoute
   ExpositionsIndexRoute: typeof ExpositionsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -597,6 +610,13 @@ declare module '@tanstack/react-router' {
       path: '/expositions/$exhibitionId'
       fullPath: '/expositions/$exhibitionId'
       preLoaderRoute: typeof ExpositionsExhibitionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prototype/salle': {
+      id: '/prototype/salle'
+      path: '/prototype/salle'
+      fullPath: '/prototype/salle'
+      preLoaderRoute: typeof PrototypeSalleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -799,6 +819,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ExpositionsExhibitionIdRoute: ExpositionsExhibitionIdRoute,
+  PrototypeSalleRoute: PrototypeSalleRoute,
   ArtworksIndexRoute: ArtworksIndexRoute,
   ExpositionsIndexRoute: ExpositionsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
