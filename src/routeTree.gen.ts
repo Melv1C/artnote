@@ -19,6 +19,7 @@ import { Route as NoticesEnregistreesRouteImport } from './routes/notices-enregi
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SalleRouteImport } from './routes/salle'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ArtworksIndexRouteImport } from './routes/artworks/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
@@ -94,6 +95,11 @@ const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalleRoute = SalleRouteImport.update({
+  id: '/salle',
+  path: '/salle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -244,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/salle': typeof SalleRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/salle': typeof SalleRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
@@ -320,6 +328,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/salle': typeof SalleRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/expositions/$exhibitionId': typeof ExpositionsExhibitionIdRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reinitialiser-mot-de-passe'
     | '/robots.txt'
+    | '/salle'
     | '/sitemap.xml'
     | '/dashboard/users'
     | '/expositions/$exhibitionId'
@@ -397,6 +407,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reinitialiser-mot-de-passe'
     | '/robots.txt'
+    | '/salle'
     | '/sitemap.xml'
     | '/dashboard/users'
     | '/expositions/$exhibitionId'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reinitialiser-mot-de-passe'
     | '/robots.txt'
+    | '/salle'
     | '/sitemap.xml'
     | '/dashboard/users'
     | '/expositions/$exhibitionId'
@@ -474,6 +486,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SalleRoute: typeof SalleRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ExpositionsExhibitionIdRoute: typeof ExpositionsExhibitionIdRoute
   ArtworksIndexRoute: typeof ArtworksIndexRoute
@@ -555,6 +568,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/salle': {
+      id: '/salle'
+      path: '/salle'
+      fullPath: '/salle'
+      preLoaderRoute: typeof SalleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -797,6 +817,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SalleRoute: SalleRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ExpositionsExhibitionIdRoute: ExpositionsExhibitionIdRoute,
   ArtworksIndexRoute: ArtworksIndexRoute,

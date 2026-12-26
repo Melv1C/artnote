@@ -5,11 +5,11 @@ import { CONCLUSION, INTRODUCTION } from '@/features/exhibitions/lib/promenade/s
 import { planWalk, type Walk } from '@/features/exhibitions/lib/promenade/walk';
 import type { Exhibition } from '@/schemas/exhibition/exhibition';
 
+import { loadPainting } from './load-painting';
 import { paintPanel, plainBlock, richTextBlocks, setPanel, setTitle } from './panel-canvas';
 import { createRoom, TITLE } from './room/create-room';
 
 const PADDING = 26;
-const LARGEST_IMAGE = 1400;
 const NEAR = { behind: 3, ahead: 5 };
 
 function setPanels({ startText, endText, items }: Exhibition) {
@@ -40,28 +40,6 @@ function setPanels({ startText, endText, items }: Exhibition) {
   );
 
   return panels;
-}
-
-async function loadPainting(url: string) {
-  const image = new Image();
-
-  image.crossOrigin = 'anonymous';
-
-  image.src = url;
-
-  await image.decode();
-
-  const { naturalWidth, naturalHeight } = image;
-  const scale = Math.min(1, LARGEST_IMAGE / Math.max(naturalWidth, naturalHeight));
-  const canvas = document.createElement('canvas');
-
-  canvas.width = Math.max(1, Math.round(naturalWidth * scale));
-
-  canvas.height = Math.max(1, Math.round(naturalHeight * scale));
-
-  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-  return canvas;
 }
 
 function stopsNear({ stops }: Walk, scroll: number) {

@@ -7,7 +7,7 @@ const THRESHOLD = 70;
 const MAX_PULL = 110;
 const RESISTANCE = 0.5;
 
-const IGNORE_SELECTOR = '.maplibregl-map, [role="dialog"], [contenteditable="true"]';
+const IGNORE_SELECTOR = '.maplibregl-map, .touch-none, [role="dialog"], [contenteditable="true"]';
 
 function isAtTop(target: Element | null) {
   if (globalThis.scrollY > 0) {

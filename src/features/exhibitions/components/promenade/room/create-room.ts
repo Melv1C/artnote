@@ -1,24 +1,14 @@
-import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  Fog,
-  PerspectiveCamera,
-  PlaneGeometry,
-  WebGLRenderer,
-} from 'three';
+import { PerspectiveCamera, PlaneGeometry, WebGLRenderer } from 'three';
 
-import { RAISED, TITLE_SIGN } from '@/features/exhibitions/lib/promenade/room-size';
+import { RAISED, ROOM, TITLE_SIGN } from '@/features/exhibitions/lib/promenade/room-size';
 import type { Camera, Walk } from '@/features/exhibitions/lib/promenade/walk';
 
 import { buildCeiling } from './ceiling';
 import { layFloor } from './floor';
 import { createHangings } from './hangings';
 import { createMaterials } from './materials';
-import { createStage } from './stage';
+import { createFit, createStage, letDaylightIn } from './stage';
 import { buildEntrance, buildWalls } from './walls';
-
-const HAZE = '#dfe5ea';
 
 /** The key of the title above the door, among the ids of the stops. */
 export const TITLE = 'title';
@@ -26,20 +16,7 @@ export const TITLE = 'title';
 function createLens(renderer: WebGLRenderer, depth: number) {
   const { domElement: canvas } = renderer;
   const lens = new PerspectiveCamera(50, 1, 12, depth + 5000);
-  let fitted = '';
-
-  const fit = (width: number, height: number) => {
-    const density = Math.min(2, globalThis.devicePixelRatio);
-    const size = `${width} ${height} ${density}`;
-
-    if (size !== fitted) {
-      fitted = size;
-
-      renderer.setPixelRatio(density);
-
-      renderer.setSize(width, height, false);
-    }
-  };
+  const fit = createFit(renderer);
 
   const point = (camera: Camera) => {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -75,15 +52,8 @@ export function createRoom(
   const hangings = createHangings(stage, materials);
   const { lens, point } = createLens(renderer, walk.depth);
   const { scene, add } = stage;
-  const sun = new DirectionalLight('#fff4e0', 1.1);
 
-  scene.background = new Color(HAZE);
-
-  scene.fog = new Fog(HAZE, 2600, 9000);
-
-  sun.position.set(0.1, 1, 0.25);
-
-  scene.add(new AmbientLight('#ffffff', 1.5), sun);
+  letDaylightIn(stage);
 
   buildEntrance(stage, materials, walk);
 
@@ -93,8 +63,10 @@ export function createRoom(
 
   buildCeiling(stage, materials, walk);
 
-  for (const [index, stop] of walk.stops.entries()) {
-    hangings.hang(stop, index);
+  for (const [index, { side, x, z, ...stop }] of walk.stops.entries()) {
+    const place = [side === 0 ? x : side * ROOM.half, 0, z] as const;
+
+    hangings.hang({ ...stop, place, yaw: (-side * Math.PI) / 2 }, index);
   }
 
   add(new PlaneGeometry(TITLE_SIGN.width, titleHeight), hangings.addCutOut(TITLE), [

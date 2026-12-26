@@ -9,13 +9,22 @@ import {
 } from 'three';
 
 import { frameAt, FRAMES } from '@/features/exhibitions/lib/promenade/moulding';
-import { ROOM, ROOM_COLOURS } from '@/features/exhibitions/lib/promenade/room-size';
-import type { Stop } from '@/features/exhibitions/lib/promenade/walk';
+import { ROOM_COLOURS } from '@/features/exhibitions/lib/promenade/room-size';
 
 import type { Materials } from './materials';
-import { mouldingGeometry, type Stage } from './stage';
+import { mouldingGeometry, type Place, type Stage } from './stage';
 
 const UNLOADED = '#3a322c';
+
+/** A painting or a panel, and the place of its middle. `yaw` turns it to the left, in radians. */
+export interface Hanging {
+  id: string;
+  kind: 'painting' | 'panel';
+  width: number;
+  height: number;
+  place: Place;
+  yaw: number;
+}
 
 function decodeAfterFiltering(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
@@ -60,9 +69,9 @@ function createPicture(empty: string, isCutOut: boolean) {
 }
 
 /**
- * Hangs the paintings and the panels, and changes the images they show. `addCutOut` gives the
- * material of a picture that is not on the walk, the title above the door; `show` with null takes an
- * image back.
+ * Hangs the paintings and the panels, and changes the images they show. `hang` returns what shows the
+ * image; `addCutOut` gives the material of a picture without a frame or a panel, the title above the
+ * door; `show` with null takes an image back.
  */
 export function createHangings({ scene, keep }: Stage, materials: Materials) {
   const pictures = new Map<string, ReturnType<typeof createPicture>>();
@@ -77,16 +86,16 @@ export function createHangings({ scene, keep }: Stage, materials: Materials) {
 
   return {
     addCutOut: (key: string) => addPicture(key, { isCutOut: true }),
-    hang: ({ id, kind, side, x, z, width, height }: Stop, index: number) => {
+    hang: ({ id, kind, width, height, place: [x, y, ahead], yaw }: Hanging, index: number) => {
       const isPainting = kind === 'painting';
       const material = addPicture(id, { empty: isPainting ? UNLOADED : ROOM_COLOURS.paper });
       const plane = keep(new PlaneGeometry(width, height));
       const front = new Mesh(plane, material);
       const group = new Group();
 
-      group.position.set(side === 0 ? x : side * ROOM.half, 0, -z);
+      group.position.set(x, y, -ahead);
 
-      group.rotation.y = (-side * Math.PI) / 2;
+      group.rotation.y = yaw;
 
       group.add(front);
 
@@ -102,16 +111,19 @@ export function createHangings({ scene, keep }: Stage, materials: Materials) {
 
         group.add(shade, new Mesh(moulding, materials[frame]));
       } else {
-        const card = new Mesh(keep(new BoxGeometry(width, height, 5)), materials.card);
+        const thick = Math.min(5, width * 0.03);
+        const card = new Mesh(keep(new BoxGeometry(width, height, thick)), materials.card);
 
-        front.position.z = 5.1;
+        front.position.z = thick + 0.1;
 
-        card.position.z = 2.5;
+        card.position.z = thick / 2;
 
         group.add(card);
       }
 
       scene.add(group);
+
+      return front;
     },
     show: (key: string, image: HTMLCanvasElement | null) => {
       pictures.get(key)?.show(image);

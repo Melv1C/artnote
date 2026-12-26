@@ -4,7 +4,7 @@ import { ROOM } from '@/features/exhibitions/lib/promenade/room-size';
 import type { Stop, Walk } from '@/features/exhibitions/lib/promenade/walk';
 
 import type { Materials } from './materials';
-import type { Stage } from './stage';
+import type { Place, Stage } from './stage';
 import { glassPanes } from './textures/surfaces';
 
 const { half, top } = ROOM;
@@ -14,16 +14,25 @@ const ROW = 215;
 const TRACK = half - 165;
 const LAMP = { radius: 6.5, length: 26 };
 
+/** A lamp under the ceiling, and what it lights. */
+export interface Lamp {
+  from: Place;
+  to: Place;
+}
+
 function lampsOf({ side, x, z }: Stop) {
   return [-38, 38].map(by =>
     side === 0
-      ? { from: [x + by, top - 24, 170 - z], to: [x + by / 3, 0, -z] }
-      : { from: [side * TRACK, top - 24, -z - by], to: [side * half, 0, -z - by / 3] },
-  );
+      ? { from: [x + by, top - 24, z - 170], to: [x + by / 3, 0, z] }
+      : { from: [side * TRACK, top - 24, z + by], to: [side * half, 0, z + by / 3] },
+  ) satisfies Lamp[];
 }
 
-function hangLamps({ scene, keep }: Stage, { iron, lamp }: Materials, stops: readonly Stop[]) {
-  const lamps = stops.filter(({ z }) => z > 0).flatMap(stop => lampsOf(stop));
+export function hangLamps(
+  { scene, keep }: Stage,
+  { iron, lamp }: Materials,
+  lamps: readonly Lamp[],
+) {
   const { radius, length } = LAMP;
   const body = keep(new CylinderGeometry(radius, radius, length, 20));
   const glass = keep(new CylinderGeometry(radius - 1, radius - 1, 1, 20));
@@ -32,9 +41,9 @@ function hangLamps({ scene, keep }: Stage, { iron, lamp }: Materials, stops: rea
   const pose = new Object3D();
 
   for (const [index, { from, to }] of lamps.entries()) {
-    pose.position.set(from[0], from[1], from[2]);
+    pose.position.set(from[0], from[1], -from[2]);
 
-    pose.lookAt(to[0], to[1], to[2]);
+    pose.lookAt(to[0], to[1], -to[2]);
 
     pose.rotateX(Math.PI / 2);
 
@@ -99,5 +108,9 @@ export function buildCeiling(stage: Stage, materials: Materials, { stops, depth 
 
   layGlass(stage, materials, depth);
 
-  hangLamps(stage, materials, stops);
+  hangLamps(
+    stage,
+    materials,
+    stops.filter(({ z }) => z > 0).flatMap(stop => lampsOf(stop)),
+  );
 }
