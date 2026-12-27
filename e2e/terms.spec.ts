@@ -141,7 +141,7 @@ test('a writer links words of a notice to terms, and the glossary counts the not
 
   await expect(notice).toBeFocused();
 
-  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
 
   await page.keyboard.type(` et un ${newLabel}`);
 
