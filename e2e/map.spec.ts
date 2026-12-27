@@ -201,14 +201,16 @@ test.describe('the map of places on a phone', () => {
 
     await expect(details.getByRole('link', { name: notices.lamb.title })).toBeVisible();
 
-    const tabBar = await page
-      .getByRole('navigation', { name: 'Navigation principale' })
-      .boundingBox();
+    await expect(async () => {
+      const tabBar = await page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .boundingBox();
 
-    const panel = await details.boundingBox();
+      const panel = await details.boundingBox();
 
-    expect(panel && { left: panel.x, width: panel.width }).toEqual({ left: 0, width: 390 });
-    expect(Math.abs((panel?.y ?? 0) + (panel?.height ?? 0) - (tabBar?.y ?? 0))).toBeLessThan(5);
+      expect(panel && { left: panel.x, width: panel.width }).toEqual({ left: 0, width: 390 });
+      expect(Math.abs((panel?.y ?? 0) + (panel?.height ?? 0) - (tabBar?.y ?? 0))).toBeLessThan(5);
+    }).toPass({ timeout: 5000 });
 
     await details.getByRole('button', { name: 'Fermer' }).click();
 
