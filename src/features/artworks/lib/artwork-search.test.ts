@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { buildArtworkOrderBy, buildArtworkWhere, sortByFirstArtist } from './artwork-query';
+import {
+  buildArtworkOrderBy,
+  buildArtworkWhere,
+  sortByFirstArtist,
+  sortByYear,
+} from './artwork-query';
 import { ArtworkFiltersSchema, ArtworksSearchSchema, toArtworkFilters } from './artwork-search';
 
 const filters = (input: Parameters<typeof ArtworkFiltersSchema.parse>[0]) =>
@@ -73,7 +78,6 @@ describe('public notice search', () => {
     expect(buildArtworkOrderBy(filters({}))).toStrictEqual([{ title: 'asc' }, { id: 'asc' }]);
 
     expect(buildArtworkOrderBy(filters({ sort: 'year', order: 'desc' }))).toStrictEqual([
-      { creationYear: 'desc' },
       { title: 'asc' },
       { id: 'asc' },
     ]);
@@ -96,5 +100,29 @@ describe('public notice search', () => {
     const sorted = sortByFirstArtist([artwork('Anne', 'Zeta'), artwork('Zoé', 'Adam')], 'asc');
 
     expect(sorted.map(a => a.artists[0]?.artist.firstName)).toStrictEqual(['Zoé', 'Anne']);
+  });
+
+  it.each([
+    ['asc', ['Vers 1500', '1521', 's.d. (c. 1880-1890)', '1909', null, 'XIXe siècle']],
+    ['desc', ['1909', 's.d. (c. 1880-1890)', '1521', 'Vers 1500', null, 'XIXe siècle']],
+  ] as const)('sorts by the first year of the date, %s, those without one last', (order, dates) => {
+    const notices = [null, '1521', '1909', 's.d. (c. 1880-1890)', 'XIXe siècle', 'Vers 1500'];
+
+    const sorted = sortByYear(
+      notices.map(creationYear => ({ creationYear })),
+      order,
+    );
+
+    expect(sorted.map(({ creationYear }) => creationYear)).toStrictEqual(dates);
+  });
+
+  it.each(['asc', 'desc'] as const)('keeps equal years in the order given, %s', order => {
+    const notices = [
+      { title: 'Élégie', creationYear: 'vers 1704' },
+      { title: 'Fable', creationYear: '1704' },
+      { title: 'Zéphyr', creationYear: '1704-1710' },
+    ];
+
+    expect(sortByYear(notices, order)).toStrictEqual(notices);
   });
 });

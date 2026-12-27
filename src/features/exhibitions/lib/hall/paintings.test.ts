@@ -1,22 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { cartelDimensions, firstYear, oldestFirst, paintingSize } from './paintings';
+import { cartelDimensions, oldestFirst, paintingSize } from './paintings';
 
 const square = { width: 1000, height: 1000 };
-
-describe(firstYear, () => {
-  it.each([
-    ['1565', 1565],
-    ['Vers 1500', 1500],
-    ['vers 1690-1696', 1690],
-    ['s.d. (c. 1880-1890)', 1880],
-    ['XVIIe siècle', null],
-    ['', null],
-    [null, null],
-  ])('reads %s', (date, year) => {
-    expect(firstYear(date)).toBe(year);
-  });
-});
 
 describe(oldestFirst, () => {
   it('orders by year, then by title, and leaves notices without a year last', () => {

@@ -25,6 +25,26 @@ test.describe('a reader', () => {
     ).toStrictEqual([notices.census.title, notices.icarus.title, notices.lamb.title]);
   });
 
+  test('sorts the notices by year, whatever words the date starts with', async ({ page }) => {
+    const byYear = [notices.lamb.title, notices.icarus.title, notices.census.title];
+
+    const listedTitles = async () => {
+      await expect(page.getByRole('heading', { name: notices.lamb.title })).toBeVisible();
+
+      const titles = await page.getByRole('heading', { level: 2 }).allInnerTexts();
+
+      return titles.filter(title => byYear.includes(title));
+    };
+
+    await page.goto('/artworks?sort=year&order=asc');
+
+    expect(await listedTitles()).toStrictEqual(byYear);
+
+    await page.goto('/artworks?sort=year&order=desc');
+
+    expect(await listedTitles()).toStrictEqual(byYear.toReversed());
+  });
+
   test('sees every notice, newest first, from the home page', async ({ page }) => {
     await page.goto('/');
 

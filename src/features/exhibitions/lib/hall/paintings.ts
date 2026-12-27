@@ -1,3 +1,4 @@
+import { firstYear } from '@/lib/text/first-year';
 import type { HallNotice } from '@/schemas/artwork/hall';
 
 const UNITS_PER_CM = 1.5;
@@ -6,13 +7,6 @@ const LARGEST = { width: 560, height: 380 };
 const UNDATED = 9999;
 const NUMBER = String.raw`(\d+(?:[.,]\d+)?)`;
 const PAIR = new RegExp(String.raw`${NUMBER}\s*(?:cm)?\s*[x×]\s*${NUMBER}`, 'iu');
-
-/** The first four-digit year of a date in free text: « s.d. (c. 1880-1890) » is 1880. */
-export function firstYear(date: string | null) {
-  const year = /(?<!\d)\d{4}(?!\d)/u.exec(date ?? '');
-
-  return year ? Number(year[0]) : null;
-}
 
 /** From the oldest painting to the most recent, those without a year last. Ties go by title. */
 export function oldestFirst<Notice extends Pick<HallNotice, 'title' | 'creationYear'>>(
