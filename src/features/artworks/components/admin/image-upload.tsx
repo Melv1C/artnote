@@ -1,7 +1,7 @@
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { GripVertical, Star, StarOff, Upload, X } from 'lucide-react';
 import { useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { type FileRejection, useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
 
 import { RichTextLineEditor } from '@/components/rich-text/rich-text-line-editor';
@@ -30,13 +30,38 @@ const ACCEPTED_FORMATS = Object.fromEntries(
   Object.entries(IMAGE_FORMATS).map(([type, format]) => [type, format.extensions]),
 );
 
+const REFUSALS = [
+  {
+    code: 'file-too-large',
+    reason: `Fichier trop lourd (${MAX_IMAGE_MEGABYTES} Mo maximum)`,
+  },
+  {
+    code: 'file-invalid-type',
+    reason: `Format non accepté (${IMAGE_FORMAT_NAMES} uniquement)`,
+  },
+];
+
+function explainRefusals(rejections: FileRejection[]) {
+  const lines = REFUSALS.flatMap(({ code, reason }) => {
+    const names = rejections
+      .filter(({ errors }) => errors.some(error => error.code === code))
+      .map(({ file }) => file.name);
+
+    return names.length > 0 ? [`${reason} : ${names.join(', ')}`] : [];
+  });
+
+  toast.error(lines.map(line => <p key={line}>{line}</p>));
+}
+
 interface ImageUploadProps {
   images: EditorAttachment[];
+  /** The images now, for an upload that ends after the writer changed them. */
+  getImages: () => EditorAttachment[];
   onChange: (images: EditorAttachment[]) => void;
 }
 
 /** A notice's image attachments: upload, order, main image, legend and source of each. */
-export function ImageUpload({ images, onChange }: ImageUploadProps) {
+export function ImageUpload({ images, getImages, onChange }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
 
   const handleFileUpload = async (files: File[]) => {
@@ -69,7 +94,7 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
     );
 
     if (uploaded.length > 0) {
-      onChange(attachImages(images, uploaded));
+      onChange(attachImages(getImages(), uploaded));
 
       toast.success(plural(uploaded.length, 'image téléchargée', 'images téléchargées'));
     }
@@ -81,9 +106,20 @@ export function ImageUpload({ images, onChange }: ImageUploadProps) {
     }
   };
 
+  // WARNING: the last toast covers the others, so explain the refusals after the upload's own toast
+  const handleDrop = async (files: File[], rejections: FileRejection[]) => {
+    if (files.length > 0) {
+      await handleFileUpload(files);
+    }
+
+    if (rejections.length > 0) {
+      explainRefusals(rejections);
+    }
+  };
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: files => {
-      void handleFileUpload(files);
+    onDrop: (files, rejections) => {
+      void handleDrop(files, rejections);
     },
     accept: ACCEPTED_FORMATS,
     maxSize: MAX_IMAGE_BYTES,

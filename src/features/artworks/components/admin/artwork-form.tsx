@@ -155,7 +155,11 @@ export function ArtworkForm({ artwork }: { artwork?: Artwork }) {
                   <FormItem>
                     <FormLabel>Images</FormLabel>
                     <FormControl>
-                      <ImageUpload images={field.value} onChange={field.onChange} />
+                      <ImageUpload
+                        images={field.value}
+                        getImages={() => form.getValues('images')}
+                        onChange={field.onChange}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
