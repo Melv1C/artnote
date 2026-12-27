@@ -5,6 +5,7 @@ import {
   buildArtworkOrderBy,
   buildArtworkWhere,
   sortByFirstArtist,
+  sortByYear,
 } from '@/features/artworks/lib/artwork-query';
 import { ArtworkFiltersSchema, NOTICES_PAGE_SIZE } from '@/features/artworks/lib/artwork-search';
 import type { SortOrder } from '@/features/artworks/lib/artwork-sort';
@@ -48,8 +49,8 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
 
     const [totalCount, found] = await Promise.all([
       prisma.artwork.count({ where }),
-      filters.sort === 'artist'
-        ? findPageByArtist({ where, orderBy }, filters.order, window)
+      filters.sort === 'artist' || filters.sort === 'year'
+        ? findRankedPage({ where, orderBy }, { sort: filters.sort, order: filters.order }, window)
         : prisma.artwork.findMany({ where, include: publicArtworkInclude, orderBy, ...window }),
     ]);
 
@@ -59,12 +60,12 @@ export const fetchFilteredArtworks = createServerFn({ method: 'GET' })
     };
   });
 
-async function findPageByArtist(
+async function findRankedPage(
   {
     where,
     orderBy,
   }: { where: Prisma.ArtworkWhereInput; orderBy: Prisma.ArtworkOrderByWithRelationInput[] },
-  order: SortOrder,
+  { sort, order }: { sort: 'artist' | 'year'; order: SortOrder },
   { skip, take }: ReturnType<typeof pageWindow>,
 ) {
   const ranked = await prisma.artwork.findMany({
@@ -72,6 +73,7 @@ async function findPageByArtist(
     orderBy,
     select: {
       id: true,
+      creationYear: true,
       artists: {
         select: { artist: { select: { firstName: true, lastName: true } } },
         orderBy: artistOrder,
@@ -80,9 +82,9 @@ async function findPageByArtist(
     },
   });
 
-  const ids = sortByFirstArtist(ranked, order)
-    .slice(skip, skip + take)
-    .map(({ id }) => id);
+  const sorted = sort === 'artist' ? sortByFirstArtist(ranked, order) : sortByYear(ranked, order);
+
+  const ids = sorted.slice(skip, skip + take).map(({ id }) => id);
 
   const rows = await prisma.artwork.findMany({
     where: { id: { in: ids } },

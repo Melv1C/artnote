@@ -1,4 +1,5 @@
 import type { Prisma } from '@/generated/prisma/client';
+import { firstYear } from '@/lib/text/first-year';
 import type { z } from '@/lib/zod';
 
 import type { ArtworkFiltersSchema } from './artwork-search';
@@ -39,9 +40,9 @@ export function buildArtworkWhere(
 }
 
 /**
- * Prisma `orderBy` for a sort. Sorting by artist happens after the query
- * (see `sortByFirstArtist`), so the database only orders by title. The id breaks the last ties,
- * so a notice never shows on two pages.
+ * Prisma `orderBy` for a sort. Sorting by artist or year happens after the query
+ * (see `sortByFirstArtist` and `sortByYear`), so the database only orders by title. The id breaks
+ * the last ties, so a notice never shows on two pages.
  */
 export function buildArtworkOrderBy(filters: z.output<typeof ArtworkFiltersSchema>) {
   return [
@@ -53,15 +54,10 @@ export function buildArtworkOrderBy(filters: z.output<typeof ArtworkFiltersSchem
 function sortOrderBy({ sort, order }: z.output<typeof ArtworkFiltersSchema>) {
   switch (sort) {
     case 'title':
-    case 'artist': {
-      return [
-        { title: sort === 'title' ? order : 'asc' },
-      ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
-    }
+    case 'artist':
     case 'year': {
       return [
-        { creationYear: order },
-        { title: 'asc' },
+        { title: sort === 'title' ? order : 'asc' },
       ] satisfies Prisma.ArtworkOrderByWithRelationInput[];
     }
     case 'published': {
@@ -95,4 +91,22 @@ export function sortByFirstArtist<T extends WithArtists>(artworks: T[], order: S
   return artworks.toSorted(
     (a, b) => direction * name(a).localeCompare(name(b), 'fr', { sensitivity: 'base' }),
   );
+}
+
+/** Sort notices by the first year of their date, those without one last. Stable for ties. */
+export function sortByYear<T extends { creationYear: string | null }>(
+  artworks: T[],
+  order: SortOrder,
+) {
+  const direction = order === 'desc' ? -1 : 1;
+
+  return artworks.toSorted((a, b) => {
+    const [yearA, yearB] = [firstYear(a.creationYear), firstYear(b.creationYear)];
+
+    if (yearA === null || yearB === null) {
+      return Number(yearA === null) - Number(yearB === null);
+    }
+
+    return direction * (yearA - yearB);
+  });
 }
