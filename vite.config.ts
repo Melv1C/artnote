@@ -7,6 +7,8 @@ import { defineConfig, loadEnv } from 'vite-plus';
 import { BUILD_OUTPUT, GENERATED, lint } from './lint.config';
 import { DEFAULT_BASE_URL, portOf } from './src/lib/env/base-url';
 
+const UMAMI_TIMEOUT_MS = 10_000;
+
 export default defineConfig(({ mode }) => {
   const { BASE_URL = DEFAULT_BASE_URL } = loadEnv(mode, process.cwd(), '');
   // WARNING: Better Auth rejects sign-ins from any origin other than BASE_URL: never fall back to another port
@@ -29,9 +31,14 @@ export default defineConfig(({ mode }) => {
         // WARNING: a stray VERCEL_ENV in .env would switch the build to Vercel output
         preset: 'node-server',
         compressPublicAssets: { gzip: true, brotli: true },
+        plugins: ['./src/features/analytics/actions/log-umami-errors.ts'],
         routeRules: {
-          '/stats/script.js': { proxy: 'https://cloud.umami.is/script.js' },
-          '/stats/api/send': { proxy: 'https://gateway.umami.is/api/send' },
+          '/stats/script.js': {
+            proxy: { to: 'https://cloud.umami.is/script.js', timeout: UMAMI_TIMEOUT_MS },
+          },
+          '/stats/api/send': {
+            proxy: { to: 'https://gateway.umami.is/api/send', timeout: UMAMI_TIMEOUT_MS },
+          },
         },
       }),
     ],
