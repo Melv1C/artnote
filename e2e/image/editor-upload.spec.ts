@@ -63,7 +63,7 @@ test('edits made while an image uploads are kept, and the new image comes last',
 
   await expect(thumbnails).toHaveCount(2);
 
-  await page.locator('[data-rfd-drag-handle-draggable-id]').last().focus();
+  await page.getByRole('button', { name: 'Déplacer l’image 2' }).focus();
 
   await page.keyboard.press('Space');
 
@@ -72,6 +72,8 @@ test('edits made while an image uploads are kept, and the new image comes last',
   await page.keyboard.press('Space');
 
   await expect.poll(sources).toStrictEqual([third, second]);
+
+  await expect(page.getByRole('button', { name: 'Déplacer l’image 1' })).toBeFocused();
 
   release();
 
