@@ -180,7 +180,11 @@ export function ImageUpload({ images, getImages, onChange }: ImageUploadProps) {
                       >
                         <CardContent className="space-y-3 p-4">
                           <div className="flex items-center gap-4">
-                            <div {...draggable.dragHandleProps} className="cursor-grab">
+                            <div
+                              {...draggable.dragHandleProps}
+                              aria-label={`Déplacer l’image ${index + 1}`}
+                              className="cursor-grab"
+                            >
                               <GripVertical className="size-5 text-muted-foreground" />
                             </div>
 
