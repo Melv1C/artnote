@@ -1,16 +1,14 @@
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { getRequestHeader } from '@tanstack/react-start/server';
 
 import { nextPublishedAt, ownedBy } from '@/features/artworks/lib/artwork-status';
-import { clientIpFrom } from '@/features/artworks/lib/view-count';
 import { notifySubscribers } from '@/features/notifications/actions/notify-subscribers';
 import { isNewPublication } from '@/features/notifications/lib/notice-notification';
 import { termIdsIn } from '@/features/terms/lib/term-ids';
 import type { Prisma } from '@/generated/prisma/client';
 import { dashboardAccessMiddleware } from '@/lib/auth/functions';
 import { prisma } from '@/lib/db/prisma';
-import { env } from '@/lib/env/env';
+import { requestClientIp } from '@/lib/request/limits';
 import { z } from '@/lib/zod';
 import { ArtworkFormSchema, type ArtworkForm } from '@/schemas/artwork/form';
 import { emptyToNull, IdSchema } from '@/schemas/common';
@@ -207,8 +205,5 @@ export const changeArtworkStatus = createServerFn({ method: 'POST' })
 export const recordNoticeView = createServerFn({ method: 'POST' })
   .validator(IdSchema)
   .handler(async ({ data: artworkId }) => {
-    await recordView({
-      artworkId,
-      clientIp: env.CLIENT_IP_HEADER ? clientIpFrom(getRequestHeader(env.CLIENT_IP_HEADER)) : null,
-    });
+    await recordView({ artworkId, clientIp: requestClientIp() });
   });
