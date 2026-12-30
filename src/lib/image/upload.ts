@@ -62,11 +62,19 @@ const s3 =
     credentials: { accessKeyId: storage.accessKeyId, secretAccessKey: storage.secretAccessKey },
   });
 
+const UPLOAD_TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 10_000;
+
 /**
  * Upload to the object storage (MinIO) as `<prefix><random>.<ext>`; the client's file name is
  * not used. The bucket is publicly readable, so the returned URL is a plain link.
+ * Throws when the storage has not taken the file within `timeoutMs`.
  */
-export async function uploadPublicImage(prefix: string, image: ImageUpload) {
+export async function uploadPublicImage(
+  prefix: string,
+  image: ImageUpload,
+  timeoutMs = UPLOAD_TIMEOUT_MS,
+) {
   if (!storage || !s3) {
     throw new Error("Le stockage des images n'est pas configuré");
   }
@@ -82,6 +90,7 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
       ContentType: image.mimeType,
       CacheControl: 'public, max-age=31536000, immutable',
     }),
+    { abortSignal: AbortSignal.timeout(timeoutMs) },
   );
 
   return { url: `${storage.publicUrl}/${key}` };
@@ -92,7 +101,11 @@ export async function uploadPublicImage(prefix: string, image: ImageUpload) {
  * alone. A failure is logged, not thrown: the caller's change has already succeeded. Returns
  * false only when the deletion failed.
  */
-export async function deletePublicImage(prefix: string, url: string | null) {
+export async function deletePublicImage(
+  prefix: string,
+  url: string | null,
+  timeoutMs = TIMEOUT_MS,
+) {
   const key = storage && imageKey(url, storage.publicUrl, prefix);
 
   if (!key || !s3) {
@@ -100,7 +113,9 @@ export async function deletePublicImage(prefix: string, url: string | null) {
   }
 
   try {
-    await s3.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));
+    await s3.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }), {
+      abortSignal: AbortSignal.timeout(timeoutMs),
+    });
 
     return true;
   } catch (error) {
@@ -114,7 +129,7 @@ export async function deletePublicImage(prefix: string, url: string | null) {
  * The width and height in pixels of an image this app uploaded with a key starting with `prefix`,
  * read from its file. Null for any other URL, and for a file that can't be read, which is logged.
  */
-export async function measurePublicImage(prefix: string, url: string) {
+export async function measurePublicImage(prefix: string, url: string, timeoutMs = TIMEOUT_MS) {
   const key = storage && imageKey(url, storage.publicUrl, prefix);
 
   if (!key || !s3) {
@@ -122,7 +137,9 @@ export async function measurePublicImage(prefix: string, url: string) {
   }
 
   try {
-    const file = await s3.send(new GetObjectCommand({ Bucket: storage.bucket, Key: key }));
+    const file = await s3.send(new GetObjectCommand({ Bucket: storage.bucket, Key: key }), {
+      abortSignal: AbortSignal.timeout(timeoutMs),
+    });
 
     const header = imageHeader((await file.Body?.transformToByteArray()) ?? new Uint8Array());
 
