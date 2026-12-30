@@ -20,7 +20,6 @@ export const updateProfile = createServerFn({ method: 'POST' })
     ),
   );
 
-// WARNING: a reader can set `image` through Better Auth: delete only keys with their own user prefix
 export const avatarPrefix = (userId: string) => `avatars/${userId}-`;
 
 export const uploadAvatar = createServerFn({ method: 'POST' })

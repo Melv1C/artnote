@@ -1,6 +1,7 @@
 import '@tanstack/react-start/server-only';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 
@@ -10,8 +11,23 @@ import { env } from '@/lib/env/env';
 import { UserRoleSchema } from '@/schemas/enums';
 import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
 import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
+import { SignUpProfileSchema } from '@/schemas/user/sign-in';
 
 import { ac, roles } from './permissions';
+
+const checkSignUpProfile = createAuthMiddleware(async ctx => {
+  if (ctx.path !== '/sign-up/email') {
+    return;
+  }
+
+  const profile = await SignUpProfileSchema.safeParseAsync(ctx.body);
+
+  if (!profile.success) {
+    throw new APIError('BAD_REQUEST', { message: profile.error.issues[0]?.message });
+  }
+
+  return { context: { body: profile.data } };
+});
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -23,6 +39,8 @@ export const auth = betterAuth({
   ...(env.CLIENT_IP_HEADER && {
     advanced: { ipAddress: { ipAddressHeaders: [env.CLIENT_IP_HEADER] } },
   }),
+  disabledPaths: ['/update-user'],
+  hooks: { before: checkSignUpProfile },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
