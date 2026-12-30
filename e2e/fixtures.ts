@@ -178,4 +178,33 @@ export async function startNotice(page: Page, title: string, { published = false
   }
 }
 
+/** Give the page a push service that subscribes the device with `endpoint`. */
+export async function stubPushManager(page: Page, endpoint: string) {
+  return page.addInitScript(stubEndpoint => {
+    let current: PushSubscription | null = null;
+
+    const subscription = {
+      endpoint: stubEndpoint,
+      toJSON: () => ({
+        endpoint: stubEndpoint,
+        expirationTime: null,
+        keys: { p256dh: `B${'a'.repeat(86)}`, auth: 'b'.repeat(22) },
+      }),
+      // oxlint-disable-next-line typescript/require-await
+      unsubscribe: async () => {
+        current = null;
+
+        return true;
+      },
+    } as unknown as PushSubscription;
+
+    // oxlint-disable-next-line typescript/require-await
+    PushManager.prototype.subscribe = async () => (current = subscription);
+    // oxlint-disable-next-line typescript/require-await
+    PushManager.prototype.getSubscription = async () => current;
+
+    Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+  }, endpoint);
+}
+
 export { expect } from '@playwright/test';

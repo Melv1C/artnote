@@ -2,37 +2,7 @@ import { createECDH, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 
-import type { Page } from '@playwright/test';
-
-import { expect, startNotice, test } from './fixtures';
-
-async function stubPushManager(page: Page, endpoint: string) {
-  return page.addInitScript(stubEndpoint => {
-    let current: PushSubscription | null = null;
-
-    const subscription = {
-      endpoint: stubEndpoint,
-      toJSON: () => ({
-        endpoint: stubEndpoint,
-        expirationTime: null,
-        keys: { p256dh: `B${'a'.repeat(86)}`, auth: 'b'.repeat(22) },
-      }),
-      // oxlint-disable-next-line typescript/require-await
-      unsubscribe: async () => {
-        current = null;
-
-        return true;
-      },
-    } as unknown as PushSubscription;
-
-    // oxlint-disable-next-line typescript/require-await
-    PushManager.prototype.subscribe = async () => (current = subscription);
-    // oxlint-disable-next-line typescript/require-await
-    PushManager.prototype.getSubscription = async () => current;
-
-    Object.defineProperty(Notification, 'permission', { get: () => 'default' });
-  }, endpoint);
-}
+import { expect, startNotice, stubPushManager, test } from './fixtures';
 
 test('a reader subscribes this device to notifications, once, and unsubscribes it', async ({
   page,

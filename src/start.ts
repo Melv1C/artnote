@@ -3,6 +3,7 @@ import { setResponseHeader } from '@tanstack/react-start/server';
 
 import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { env } from '@/lib/env/env';
+import { acceptsRequest, TOO_MANY_REQUESTS } from '@/lib/request/limits';
 import { robotsTag } from '@/lib/search-indexing';
 
 const SECURITY_HEADERS = {
@@ -34,10 +35,14 @@ const responseHeadersMiddleware = createMiddleware().server(async ({ next }) => 
   return next({ context: { nonce } });
 });
 
+const requestLimitMiddleware = createMiddleware().server(async ({ next }) =>
+  acceptsRequest() ? next() : new Response(TOO_MANY_REQUESTS, { status: 429 }),
+);
+
 const csrfMiddleware = createCsrfMiddleware({
   filter: ({ handlerType }) => handlerType === 'serverFn',
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [responseHeadersMiddleware, csrfMiddleware],
+  requestMiddleware: [responseHeadersMiddleware, requestLimitMiddleware, csrfMiddleware],
 }));
