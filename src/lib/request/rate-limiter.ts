@@ -1,3 +1,5 @@
+export const TOO_MANY_REQUESTS = 'Trop de requêtes. Réessayez plus tard.';
+
 /**
  * Accept at most `max` requests per address in any `windowMs`, counted in memory. A refused request
  * does not count. An address that sent nothing accepted for a whole window is forgotten.

@@ -3,7 +3,8 @@ import { setResponseStatus } from '@tanstack/react-start/server';
 
 import { prisma } from '@/lib/db/prisma';
 import { env } from '@/lib/env/env';
-import { acceptsSubscription, TOO_MANY_REQUESTS } from '@/lib/request/limits';
+import { acceptsSubscription } from '@/lib/request/limits';
+import { TOO_MANY_REQUESTS } from '@/lib/request/rate-limiter';
 import { PushEndpointSchema, PushSubscriptionSchema } from '@/schemas/push-subscription';
 
 /**

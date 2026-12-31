@@ -7,8 +7,6 @@ import { defineConfig, loadEnv } from 'vite-plus';
 import { BUILD_OUTPUT, GENERATED, lint } from './lint.config';
 import { DEFAULT_BASE_URL, portOf } from './src/lib/env/base-url';
 
-const UMAMI_TIMEOUT_MS = 10_000;
-
 export default defineConfig(({ mode }) => {
   const { BASE_URL = DEFAULT_BASE_URL } = loadEnv(mode, process.cwd(), '');
   // WARNING: Better Auth rejects sign-ins from any origin other than BASE_URL: never fall back to another port
@@ -32,14 +30,12 @@ export default defineConfig(({ mode }) => {
         preset: 'node-server',
         compressPublicAssets: { gzip: true, brotli: true },
         plugins: ['./src/features/analytics/actions/log-umami-errors.ts'],
-        routeRules: {
-          '/stats/script.js': {
-            proxy: { to: 'https://cloud.umami.is/script.js', timeout: UMAMI_TIMEOUT_MS },
-          },
-          '/stats/api/send': {
-            proxy: { to: 'https://gateway.umami.is/api/send', timeout: UMAMI_TIMEOUT_MS },
-          },
-        },
+        serverEntry: './src/lib/request/server-entry.ts',
+        handlers: [
+          // WARNING: Nitro serves the static files before this middleware, so they are not limited
+          { route: '/**', middleware: true, handler: './src/lib/request/limit-middleware.ts' },
+          { route: '/stats/**', handler: './src/features/analytics/actions/umami-proxy.ts' },
+        ],
       }),
     ],
 

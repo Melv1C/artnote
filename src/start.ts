@@ -3,7 +3,8 @@ import { setResponseHeader } from '@tanstack/react-start/server';
 
 import { contentSecurityPolicy } from '@/lib/content-security-policy';
 import { env } from '@/lib/env/env';
-import { acceptsRequest, TOO_MANY_REQUESTS } from '@/lib/request/limits';
+import { acceptsRequest } from '@/lib/request/limits';
+import { TOO_MANY_REQUESTS } from '@/lib/request/rate-limiter';
 import { robotsTag } from '@/lib/search-indexing';
 
 const SECURITY_HEADERS = {
