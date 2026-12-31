@@ -316,6 +316,7 @@
   .rich-text {
     white-space: break-spaces;
     font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0;
   }
 
   /*
