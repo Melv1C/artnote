@@ -6,21 +6,12 @@ import type { AnyExtension } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { Footnote, FootnoteReference, Footnotes } from 'tiptap-footnotes';
 
-import './footnotes.css';
-
-/** The levels of a text's headings: Tiptap gives them all one class, so their container styles them. */
-export const headingsClass =
-  '[&_:is(h1,h2,h3)]:font-bold [&_:is(h1,h2,h3)]:leading-tight [&_h1]:text-2xl [&_h1]:mt-6 [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:mt-5 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:mt-4 [&_h3]:mb-2';
-
 /** The look of a link in a text. */
 export const richTextLinkClass =
   'text-primary hover:text-primary/80 underline underline-offset-2 decoration-primary/50';
 
-/** The formatting every text keeps, with `footnotes` as its footnote nodes and a field's own `extensions`. */
-export function editorExtensions(
-  extensions: readonly AnyExtension[],
-  footnotes: readonly AnyExtension[] = [Footnote, FootnoteReference],
-) {
+/** The formatting every text keeps, then a field's own `extensions`. */
+export function editorExtensions(extensions: readonly AnyExtension[]) {
   return [
     StarterKit.configure({
       // WARNING: tiptap-footnotes needs a document that ends with the footnotes, added below
@@ -45,42 +36,8 @@ export function editorExtensions(
     TextAlign.configure({ types: ['heading', 'paragraph'] }),
     Document.extend({ content: 'block+ footnotes?' }),
     Footnotes,
-    ...footnotes,
+    Footnote,
+    FootnoteReference,
     ...extensions,
   ];
 }
-
-/**
- * Every text numbers its footnotes from 1, so a page can hold several `#fn:1`. `textId` makes the
- * anchors of one text its own: the browser then jumps to the right footnote, and Back returns.
- */
-export const pageFootnotes = (textId: string) => [
-  Footnote.extend({
-    renderHTML: ({ HTMLAttributes }) => [
-      'li',
-      { ...HTMLAttributes, id: `${textId}${HTMLAttributes.id}` },
-      0,
-    ],
-  }),
-  FootnoteReference.extend({
-    renderHTML: ({ node, HTMLAttributes }) => {
-      const number: unknown = node.attrs.referenceNumber;
-      const anchor = String(number);
-
-      return [
-        'sup',
-        { id: `${textId}fnref:${anchor}` },
-        [
-          'a',
-          {
-            ...HTMLAttributes,
-            class: 'footnote-ref',
-            href: `#${textId}fn:${anchor}`,
-            'data-reference-number': number,
-          },
-          number ?? '',
-        ],
-      ];
-    },
-  }),
-];

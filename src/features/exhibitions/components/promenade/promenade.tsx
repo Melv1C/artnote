@@ -3,11 +3,11 @@ import { ArrowDown } from 'lucide-react';
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import type { ReaderExhibition } from '@/features/exhibitions/actions/reader-exhibition';
 import { PaintingLabel } from '@/features/exhibitions/components/painting-label';
 import { BIBLIOGRAPHY, CONCLUSION } from '@/features/exhibitions/lib/promenade/sections';
 import { planWalk } from '@/features/exhibitions/lib/promenade/walk';
 import { cn } from '@/lib/utils';
-import type { Exhibition } from '@/schemas/exhibition/exhibition';
 import type { ExhibitionItem } from '@/schemas/exhibition/item';
 
 import { openRoom, type Position } from './open-room';
@@ -33,7 +33,7 @@ export function Promenade({
   onLost,
   onUnsupported,
 }: {
-  exhibition: Exhibition;
+  exhibition: ReaderExhibition;
   place: RefObject<string | undefined>;
   onOpenChange: (isOpen: boolean) => void;
   onLost: () => void;

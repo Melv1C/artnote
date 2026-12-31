@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { updateProfile } from '@/features/profile/actions/profile-mutations';
+import { useBiography } from '@/features/profile/hooks/use-biography';
 import { runMutation } from '@/lib/run-mutation';
 import {
   CvLinkSchema,
@@ -27,6 +29,20 @@ const profileValues = (user: User) => ({
   bio: user.bio ?? '',
   cv: user.cv ?? '',
 });
+
+function Biography({ user }: { user: User }) {
+  const { data: biography, isPending, isError } = useBiography(user);
+
+  if (isPending) {
+    return <Skeleton className="h-20 w-full" />;
+  }
+
+  return isError ? (
+    <p>La biographie n’a pas pu être chargée.</p>
+  ) : (
+    <RichTextViewer content={biography} />
+  );
+}
 
 export function ProfilePage() {
   const { user, isLoading: isAuthLoading, refetch, canViewDashboard } = useAuth();
@@ -191,7 +207,7 @@ export function ProfilePage() {
                       ) : (
                         <div className="min-h-25 rounded-md border bg-muted/50 px-3 py-2">
                           {user.bio ? (
-                            <RichTextViewer content={user.bio} />
+                            <Biography user={user} />
                           ) : (
                             <span className="text-muted-foreground italic">
                               Aucune biographie renseignée

@@ -12,6 +12,8 @@ import {
   PublishedExhibitionSummarySchema,
 } from '@/schemas/exhibition/exhibition';
 
+import { readerExhibition } from './reader-exhibition';
+
 const exhibitionInclude = {
   cover: true,
   items: {
@@ -94,5 +96,5 @@ export const fetchPublishedExhibition = createServerFn({ method: 'GET' })
       throw notFound();
     }
 
-    return ExhibitionSchema.parse(exhibition);
+    return readerExhibition(ExhibitionSchema.parse(exhibition));
   });

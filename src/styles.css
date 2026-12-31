@@ -312,6 +312,12 @@
     font-variation-settings: 'opsz' 36;
   }
 
+  /* A rich text to read, spaced as the editor shows it */
+  .rich-text {
+    white-space: break-spaces;
+    font-variant-ligatures: none;
+  }
+
   /*
    * Long-form reading: the notice and its bibliography. Serif body at a comfortable measure, more
    * leading than the interface.
@@ -328,7 +334,7 @@
       -webkit-hyphens: auto;
     }
   }
-  .reading .ProseMirror > * + * {
+  .reading .rich-text > * + * {
     margin-top: 1em;
   }
   .reading h1,

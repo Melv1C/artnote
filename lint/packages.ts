@@ -73,7 +73,7 @@ export const PACKAGE_RULES: Rules = {
   ]),
   'better-tailwindcss/no-unknown-classes': [
     'error',
-    { ignore: ['^work-title$', '^reading(-sm)?$', '^no-scrollbar$'] },
+    { ignore: ['^work-title$', '^reading(-sm)?$', '^rich-text$', '^no-scrollbar$'] },
   ],
   'shadcn/no-restyle': [
     'error',

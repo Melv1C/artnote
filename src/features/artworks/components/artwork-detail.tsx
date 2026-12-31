@@ -7,18 +7,18 @@ import { NoticeTextViewer } from '@/components/notice-text/notice-text-viewer';
 import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/user-avatar';
+import type { ReaderArtwork } from '@/features/artworks/actions/reader-artwork';
 import { artistNames, galleryOrder } from '@/features/artworks/lib/artwork-display';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { placeLocality, placeMapUrl } from '@/features/places/lib/place-display';
 import { cn } from '@/lib/utils';
-import type { PublicArtworkDetail } from '@/schemas/artwork/artwork';
 import { WebLinkSchema } from '@/schemas/common';
 
 import { ArtworkGallery } from './artwork-gallery';
 import { ShareButton } from './share-button';
 
 interface ArtworkDetailProps {
-  artwork: PublicArtworkDetail;
+  artwork: ReaderArtwork;
   /** An admin's preview: its link is not for readers, so it is not offered for sharing */
   preview?: boolean;
   /** Beside the share button: the reader's own action on the notice */
@@ -115,7 +115,6 @@ export function ArtworkDetail({ artwork, preview, saveButton }: ArtworkDetailPro
               <NoticeTextViewer
                 content={notice}
                 terms={terms}
-                imageIds={images.map(({ imageId }) => imageId)}
                 onOpenDetail={openDetail}
                 className="max-w-prose"
               />
