@@ -156,6 +156,7 @@ export const updatePlace = createServerFn({ method: 'POST' })
 - **Validation**: pass a Zod schema to `.validator()`; never a pass-through function like `(x: T) => x`. Bound every string and number that reaches a query (`IdSchema`, `SearchTextSchema`, `.max()`).
 - **Enforced by a test**: `src/lib/server-functions.test.ts` reads every `createServerFn` and fails when one has no guard (unless listed in its `PUBLIC_SERVER_FUNCTIONS`) or reads input without a schema. Adding a public server function means adding it to that list, on purpose.
 - **Output**: parse Prisma results through the schemas in `src/schemas/`. Zod drops every key a schema does not declare, so the schema decides what leaves the server. Public reads use the public schemas: `PublicArtworkSchema` (no `writerId` or view counters), `PublicPlaceSchema` and `PublicArtistSchema` (no audit ids), and `AuthorSchema` for a writer (`id`, `name`, `image`), never `UserSchema`.
+- **Rich text**: a server function that returns a text to read renders it with `renderRichText` (`src/lib/text/render-rich-text.ts`), which filters the stored HTML through the editor's schema. `RichTextViewer` inserts only its `RenderedText`, so public pages load no Tiptap: never import `extensions.ts` or a mark from a page's component.
 - **Request limits** (`src/lib/request/`). Above one, the answer is a 429 (413 for a body) with a French message:
 
   | What                                                         | Limit                   | Where                                                        |

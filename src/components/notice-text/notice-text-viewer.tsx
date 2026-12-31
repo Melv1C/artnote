@@ -1,38 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { parseDetailRegion, type PaintingDetail } from '@/features/artworks/lib/painting-detail';
 import { TERM_ID_ATTRIBUTE } from '@/features/terms/lib/term-ids';
+import type { RenderedText } from '@/lib/text/render-rich-text';
 import type { PublicTerm } from '@/schemas/term/term';
 
-import { readerNoticeMarks } from './notice-marks';
+import './notice-marks.css';
 
 /**
  * The text of a notice or of an exhibition's item for its reader: a glossary term opens its
- * definition, a detail on one of `imageIds` calls `onOpenDetail`.
+ * definition, a detail calls `onOpenDetail`.
  */
 export function NoticeTextViewer({
   content,
   terms,
-  imageIds,
   onOpenDetail,
   className,
 }: {
-  content: string;
+  content: RenderedText;
   terms: readonly PublicTerm[];
-  imageIds: readonly string[];
   onOpenDetail: (detail: PaintingDetail) => void;
   className?: string;
 }) {
-  const termIdList = terms.map(({ id }) => id).join(',');
-  const imageIdList = imageIds.join(',');
-
-  const extensions = useMemo(
-    () => readerNoticeMarks(new Set(termIdList.split(',')), new Set(imageIdList.split(','))),
-    [termIdList, imageIdList],
-  );
-
   const [opened, setOpened] = useState<{ term: PublicTerm; element: HTMLElement } | null>(null);
 
   const toggleTerm = (target: EventTarget) => {
@@ -85,12 +76,7 @@ export function NoticeTextViewer({
         }
       }}
     >
-      <RichTextViewer
-        content={content}
-        extensions={extensions}
-        variant="reading"
-        className={className}
-      />
+      <RichTextViewer content={content} variant="reading" className={className} />
       {opened && (
         <Popover
           open

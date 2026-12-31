@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { linkHref, shortenAddressLinks } from './rich-text-links';
+import { linkHref, ownFootnotes, shortenAddressLinks } from './rich-text-links';
 
 describe(shortenAddressLinks, () => {
   it('shows a link whose text is its address as the site it points to', () => {
@@ -47,5 +47,18 @@ describe(linkHref, () => {
     expect(linkHref('   ')).toBeNull();
     expect(linkHref('javascript:alert(1)')).toBeNull();
     expect(linkHref('data:text/html,<script>alert(1)</script>')).toBeNull();
+  });
+});
+
+describe(ownFootnotes, () => {
+  it('names the anchors of a text after it, in its tags only', () => {
+    expect(
+      ownFootnotes(
+        '<p>id="fn:1" <sup id="fnref:1"><a class="footnote-ref" data-id="z" href="#fn:1">1</a></sup></p><ol class="footnotes"><li id="fn:1" data-id="z"><p>Note</p></li></ol>',
+        '_r_1_',
+      ),
+    ).toBe(
+      '<p>id="fn:1" <sup id="_r_1_fnref:1"><a class="footnote-ref" data-id="z" href="#_r_1_fn:1">1</a></sup></p><ol class="footnotes"><li id="_r_1_fn:1" data-id="z"><p>Note</p></li></ol>',
+    );
   });
 });

@@ -8,17 +8,19 @@ import { Painting } from '@/components/painting';
 import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
 import { artistNames } from '@/features/artworks/lib/artwork-display';
 import type { PaintingDetail } from '@/features/artworks/lib/painting-detail';
+import type { ReaderExhibition } from '@/features/exhibitions/actions/reader-exhibition';
 import { placeLocality } from '@/features/places/lib/place-display';
 import { cn } from '@/lib/utils';
-import type { ExhibitionItem } from '@/schemas/exhibition/item';
 import type { Image } from '@/schemas/image/image';
 import type { PublicTerm } from '@/schemas/term/term';
+
+type ReaderExhibitionItem = ReaderExhibition['items'][number];
 
 /**
  * One painting or text of an exhibition as readers see it. Its element's id is its anchor. Where
  * there is room, the painting stays in view beside its text, as on a notice.
  */
-export function ExhibitionItemSection({ item }: { item: ExhibitionItem }) {
+export function ExhibitionItemSection({ item }: { item: ReaderExhibitionItem }) {
   return item.title === null ? (
     <div id={item.id}>
       <RichTextViewer content={item.text} variant="reading" />
@@ -36,7 +38,7 @@ export function PaintingSection({
   terms,
   children,
 }: {
-  item: ExhibitionItem;
+  item: ReaderExhibitionItem;
   title: string;
   /** What the viewer shows, `item.image` first; `item.image` alone when left out */
   images?: readonly Image[];
@@ -112,12 +114,7 @@ export function PaintingSection({
           </header>
           {children}
           {item.text && (
-            <NoticeTextViewer
-              content={item.text}
-              terms={terms ?? []}
-              imageIds={images.map(({ id }) => id)}
-              onOpenDetail={openDetail}
-            />
+            <NoticeTextViewer content={item.text} terms={terms ?? []} onOpenDetail={openDetail} />
           )}
         </div>
       </div>

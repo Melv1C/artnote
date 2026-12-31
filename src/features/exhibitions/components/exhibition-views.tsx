@@ -3,11 +3,11 @@ import { ArrowLeft, BookOpenText, Footprints } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import type { ReaderExhibition } from '@/features/exhibitions/actions/reader-exhibition';
 import {
   type ExhibitionView,
   useExhibitionView,
 } from '@/features/exhibitions/hooks/use-exhibition-view';
-import type { Exhibition } from '@/schemas/exhibition/exhibition';
 
 import { ExhibitionReading } from './exhibition-reading';
 import { Promenade } from './promenade/promenade';
@@ -56,7 +56,7 @@ function ViewSwitch({
  * An exhibition to walk through (« Promenade ») or to read (« Lecture »). The page to read is
  * always there, for screen readers and search engines: the promenade only hides it from sight.
  */
-export function ExhibitionViews({ exhibition }: { exhibition: Exhibition }) {
+export function ExhibitionViews({ exhibition }: { exhibition: ReaderExhibition }) {
   const { view, canWalk, place, change, readFrom, stayOut } = useExhibitionView(exhibition);
   const isReading = view === 'lecture';
   const [room, setRoom] = useState(0);

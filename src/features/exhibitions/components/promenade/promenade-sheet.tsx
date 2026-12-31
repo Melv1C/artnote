@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
+import type { ReaderExhibition } from '@/features/exhibitions/actions/reader-exhibition';
 import { ExhibitionItemSection } from '@/features/exhibitions/components/exhibition-item';
 import { ReadingSheet } from '@/features/exhibitions/components/reading-sheet';
 import {
@@ -8,9 +9,8 @@ import {
   CONCLUSION,
   INTRODUCTION,
 } from '@/features/exhibitions/lib/promenade/sections';
-import type { Exhibition } from '@/schemas/exhibition/exhibition';
 
-function SheetText({ exhibition, opened }: { exhibition: Exhibition; opened: string }) {
+function SheetText({ exhibition, opened }: { exhibition: ReaderExhibition; opened: string }) {
   const item = exhibition.items.find(({ id }) => id === opened);
 
   if (item) {
@@ -34,7 +34,7 @@ function SheetText({ exhibition, opened }: { exhibition: Exhibition; opened: str
   );
 }
 
-function titleOf({ items, title }: Exhibition, opened: string | null) {
+function titleOf({ items, title }: ReaderExhibition, opened: string | null) {
   const names = new Map([
     [INTRODUCTION, 'Introduction'],
     [CONCLUSION, 'Conclusion'],
@@ -52,7 +52,7 @@ export function PromenadeSheet({
   opened,
   onClose,
 }: {
-  exhibition: Exhibition;
+  exhibition: ReaderExhibition;
   opened: string | null;
   onClose: () => void;
 }) {

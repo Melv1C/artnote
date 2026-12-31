@@ -1,12 +1,13 @@
 import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
+import type { RenderedText } from '@/lib/text/render-rich-text';
 
 /** The legend of an image, then its source. */
 export function ImageCredits({
   legend,
   source,
 }: {
-  legend?: string | null;
-  source?: string | null;
+  legend?: RenderedText | null;
+  source?: RenderedText | null;
 }) {
   return (
     <>

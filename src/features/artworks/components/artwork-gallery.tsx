@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ImageCredits } from '@/components/image-credits';
 import { Painting } from '@/components/painting';
+import type { ReaderArtwork } from '@/features/artworks/actions/reader-artwork';
 import { cn } from '@/lib/utils';
-import type { ArtworkImage } from '@/schemas/artwork-image';
 
 interface ArtworkGalleryProps {
   title: string;
-  images: ArtworkImage[];
+  images: ReaderArtwork['images'];
   onOpen: (index: number) => void;
   className?: string;
 }

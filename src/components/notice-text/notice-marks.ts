@@ -4,8 +4,6 @@ import { parseDetailRegion } from '@/features/artworks/lib/painting-detail';
 import { TermMark, termMarkClass } from '@/features/terms/components/term-mark';
 import { cn } from '@/lib/utils';
 
-import './notice-marks.css';
-
 const detailMarkClass =
   'painting-detail underline decoration-dashed decoration-primary decoration-1 underline-offset-4';
 

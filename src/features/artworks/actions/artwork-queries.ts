@@ -21,6 +21,7 @@ import { PublicArtworkDetailSchema, PublicArtworkSchema } from '@/schemas/artwor
 import { IdSchema } from '@/schemas/common';
 
 import { artistOrder, publicArtworkInclude } from './artwork-query-shapes';
+import { readerArtwork } from './reader-artwork';
 
 const artworkDetailInclude = {
   ...publicArtworkInclude,
@@ -125,7 +126,7 @@ export const fetchPublishedArtwork = createServerFn({ method: 'GET' })
       throw notFound();
     }
 
-    return PublicArtworkDetailSchema.parse(artwork);
+    return readerArtwork(PublicArtworkDetailSchema.parse(artwork));
   });
 
 /** Any notice, whatever its status, for the preview page. Admins only. */
@@ -142,7 +143,7 @@ export const fetchArtworkPreview = createServerFn({ method: 'GET' })
       throw notFound();
     }
 
-    return PublicArtworkDetailSchema.parse(artwork);
+    return readerArtwork(PublicArtworkDetailSchema.parse(artwork));
   });
 
 /** Published notices, all writers. */

@@ -1,12 +1,12 @@
 import { RichTextViewer } from '@/components/rich-text/rich-text-viewer';
+import type { ReaderExhibition } from '@/features/exhibitions/actions/reader-exhibition';
 import { CONCLUSION, INTRODUCTION } from '@/features/exhibitions/lib/promenade/sections';
-import type { Exhibition } from '@/schemas/exhibition/exhibition';
 
 import { ExhibitionCover } from './exhibition-cover';
 import { ExhibitionItemSection } from './exhibition-item';
 
 /** An exhibition as a page to read from top to bottom. */
-export function ExhibitionReading({ exhibition }: { exhibition: Exhibition }) {
+export function ExhibitionReading({ exhibition }: { exhibition: ReaderExhibition }) {
   return (
     <article className="page-width mx-auto max-w-3xl space-y-10 pt-6 pb-10 *:scroll-mt-14 md:pt-12">
       <h1 className="font-serif text-4xl font-medium tracking-tight md:text-5xl">

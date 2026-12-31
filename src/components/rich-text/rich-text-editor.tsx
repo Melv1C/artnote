@@ -3,11 +3,13 @@ import type { ReactElement } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { editorExtensions, headingsClass } from './extensions';
-import { ALL_FEATURES, type RichTextFeature } from './formatting';
+import { editorExtensions } from './extensions';
+import { ALL_FEATURES, headingsClass, type RichTextFeature } from './formatting';
 import { LoadingLines } from './loading-lines';
 import { Toolbar } from './toolbar';
 import { useEditorValue } from './use-editor-value';
+
+import './footnotes.css';
 
 interface RichTextEditorProps {
   value: string | null;

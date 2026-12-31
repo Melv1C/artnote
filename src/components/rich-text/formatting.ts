@@ -26,3 +26,7 @@ export const editorPresets = {
   /** An artist's life and work: emphasis, lists and links */
   biography: ['bold', 'italic', 'lists', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>;
+
+/** The levels of a text's headings: Tiptap gives them all one class, so their container styles them. */
+export const headingsClass =
+  '[&_:is(h1,h2,h3)]:font-bold [&_:is(h1,h2,h3)]:leading-tight [&_h1]:text-2xl [&_h1]:mt-6 [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:mt-5 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:mt-4 [&_h3]:mb-2';

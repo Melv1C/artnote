@@ -21,6 +21,16 @@ export function shortenAddressLinks(html: string) {
   });
 }
 
+const FOOTNOTE_TAG = /<(?:sup|a|li)\b[^>]*>/gu;
+const FOOTNOTE_ANCHOR = /\b(?<name>id="|href="#)(?=fn(?:ref)?:)/u;
+
+/**
+ * Every text numbers its footnotes from 1, so a page can hold several `#fn:1`. `textId` makes the
+ * anchors of one text its own: the browser then jumps to the right footnote, and Back returns.
+ */
+export const ownFootnotes = (html: string, textId: string) =>
+  html.replaceAll(FOOTNOTE_TAG, tag => tag.replace(FOOTNOTE_ANCHOR, `$<name>${textId}`));
+
 const SCHEME = /^(?<scheme>[a-z][a-z0-9+.-]*):/iu;
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 
