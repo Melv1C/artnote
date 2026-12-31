@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import type { RenderedText } from '@/lib/text/render-rich-text';
-import { ownFootnotes, shortenAddressLinks } from '@/lib/text/rich-text-links';
+import { ownFootnotes } from '@/lib/text/rich-text-links';
 import { cn } from '@/lib/utils';
 
 import { headingsClass } from './formatting';
@@ -38,7 +38,7 @@ export function RichTextViewer({
       <div
         className={cn('rich-text', headingsClass)}
         // oxlint-disable-next-line react/no-danger -- only renderRichText makes a RenderedText, through the editor's schema
-        dangerouslySetInnerHTML={{ __html: ownFootnotes(shortenAddressLinks(content), id) }}
+        dangerouslySetInnerHTML={{ __html: ownFootnotes(content, id) }}
       />
     </div>
   );

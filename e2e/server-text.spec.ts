@@ -2,7 +2,9 @@ import type { Page } from '@playwright/test';
 
 import { expect, images, terms, test, users } from './fixtures';
 
-const REJECTED = '<script>alert(1)</script><img src="x" onerror="alert(1)"><iframe></iframe>';
+const REJECTED =
+  '<script>alert(1)</script><img src="x" onerror="alert(1)"><iframe></iframe>' +
+  '<p><a href="https://a.be/" title="> https://evil">x</a> " onmouseover="alert(1)" x="</p><p>" ></p>';
 
 const text = (name: string) =>
   `<p onclick="alert(1)">Texte : <strong>${name}</strong> <a href="javascript:alert(1)">piège</a></p>${REJECTED}`;
