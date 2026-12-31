@@ -194,7 +194,7 @@ Read configuration from `env` (`src/lib/env/env.ts`), never from `process.env`. 
 
 ## Database
 
-- `PRISMA_DATABASE_URL` selects the connection (`src/lib/db/client.ts`), a `postgresql://` URL through `@prisma/adapter-pg`.
+- `PRISMA_DATABASE_URL` selects the connection (`src/lib/db/client.ts`), a `postgresql://` URL through `@prisma/adapter-pg`. A connection not obtained within 5 s and a query not answered within 15 s fail; `prisma migrate` has no such limits.
 - Schema: `prisma/schema.prisma`. The client is generated into `src/generated/prisma` (gitignored) and imported from `@/generated/prisma/client`.
 - `status`, `role` and place `type` are plain strings; the allowed values live in Zod enums in `src/schemas/enums.ts`.
 - Every container runs `prisma migrate deploy` when it starts, previews included, and previews share staging's database, so a migration reaches it as soon as a branch deploys: keep migrations backward compatible.
