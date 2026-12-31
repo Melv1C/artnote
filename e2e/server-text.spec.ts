@@ -9,7 +9,22 @@ const REJECTED =
 const text = (name: string) =>
   `<p onclick="alert(1)">Texte : <strong>${name}</strong> <a href="javascript:alert(1)">piège</a></p>${REJECTED}`;
 
-const withoutScripts = (html: string) => html.replaceAll(/<script\b.*?<\/script>/gsu, '');
+async function servedText(page: Page, path: string) {
+  const response = await page.request.get(path);
+
+  return page.evaluate(
+    html => {
+      const { body } = new DOMParser().parseFromString(html, 'text/html');
+
+      for (const script of body.querySelectorAll('script')) {
+        script.remove();
+      }
+
+      return body.innerHTML;
+    },
+    await response.text(),
+  );
+}
 
 async function editorScripts(page: Page) {
   const urls = await page.evaluate(() =>
@@ -49,9 +64,7 @@ test('a notice arrives with its text, filtered, and without the editor', async (
   });
 
   try {
-    const response = await page.request.get(`/artworks/${artwork.id}`);
-
-    const html = withoutScripts(await response.text());
+    const html = await servedText(page, `/artworks/${artwork.id}`);
 
     for (const name of ['notice', 'bibliographie', 'légende']) {
       expect(html).toContain(`Texte : <strong>${name}</strong>`);
@@ -94,9 +107,7 @@ test('an exhibition arrives with its texts, filtered, and without the editor', a
   });
 
   try {
-    const response = await page.request.get(`/expositions/${exhibition.id}`);
-
-    const html = withoutScripts(await response.text());
+    const html = await servedText(page, `/expositions/${exhibition.id}`);
 
     for (const name of ['introduction', 'œuvre', 'transition', 'conclusion', 'bibliographie']) {
       expect(html).toContain(`Texte : <strong>${name}</strong>`);
