@@ -2,7 +2,8 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/routes/**/*.{ts,tsx}",
-    "src/features/analytics/actions/log-umami-errors.ts",
+    "src/features/analytics/actions/{log-umami-errors,umami-proxy}.ts",
+    "src/lib/request/{limit-middleware,server-entry}.ts",
     "scripts/{preflight,worktree-setup,e2e-database}.ts",
     "prisma/seed.ts"
   ],

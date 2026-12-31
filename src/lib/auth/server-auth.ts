@@ -8,6 +8,8 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { prisma } from '@/lib/db/prisma';
 import { trySendLinkEmail } from '@/lib/email';
 import { env } from '@/lib/env/env';
+import { acceptsAccount, acceptsEmail } from '@/lib/request/limits';
+import { TOO_MANY_REQUESTS } from '@/lib/request/rate-limiter';
 import { UserRoleSchema } from '@/schemas/enums';
 import { IMPERSONATION_SECONDS, SUSPENSION_SECONDS } from '@/schemas/user/admin-inputs';
 import { MIN_PASSWORD_LENGTH } from '@/schemas/user/password-reset';
@@ -26,8 +28,21 @@ const checkSignUpProfile = createAuthMiddleware(async ctx => {
     throw new APIError('BAD_REQUEST', { message: profile.error.issues[0]?.message });
   }
 
+  if (!acceptsAccount()) {
+    throw new APIError('TOO_MANY_REQUESTS', { message: TOO_MANY_REQUESTS });
+  }
+
   return { context: { body: profile.data } };
 });
+
+// WARNING: tells the client nothing: a different answer for an existing account would tell who has one
+function sendWithinLimit(email: Parameters<typeof trySendLinkEmail>[0]) {
+  if (acceptsEmail()) {
+    void trySendLinkEmail(email);
+  } else {
+    console.warn(`« ${email.subject} » not sent: its client caused too many emails`);
+  }
+}
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -47,7 +62,7 @@ export const auth = betterAuth({
     // WARNING: not awaited: a slower answer for an existing account would tell who has one
     // oxlint-disable-next-line typescript/require-await
     sendResetPassword: async ({ user, url }) => {
-      void trySendLinkEmail({
+      sendWithinLimit({
         to: user.email,
         subject: 'Réinitialisez votre mot de passe ArtNote',
         intro: 'Vous avez demandé à réinitialiser votre mot de passe ArtNote.',
@@ -76,7 +91,7 @@ export const auth = betterAuth({
 
       link.searchParams.set('callbackURL', '/?confirmation=email');
 
-      void trySendLinkEmail({
+      sendWithinLimit({
         to: user.email,
         subject: 'Confirmez votre adresse e-mail ArtNote',
         intro: 'Confirmez votre adresse e-mail pour activer votre compte ArtNote.',
