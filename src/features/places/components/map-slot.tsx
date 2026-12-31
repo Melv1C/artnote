@@ -29,8 +29,8 @@ class MapErrorBoundary extends Component<
 /**
  * Where a map goes. MapLibre runs in the browser only and is heavy, so the map is a `lazy`
  * component that loads after hydration; until then the placeholder keeps its space. Without WebGL,
- * or when the map's code fails to load (a deploy since the page opened), the placeholder shows
- * `unavailable` instead: nothing else on the page falls with the map.
+ * or when the map's code (a deploy since the page opened) or its style fails to load, the
+ * placeholder shows `unavailable` instead: nothing else on the page falls with the map.
  */
 export function MapSlot({
   children,
