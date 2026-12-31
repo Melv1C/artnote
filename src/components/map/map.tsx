@@ -1,9 +1,10 @@
-import type { MapOptions, Map as MapLibreMap } from 'maplibre-gl';
+import type { MapOptions, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import { useTheme } from 'next-themes';
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { MAPLIBRE_FRENCH_LOCALE, withFrenchLabels } from '@/lib/map-french';
 import { cn } from '@/lib/utils';
+import { z } from '@/lib/zod';
 
 import { loadMapLibre, type MapLibreModule } from './load-maplibre';
 import { MapContext } from './use-map';
@@ -15,6 +16,8 @@ const MAP_STYLES = {
   dark: 'https://tiles.openfreemap.org/styles/fiord',
 };
 
+const LOAD_TIMEOUT_MS = 10_000;
+
 type MapProps = {
   children?: ReactNode;
   className?: string;
@@ -24,6 +27,7 @@ type MapProps = {
  * A MapLibre map on OpenFreeMap's tiles, light or dark with the app theme, labelled in French.
  * The MapLibre options (`center`, `zoom`, `bounds`…) apply when the map is created. Started from
  * mapcn (https://mapcn.dev) and trimmed to what the places map and the position picker use.
+ * Throws to the error boundary around it when its first style fails or takes over 10 seconds.
  */
 export function Map({ children, className, ...props }: MapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,15 +37,8 @@ export function Map({ children, className, ...props }: MapProps) {
   const [isStyleLoaded, setIsStyleLoaded] = useState(false);
   const { resolvedTheme } = useTheme();
   const style = resolvedTheme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light;
-  const [shownStyle, setShownStyle] = useState(style);
+  const [nextStyle, setNextStyle] = useState<StyleSpecification | null>(null);
   const currentStyleRef = useRef<string | null>(null);
-
-  // WARNING: report the style as not loaded before it is replaced, so children take their layers off the old one
-  if (shownStyle !== style) {
-    setShownStyle(style);
-
-    setIsStyleLoaded(false);
-  }
 
   const createMap = useEffectEvent((lib: MapLibreModule, container: HTMLDivElement) => {
     currentStyleRef.current = style;
@@ -61,6 +58,13 @@ export function Map({ children, className, ...props }: MapProps) {
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | null = null;
+    let hasStyle = false;
+
+    // WARNING: throw while rendering, the only place an error boundary catches it
+    const fail = (error: unknown) =>
+      setMapInstance(() => {
+        throw error;
+      });
 
     const openMap = async () => {
       try {
@@ -74,22 +78,43 @@ export function Map({ children, className, ...props }: MapProps) {
 
         map = instance;
 
-        instance.on('load', () => setIsLoaded(true));
+        const loadTimer = setTimeout(() => {
+          if (hasStyle) {
+            setIsLoaded(true);
+          } else {
+            fail(new Error('OpenFreeMap did not answer in time'));
+          }
+        }, LOAD_TIMEOUT_MS);
 
-        instance.on('style.load', () => setIsStyleLoaded(true));
+        instance.on('load', () => {
+          clearTimeout(loadTimer);
+
+          setIsLoaded(true);
+        });
+
+        instance.on('remove', () => clearTimeout(loadTimer));
+
+        instance.on('style.load', () => {
+          hasStyle = true;
+
+          setIsStyleLoaded(true);
+        });
+
+        instance.on('error', ({ error }) => {
+          if (hasStyle) {
+            console.error('The map reported an error:', error);
+          } else {
+            fail(error);
+          }
+        });
 
         setMapLib(lib);
 
         setMapInstance(instance);
       } catch (error) {
-        if (cancelled) {
-          return;
+        if (!cancelled) {
+          fail(error);
         }
-
-        // WARNING: throw while rendering, the only place an error boundary catches it
-        setMapInstance(() => {
-          throw error;
-        });
       }
     };
 
@@ -117,11 +142,36 @@ export function Map({ children, className, ...props }: MapProps) {
       return;
     }
 
-    currentStyleRef.current = style;
+    const request = new AbortController();
 
-    // WARNING: a diffed style never fires `style.load`, so the map would stay not loaded
-    mapInstance.setStyle(style, { diff: false });
+    const changeStyle = async () => {
+      try {
+        const next = await fetchStyle(style, request.signal);
+
+        currentStyleRef.current = style;
+
+        // WARNING: report the style as not loaded before it is replaced, so children take their layers off the old one
+        setIsStyleLoaded(false);
+
+        setNextStyle(next);
+      } catch (error) {
+        if (!request.signal.aborted) {
+          console.error('Changing the map style failed:', error);
+        }
+      }
+    };
+
+    void changeStyle();
+
+    return () => request.abort();
   }, [mapInstance, style]);
+
+  useEffect(() => {
+    if (nextStyle) {
+      // WARNING: a diffed style never fires `style.load`, so the map would stay not loaded
+      mapInstance?.setStyle(nextStyle, { diff: false });
+    }
+  }, [mapInstance, nextStyle]);
 
   const contextValue = useMemo(
     () => ({ map: mapInstance, mapLib, isLoaded: isLoaded && isStyleLoaded }),
@@ -136,6 +186,17 @@ export function Map({ children, className, ...props }: MapProps) {
       </div>
     </MapContext.Provider>
   );
+}
+
+// WARNING: MapLibre drops the shown style before it fetches the next: fetch it first, to keep the map if it fails
+async function fetchStyle(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+
+  if (!response.ok) {
+    throw new Error(`OpenFreeMap answered ${response.status}`);
+  }
+
+  return z.custom<StyleSpecification>().parse(await response.json());
 }
 
 function MapLoader() {
