@@ -53,7 +53,7 @@ jobs:
           fi
 
       # Vite+, Node and Bun from package.json; the bump needs no dependencies
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.23.3
         with:
           run-install: false
 

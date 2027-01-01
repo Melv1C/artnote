@@ -24,7 +24,7 @@ jobs:
 
       # Installs Vite+, Node from devEngines.runtime and Bun from packageManager (package.json),
       # then runs `vp install`
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.23.3
         with:
           cache: true
           cache-toolchain: true
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.23.3
         with:
           cache: true
           cache-toolchain: true
